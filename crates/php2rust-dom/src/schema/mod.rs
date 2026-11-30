@@ -236,6 +236,7 @@ pub(crate) struct ComplexType {
 pub(crate) enum Builtin {
     AnySimpleType,
     String,
+    Token,
     NmToken,
     NmTokens,
     NcName,
@@ -248,9 +249,10 @@ pub(crate) enum Builtin {
 }
 
 impl Builtin {
-    pub(crate) const ALL: [Builtin; 11] = [
+    pub(crate) const ALL: [Builtin; 12] = [
         Builtin::AnySimpleType,
         Builtin::String,
+        Builtin::Token,
         Builtin::NmToken,
         Builtin::NmTokens,
         Builtin::NcName,
@@ -267,6 +269,7 @@ impl Builtin {
         match self {
             Builtin::AnySimpleType => "anySimpleType",
             Builtin::String => "string",
+            Builtin::Token => "token",
             Builtin::NmToken => "NMTOKEN",
             Builtin::NmTokens => "NMTOKENS",
             Builtin::NcName => "NCName",

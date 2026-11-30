@@ -378,6 +378,11 @@ impl B<'_> {
                     match local(self.doc(src.0), c) {
                         "enumeration" => f.enumeration.push(match primitive {
                             Builtin::String | Builtin::AnySimpleType | Builtin::DateTime => value,
+                            Builtin::Token => value
+                                .split([' ', '\t', '\r', '\n'])
+                                .filter(|part| !part.is_empty())
+                                .collect::<Vec<_>>()
+                                .join(" "),
                             _ => value.split_whitespace().collect::<Vec<_>>().join(" "),
                         }),
                         "pattern" => match Pattern::compile(&value) {

@@ -210,7 +210,7 @@ fn date_time(s: &str) -> bool {
 
 fn lexical(prim: Builtin, v: &str) -> bool {
     match prim {
-        Builtin::AnySimpleType | Builtin::String => true,
+        Builtin::AnySimpleType | Builtin::String | Builtin::Token => true,
         Builtin::NmToken => nmtoken(v),
         Builtin::NcName | Builtin::Id => ncname(v),
         Builtin::Language => language(v),

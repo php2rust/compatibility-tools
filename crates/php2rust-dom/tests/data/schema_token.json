@@ -1,0 +1,67 @@
+{
+    "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:enumeration value=\"hello world\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+    "cases": [
+        {
+            "xml": "<r>hello world</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "xml": "<r> hello   world </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "xml": "<r>hello\t\nworld</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "xml": "<r>hello&#xA0;world</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value 'hello world' is not an element of the set {'hello world'}."
+                ]
+            ]
+        },
+        {
+            "xml": "<r>other</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value 'other' is not an element of the set {'hello world'}."
+                ]
+            ]
+        },
+        {
+            "xml": "<r></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '' is not an element of the set {'hello world'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:enumeration value=\"hello&#xA0;world\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>hello&#xA0;world</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:enumeration value=\"hello&#xA0;world\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>hello world</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value 'hello world' is not an element of the set {'hello world'}."
+                ]
+            ]
+        }
+    ]
+}
