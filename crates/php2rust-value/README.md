@@ -39,6 +39,7 @@ behaviour and checked against vectors recorded in the oracle container
 | `base64::decode()` (non-strict `base64_decode()`: bytes outside the alphabet skipped, trailing bits dropped) | 15 recorded answers |
 | `PhpArray::ksort()`, `array::compare_keys()` (PHP 8's `<=>` on keys) | symfony-http-foundation's header-bag vectors |
 | `Thrown::append_previous()` for distinct errors raised during unwinding: append the prior exception after any existing previous chain | PHP 8.4.27 finally-block vectors (`tests/exception_chain.rs`) |
+| `lazy_properties::LazyProperties`: native lazy ghost property completion, raw assignment, skip and explicit initialization | PHP 8.4.27 vectors (`tests/lazy_properties.rs`) |
 | `datetime::DateTimeImmutable::format()` and `DateTime::format()`: `G` (24-hour clock without leading zero), alongside the existing documented formats | PHP 8.4.27 hour vectors (`tests/format_hour.rs`) |
 | `datetime::DateTime` (mutable, a handle), `DateTimeImmutable::now()`, `set_timezone()`, `offset()` | doctrine-dbal's date type tests |
 | `date_create::create_from_format()`: `DateTime::createFromFormat()` for `d j m n Y H G i s u v T e O P`, `!`, `\|`, `\\` escapes, separators and spaces; `false` for text left over; other formats refused (`Unsupported`) | 12,036 recorded answers, 42 refused (doctrine-dbal's `tests/data/php.json`, key `create_from_format`, `tests/date_vectors.rs`) |

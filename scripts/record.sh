@@ -74,6 +74,10 @@ value_exception_chain() {
     record oracle php_value_exception_chain.php "$value_dir/exception_chain.json" 'len(d), "exception chains"'
 }
 
+value_lazy_properties() {
+    record oracle php_value_lazy_properties.php "$value_dir/lazy_properties.json" 'len(d), "lazy-property steps"'
+}
+
 value_enums() {
     record oracle php_value_enums.php "$value_dir/enums.json" 'len(d["cases"]), "enum cases"'
 }
@@ -108,11 +112,12 @@ case "${1:-}" in
     value-exception-chain) value_exception_chain ;;
     value-args) value_args ;;
     value-enums) value_enums ;;
+    value-lazy-properties) value_lazy_properties ;;
     value-var-dump) value_var_dump ;;
     date) php_date ;;
     iconv) php_iconv ;;
     dom) dom ;;
     dom-schema) dom_schema ;;
-    all) value; value_decode; value_json; value_dates; value_format_hour; value_exception_chain; value_args; value_enums; value_var_dump; php_date; php_iconv; dom; dom_schema ;;
-    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-format-hour|value-exception-chain|value-args|value-enums|value-var-dump|date|iconv|dom|dom-schema|all" >&2; exit 2 ;;
+    all) value; value_decode; value_json; value_dates; value_format_hour; value_exception_chain; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; php_iconv; dom; dom_schema ;;
+    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-format-hour|value-exception-chain|value-args|value-enums|value-lazy-properties|value-var-dump|date|iconv|dom|dom-schema|all" >&2; exit 2 ;;
 esac
