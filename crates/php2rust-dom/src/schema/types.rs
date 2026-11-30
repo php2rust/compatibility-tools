@@ -217,6 +217,7 @@ fn lexical(prim: Builtin, v: &str) -> bool {
         Builtin::AnyUri => any_uri(v),
         Builtin::HexBinary => hex_binary(v),
         Builtin::PositiveInteger => positive_integer(v),
+        Builtin::Integer => integer(v).is_some_and(|(_, digits)| digits.len() <= 24),
         Builtin::DateTime => date_time(v),
         // A list type: never reached through `Variety::Atomic`.
         Builtin::NmTokens => false,
@@ -226,7 +227,13 @@ fn lexical(prim: Builtin, v: &str) -> bool {
 fn equal(prim: Builtin, a: &str, b: &str) -> bool {
     match prim {
         Builtin::PositiveInteger => match (integer(a), integer(b)) {
-            (Some(x), Some(y)) => x == y,
+            (Some(a), Some(b)) => a == b,
+            _ => false,
+        },
+        Builtin::Integer => match (integer(a), integer(b)) {
+            (Some((negative_a, a)), Some((negative_b, b))) => {
+                a == b && (a == "0" || negative_a == negative_b)
+            }
             _ => false,
         },
         Builtin::HexBinary => a.eq_ignore_ascii_case(b),
@@ -285,7 +292,15 @@ impl Schema {
                             let set: Vec<String> = facets
                                 .enumeration
                                 .iter()
-                                .map(|v| format!("'{v}'"))
+                                .map(|v| {
+                                    if matches!(prim, Builtin::Integer)
+                                        && let Some((negative, digits)) = integer(v)
+                                    {
+                                        let sign = if negative && digits != "0" { "-" } else { "" };
+                                        return format!("'{sign}{digits}'");
+                                    }
+                                    format!("'{v}'")
+                                })
                                 .collect();
                             e.push((
                                 1840,

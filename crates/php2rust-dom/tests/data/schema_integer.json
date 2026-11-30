@@ -1,0 +1,851 @@
+{
+    "cases": [
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>0</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-0</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>+0</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>000</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-000</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>+001</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-1</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-003</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>3</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> 42 </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>+</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '+' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1.0</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '1.0' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1e2</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '1e2' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1 2</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '1 2' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>9999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>99999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>00000000000000000000000000000000000000000000000001</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>99999999999999999999999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '99999999999999999999999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-99999999999999999999999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-99999999999999999999999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-999999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>9999999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-9999999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>99999999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-99999999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-999999999999999999999999</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>9999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '9999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-9999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-9999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>99999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '99999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-99999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-99999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>9999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '9999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-9999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-9999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>99999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '99999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-99999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-99999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>9999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '9999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-9999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-9999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>0</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-0</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>+0</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>000</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-000</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>+001</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-1</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '-1' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-003</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>3</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '3' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> 42 </r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '42' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>+</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '+' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1.0</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '1.0' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1e2</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '1e2' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1 2</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '1 2' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>9999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '9999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>99999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '99999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '999999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>00000000000000000000000000000000000000000000000001</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>99999999999999999999999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '99999999999999999999999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-99999999999999999999999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-99999999999999999999999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '999999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '-999999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>9999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '9999999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-9999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '-9999999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>99999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '99999999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-99999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '-99999999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '999999999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1840,
+                    "Element 'r': [facet 'enumeration'] The value '-999999999999999999999999' is not an element of the set {'0', '1', '-3'}."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>9999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '9999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-9999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-9999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>99999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '99999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-99999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-99999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>9999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '9999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-9999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-9999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>99999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '99999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-99999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-99999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>9999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '9999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:integer\"><xs:enumeration value=\"-0\"/><xs:enumeration value=\"+1\"/><xs:enumeration value=\"-3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>-9999999999999999999999999999999</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '-9999999999999999999999999999999' is not a valid value of the local atomic type."
+                ]
+            ]
+        }
+    ]
+}

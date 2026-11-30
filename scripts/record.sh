@@ -111,6 +111,10 @@ dom_namechar() {
     record oracle php_dom_schema_namechar.php "$dom_dir/schema_namechar.json" 'len(d["cases"]), "XML name-character pattern cases"'
 }
 
+dom_integer() {
+    record oracle php_dom_schema_integer.php "$dom_dir/schema_integer.json" 'len(d["cases"]), "xs:integer cases"'
+}
+
 dom_schema() {
     record oracle_symfony php_dom_schema.php "$dom_dir/schema.json" '"DOMDocument::schemaValidateSource() answers"'
 }
@@ -133,6 +137,7 @@ case "${1:-}" in
     dom-token) dom_token ;;
     dom-extension) dom_extension ;;
     dom-namechar) dom_namechar ;;
-    all) value; value_decode; value_json; value_dates; value_format_hour; value_exception_chain; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; php_iconv; dom; dom_schema; dom_token; dom_extension; dom_namechar ;;
-    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-format-hour|value-exception-chain|value-args|value-enums|value-lazy-properties|value-var-dump|date|iconv|dom|dom-schema|dom-token|dom-extension|dom-namechar|all" >&2; exit 2 ;;
+    dom-integer) dom_integer ;;
+    all) value; value_decode; value_json; value_dates; value_format_hour; value_exception_chain; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; php_iconv; dom; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer ;;
+    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-format-hour|value-exception-chain|value-args|value-enums|value-lazy-properties|value-var-dump|date|iconv|dom|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|all" >&2; exit 2 ;;
 esac

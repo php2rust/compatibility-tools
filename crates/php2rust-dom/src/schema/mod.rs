@@ -244,12 +244,13 @@ pub(crate) enum Builtin {
     AnyUri,
     HexBinary,
     PositiveInteger,
+    Integer,
     DateTime,
     Language,
 }
 
 impl Builtin {
-    pub(crate) const ALL: [Builtin; 12] = [
+    pub(crate) const ALL: [Builtin; 13] = [
         Builtin::AnySimpleType,
         Builtin::String,
         Builtin::Token,
@@ -260,6 +261,7 @@ impl Builtin {
         Builtin::AnyUri,
         Builtin::HexBinary,
         Builtin::PositiveInteger,
+        Builtin::Integer,
         Builtin::DateTime,
         Builtin::Language,
     ];
@@ -277,6 +279,7 @@ impl Builtin {
             Builtin::AnyUri => "anyURI",
             Builtin::HexBinary => "hexBinary",
             Builtin::PositiveInteger => "positiveInteger",
+            Builtin::Integer => "integer",
             Builtin::DateTime => "dateTime",
             Builtin::Language => "language",
         }
