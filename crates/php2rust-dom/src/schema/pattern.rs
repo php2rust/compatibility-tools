@@ -3,11 +3,11 @@
 //! automaton and run by simulation, so matching is linear in the value
 //! whatever the pattern (no backtracking).
 //!
-//! Supported: literal characters, the single-character escapes, `.`,
-//! `\s` `\S` `\d` `\D`, character class expressions with ranges and
-//! negation, groups, `|`, and the quantifiers `?` `*` `+` `{n}` `{n,}`
-//! `{n,m}` (m up to 100). Refused when the schema is read: `\i` `\c` `\w`
-//! their complements, `\p{..}` `\P{..}` and class subtraction.
+//! Supported: literal characters, single-character escapes, dot, whitespace,
+//! digit and ASCII name-character escapes, character classes, groups,
+//! alternatives and bounded or unbounded repetition. Non-ASCII input that
+//! needs the name-character escape is refused. Name-start, word and Unicode
+//! category escapes, their complements, and class subtraction are refused.
 //!
 //! Upstream: none
 
@@ -16,6 +16,7 @@ enum Item {
     Range(char, char),
     Space(bool),
     Digit(bool),
+    NameChar,
 }
 
 #[derive(Clone, Debug)]
@@ -44,6 +45,12 @@ impl Class {
                 Item::Range(a, b) => a <= c && c <= b,
                 Item::Space(pos) => matches!(c, ' ' | '\t' | '\n' | '\r') == pos,
                 Item::Digit(pos) => digit(c)? == pos,
+                Item::NameChar => {
+                    if !c.is_ascii() {
+                        return Err(());
+                    }
+                    c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | ':')
+                }
             };
             if m {
                 hit = true;
@@ -209,6 +216,10 @@ impl Parser<'_> {
             'S' => Class {
                 negated: false,
                 items: vec![Item::Space(false)],
+            },
+            'c' => Class {
+                negated: false,
+                items: vec![Item::NameChar],
             },
             'd' => Class {
                 negated: false,

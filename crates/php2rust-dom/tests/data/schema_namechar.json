@@ -1,0 +1,1950 @@
+{
+    "cases": [
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": " ",
+            "xml": "<r> </r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ' ' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "!",
+            "xml": "<r>!</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '!' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "\"",
+            "xml": "<r>&quot;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '\"' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "#",
+            "xml": "<r>#</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '#' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "$",
+            "xml": "<r>$</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '$' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "%",
+            "xml": "<r>%</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '%' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "&",
+            "xml": "<r>&amp;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '&' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "'",
+            "xml": "<r>&apos;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ''' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "(",
+            "xml": "<r>(</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '(' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ")",
+            "xml": "<r>)</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ')' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "*",
+            "xml": "<r>*</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '*' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "+",
+            "xml": "<r>+</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '+' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ",",
+            "xml": "<r>,</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ',' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "-",
+            "xml": "<r>-</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ".",
+            "xml": "<r>.</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "/",
+            "xml": "<r>/</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '/' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "0",
+            "xml": "<r>0</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "1",
+            "xml": "<r>1</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "2",
+            "xml": "<r>2</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "3",
+            "xml": "<r>3</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "4",
+            "xml": "<r>4</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "5",
+            "xml": "<r>5</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "6",
+            "xml": "<r>6</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "7",
+            "xml": "<r>7</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "8",
+            "xml": "<r>8</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "9",
+            "xml": "<r>9</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ":",
+            "xml": "<r>:</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ";",
+            "xml": "<r>;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ';' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "<",
+            "xml": "<r>&lt;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '<' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "=",
+            "xml": "<r>=</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '=' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ">",
+            "xml": "<r>&gt;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '>' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "?",
+            "xml": "<r>?</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '?' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "@",
+            "xml": "<r>@</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '@' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "A",
+            "xml": "<r>A</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "B",
+            "xml": "<r>B</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "C",
+            "xml": "<r>C</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "D",
+            "xml": "<r>D</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "E",
+            "xml": "<r>E</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "F",
+            "xml": "<r>F</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "G",
+            "xml": "<r>G</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "H",
+            "xml": "<r>H</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "I",
+            "xml": "<r>I</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "J",
+            "xml": "<r>J</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "K",
+            "xml": "<r>K</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "L",
+            "xml": "<r>L</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "M",
+            "xml": "<r>M</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "N",
+            "xml": "<r>N</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "O",
+            "xml": "<r>O</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "P",
+            "xml": "<r>P</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "Q",
+            "xml": "<r>Q</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "R",
+            "xml": "<r>R</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "S",
+            "xml": "<r>S</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "T",
+            "xml": "<r>T</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "U",
+            "xml": "<r>U</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "V",
+            "xml": "<r>V</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "W",
+            "xml": "<r>W</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "X",
+            "xml": "<r>X</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "Y",
+            "xml": "<r>Y</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "Z",
+            "xml": "<r>Z</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "[",
+            "xml": "<r>[</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '[' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "\\",
+            "xml": "<r>\\</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '\\' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "]",
+            "xml": "<r>]</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ']' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "^",
+            "xml": "<r>^</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '^' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "_",
+            "xml": "<r>_</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "`",
+            "xml": "<r>`</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '`' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "a",
+            "xml": "<r>a</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "b",
+            "xml": "<r>b</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "c",
+            "xml": "<r>c</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "d",
+            "xml": "<r>d</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "e",
+            "xml": "<r>e</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "f",
+            "xml": "<r>f</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "g",
+            "xml": "<r>g</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "h",
+            "xml": "<r>h</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "i",
+            "xml": "<r>i</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "j",
+            "xml": "<r>j</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "k",
+            "xml": "<r>k</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "l",
+            "xml": "<r>l</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "m",
+            "xml": "<r>m</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "n",
+            "xml": "<r>n</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "o",
+            "xml": "<r>o</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "p",
+            "xml": "<r>p</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "q",
+            "xml": "<r>q</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "r",
+            "xml": "<r>r</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "s",
+            "xml": "<r>s</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "t",
+            "xml": "<r>t</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "u",
+            "xml": "<r>u</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "v",
+            "xml": "<r>v</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "w",
+            "xml": "<r>w</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "x",
+            "xml": "<r>x</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "y",
+            "xml": "<r>y</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "z",
+            "xml": "<r>z</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "{",
+            "xml": "<r>{</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '{' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "|",
+            "xml": "<r>|</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '|' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "}",
+            "xml": "<r>}</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '}' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "~",
+            "xml": "<r>~</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '~' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "é",
+            "xml": "<r>é</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "‿",
+            "xml": "<r>‿</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '‿' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "𐀀",
+            "xml": "<r>𐀀</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '𐀀' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "‌",
+            "xml": "<r>‌</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '‌' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "·",
+            "xml": "<r>·</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "\\c",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"\\c\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "豈",
+            "xml": "<r>豈</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '豈' is not accepted by the pattern '\\c'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": " ",
+            "xml": "<r> </r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ' ' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "!",
+            "xml": "<r>!</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '!' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "\"",
+            "xml": "<r>&quot;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '\"' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "#",
+            "xml": "<r>#</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '#' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "$",
+            "xml": "<r>$</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '$' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "%",
+            "xml": "<r>%</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '%' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "&",
+            "xml": "<r>&amp;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '&' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "'",
+            "xml": "<r>&apos;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ''' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "(",
+            "xml": "<r>(</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '(' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ")",
+            "xml": "<r>)</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ')' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "*",
+            "xml": "<r>*</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '*' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "+",
+            "xml": "<r>+</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '+' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ",",
+            "xml": "<r>,</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ',' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "-",
+            "xml": "<r>-</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ".",
+            "xml": "<r>.</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "/",
+            "xml": "<r>/</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '/' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "0",
+            "xml": "<r>0</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "1",
+            "xml": "<r>1</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "2",
+            "xml": "<r>2</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "3",
+            "xml": "<r>3</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "4",
+            "xml": "<r>4</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "5",
+            "xml": "<r>5</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "6",
+            "xml": "<r>6</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "7",
+            "xml": "<r>7</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "8",
+            "xml": "<r>8</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "9",
+            "xml": "<r>9</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ":",
+            "xml": "<r>:</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ";",
+            "xml": "<r>;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ';' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "<",
+            "xml": "<r>&lt;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '<' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "=",
+            "xml": "<r>=</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '=' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": ">",
+            "xml": "<r>&gt;</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '>' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "?",
+            "xml": "<r>?</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '?' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "@",
+            "xml": "<r>@</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '@' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "A",
+            "xml": "<r>A</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "B",
+            "xml": "<r>B</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "C",
+            "xml": "<r>C</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "D",
+            "xml": "<r>D</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "E",
+            "xml": "<r>E</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "F",
+            "xml": "<r>F</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "G",
+            "xml": "<r>G</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "H",
+            "xml": "<r>H</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "I",
+            "xml": "<r>I</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "J",
+            "xml": "<r>J</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "K",
+            "xml": "<r>K</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "L",
+            "xml": "<r>L</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "M",
+            "xml": "<r>M</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "N",
+            "xml": "<r>N</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "O",
+            "xml": "<r>O</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "P",
+            "xml": "<r>P</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "Q",
+            "xml": "<r>Q</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "R",
+            "xml": "<r>R</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "S",
+            "xml": "<r>S</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "T",
+            "xml": "<r>T</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "U",
+            "xml": "<r>U</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "V",
+            "xml": "<r>V</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "W",
+            "xml": "<r>W</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "X",
+            "xml": "<r>X</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "Y",
+            "xml": "<r>Y</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "Z",
+            "xml": "<r>Z</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "[",
+            "xml": "<r>[</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '[' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "\\",
+            "xml": "<r>\\</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '\\' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "]",
+            "xml": "<r>]</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value ']' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "^",
+            "xml": "<r>^</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '^' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "_",
+            "xml": "<r>_</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "`",
+            "xml": "<r>`</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '`' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "a",
+            "xml": "<r>a</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "b",
+            "xml": "<r>b</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "c",
+            "xml": "<r>c</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "d",
+            "xml": "<r>d</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "e",
+            "xml": "<r>e</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "f",
+            "xml": "<r>f</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "g",
+            "xml": "<r>g</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "h",
+            "xml": "<r>h</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "i",
+            "xml": "<r>i</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "j",
+            "xml": "<r>j</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "k",
+            "xml": "<r>k</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "l",
+            "xml": "<r>l</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "m",
+            "xml": "<r>m</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "n",
+            "xml": "<r>n</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "o",
+            "xml": "<r>o</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "p",
+            "xml": "<r>p</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "q",
+            "xml": "<r>q</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "r",
+            "xml": "<r>r</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "s",
+            "xml": "<r>s</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "t",
+            "xml": "<r>t</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "u",
+            "xml": "<r>u</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "v",
+            "xml": "<r>v</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "w",
+            "xml": "<r>w</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "x",
+            "xml": "<r>x</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "y",
+            "xml": "<r>y</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "z",
+            "xml": "<r>z</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "{",
+            "xml": "<r>{</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '{' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "|",
+            "xml": "<r>|</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '|' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "}",
+            "xml": "<r>}</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '}' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "~",
+            "xml": "<r>~</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '~' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "é",
+            "xml": "<r>é</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "‿",
+            "xml": "<r>‿</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '‿' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "𐀀",
+            "xml": "<r>𐀀</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '𐀀' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "‌",
+            "xml": "<r>‌</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '‌' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "·",
+            "xml": "<r>·</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "pattern": "[\\c]+",
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:pattern value=\"[\\c]+\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "input": "豈",
+            "xml": "<r>豈</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1839,
+                    "Element 'r': [facet 'pattern'] The value '豈' is not accepted by the pattern '[\\c]+'."
+                ]
+            ]
+        }
+    ]
+}
