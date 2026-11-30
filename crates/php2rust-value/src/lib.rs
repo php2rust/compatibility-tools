@@ -23,6 +23,7 @@ pub mod filter;
 pub mod handle;
 pub mod html;
 pub mod json;
+pub mod lazy_properties;
 pub mod net;
 pub mod numeric;
 pub mod object;
