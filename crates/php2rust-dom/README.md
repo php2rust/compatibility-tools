@@ -27,6 +27,7 @@ refused (`LoadError::Refused`, with a line and column).
 | Empty complexContent extension: inherit a complex base type without additional members | PHP 8.4.27 vectors (tests/schema_extension.rs) |
 | XML Schema pattern escape for ASCII XML name characters; non-ASCII inputs requiring the escape are refused | PHP 8.4.27 vectors (tests/schema_namechar.rs) |
 | XML Schema integer lexical values and enumeration equality, including signed zero; integer bounds are refused | PHP 8.4.27 vectors (tests/schema_integer.rs) |
+| XML Schema boolean lexical values; boolean enumeration facets are refused | PHP 8.4.27 vectors (tests/schema_boolean.rs) |
 | Schema errors libxml reports for a malformed schema (not well-formed, not a schema, duplicate global element, unresolved type or element reference, unknown top-level element) | Recorded |
 | Imports read only through the caller's resolver; patterns matched in linear time | `imports_come_only_from_the_resolver`, `linear_on_nested_quantifiers` |
 | `libxml_use_internal_errors($use)`: sets the flag and returns the previous value (`None` reads it); per thread, starting `false`. Nothing here raises warnings or keeps a global error buffer, so the flag is what callers read back (XmlUtils, [m1-c-xml-x3.md](../../docs/milestones/m1-c-xml-x3.md)) | `returns_the_previous_value`; symfony-config's recorded `flags` |

@@ -1,0 +1,436 @@
+{
+    "cases": [
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>true</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>false</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>0</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> true </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>\t0\n</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>True</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': 'True' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>FALSE</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': 'FALSE' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>+1</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '+1' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>01</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '01' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1.0</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': '1.0' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>yes</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': 'yes' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"/></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>true false</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1824,
+                    "Element 'r': 'true false' is not a valid value of the local atomic type."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>true</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>false</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>0</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> true </r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>\t0\n</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r></r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>True</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>FALSE</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>+1</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>01</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1.0</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>yes</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"true\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>true false</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>true</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>false</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>0</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> true </r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>\t0\n</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r></r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>True</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>FALSE</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>+1</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>01</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>1.0</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>yes</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:boolean\"><xs:enumeration value=\"0\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>true false</r>",
+            "valid": false,
+            "errors": [
+                [
+                    3013,
+                    "local atomic type: The facet 'enumeration' is not allowed on types derived from the type atomic type 'xs:boolean'."
+                ]
+            ]
+        }
+    ]
+}

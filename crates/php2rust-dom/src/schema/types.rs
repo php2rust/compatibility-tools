@@ -218,6 +218,7 @@ fn lexical(prim: Builtin, v: &str) -> bool {
         Builtin::HexBinary => hex_binary(v),
         Builtin::PositiveInteger => positive_integer(v),
         Builtin::Integer => integer(v).is_some_and(|(_, digits)| digits.len() <= 24),
+        Builtin::Boolean => matches!(v, "true" | "false" | "1" | "0"),
         Builtin::DateTime => date_time(v),
         // A list type: never reached through `Variety::Atomic`.
         Builtin::NmTokens => false,

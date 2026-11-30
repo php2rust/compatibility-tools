@@ -379,6 +379,9 @@ impl B<'_> {
                         return Err(self.no(cs, "a facet without a value"));
                     };
                     match local(self.doc(src.0), c) {
+                        "enumeration" if primitive == Builtin::Boolean => {
+                            return Err(self.no(cs, "enumeration on xs:boolean"));
+                        }
                         "enumeration" => f.enumeration.push(match primitive {
                             Builtin::String | Builtin::AnySimpleType | Builtin::DateTime => value,
                             Builtin::Token => value
