@@ -103,6 +103,10 @@ dom_token() {
     record oracle php_dom_schema_token.php "$dom_dir/schema_token.json" 'len(d["cases"]), "xs:token cases"'
 }
 
+dom_extension() {
+    record oracle php_dom_schema_extension.php "$dom_dir/schema_extension.json" 'len(d["cases"]), "complexContent extension cases"'
+}
+
 dom_schema() {
     record oracle_symfony php_dom_schema.php "$dom_dir/schema.json" '"DOMDocument::schemaValidateSource() answers"'
 }
@@ -123,6 +127,7 @@ case "${1:-}" in
     dom) dom ;;
     dom-schema) dom_schema ;;
     dom-token) dom_token ;;
-    all) value; value_decode; value_json; value_dates; value_format_hour; value_exception_chain; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; php_iconv; dom; dom_schema; dom_token ;;
-    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-format-hour|value-exception-chain|value-args|value-enums|value-lazy-properties|value-var-dump|date|iconv|dom|dom-schema|dom-token|all" >&2; exit 2 ;;
+    dom-extension) dom_extension ;;
+    all) value; value_decode; value_json; value_dates; value_format_hour; value_exception_chain; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; php_iconv; dom; dom_schema; dom_token; dom_extension ;;
+    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-format-hour|value-exception-chain|value-args|value-enums|value-lazy-properties|value-var-dump|date|iconv|dom|dom-schema|dom-token|dom-extension|all" >&2; exit 2 ;;
 esac

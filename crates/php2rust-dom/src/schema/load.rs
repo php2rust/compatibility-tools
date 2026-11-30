@@ -9,7 +9,7 @@
 //! `maxOccurs` 1 or `unbounded`, `unique`/`key`/`keyref`), `attribute`
 //! (`name`/`ref`, `type`, `use` optional or required, `default`, `fixed`),
 //! `attributeGroup`, `group`, `sequence`, `choice`, `any`, `anyAttribute`,
-//! `complexType` (`mixed`, `simpleContent` by `extension`), `simpleType`
+//! `complexType` (mixed, simpleContent extension, empty complexContent extension), `simpleType`
 //! (`restriction` with `enumeration`, `pattern`, `minInclusive`,
 //! `maxInclusive`; `list`; `union`), and `annotation` (ignored).
 //!
@@ -201,6 +201,7 @@ struct B<'a> {
     errors: Vec<LibxmlError>,
     type_nodes: HashMap<QName, Src>,
     built_types: HashMap<QName, TypeRef>,
+    complex_busy: HashSet<QName>,
     group_nodes: HashMap<QName, Src>,
     attr_group_nodes: HashMap<QName, Src>,
     attr_groups: HashMap<QName, (Vec<AttrUse>, Option<Wildcard>)>,
@@ -313,7 +314,9 @@ impl B<'_> {
                 wildcard: None,
             });
             self.built_types.insert(q.clone(), TypeRef::Complex(id));
+            self.complex_busy.insert(q.clone());
             let ct = self.complex_type(node)?;
+            self.complex_busy.remove(q);
             self.s.complex[id] = ct;
             TypeRef::Complex(id)
         };
@@ -500,7 +503,36 @@ impl B<'_> {
                         wildcard,
                     });
                 }
-                "complexContent" => return Err(self.no((src.0, first), "complexContent")),
+                "complexContent" => {
+                    let fs = (src.0, first);
+                    if kids.len() != 1 || attr(self.doc(src.0), src.1, "mixed").is_some() {
+                        return Err(self.no(fs, "mixed or combined complexContent"));
+                    }
+                    self.allow(fs, &[])?;
+                    let inner = self.kids(fs)?;
+                    let [ext] = inner[..] else {
+                        return Err(self.no(fs, "complexContent without exactly one derivation"));
+                    };
+                    let es = (src.0, ext);
+                    if local(self.doc(src.0), ext) != "extension" {
+                        return Err(self.no(es, "complexContent restriction"));
+                    }
+                    self.allow(es, &["base"])?;
+                    if !self.kids(es)?.is_empty() {
+                        return Err(self.no(es, "non-empty complexContent extension"));
+                    }
+                    let Some(base) = attr(self.doc(src.0), ext, "base").map(str::to_owned) else {
+                        return Err(self.no(es, "an extension without a base"));
+                    };
+                    let name = self.qname(es, &base)?;
+                    if self.complex_busy.contains(&name) {
+                        return Err(self.no(es, "cyclic complexContent extension"));
+                    }
+                    return match self.resolve_type(es, &name)? {
+                        Some(TypeRef::Complex(id)) => Ok(self.s.complex[id].clone()),
+                        _ => Err(self.no(es, format!("unresolved complex base '{base}'"))),
+                    };
+                }
                 "all" => return Err(self.no((src.0, first), "all")),
                 _ => {}
             }
@@ -1010,6 +1042,7 @@ pub(crate) fn parse(
         errors: Vec::new(),
         type_nodes: HashMap::new(),
         built_types: HashMap::new(),
+        complex_busy: HashSet::new(),
         group_nodes: HashMap::new(),
         attr_group_nodes: HashMap::new(),
         attr_groups: HashMap::new(),

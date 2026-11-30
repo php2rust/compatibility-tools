@@ -1,0 +1,40 @@
+{
+    "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:complexType name=\"base\"><xs:sequence><xs:element name=\"child\" type=\"xs:string\"/></xs:sequence><xs:attribute name=\"id\" type=\"xs:string\" use=\"required\"/></xs:complexType><xs:complexType name=\"derived\"><xs:complexContent><xs:extension base=\"base\"/></xs:complexContent></xs:complexType><xs:complexType name=\"twice\"><xs:complexContent><xs:extension base=\"derived\"/></xs:complexContent></xs:complexType><xs:element name=\"r\" type=\"twice\"/></xs:schema>",
+    "cases": [
+        {
+            "xml": "<r id=\"x\"><child>ok</child></r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "xml": "<r><child>ok</child></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1868,
+                    "Element 'r': The attribute 'id' is required but missing."
+                ]
+            ]
+        },
+        {
+            "xml": "<r id=\"x\"/>",
+            "valid": false,
+            "errors": [
+                [
+                    1871,
+                    "Element 'r': Missing child element(s). Expected is ( child )."
+                ]
+            ]
+        },
+        {
+            "xml": "<r id=\"x\"><child>ok</child><other/></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1871,
+                    "Element 'other': This element is not expected."
+                ]
+            ]
+        }
+    ]
+}

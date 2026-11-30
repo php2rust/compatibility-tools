@@ -224,7 +224,7 @@ pub(crate) enum Content {
     },
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub(crate) struct ComplexType {
     pub(crate) content: Content,
     pub(crate) attr_uses: Vec<AttrUse>,
