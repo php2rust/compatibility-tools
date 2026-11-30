@@ -1,0 +1,37 @@
+[
+    [
+        false,
+        [
+            [
+                "Exception",
+                "rollback",
+                31
+            ],
+            [
+                "RuntimeException",
+                "original",
+                17
+            ]
+        ]
+    ],
+    [
+        true,
+        [
+            [
+                "Exception",
+                "rollback",
+                31
+            ],
+            [
+                "LogicException",
+                "existing",
+                23
+            ],
+            [
+                "RuntimeException",
+                "original",
+                17
+            ]
+        ]
+    ]
+]

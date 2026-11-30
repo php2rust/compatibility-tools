@@ -118,6 +118,8 @@ pub struct Thrown {
     pub class: String,
     pub message: PhpString,
     pub code: i64,
+    /// The preceding exception, if one was supplied or chained.
+    pub previous: Option<Box<Thrown>>,
 }
 
 impl Thrown {
@@ -126,7 +128,21 @@ impl Thrown {
             class: class.into(),
             message: message.into(),
             code,
+            previous: None,
         }
+    }
+
+    /// Appends a distinct exception at the end of this exception's chain.
+    /// This models PHP throwing a new exception from a `finally` block
+    /// while a different exception is already being propagated.
+    #[must_use]
+    pub fn append_previous(mut self, previous: Thrown) -> Self {
+        let mut tail = &mut self;
+        while let Some(ref mut next) = tail.previous {
+            tail = next;
+        }
+        tail.previous = Some(Box::new(previous));
+        self
     }
 }
 

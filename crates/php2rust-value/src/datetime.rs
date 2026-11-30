@@ -167,7 +167,7 @@ impl DateTimeImmutable {
         }
     }
 
-    /// `format($format)` for the characters `Y m d j H i s u v P O Z U e
+    /// `format($format)` for the characters `Y m d j G H i s u v P O Z U e
     /// T c D l M F w N` and `\` escapes; any other character is copied, as
     /// PHP copies characters that are not format characters.
     pub fn format(&self, format: &str) -> String {
@@ -198,6 +198,7 @@ impl DateTimeImmutable {
                 'N' => write!(out, "{}", if weekday == 0 { 7 } else { weekday }),
                 'M' => write!(out, "{}", &MONTH_NAMES[month_index(f.month)][..3]),
                 'F' => write!(out, "{}", MONTH_NAMES[month_index(f.month)]),
+                'G' => write!(out, "{}", f.hour),
                 'H' => write!(out, "{:02}", f.hour),
                 'i' => write!(out, "{:02}", f.minute),
                 's' => write!(out, "{:02}", f.second),
