@@ -825,11 +825,15 @@ impl B<'_> {
         };
         if max == Max::Unbounded
             && let Term::Choice(branches) = &term
-            && branches
-                .iter()
-                .any(|b| !matches!(b.term, Term::Element(_) | Term::Any(_)))
+            && branches.iter().any(|b| match &b.term {
+                Term::Element(_) | Term::Any(_) => false,
+                Term::Choice(children) if b.max == Max::One => children
+                    .iter()
+                    .any(|c| !matches!(c.term, Term::Element(_) | Term::Any(_))),
+                _ => true,
+            })
         {
-            return Err(self.no(src, "a repeatable choice with a group or sequence branch"));
+            return Err(self.no(src, "a repeatable choice with a sequence branch"));
         }
         Ok(Some(Particle { min, max, term }))
     }

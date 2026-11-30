@@ -1,0 +1,61 @@
+{
+    "cases": [
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:complexType><xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\"><xs:element name=\"a\"/><xs:choice minOccurs=\"0\"><xs:element name=\"b\"/><xs:element name=\"c\"/></xs:choice><xs:element name=\"d\"/></xs:choice></xs:complexType></xs:element></xs:schema>",
+            "xml": "<r/>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:complexType><xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\"><xs:element name=\"a\"/><xs:choice minOccurs=\"0\"><xs:element name=\"b\"/><xs:element name=\"c\"/></xs:choice><xs:element name=\"d\"/></xs:choice></xs:complexType></xs:element></xs:schema>",
+            "xml": "<r><a/></r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:complexType><xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\"><xs:element name=\"a\"/><xs:choice minOccurs=\"0\"><xs:element name=\"b\"/><xs:element name=\"c\"/></xs:choice><xs:element name=\"d\"/></xs:choice></xs:complexType></xs:element></xs:schema>",
+            "xml": "<r><b/><c/><a/><d/></r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:complexType><xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\"><xs:element name=\"a\"/><xs:choice minOccurs=\"0\"><xs:element name=\"b\"/><xs:element name=\"c\"/></xs:choice><xs:element name=\"d\"/></xs:choice></xs:complexType></xs:element></xs:schema>",
+            "xml": "<r><a/><a/><b/><b/></r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:complexType><xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\"><xs:element name=\"a\"/><xs:choice minOccurs=\"0\"><xs:element name=\"b\"/><xs:element name=\"c\"/></xs:choice><xs:element name=\"d\"/></xs:choice></xs:complexType></xs:element></xs:schema>",
+            "xml": "<r><x/></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1871,
+                    "Element 'x': This element is not expected."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:complexType><xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\"><xs:element name=\"a\"/><xs:choice minOccurs=\"0\"><xs:element name=\"b\"/><xs:element name=\"c\"/></xs:choice><xs:element name=\"d\"/></xs:choice></xs:complexType></xs:element></xs:schema>",
+            "xml": "<r><b/><x/></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1871,
+                    "Element 'x': This element is not expected."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:complexType><xs:choice minOccurs=\"0\" maxOccurs=\"unbounded\"><xs:element name=\"a\"/><xs:choice minOccurs=\"0\"><xs:element name=\"b\"/><xs:element name=\"c\"/></xs:choice><xs:element name=\"d\"/></xs:choice></xs:complexType></xs:element></xs:schema>",
+            "xml": "<r><c/><a/><x/></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1871,
+                    "Element 'x': This element is not expected."
+                ]
+            ]
+        }
+    ]
+}
