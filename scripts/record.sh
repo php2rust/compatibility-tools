@@ -66,6 +66,10 @@ value_dates() {
     record oracle php_value_dates.php "$value_dir/dates.json" '"date vectors"'
 }
 
+value_format_hour() {
+    record oracle php_value_format_hour.php "$value_dir/format_hour.json" 'len(d), "hour format cases"'
+}
+
 value_enums() {
     record oracle php_value_enums.php "$value_dir/enums.json" 'len(d["cases"]), "enum cases"'
 }
@@ -96,6 +100,7 @@ case "${1:-}" in
     value-decode) value_decode ;;
     value-json) value_json ;;
     value-dates) value_dates ;;
+    value-format-hour) value_format_hour ;;
     value-args) value_args ;;
     value-enums) value_enums ;;
     value-var-dump) value_var_dump ;;
@@ -103,6 +108,6 @@ case "${1:-}" in
     iconv) php_iconv ;;
     dom) dom ;;
     dom-schema) dom_schema ;;
-    all) value; value_decode; value_json; value_dates; value_args; value_enums; value_var_dump; php_date; php_iconv; dom; dom_schema ;;
-    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-args|value-enums|value-var-dump|date|iconv|dom|dom-schema|all" >&2; exit 2 ;;
+    all) value; value_decode; value_json; value_dates; value_format_hour; value_args; value_enums; value_var_dump; php_date; php_iconv; dom; dom_schema ;;
+    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-format-hour|value-args|value-enums|value-var-dump|date|iconv|dom|dom-schema|all" >&2; exit 2 ;;
 esac
