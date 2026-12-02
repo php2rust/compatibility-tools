@@ -9,12 +9,6 @@
 //!
 //! Upstream: none
 
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    reason = "test helpers; a panic is a test failure"
-)]
-
 use std::collections::BTreeMap;
 
 use php2rust_dom::{Document, LoadError, LoadOptions, NodeId, NodeType, load_xml};

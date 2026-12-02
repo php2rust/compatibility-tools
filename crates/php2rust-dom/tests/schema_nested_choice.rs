@@ -1,10 +1,5 @@
 //! XML Schema nested choice vectors recorded from PHP 8.4.27 and libxml.
 //! Upstream: none
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    reason = "recorded test vectors"
-)]
 use php2rust_dom::{LoadOptions, Schema, load_xml};
 use serde_json::{Value, json};
 
