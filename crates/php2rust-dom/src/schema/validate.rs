@@ -18,7 +18,7 @@ use super::{
     Content, IdcKind, NameTest, Process, QName, Schema, SchemaValidation, TypeRef, ValueConstraint,
     Wildcard, XSI_NS,
 };
-use crate::dom::{Document, NodeId, NodeType};
+use crate::dom::{Attribute, Document, NodeId, NodeType};
 use crate::error::{ErrorLevel, LibxmlError, Refusal, RefusalReason};
 
 /// A field value for identity constraints: `None` when absent.
@@ -200,7 +200,7 @@ impl V<'_, '_> {
                 }
             }
         }
-        let is_xsi = |a: &crate::dom::Attribute| {
+        let is_xsi = |a: &Attribute| {
             a.namespace_uri.as_deref() == Some(XSI_NS)
                 && matches!(
                     a.local_name.as_str(),

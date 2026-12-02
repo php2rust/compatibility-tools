@@ -22,7 +22,7 @@
 //!
 //! Upstream: none
 
-use std::fmt;
+use std::{error, fmt, str};
 
 /// Why `iconv()` returned `false`, or why this crate refuses the call.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,7 +61,7 @@ impl fmt::Display for Error {
     }
 }
 
-impl std::error::Error for Error {}
+impl error::Error for Error {}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Endian {
@@ -112,7 +112,7 @@ pub fn iconv(from: &str, to: &str, input: &[u8]) -> Result<Vec<u8>, Error> {
     let to_charset = charset(to)?;
     if from_charset == Charset::Utf8
         && to_charset == Charset::Utf8
-        && let Err(e) = std::str::from_utf8(input)
+        && let Err(e) = str::from_utf8(input)
         && matches!(input.get(e.valid_up_to()), Some(0xf4..=0xfd))
     {
         // glibc copies the old 4- to 6-byte forms beyond U+10FFFF from
@@ -159,10 +159,10 @@ fn single_byte(input: &[u8], map: impl Fn(u8) -> Option<char>) -> (Vec<char>, Op
 }
 
 fn decode_utf8(input: &[u8]) -> (Vec<char>, Option<Error>) {
-    match std::str::from_utf8(input) {
+    match str::from_utf8(input) {
         Ok(text) => (text.chars().collect(), None),
         Err(e) => {
-            let valid = std::str::from_utf8(&input[..e.valid_up_to()]).unwrap_or_default();
+            let valid = str::from_utf8(&input[..e.valid_up_to()]).unwrap_or_default();
             let error = if e.error_len().is_none() {
                 Error::Incomplete
             } else {

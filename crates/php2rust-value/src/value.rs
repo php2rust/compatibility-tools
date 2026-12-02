@@ -3,12 +3,14 @@
 //! Upstream: none
 
 use std::any::Any;
-use std::fmt;
 use std::sync::Arc;
+use std::{cmp, error, fmt, ptr};
 
+use crate::args::Parameter;
 use crate::array::{Key, PhpArray};
 use crate::numeric::float_to_string;
 use crate::object::EnumCase;
+use crate::string;
 use crate::string::PhpString;
 
 /// A PHP object. Objects are handles: cloning an `Object` gives the same
@@ -62,7 +64,7 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
 
     /// The parameters of the public method `name`, for calls with named
     /// arguments ([`crate::args::bind`]); `None` when they are not known.
-    fn method_parameters(&self, name: &str) -> Option<Vec<crate::args::Parameter>> {
+    fn method_parameters(&self, name: &str) -> Option<Vec<Parameter>> {
         let _ = name;
         None
     }
@@ -71,9 +73,7 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
     /// (`isset()` semantics: a null property reads as unset); `None` when
     /// there is none.
     fn property(&self, name: &[u8]) -> Option<Value> {
-        self.properties()
-            .get(&crate::array::Key::from_bytes(name))
-            .cloned()
+        self.properties().get(&Key::from_bytes(name)).cloned()
     }
 
     /// `$object[$offset]` for a class implementing `\ArrayAccess`
@@ -106,7 +106,7 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
     /// against `other` (PHP's dates compare their instants, whatever the
     /// zone or class): `Some(order)`, or `None` to compare as plain objects
     /// (same class: property by property; else uncomparable).
-    fn compare_to(&self, other: &dyn PhpObject) -> Option<std::cmp::Ordering> {
+    fn compare_to(&self, other: &dyn PhpObject) -> Option<cmp::Ordering> {
         let _ = other;
         None
     }
@@ -157,7 +157,7 @@ impl fmt::Display for Thrown {
     }
 }
 
-impl std::error::Error for Thrown {}
+impl error::Error for Thrown {}
 
 impl dyn PhpObject {
     pub fn downcast_ref<T: PhpObject>(&self) -> Option<&T> {
@@ -188,7 +188,7 @@ impl Value {
             Value::Bool(b) => *b,
             Value::Int(i) => *i != 0,
             Value::Float(f) => *f != 0.0,
-            Value::String(s) => crate::string::truthy(s.as_bytes()),
+            Value::String(s) => string::truthy(s.as_bytes()),
             Value::Array(a) => !a.is_empty(),
             Value::Object(_) => true,
         }
@@ -261,7 +261,7 @@ impl Value {
             (Self::String(a), Self::String(b)) => a == b,
             (Self::Array(a), Self::Array(b)) => a == b,
             (Self::Object(a), Self::Object(b)) => {
-                std::ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b))
+                ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b))
                     // Enum cases are singletons in PHP.
                     || matches!(
                         (a.downcast_ref::<EnumCase>(), b.downcast_ref::<EnumCase>()),

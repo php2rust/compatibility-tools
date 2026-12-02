@@ -25,6 +25,7 @@
 //! Upstream: none
 
 use std::sync::Arc;
+use std::{cmp, ptr};
 
 use crate::array::PhpArray;
 use crate::numeric::{Number, float_to_string, numeric_value};
@@ -101,8 +102,8 @@ pub fn loose_equals(a: &Value, b: &Value) -> bool {
         (Array(x), Array(y)) => arrays_equal(x, y),
         (Array(_), _) | (_, Array(_)) => false,
         (Object(x), Object(y)) => {
-            std::ptr::addr_eq(Arc::as_ptr(x), Arc::as_ptr(y))
-                || x.compare_to(&**y) == Some(std::cmp::Ordering::Equal)
+            ptr::addr_eq(Arc::as_ptr(x), Arc::as_ptr(y))
+                || x.compare_to(&**y) == Some(cmp::Ordering::Equal)
                 || (x.compare_to(&**y).is_none()
                     && x.class() == y.class()
                     && arrays_equal(&x.properties(), &y.properties())

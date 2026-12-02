@@ -10,8 +10,10 @@
 //! Upstream: none
 
 use std::collections::{BTreeMap, HashMap};
+use std::fs;
 
 use php2rust_dom::{LoadOptions, Schema, SchemaError, load_xml};
+use php2rust_value::base64;
 use serde_json::{Value, json};
 
 /// The document URL PHP gave documents loaded from a string: the
@@ -41,7 +43,7 @@ const KNOWN: &[(&str, &str, &str)] = &[
 fn bytes(case: &Value) -> Vec<u8> {
     match (case["xml"].as_str(), case["xml64"].as_str()) {
         (Some(x), _) => x.as_bytes().to_vec(),
-        (None, Some(b)) => php2rust_value::base64::decode_strict(b.as_bytes()).expect("base64"),
+        (None, Some(b)) => base64::decode_strict(b.as_bytes()).expect("base64"),
         _ => panic!("case without input"),
     }
 }
@@ -64,7 +66,7 @@ fn errors_json(errors: &[php2rust_dom::LibxmlError]) -> Vec<Value> {
 
 #[test]
 fn recorded_schema_validation() {
-    let text = std::fs::read_to_string(concat!(
+    let text = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/data/schema.json"
     ))

@@ -18,6 +18,7 @@
 
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
+use std::str;
 
 /// The [`PathBuf`] for PHP's path bytes, for a call to the system.
 /// `None` on systems other than Unix when the bytes are not UTF-8.
@@ -38,7 +39,7 @@ pub fn to_os_str(bytes: &[u8]) -> Option<&OsStr> {
     }
     #[cfg(not(unix))]
     {
-        std::str::from_utf8(bytes).ok().map(OsStr::new)
+        str::from_utf8(bytes).ok().map(OsStr::new)
     }
 }
 

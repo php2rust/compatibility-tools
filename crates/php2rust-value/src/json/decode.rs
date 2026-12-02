@@ -28,6 +28,8 @@
 //!
 //! Upstream: none
 
+use std::{error, fmt, str};
+
 use crate::object::StdClass;
 use crate::{Key, PhpArray, PhpString, Value};
 
@@ -89,13 +91,13 @@ impl JsonError {
     }
 }
 
-impl std::fmt::Display for JsonError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for JsonError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.message())
     }
 }
 
-impl std::error::Error for JsonError {}
+impl error::Error for JsonError {}
 
 #[derive(Debug, PartialEq)]
 enum Token {
@@ -124,7 +126,7 @@ fn utf8_len(s: &[u8]) -> Option<usize> {
         0xf0..=0xf4 => 4,
         _ => return None,
     };
-    std::str::from_utf8(s.get(..len)?).ok().map(|_| len)
+    str::from_utf8(s.get(..len)?).ok().map(|_| len)
 }
 
 impl Scanner<'_> {
@@ -206,7 +208,7 @@ impl Scanner<'_> {
             }
         }
         // the token is ASCII: digits, a sign, `.` and `e`
-        let text = std::str::from_utf8(&self.s[start..self.i]).map_err(|_| JsonError::Syntax)?;
+        let text = str::from_utf8(&self.s[start..self.i]).map_err(|_| JsonError::Syntax)?;
         let value = if float {
             Value::Float(text.parse().map_err(|_| JsonError::Syntax)?)
         } else if let Ok(i) = text.parse::<i64>() {
@@ -225,7 +227,7 @@ impl Scanner<'_> {
             return Err(JsonError::Syntax);
         }
         self.i += 4;
-        let text = std::str::from_utf8(digits).map_err(|_| JsonError::Syntax)?;
+        let text = str::from_utf8(digits).map_err(|_| JsonError::Syntax)?;
         u32::from_str_radix(text, 16).map_err(|_| JsonError::Syntax)
     }
 

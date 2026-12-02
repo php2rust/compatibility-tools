@@ -15,9 +15,11 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::{fmt, str};
 
 use crate::array::{Key, PhpArray};
 use crate::constants::Registry;
+use crate::numeric;
 use crate::numeric::serialize_float;
 use crate::object::{EnumCase, GenericObject, StdClass};
 use crate::string::PhpString;
@@ -76,8 +78,8 @@ impl Classes {
     }
 }
 
-impl std::fmt::Debug for Classes {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Debug for Classes {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_set()
             .entries(self.allowed.values().map(|(c, _)| c))
             .finish()
@@ -173,7 +175,7 @@ impl Reader<'_> {
             return None;
         }
         self.pos = i + digits + 1;
-        Some(crate::numeric::string_to_int(&self.data[start..i + digits]))
+        Some(numeric::string_to_int(&self.data[start..i + digits]))
     }
 
     fn length(&mut self, end: u8) -> Option<usize> {
@@ -195,7 +197,7 @@ impl Reader<'_> {
             let b = *self.data.get(self.pos)?;
             if b == b'\\' {
                 let hex = self.data.get(self.pos + 1..self.pos + 3)?;
-                let text = std::str::from_utf8(hex).ok()?;
+                let text = str::from_utf8(hex).ok()?;
                 out.push(u8::from_str_radix(text, 16).ok()?);
                 self.pos += 3;
             } else {
@@ -275,11 +277,11 @@ impl Reader<'_> {
                         b"INF" => f64::INFINITY,
                         b"-INF" => f64::NEG_INFINITY,
                         b"NAN" => f64::NAN,
-                        _ if crate::numeric::is_numeric(text)
+                        _ if numeric::is_numeric(text)
                             && !text.first().is_some_and(u8::is_ascii_whitespace)
                             && !text.last().is_some_and(u8::is_ascii_whitespace) =>
                         {
-                            crate::numeric::string_to_float(text)
+                            numeric::string_to_float(text)
                         }
                         _ => return None,
                     };
@@ -323,7 +325,7 @@ impl Reader<'_> {
                     let len = self.length(b':')?;
                     let name = self.quoted(len)?.to_vec();
                     self.expect(b";")?;
-                    let text = std::str::from_utf8(&name).ok()?;
+                    let text = str::from_utf8(&name).ok()?;
                     let (class, case) = text.split_once(':')?;
                     if !self.constants.enum_exists(class) {
                         return None;

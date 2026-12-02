@@ -18,8 +18,8 @@
 //!
 //! Upstream: none
 
-use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::{fmt, mem};
 
 /// A PHP object handle to a `T`.
 pub struct Handle<T>(Arc<Mutex<T>>);
@@ -53,7 +53,7 @@ impl<T> Handle<T> {
 
     /// Replaces the object's value, returning the old one.
     pub fn replace(&self, value: T) -> T {
-        std::mem::replace(&mut self.lock(), value)
+        mem::replace(&mut self.lock(), value)
     }
 }
 

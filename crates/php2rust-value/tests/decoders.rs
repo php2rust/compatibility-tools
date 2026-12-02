@@ -4,6 +4,8 @@
 //!
 //! Upstream: none
 
+use std::thread;
+
 use php2rust_value::html::html_entity_decode;
 use php2rust_value::json::{JsonError, decode_assoc};
 use php2rust_value::{Value, vectors};
@@ -106,7 +108,7 @@ fn json_decode_cases() -> Result<(), vectors::Error> {
 #[test]
 fn json_decode_matches_php() -> Result<(), String> {
     // the typed vectors of 511-level documents are read recursively
-    std::thread::Builder::new()
+    thread::Builder::new()
         .stack_size(256 << 20)
         .spawn(|| json_decode_cases().map_err(|e| e.to_string()))
         .map_err(|e| e.to_string())?

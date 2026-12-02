@@ -12,11 +12,12 @@
 //! Upstream: none
 
 use std::collections::{HashMap, HashSet};
+use std::mem;
 
 use crate::chars::{
     is_ascii_name_char, is_ascii_name_start, is_blank, is_char, is_name_char, is_name_start,
 };
-use crate::dom::{Attribute, Document, Element, Kind, NodeId};
+use crate::dom::{Attribute, Document, Element, Kind, NodeId, NodeType};
 use crate::encoding::{self, Declared, Detected};
 use crate::error::{ErrorLevel, LibxmlError, LoadError, Refusal, RefusalReason};
 use crate::uri;
@@ -1938,8 +1939,8 @@ impl Parser {
         if self.depth > 40 {
             return Chunk::Loop;
         }
-        let saved_input = std::mem::replace(&mut self.input, Input::new(content.to_vec()));
-        let saved_names = std::mem::take(&mut self.names);
+        let saved_input = mem::replace(&mut self.input, Input::new(content.to_vec()));
+        let saved_names = mem::take(&mut self.names);
         let saved_wf = self.well_formed;
         let saved_build = self.build;
         let saved_validate = self.validate;
@@ -2348,7 +2349,7 @@ impl Parser {
             let line = self.input.line;
             let children = self.doc.children(parent);
             if let Some(&last) = children.last()
-                && self.doc.node_type(last) == crate::dom::NodeType::CData
+                && self.doc.node_type(last) == NodeType::CData
             {
                 self.doc.append_cdata(last, &text);
             } else {

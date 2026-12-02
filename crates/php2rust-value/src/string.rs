@@ -2,11 +2,11 @@
 //!
 //! Upstream: none
 
-use std::borrow::Borrow;
+use std::borrow::{Borrow, Cow};
 use std::cmp::Ordering;
-use std::fmt;
 use std::ops::Deref;
 use std::sync::Arc;
+use std::{fmt, mem, str};
 
 /// A PHP string: bytes, not necessarily UTF-8.
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -23,11 +23,11 @@ impl PhpString {
 
     /// The string as UTF-8, if it is.
     pub fn to_str(&self) -> Option<&str> {
-        std::str::from_utf8(&self.0).ok()
+        str::from_utf8(&self.0).ok()
     }
 
     /// The string as UTF-8, with invalid sequences replaced.
-    pub fn to_string_lossy(&self) -> std::borrow::Cow<'_, str> {
+    pub fn to_string_lossy(&self) -> Cow<'_, str> {
         String::from_utf8_lossy(&self.0)
     }
 
@@ -130,7 +130,7 @@ pub fn levenshtein(a: &[u8], b: &[u8]) -> usize {
             let delete = previous[j + 1] + 1;
             current[j + 1] = replace.min(insert).min(delete);
         }
-        std::mem::swap(&mut previous, &mut current);
+        mem::swap(&mut previous, &mut current);
     }
     previous[b.len()]
 }

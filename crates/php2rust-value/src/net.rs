@@ -22,14 +22,15 @@
 //! Upstream: none
 
 use std::fmt::Write as _;
+use std::{error, fmt, str};
 /// `inet_pton()` or `ip2long()` was given a NUL byte: PHP's `ValueError`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NulByte {
     function: &'static str,
 }
 
-impl std::fmt::Display for NulByte {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for NulByte {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
             "{}(): Argument #1 ($ip) must not contain any null bytes",
@@ -38,7 +39,7 @@ impl std::fmt::Display for NulByte {
     }
 }
 
-impl std::error::Error for NulByte {}
+impl error::Error for NulByte {}
 
 /// A dotted IPv4 address, as all three functions read it.
 pub fn parse_ipv4(s: &[u8]) -> Option<[u8; 4]> {
@@ -66,7 +67,7 @@ fn hex_group(group: &[u8]) -> Option<u16> {
     if group.is_empty() || group.len() > 4 || !group.iter().all(u8::is_ascii_hexdigit) {
         return None;
     }
-    let text = std::str::from_utf8(group).ok()?;
+    let text = str::from_utf8(group).ok()?;
     u16::from_str_radix(text, 16).ok()
 }
 

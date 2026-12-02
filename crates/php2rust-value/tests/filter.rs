@@ -6,7 +6,7 @@
 use php2rust_value::filter::{CONSTANTS, filter_var};
 use php2rust_value::object::Closure;
 use php2rust_value::vectors::{self, Outcome};
-use php2rust_value::{Key, PhpArray, PhpString, Value};
+use php2rust_value::{Key, PhpArray, PhpString, Value, numeric};
 use serde_json::Value as Json;
 
 type TestResult = Result<(), vectors::Error>;
@@ -24,7 +24,7 @@ fn callback(name: &str) -> Result<Value, vectors::Error> {
             Value::Array(array)
         }),
         "int" => Closure::object(|args| {
-            Value::Int(php2rust_value::numeric::string_to_int(
+            Value::Int(numeric::string_to_int(
                 args.first()
                     .and_then(Value::to_php_string)
                     .unwrap_or_default()

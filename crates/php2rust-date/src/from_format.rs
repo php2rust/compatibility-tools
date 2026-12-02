@@ -18,6 +18,7 @@
 //! Upstream: none
 
 use std::collections::BTreeMap;
+use std::str;
 
 use super::civil::Fields;
 use super::datetime::DateTimeImmutable;
@@ -151,7 +152,7 @@ pub(crate) fn create_from_format(
                     return Err(unsupported());
                 }
                 ptr += n;
-                let number = std::str::from_utf8(&s[begin..ptr]).map_err(|_| unsupported())?;
+                let number = str::from_utf8(&s[begin..ptr]).map_err(|_| unsupported())?;
                 match number.parse::<i64>() {
                     Ok(value) => v.timestamp = Some(value),
                     Err(_) => log.error(start, "Number out of range"),

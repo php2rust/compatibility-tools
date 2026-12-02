@@ -13,6 +13,7 @@ use std::fmt::Write;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::array::PhpArray;
+use crate::clock;
 use crate::value::{PhpObject, Value};
 
 /// A `DateTimeZone`.
@@ -281,7 +282,7 @@ impl DateTimeImmutable {
     /// `new DateTimeImmutable('now', $zone)`: the clock's time
     /// (`clock::microtime()`, mocks included) with its microseconds.
     pub fn now(zone: TimeZone) -> Self {
-        let now = crate::clock::microtime();
+        let now = clock::microtime();
         let seconds = now.floor();
         let fraction = ((now - seconds) * 1_000_000.0)
             .round()

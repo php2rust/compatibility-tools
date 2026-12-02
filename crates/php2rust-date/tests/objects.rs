@@ -6,6 +6,7 @@
 //! Upstream: none
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
+use std::slice;
 use std::sync::Arc;
 
 use php2rust_date::object::{DateTime, date_of};
@@ -150,11 +151,11 @@ fn calls() {
     for (key, result) in [
         (
             "format_array",
-            call(&base, "format", std::slice::from_ref(&array)),
+            call(&base, "format", slice::from_ref(&array)),
         ),
         (
             "modify_array",
-            call(&base, "modify", std::slice::from_ref(&array)),
+            call(&base, "modify", slice::from_ref(&array)),
         ),
         (
             "set_timezone_string",
@@ -162,7 +163,7 @@ fn calls() {
         ),
         (
             "datetime_format_array",
-            call(&datetime, "format", std::slice::from_ref(&array)),
+            call(&datetime, "format", slice::from_ref(&array)),
         ),
     ] {
         assert_eq!(thrown(&result.unwrap_err()), errors[key], "{key}");

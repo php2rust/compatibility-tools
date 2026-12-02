@@ -21,8 +21,9 @@
 //! Upstream: none
 
 /// `htmlspecialchars($string, ENT_QUOTES, 'UTF-8')`.
+use std::str;
 pub fn htmlspecialchars(s: &[u8]) -> Vec<u8> {
-    if std::str::from_utf8(s).is_err() {
+    if str::from_utf8(s).is_err() {
         return Vec::new();
     }
     let mut out = Vec::with_capacity(s.len());

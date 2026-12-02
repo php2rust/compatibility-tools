@@ -6,7 +6,7 @@
 //!
 //! Upstream: none
 
-use std::fmt;
+use std::{error, fmt};
 
 /// An exception of PHP's date extension.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -54,4 +54,4 @@ impl fmt::Display for DateError {
     }
 }
 
-impl std::error::Error for DateError {}
+impl error::Error for DateError {}

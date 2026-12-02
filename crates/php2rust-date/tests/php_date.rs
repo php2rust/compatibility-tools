@@ -11,6 +11,8 @@
 //!
 //! Upstream: none
 
+use std::collections::BTreeMap;
+
 use php2rust_date::{DateError, DateTimeImmutable, DateTimeZone, FormatError, date_parse};
 use serde_json::{Value, json};
 
@@ -224,7 +226,7 @@ fn from_format() {
             Err(FormatError::Failed(errors)) => {
                 check.equal(&context, &case["result"], &json!(false));
                 let expected = &case["last_errors"];
-                let positions = |m: &std::collections::BTreeMap<usize, String>| {
+                let positions = |m: &BTreeMap<usize, String>| {
                     m.iter()
                         .map(|(k, v)| (k.to_string(), json!(v)))
                         .collect::<serde_json::Map<_, _>>()

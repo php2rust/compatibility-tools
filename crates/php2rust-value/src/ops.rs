@@ -32,8 +32,11 @@
 )]
 
 use std::cmp::Ordering;
+use std::ptr;
+use std::sync::Arc;
 
 use crate::array::PhpArray;
+use crate::numeric;
 use crate::numeric::{
     Number, float_to_string, leading_numeric_value, numeric_value, string_to_int,
 };
@@ -264,7 +267,7 @@ pub fn to_int(value: &Value) -> i64 {
 pub fn to_float(value: &Value) -> f64 {
     match value {
         Value::Float(f) => *f,
-        Value::String(s) => crate::numeric::string_to_float(s.as_bytes()),
+        Value::String(s) => numeric::string_to_float(s.as_bytes()),
         other => Number::Int(to_int(other)).as_f64(),
     }
 }
@@ -369,7 +372,7 @@ pub fn compare(a: &Value, b: &Value) -> Ordering {
         (Array(_), _) => Ordering::Greater,
         (_, Array(_)) => Ordering::Less,
         (Object(x), Object(y)) => {
-            if std::ptr::addr_eq(std::sync::Arc::as_ptr(x), std::sync::Arc::as_ptr(y)) {
+            if ptr::addr_eq(Arc::as_ptr(x), Arc::as_ptr(y)) {
                 Ordering::Equal
             } else if let Some(order) = x.compare_to(&**y) {
                 order

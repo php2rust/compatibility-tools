@@ -16,6 +16,7 @@
 //! Upstream: none
 
 use std::collections::{HashMap, HashSet};
+use std::mem;
 
 use super::pattern::Pattern;
 use super::{
@@ -1147,7 +1148,7 @@ pub(crate) fn parse(
     for q in names {
         b.global_attribute(&q)?;
     }
-    let refers = std::mem::take(&mut b.refers);
+    let refers = mem::take(&mut b.refers);
     for (id, rq, line) in refers {
         match b.idc_names.get(&rq) {
             Some(&r) if b.s.idcs[r].kind != IdcKind::KeyRef => b.s.idcs[id].refer = Some(r),

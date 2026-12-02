@@ -49,6 +49,7 @@
 //! Upstream: none
 
 use std::fmt::Write;
+use std::{iter, str};
 
 use super::JsonError;
 use crate::numeric::{Number, json_float, numeric_value};
@@ -118,7 +119,7 @@ enum Piece {
 /// The pieces of `bytes`, as `json_encode()` cuts them.
 fn pieces(bytes: &[u8]) -> impl Iterator<Item = Piece> + '_ {
     let mut at = 0;
-    std::iter::from_fn(move || {
+    iter::from_fn(move || {
         let first = *bytes.get(at)?;
         if first < 0x80 {
             at += 1;
@@ -141,7 +142,7 @@ fn pieces(bytes: &[u8]) -> impl Iterator<Item = Piece> + '_ {
         let piece = &bytes[at..at + 1 + continuation];
         at += piece.len();
         Some(
-            std::str::from_utf8(piece)
+            str::from_utf8(piece)
                 .ok()
                 .and_then(|s| s.chars().next())
                 .map_or(Piece::Invalid, Piece::Char),

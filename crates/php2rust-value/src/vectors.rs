@@ -12,6 +12,7 @@
 //!
 //! Upstream: none
 
+use std::error;
 use std::sync::Arc;
 
 use serde_json::Value as Json;
@@ -22,7 +23,7 @@ use crate::object::{ArrayObject, EnumCase, GenericObject, StdClass, StringableOb
 use crate::string::PhpString;
 use crate::value::Value;
 
-pub type Error = Box<dyn std::error::Error + Send + Sync>;
+pub type Error = Box<dyn error::Error + Send + Sync>;
 
 /// A recorded call: its value, or the exception it threw.
 #[derive(Debug, Clone, PartialEq)]

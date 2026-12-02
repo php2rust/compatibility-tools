@@ -9,10 +9,12 @@
 //!
 //! Upstream: none
 
+use std::cmp;
 use std::fmt::Write as _;
 
 use super::{Builtin, Schema, Variety};
 use crate::chars::{is_name_char, is_name_start};
+use crate::uri;
 
 /// A value the validator cannot decide (a character class needing
 /// Unicode data this crate does not carry).
@@ -71,7 +73,7 @@ fn any_uri(s: &str) -> bool {
             escaped.push(b as char);
         }
     }
-    crate::uri::parse(&escaped).is_some()
+    uri::parse(&escaped).is_some()
 }
 
 fn hex_binary(s: &str) -> bool {
@@ -105,7 +107,7 @@ fn positive_integer(s: &str) -> bool {
 }
 
 /// Compares two non-negative integers given as canonical digit strings.
-fn cmp_digits(a: &str, b: &str) -> std::cmp::Ordering {
+fn cmp_digits(a: &str, b: &str) -> cmp::Ordering {
     a.len().cmp(&b.len()).then_with(|| a.cmp(b))
 }
 
