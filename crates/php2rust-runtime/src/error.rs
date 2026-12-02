@@ -2,7 +2,7 @@ use std::error::Error;
 use std::fmt;
 
 /// Why a PHP script stopped early.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PhpError {
     /// An uncaught `Throwable`, identified by class name until classes land.
     Thrown {

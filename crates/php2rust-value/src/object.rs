@@ -453,7 +453,7 @@ pub fn to_array(value: &Value) -> PhpArray {
 
 /// An object of a class implementing `\Stringable`: its class name and
 /// what `__toString()` returns. It has no public properties.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StringableObject {
     class: String,
     text: PhpString,
@@ -538,7 +538,7 @@ impl PhpObject for Closure {
 }
 
 /// Why `BackedEnum::from()` threw.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EnumFromError {
     /// A `\TypeError`: the argument does not coerce to the backing type.
     TypeError(String),
