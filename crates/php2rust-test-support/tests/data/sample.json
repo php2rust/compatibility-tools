@@ -1,0 +1,15 @@
+{
+  "providers": {
+    "Parser/ParserTest": {
+      "testParse": {
+        "rows": [
+          ["simple", [["string", "YQ=="], 1]],
+          [0, [["string", ""], 2]]
+        ]
+      }
+    }
+  },
+  "named": {"first": [1, 2], "second": [3]},
+  "plain": [["616263"], ["00ff"]],
+  "outcomes": [["throws", "InvalidArgumentException", "Bad value"], ["int", 3]]
+}
