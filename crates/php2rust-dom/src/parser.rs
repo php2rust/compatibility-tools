@@ -80,7 +80,7 @@ impl Input {
             buf.truncate(nul);
         }
         let end = buf.len();
-        Input {
+        Self {
             buf,
             pos: 0,
             end,
@@ -163,7 +163,7 @@ pub(crate) struct Parser {
 }
 
 /// One of `xmlFatalErr`'s fixed messages, by code.
-pub(crate) fn fatal_message(code: u32) -> &'static str {
+pub(crate) const fn fatal_message(code: u32) -> &'static str {
     match code {
         1 => "internal error",
         4 => "Document is empty",
@@ -236,7 +236,7 @@ impl Parser {
             }
             Detected::Other(name) => return refuse(RefusalReason::Encoding { name: name.into() }),
         };
-        Ok(Parser {
+        Ok(Self {
             input: Input::new(buf),
             input_stack: Vec::new(),
             latin1: false,
@@ -315,7 +315,7 @@ impl Parser {
         self.report(ErrorLevel::Warning, code, message);
     }
 
-    pub(crate) fn halt(&mut self) {
+    pub(crate) const fn halt(&mut self) {
         self.halted = true;
     }
 
@@ -330,11 +330,11 @@ impl Parser {
         self.halt();
     }
 
-    pub(crate) fn validate_option(&self) -> bool {
+    pub(crate) const fn validate_option(&self) -> bool {
         self.validate_on_parse
     }
 
-    fn sax(&self) -> bool {
+    const fn sax(&self) -> bool {
         self.well_formed && !self.halted && self.build
     }
 
@@ -371,7 +371,7 @@ impl Parser {
             && self.input.buf[self.input.pos.min(self.input.end)..self.input.end].starts_with(s)
     }
 
-    pub(crate) fn remaining(&self) -> usize {
+    pub(crate) const fn remaining(&self) -> usize {
         self.input.end.saturating_sub(self.input.pos)
     }
 
@@ -382,7 +382,7 @@ impl Parser {
     }
 
     /// `NEXT1`.
-    pub(crate) fn next1(&mut self) {
+    pub(crate) const fn next1(&mut self) {
         if self.input.pos < self.input.end {
             self.input.col += 1;
             self.input.pos += 1;
@@ -492,7 +492,7 @@ impl Parser {
             return;
         }
         let b1 = self.byte_at(i + 1);
-        let fail = |p: &mut Parser| {
+        let fail = |p: &mut Self| {
             let m = if p.remaining() < 4 {
                 "Input is not proper UTF-8, indicate encoding !".to_owned()
             } else {

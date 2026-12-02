@@ -307,7 +307,7 @@ pub fn preg_quote(s: &[u8], delimiter: Option<u8>) -> Vec<u8> {
     out
 }
 
-fn is_space(c: u8) -> bool {
+const fn is_space(c: u8) -> bool {
     matches!(c, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
 }
 
@@ -727,7 +727,7 @@ impl Translator<'_> {
         match self.peek() {
             Some(b'?') => {
                 self.pos += 1;
-                lazy = !lazy;
+                lazy.toggle();
                 if lazy {
                     self.out.push('?');
                 }

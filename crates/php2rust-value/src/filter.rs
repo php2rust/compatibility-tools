@@ -315,12 +315,12 @@ impl Options {
         Ok(())
     }
 
-    fn null_on_failure(&self) -> bool {
+    const fn null_on_failure(&self) -> bool {
         self.flags & FILTER_NULL_ON_FAILURE != 0
     }
 
     /// A value of the wrong shape.
-    fn wrong_shape(&self) -> Value {
+    const fn wrong_shape(&self) -> Value {
         if self.null_on_failure() {
             Value::Null
         } else {

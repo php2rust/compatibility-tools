@@ -82,7 +82,7 @@ impl BcNumber {
     }
 
     /// `$number->scale`.
-    pub fn scale(&self) -> usize {
+    pub const fn scale(&self) -> usize {
         self.fraction.len()
     }
 
@@ -145,7 +145,7 @@ impl PhpObject for BcNumber {
     }
 
     fn to_php_string(&self) -> Option<PhpString> {
-        Some(BcNumber::to_php_string(self))
+        Some(Self::to_php_string(self))
     }
 }
 

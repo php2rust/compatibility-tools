@@ -188,7 +188,7 @@ impl PhpObject for DateTimeImmutable {
 pub struct DateTime(Mutex<DateTimeImmutable>);
 
 impl DateTime {
-    pub fn new(date: DateTimeImmutable) -> Self {
+    pub const fn new(date: DateTimeImmutable) -> Self {
         Self(Mutex::new(date))
     }
 

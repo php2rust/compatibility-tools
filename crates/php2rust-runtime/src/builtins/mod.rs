@@ -465,42 +465,42 @@ pub fn boolval(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
 }
 
 /// PHP's [`is_int()`](https://www.php.net/manual/en/function.is-int.php).
-pub fn is_int(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
+pub const fn is_int(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
     Ok(Value::Bool(matches!(args[0], Value::Int(_))))
 }
 
 /// PHP's [`is_integer()`](https://www.php.net/manual/en/function.is-integer.php).
-pub fn is_integer(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
+pub const fn is_integer(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     is_int(args, ctx)
 }
 
 /// PHP's [`is_float()`](https://www.php.net/manual/en/function.is-float.php).
-pub fn is_float(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
+pub const fn is_float(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
     Ok(Value::Bool(matches!(args[0], Value::Float(_))))
 }
 
 /// PHP's [`is_string()`](https://www.php.net/manual/en/function.is-string.php).
-pub fn is_string(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
+pub const fn is_string(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
     Ok(Value::Bool(matches!(args[0], Value::Str(_))))
 }
 
 /// PHP's [`is_bool()`](https://www.php.net/manual/en/function.is-bool.php).
-pub fn is_bool(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
+pub const fn is_bool(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
     Ok(Value::Bool(matches!(args[0], Value::Bool(_))))
 }
 
 /// PHP's [`is_array()`](https://www.php.net/manual/en/function.is-array.php).
-pub fn is_array(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
+pub const fn is_array(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
     Ok(Value::Bool(matches!(args[0], Value::Array(_))))
 }
 
 /// PHP's [`is_null()`](https://www.php.net/manual/en/function.is-null.php).
-pub fn is_null(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
+pub const fn is_null(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
     Ok(Value::Bool(args[0].is_null()))
 }
 
 /// PHP's [`is_scalar()`](https://www.php.net/manual/en/function.is-scalar.php).
-pub fn is_scalar(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
+pub const fn is_scalar(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
     Ok(Value::Bool(matches!(
         args[0],
         Value::Int(_) | Value::Float(_) | Value::Str(_) | Value::Bool(_)

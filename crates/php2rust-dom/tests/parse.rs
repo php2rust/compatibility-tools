@@ -249,11 +249,12 @@ fn compare(
                     .iter()
                     .zip(&got)
                     .position(|(a, b)| a != b)
-                    .unwrap_or(want.len().min(got.len()));
+                    .unwrap_or_else(|| want.len().min(got.len()));
                 diffs.push(format!(
                     "tree differs at row {at}:\n      want {}\n      got  {}",
-                    want.get(at).map_or("(end)".into(), Value::to_string),
-                    got.get(at).map_or("(end)".into(), Value::to_string)
+                    want.get(at)
+                        .map_or_else(|| "(end)".into(), Value::to_string),
+                    got.get(at).map_or_else(|| "(end)".into(), Value::to_string)
                 ));
             }
         }

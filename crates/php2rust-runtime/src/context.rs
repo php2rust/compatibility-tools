@@ -22,7 +22,7 @@ pub struct Context {
 impl Context {
     /// The state of a new request: no output, constants or included files.
     pub fn new() -> Self {
-        Context::default()
+        Self::default()
     }
 
     /// Appends bytes to the response body.
@@ -63,7 +63,7 @@ impl Context {
     }
 
     /// `@expr`: suppresses diagnostics while `f` runs.
-    pub fn silenced<T>(&mut self, f: impl FnOnce(&mut Context) -> T) -> T {
+    pub fn silenced<T>(&mut self, f: impl FnOnce(&mut Self) -> T) -> T {
         self.silence += 1;
         let result = f(self);
         self.silence -= 1;

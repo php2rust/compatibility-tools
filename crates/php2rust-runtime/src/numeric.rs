@@ -13,7 +13,7 @@ pub enum Number {
     clippy::cast_precision_loss,
     reason = "PHP converts int to float by rounding to the nearest double, as `as` does"
 )]
-pub fn int_to_float(i: i64) -> f64 {
+pub const fn int_to_float(i: i64) -> f64 {
     i as f64
 }
 
@@ -24,7 +24,7 @@ pub fn int_to_float(i: i64) -> f64 {
     clippy::cast_possible_truncation,
     reason = "truncating and saturating is the conversion wanted here"
 )]
-pub fn float_to_int_saturating(f: f64) -> i64 {
+pub const fn float_to_int_saturating(f: f64) -> i64 {
     f as i64
 }
 
@@ -40,10 +40,10 @@ pub fn int_to_len(i: i64) -> usize {
 }
 
 impl Number {
-    pub fn as_f64(self) -> f64 {
+    pub const fn as_f64(self) -> f64 {
         match self {
-            Number::Int(i) => int_to_float(i),
-            Number::Float(f) => f,
+            Self::Int(i) => int_to_float(i),
+            Self::Float(f) => f,
         }
     }
 }
@@ -59,7 +59,7 @@ pub enum Numericity {
     NonNumeric,
 }
 
-pub fn is_ws(b: u8) -> bool {
+pub const fn is_ws(b: u8) -> bool {
     matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c)
 }
 

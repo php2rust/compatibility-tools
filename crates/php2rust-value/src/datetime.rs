@@ -31,7 +31,7 @@ pub enum TimeZone {
 }
 
 impl TimeZone {
-    pub fn offset_seconds(self) -> i32 {
+    pub const fn offset_seconds(self) -> i32 {
         match self {
             Self::Utc | Self::Zulu | Self::Gmt => 0,
             Self::Offset(seconds) => seconds,
@@ -93,7 +93,7 @@ pub struct DateTimeImmutable {
 }
 
 /// Days since 1970-01-01 of a proleptic Gregorian date (month 1..=12).
-pub(crate) fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+pub(crate) const fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     let y = if month <= 2 { year - 1 } else { year };
     let era = y.div_euclid(400);
     let yoe = y - era * 400;
@@ -136,15 +136,15 @@ impl DateTimeImmutable {
     }
 
     /// `getTimestamp()` / `format('U')`.
-    pub fn timestamp(&self) -> i64 {
+    pub const fn timestamp(&self) -> i64 {
         self.timestamp
     }
 
-    pub fn microsecond(&self) -> u32 {
+    pub const fn microsecond(&self) -> u32 {
         self.microsecond
     }
 
-    pub fn timezone(&self) -> TimeZone {
+    pub const fn timezone(&self) -> TimeZone {
         self.zone
     }
 
@@ -269,7 +269,7 @@ pub fn gmdate(format: &str, timestamp: i64) -> String {
 impl DateTimeImmutable {
     /// The instant `timestamp` (seconds since the epoch, UTC) shown in
     /// `zone`.
-    pub fn from_timestamp(timestamp: i64, microsecond: u32, zone: TimeZone) -> Self {
+    pub const fn from_timestamp(timestamp: i64, microsecond: u32, zone: TimeZone) -> Self {
         Self {
             timestamp,
             microsecond,
@@ -298,12 +298,12 @@ impl DateTimeImmutable {
 
     /// `setTimezone($zone)`: the same instant shown in `zone`.
     #[must_use]
-    pub fn set_timezone(&self, zone: TimeZone) -> Self {
+    pub const fn set_timezone(&self, zone: TimeZone) -> Self {
         Self { zone, ..*self }
     }
 
     /// `getOffset()`.
-    pub fn offset(&self) -> i32 {
+    pub const fn offset(&self) -> i32 {
         self.zone.offset_seconds()
     }
 
@@ -346,7 +346,7 @@ pub struct DateTime(Mutex<DateTimeImmutable>);
 impl DateTime {
     pub const CLASS: &'static str = "DateTime";
 
-    pub fn new(date: DateTimeImmutable) -> Self {
+    pub const fn new(date: DateTimeImmutable) -> Self {
         Self(Mutex::new(date))
     }
 

@@ -16,11 +16,18 @@ These crates copy PHP's runtime behaviour in Rust. Rules:
 - No `unsafe`. No `unwrap`/`expect` on input; return an error. Prefer fewer
   dependencies.
 - Keep `publish = false` until the owner decides to publish.
-- Run `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D
-  warnings` and `cargo test --workspace` before a push. There is no hosted
-  CI; do not add GitHub workflows.
+- Run `python scripts/port_check.py` before a push (see "Port check"
+  below). There is no hosted CI; do not add GitHub workflows.
 - Small commits; name the PHP function or area in the message.
 - Keep the MIT licence and its copyright lines.
+
+## Port check
+
+`python scripts/port_check.py` (any directory, Windows or Linux) runs the
+script tests, `cargo +nightly fmt --all --check`, `cargo clippy --workspace
+--all-targets -- -D warnings` with and without `--all-features` and `cargo
+test --workspace --all-features`. It reports every failure at the end and
+exits non-zero if any failed.
 
 ## Binary files
 

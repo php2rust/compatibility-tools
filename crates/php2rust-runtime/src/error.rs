@@ -2,7 +2,7 @@ use std::error::Error;
 use std::fmt;
 
 /// Why a PHP script stopped early.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PhpError {
     /// An uncaught `Throwable`, identified by class name until classes land.
     Thrown {
@@ -20,7 +20,7 @@ pub type PhpResult<T> = Result<T, PhpError>;
 
 impl PhpError {
     fn thrown(class: &'static str, message: impl Into<String>) -> Self {
-        PhpError::Thrown {
+        Self::Thrown {
             class,
             message: message.into(),
         }
@@ -65,8 +65,8 @@ impl PhpError {
 impl fmt::Display for PhpError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            PhpError::Thrown { class, message } => write!(f, "{class}: {message}"),
-            PhpError::Exit(code) => write!(f, "exit({code})"),
+            Self::Thrown { class, message } => write!(f, "{class}: {message}"),
+            Self::Exit(code) => write!(f, "exit({code})"),
         }
     }
 }

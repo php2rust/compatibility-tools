@@ -66,7 +66,7 @@ impl Schema {
     pub fn parse(
         source: &[u8],
         resolve: &mut dyn FnMut(&str) -> Option<Vec<u8>>,
-    ) -> Result<Schema, SchemaError> {
+    ) -> Result<Self, SchemaError> {
         load::parse(source, resolve)
     }
 
@@ -108,8 +108,8 @@ pub(crate) struct QName {
 }
 
 impl QName {
-    pub(crate) fn new(ns: Option<&str>, local: &str) -> QName {
-        QName {
+    pub(crate) fn new(ns: Option<&str>, local: &str) -> Self {
+        Self {
             ns: ns.map(str::to_owned),
             local: local.to_owned(),
         }
@@ -251,40 +251,40 @@ pub(crate) enum Builtin {
 }
 
 impl Builtin {
-    pub(crate) const ALL: [Builtin; 14] = [
-        Builtin::AnySimpleType,
-        Builtin::String,
-        Builtin::Token,
-        Builtin::NmToken,
-        Builtin::NmTokens,
-        Builtin::NcName,
-        Builtin::Id,
-        Builtin::AnyUri,
-        Builtin::HexBinary,
-        Builtin::PositiveInteger,
-        Builtin::Integer,
-        Builtin::Boolean,
-        Builtin::DateTime,
-        Builtin::Language,
+    pub(crate) const ALL: [Self; 14] = [
+        Self::AnySimpleType,
+        Self::String,
+        Self::Token,
+        Self::NmToken,
+        Self::NmTokens,
+        Self::NcName,
+        Self::Id,
+        Self::AnyUri,
+        Self::HexBinary,
+        Self::PositiveInteger,
+        Self::Integer,
+        Self::Boolean,
+        Self::DateTime,
+        Self::Language,
     ];
 
     /// The local name in the XML Schema namespace.
-    pub(crate) fn name(self) -> &'static str {
+    pub(crate) const fn name(self) -> &'static str {
         match self {
-            Builtin::AnySimpleType => "anySimpleType",
-            Builtin::String => "string",
-            Builtin::Token => "token",
-            Builtin::NmToken => "NMTOKEN",
-            Builtin::NmTokens => "NMTOKENS",
-            Builtin::NcName => "NCName",
-            Builtin::Id => "ID",
-            Builtin::AnyUri => "anyURI",
-            Builtin::HexBinary => "hexBinary",
-            Builtin::PositiveInteger => "positiveInteger",
-            Builtin::Integer => "integer",
-            Builtin::Boolean => "boolean",
-            Builtin::DateTime => "dateTime",
-            Builtin::Language => "language",
+            Self::AnySimpleType => "anySimpleType",
+            Self::String => "string",
+            Self::Token => "token",
+            Self::NmToken => "NMTOKEN",
+            Self::NmTokens => "NMTOKENS",
+            Self::NcName => "NCName",
+            Self::Id => "ID",
+            Self::AnyUri => "anyURI",
+            Self::HexBinary => "hexBinary",
+            Self::PositiveInteger => "positiveInteger",
+            Self::Integer => "integer",
+            Self::Boolean => "boolean",
+            Self::DateTime => "dateTime",
+            Self::Language => "language",
         }
     }
 }
@@ -329,11 +329,11 @@ pub(crate) enum IdcKind {
 }
 
 impl IdcKind {
-    pub(crate) fn word(self) -> &'static str {
+    pub(crate) const fn word(self) -> &'static str {
         match self {
-            IdcKind::Unique => "unique",
-            IdcKind::Key => "key",
-            IdcKind::KeyRef => "keyref",
+            Self::Unique => "unique",
+            Self::Key => "key",
+            Self::KeyRef => "keyref",
         }
     }
 }

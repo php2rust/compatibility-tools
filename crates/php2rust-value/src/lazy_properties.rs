@@ -24,7 +24,7 @@ impl LazyProperties {
     }
 
     /// Whether the object is still an uninitialized lazy ghost.
-    pub fn is_uninitialized(&self) -> bool {
+    pub const fn is_uninitialized(&self) -> bool {
         self.active
     }
 

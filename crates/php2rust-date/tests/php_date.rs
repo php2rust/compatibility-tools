@@ -35,7 +35,7 @@ struct Check {
 }
 
 impl Check {
-    fn new(section: &'static str) -> Self {
+    const fn new(section: &'static str) -> Self {
         Self {
             section,
             mismatches: Vec::new(),

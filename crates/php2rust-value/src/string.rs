@@ -161,7 +161,7 @@ pub fn strnatcasecmp(a: &[u8], b: &[u8]) -> Ordering {
     natural(a, b, true)
 }
 
-fn is_c_space(c: u8) -> bool {
+const fn is_c_space(c: u8) -> bool {
     matches!(c, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
 }
 

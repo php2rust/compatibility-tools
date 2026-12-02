@@ -113,10 +113,7 @@ fn cmp_digits(a: &str, b: &str) -> cmp::Ordering {
 
 fn date_time(s: &str) -> bool {
     let b = s.as_bytes();
-    let mut i = 0;
-    if b.first() == Some(&b'-') {
-        i = 1;
-    }
+    let mut i = usize::from(b.first() == Some(&b'-'));
     let ys = i;
     while i < b.len() && b[i].is_ascii_digit() {
         i += 1;

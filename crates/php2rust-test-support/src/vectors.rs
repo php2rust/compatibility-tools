@@ -142,7 +142,7 @@ pub fn lookup<'a>(json: &'a Json, path: &[&str]) -> Result<&'a Json, Error> {
 
 /// One row of a recorded data provider: PHPUnit's data set name and the
 /// arguments as recorded.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
     /// The data set name: the provider's key, or `#<index>` for a list,
     /// as PHPUnit names them ("with data set #0").

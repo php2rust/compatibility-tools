@@ -67,7 +67,7 @@ fn typed(json: &Json) -> Result<Value, Box<dyn error::Error>> {
     })
 }
 
-fn number(value: Number) -> Value {
+const fn number(value: Number) -> Value {
     match value {
         Number::Int(i) => Value::Int(i),
         Number::Float(f) => Value::Float(f),

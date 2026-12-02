@@ -26,59 +26,59 @@ pub enum Value {
 
 impl Value {
     /// A string value holding `bytes`.
-    pub fn from_bytes(bytes: &[u8]) -> Value {
-        Value::Str(PhpString::from(bytes))
+    pub fn from_bytes(bytes: &[u8]) -> Self {
+        Self::Str(PhpString::from(bytes))
     }
 
     /// Whether this is `null`.
-    pub fn is_null(&self) -> bool {
-        matches!(self, Value::Null)
+    pub const fn is_null(&self) -> bool {
+        matches!(self, Self::Null)
     }
 
     /// The type name PHP uses in error messages.
-    pub fn type_name(&self) -> &'static str {
+    pub const fn type_name(&self) -> &'static str {
         match self {
-            Value::Null => "null",
-            Value::Bool(_) => "bool",
-            Value::Int(_) => "int",
-            Value::Float(_) => "float",
-            Value::Str(_) => "string",
-            Value::Array(_) => "array",
+            Self::Null => "null",
+            Self::Bool(_) => "bool",
+            Self::Int(_) => "int",
+            Self::Float(_) => "float",
+            Self::Str(_) => "string",
+            Self::Array(_) => "array",
         }
     }
 
     /// The type name `gettype()` reports.
-    pub fn gettype(&self) -> &'static str {
+    pub const fn gettype(&self) -> &'static str {
         match self {
-            Value::Null => "NULL",
-            Value::Bool(_) => "boolean",
-            Value::Int(_) => "integer",
-            Value::Float(_) => "double",
-            Value::Str(_) => "string",
-            Value::Array(_) => "array",
+            Self::Null => "NULL",
+            Self::Bool(_) => "boolean",
+            Self::Int(_) => "integer",
+            Self::Float(_) => "double",
+            Self::Str(_) => "string",
+            Self::Array(_) => "array",
         }
     }
 
     /// `(bool)` conversion.
     pub fn to_bool(&self) -> bool {
         match self {
-            Value::Null => false,
-            Value::Bool(b) => *b,
-            Value::Int(i) => *i != 0,
-            Value::Float(f) => *f != 0.0,
-            Value::Str(s) => !(s.is_empty() || s.as_bytes() == b"0"),
-            Value::Array(a) => !a.is_empty(),
+            Self::Null => false,
+            Self::Bool(b) => *b,
+            Self::Int(i) => *i != 0,
+            Self::Float(f) => *f != 0.0,
+            Self::Str(s) => !(s.is_empty() || s.as_bytes() == b"0"),
+            Self::Array(a) => !a.is_empty(),
         }
     }
 
     /// `(int)` conversion. Never warns.
     pub fn to_int(&self) -> i64 {
         match self {
-            Value::Null => 0,
-            Value::Bool(b) => i64::from(*b),
-            Value::Int(i) => *i,
-            Value::Float(f) => numeric::float_to_int(*f),
-            Value::Str(s) => match numeric::classify(s.as_bytes()) {
+            Self::Null => 0,
+            Self::Bool(b) => i64::from(*b),
+            Self::Int(i) => *i,
+            Self::Float(f) => numeric::float_to_int(*f),
+            Self::Str(s) => match numeric::classify(s.as_bytes()) {
                 Numericity::Numeric(Number::Int(i)) | Numericity::Leading(Number::Int(i)) => i,
                 // Strings saturate rather than wrap.
                 Numericity::Numeric(Number::Float(f)) | Numericity::Leading(Number::Float(f)) => {
@@ -86,15 +86,15 @@ impl Value {
                 }
                 Numericity::NonNumeric => 0,
             },
-            Value::Array(a) => i64::from(!a.is_empty()),
+            Self::Array(a) => i64::from(!a.is_empty()),
         }
     }
 
     /// `(float)` conversion. Never warns.
     pub fn to_float(&self) -> f64 {
         match self {
-            Value::Float(f) => *f,
-            Value::Str(s) => match numeric::classify(s.as_bytes()) {
+            Self::Float(f) => *f,
+            Self::Str(s) => match numeric::classify(s.as_bytes()) {
                 Numericity::Numeric(n) | Numericity::Leading(n) => n.as_f64(),
                 Numericity::NonNumeric => 0.0,
             },
@@ -106,82 +106,82 @@ impl Value {
     /// where PHP would also emit the "Array to string conversion" warning.
     pub fn to_php_string(&self) -> PhpString {
         match self {
-            Value::Str(s) => s.clone(),
+            Self::Str(s) => s.clone(),
             other => PhpString::from(other.to_string_bytes()),
         }
     }
 
     pub(crate) fn to_string_bytes(&self) -> Vec<u8> {
         match self {
-            Value::Null | Value::Bool(false) => Vec::new(),
-            Value::Bool(true) => b"1".to_vec(),
-            Value::Int(i) => i.to_string().into_bytes(),
-            Value::Float(f) => format::float_to_string(*f).into_bytes(),
-            Value::Str(s) => s.as_bytes().to_vec(),
-            Value::Array(_) => b"Array".to_vec(),
+            Self::Null | Self::Bool(false) => Vec::new(),
+            Self::Bool(true) => b"1".to_vec(),
+            Self::Int(i) => i.to_string().into_bytes(),
+            Self::Float(f) => format::float_to_string(*f).into_bytes(),
+            Self::Str(s) => s.as_bytes().to_vec(),
+            Self::Array(_) => b"Array".to_vec(),
         }
     }
 }
 
 impl From<bool> for Value {
     fn from(b: bool) -> Self {
-        Value::Bool(b)
+        Self::Bool(b)
     }
 }
 
 impl From<i64> for Value {
     fn from(i: i64) -> Self {
-        Value::Int(i)
+        Self::Int(i)
     }
 }
 
 impl From<usize> for Value {
     fn from(i: usize) -> Self {
-        Value::Int(numeric::len_to_int(i))
+        Self::Int(numeric::len_to_int(i))
     }
 }
 
 impl From<f64> for Value {
     fn from(f: f64) -> Self {
-        Value::Float(f)
+        Self::Float(f)
     }
 }
 
 impl From<&str> for Value {
     fn from(s: &str) -> Self {
-        Value::Str(PhpString::from(s))
+        Self::Str(PhpString::from(s))
     }
 }
 
 impl From<String> for Value {
     fn from(s: String) -> Self {
-        Value::Str(PhpString::from(s))
+        Self::Str(PhpString::from(s))
     }
 }
 
 impl From<Vec<u8>> for Value {
     fn from(bytes: Vec<u8>) -> Self {
-        Value::Str(PhpString::from(bytes))
+        Self::Str(PhpString::from(bytes))
     }
 }
 
 impl From<PhpString> for Value {
     fn from(s: PhpString) -> Self {
-        Value::Str(s)
+        Self::Str(s)
     }
 }
 
 impl From<PhpArray> for Value {
     fn from(a: PhpArray) -> Self {
-        Value::Array(a)
+        Self::Array(a)
     }
 }
 
 impl From<Number> for Value {
     fn from(n: Number) -> Self {
         match n {
-            Number::Int(i) => Value::Int(i),
-            Number::Float(f) => Value::Float(f),
+            Number::Int(i) => Self::Int(i),
+            Number::Float(f) => Self::Float(f),
         }
     }
 }

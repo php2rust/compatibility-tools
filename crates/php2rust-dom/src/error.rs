@@ -16,11 +16,11 @@ pub enum ErrorLevel {
 
 impl ErrorLevel {
     /// The integer PHP exposes as `LibXMLError::$level`.
-    pub fn as_int(self) -> u8 {
+    pub const fn as_int(self) -> u8 {
         match self {
-            ErrorLevel::Warning => 1,
-            ErrorLevel::Error => 2,
-            ErrorLevel::Fatal => 3,
+            Self::Warning => 1,
+            Self::Error => 2,
+            Self::Fatal => 3,
         }
     }
 }
@@ -90,8 +90,8 @@ pub enum RefusalReason {
 impl fmt::Display for LoadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            LoadError::Empty => f.write_str(Self::EMPTY_MESSAGE),
-            LoadError::Refused(r) => r.fmt(f),
+            Self::Empty => f.write_str(Self::EMPTY_MESSAGE),
+            Self::Refused(r) => r.fmt(f),
         }
     }
 }
@@ -99,24 +99,24 @@ impl fmt::Display for LoadError {
 impl fmt::Display for RefusalReason {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            RefusalReason::ExternalSubset { system_id } => {
+            Self::ExternalSubset { system_id } => {
                 write!(f, "external DTD subset \"{system_id}\" is not loaded")
             }
-            RefusalReason::ExternalEntity { name } => {
+            Self::ExternalEntity { name } => {
                 write!(f, "external entity '{name}' is not loaded")
             }
-            RefusalReason::ExternalParameterEntity { name } => {
+            Self::ExternalParameterEntity { name } => {
                 write!(f, "external parameter entity '%{name}' is not loaded")
             }
-            RefusalReason::Encoding { name } => write!(f, "encoding \"{name}\" is not supported"),
-            RefusalReason::InvalidUtf16 { offset } => write!(f, "invalid UTF-16 at byte {offset}"),
-            RefusalReason::UnsupportedSchema { what } => {
+            Self::Encoding { name } => write!(f, "encoding \"{name}\" is not supported"),
+            Self::InvalidUtf16 { offset } => write!(f, "invalid UTF-16 at byte {offset}"),
+            Self::UnsupportedSchema { what } => {
                 write!(f, "schema construct not supported: {what}")
             }
-            RefusalReason::UnresolvedImport { location } => {
+            Self::UnresolvedImport { location } => {
                 write!(f, "imported schema \"{location}\" is not loaded")
             }
-            RefusalReason::UnsupportedInstance { what } => {
+            Self::UnsupportedInstance { what } => {
                 write!(
                     f,
                     "document construct not supported by schema validation: {what}"

@@ -263,7 +263,7 @@ fn unit(word: &[u8]) -> Option<Unit> {
     })
 }
 
-fn is_space(byte: u8) -> bool {
+const fn is_space(byte: u8) -> bool {
     matches!(byte, b' ' | b'\t')
 }
 
@@ -321,11 +321,7 @@ impl Parser<'_> {
     }
 
     fn expect_separator(&self) -> Step {
-        if self.at_end_or_space() {
-            Ok(())
-        } else {
-            Err(ParseError::Unsupported)
-        }
+        self.at_end_or_space().ok_or(ParseError::Unsupported)
     }
 
     fn digit_count(&self) -> usize {
@@ -368,15 +364,16 @@ impl Parser<'_> {
         }
         let n = self.digit_count();
         let seconds = self.digits(n)?;
-        let mut micro = 0;
-        if self.peek(0) == Some(b'.') {
+        let micro = if self.peek(0) == Some(b'.') {
             self.pos += 1;
             let n = self.digit_count();
             if n == 0 || n > 6 {
                 return Err(ParseError::Unsupported);
             }
-            micro = self.digits(n)? * 10i64.pow(u32::try_from(6 - n).unwrap_or(0));
-        }
+            self.digits(n)? * 10i64.pow(u32::try_from(6 - n).unwrap_or(0))
+        } else {
+            0
+        };
         if !self.s[self.pos..].iter().all(|&b| is_space(b)) {
             return Err(ParseError::Unsupported);
         }
@@ -424,15 +421,16 @@ impl Parser<'_> {
             return Err(ParseError::Unsupported);
         }
         let month = self.digits(n)?;
-        let mut day = 1;
-        if self.peek(0) == Some(b'-') {
+        let day = if self.peek(0) == Some(b'-') {
             self.pos += 1;
             let n = self.digit_count();
             if !(1..=2).contains(&n) {
                 return Err(ParseError::Unsupported);
             }
-            day = self.digits(n)?;
-        }
+            self.digits(n)?
+        } else {
+            1
+        };
         if month > 12 || day > 31 {
             return Err(ParseError::Unsupported);
         }
@@ -602,7 +600,7 @@ impl Parser<'_> {
         Ok(())
     }
 
-    fn reset_time(&mut self, hour: i64) {
+    const fn reset_time(&mut self, hour: i64) {
         self.out.hour = Some(hour);
         self.out.minute = Some(0);
         self.out.second = Some(0);

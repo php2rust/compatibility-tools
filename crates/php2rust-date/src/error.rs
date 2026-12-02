@@ -24,7 +24,7 @@ pub enum DateError {
 
 impl DateError {
     /// The PHP class name, as `$e::class` gives it.
-    pub fn class(&self) -> &'static str {
+    pub const fn class(&self) -> &'static str {
         match self {
             Self::MalformedString(_) => "DateMalformedStringException",
             Self::InvalidTimeZone(_) => "DateInvalidTimeZoneException",

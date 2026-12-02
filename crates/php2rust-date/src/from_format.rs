@@ -74,7 +74,7 @@ struct Field {
     message: &'static str,
 }
 
-fn field(c: char) -> Option<Field> {
+const fn field(c: char) -> Option<Field> {
     let (max, exact, message) = match c {
         'Y' => (4, false, "A four digit year could not be found"),
         'm' | 'n' => (2, false, "A two digit month could not be found"),

@@ -17,7 +17,7 @@ enum Node {
     Text(Vec<u8>),
     Group {
         open: Vec<u8>,
-        branches: Vec<Vec<Node>>,
+        branches: Vec<Vec<Self>>,
         /// `)` and its quantifier
         close: Vec<u8>,
     },
@@ -160,7 +160,7 @@ fn push_text(branch: &mut Vec<Node>, text: &[u8]) {
     }
 }
 
-fn is_lookaround(open: &[u8]) -> bool {
+const fn is_lookaround(open: &[u8]) -> bool {
     matches!(open, b"(?=" | b"(?!" | b"(?<=" | b"(?<!")
 }
 

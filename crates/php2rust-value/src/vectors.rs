@@ -225,7 +225,7 @@ pub fn phpunit_equals(expected: &Value, actual: &Value) -> bool {
     clippy::cast_precision_loss,
     reason = "PHP's int and float conversions and comparisons"
 )]
-fn number(value: &Value) -> f64 {
+const fn number(value: &Value) -> f64 {
     match value {
         Value::Int(i) => *i as f64,
         Value::Float(f) => *f,

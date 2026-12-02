@@ -51,14 +51,14 @@ impl Key {
         }
     }
 
-    pub fn as_int(&self) -> Option<i64> {
+    pub const fn as_int(&self) -> Option<i64> {
         match self {
             Self::Int(i) => Some(*i),
             Self::Str(_) => None,
         }
     }
 
-    pub fn as_str(&self) -> Option<&PhpString> {
+    pub const fn as_str(&self) -> Option<&PhpString> {
         match self {
             Self::Int(_) => None,
             Self::Str(s) => Some(s),
@@ -299,7 +299,7 @@ impl PhpArray {
 
     /// `$this += $other`: the keys of `other` not in `self`, appended in
     /// `other`'s order.
-    pub fn union(&mut self, other: &PhpArray) {
+    pub fn union(&mut self, other: &Self) {
         for (key, value) in other.iter() {
             if !self.contains_key(key) {
                 self.insert(key.clone(), value.clone());

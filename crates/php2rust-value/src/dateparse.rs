@@ -148,7 +148,7 @@ const KEYWORDS: &[&str] = &[
 ];
 
 /// PHP's whitespace for dates: space, tab and the line breaks.
-fn is_space(byte: u8) -> bool {
+const fn is_space(byte: u8) -> bool {
     matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c)
 }
 
@@ -204,11 +204,11 @@ struct Scanner<'a> {
 }
 
 impl<'a> Scanner<'a> {
-    fn new(text: &'a [u8]) -> Self {
+    const fn new(text: &'a [u8]) -> Self {
         Self { text, at: 0 }
     }
 
-    fn done(&self) -> bool {
+    const fn done(&self) -> bool {
         self.at >= self.text.len()
     }
 
@@ -365,7 +365,7 @@ fn now_fields(now: i64) -> Fields {
     DateTimeImmutable::from_timestamp(now, 0, TimeZone::Utc).local_fields()
 }
 
-fn midnight(fields: Fields) -> Fields {
+const fn midnight(fields: Fields) -> Fields {
     Fields {
         hour: 0,
         minute: 0,
@@ -514,8 +514,7 @@ fn time(scanner: &mut Scanner<'_>, text: &[u8]) -> Result<Option<(i64, i64, i64)
     if minute.len() != 2 {
         return Err(unsupported_err(text));
     }
-    let mut second = 0;
-    if scanner.eat(b':') {
+    let second = if scanner.eat(b':') {
         let digits = scanner.digits(2);
         if digits.len() != 2
             || scanner
@@ -524,8 +523,10 @@ fn time(scanner: &mut Scanner<'_>, text: &[u8]) -> Result<Option<(i64, i64, i64)
         {
             return Err(unsupported_err(text));
         }
-        second = number(digits);
-    }
+        number(digits)
+    } else {
+        0
+    };
     let (hour, minute) = (number(hour), number(minute));
     if hour > 24 || minute > 59 || second > 60 {
         return Ok(None);

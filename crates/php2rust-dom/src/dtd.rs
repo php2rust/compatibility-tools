@@ -300,14 +300,15 @@ impl Parser {
         if self.skip_blanks() == 0 {
             self.fatal(65, "Space required after '<!ENTITY'");
         }
-        let mut parameter = false;
-        if self.raw() == b'%' {
+        let parameter = if self.raw() == b'%' {
             self.next();
             if self.skip_blanks() == 0 {
                 self.fatal(65, "Space required after '%'");
             }
-            parameter = true;
-        }
+            true
+        } else {
+            false
+        };
         let Some(name) = self.parse_name() else {
             self.fatal(68, "xmlParseEntityDecl: no name");
             return;
