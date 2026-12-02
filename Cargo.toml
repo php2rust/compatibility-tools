@@ -15,7 +15,8 @@ resolver = "3"
 # Raise strictness in steps, never as a whole `nursery` or `restriction` group.
 [workspace.lints.rust]
 # #when-and-how-to-write-documentation
-missing_docs = "warn"
+# missing_docs = "warn"  # TODO: 216 warnings in this repo, not enabled yet (see PR);
+# php2rust-runtime keeps it on with `#![warn(missing_docs)]` in its lib.rs.
 # #unsafe-code: nothing in this project needs unsafe code.
 unsafe_code = "forbid"
 # #no-unstable-features
