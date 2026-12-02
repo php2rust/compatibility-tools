@@ -8,11 +8,10 @@
 
 use std::sync::Arc;
 
-use php2rust_date::{
-    DateTimeImmutable, DateTimeZone,
-    object::{DateTime, date_of},
-};
-use php2rust_value::{PhpArray, PhpObject, Thrown, Value, compare::loose_equals, ops};
+use php2rust_date::object::{DateTime, date_of};
+use php2rust_date::{DateTimeImmutable, DateTimeZone};
+use php2rust_value::compare::loose_equals;
+use php2rust_value::{PhpArray, PhpObject, Thrown, Value, ops};
 use serde_json::{Value as Json, json};
 
 fn data() -> Json {

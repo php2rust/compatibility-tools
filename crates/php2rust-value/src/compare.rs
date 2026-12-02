@@ -26,11 +26,9 @@
 
 use std::sync::Arc;
 
-use crate::{
-    array::PhpArray,
-    numeric::{Number, float_to_string, numeric_value},
-    value::Value,
-};
+use crate::array::PhpArray;
+use crate::numeric::{Number, float_to_string, numeric_value};
+use crate::value::Value;
 
 #[expect(
     clippy::float_cmp,

@@ -6,11 +6,9 @@
 
 use std::fmt::Write;
 
-use super::{
-    civil::{Fields, days_from_civil, days_in_month, is_leap, iso_week, weekday},
-    datetime::DateTimeImmutable,
-    zone::offset_text,
-};
+use super::civil::{Fields, days_from_civil, days_in_month, is_leap, iso_week, weekday};
+use super::datetime::DateTimeImmutable;
+use super::zone::offset_text;
 
 pub(crate) const DAY_NAMES: [&str; 7] = [
     "Sunday",

@@ -29,12 +29,10 @@
 //!
 //! Upstream: none
 
-use crate::{
-    array::{Key, PhpArray},
-    object::Closure,
-    string::PhpString,
-    value::Value,
-};
+use crate::array::{Key, PhpArray};
+use crate::object::Closure;
+use crate::string::PhpString;
+use crate::value::Value;
 
 // The constants' values, as PHP 8.4 defines them (checked against the
 // recording).

@@ -2,14 +2,14 @@
 //!
 //! Upstream: none
 
-use std::{any::Any, fmt, sync::Arc};
+use std::any::Any;
+use std::fmt;
+use std::sync::Arc;
 
-use crate::{
-    array::{Key, PhpArray},
-    numeric::float_to_string,
-    object::EnumCase,
-    string::PhpString,
-};
+use crate::array::{Key, PhpArray};
+use crate::numeric::float_to_string;
+use crate::object::EnumCase;
+use crate::string::PhpString;
 
 /// A PHP object. Objects are handles: cloning an `Object` gives the same
 /// object, and `===` compares handles.

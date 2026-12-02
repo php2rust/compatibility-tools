@@ -13,10 +13,8 @@ use std::sync::{PoisonError, RwLock};
 
 use jiff::tz::{AmbiguousOffset, TimeZone as JiffZone};
 
-use super::{
-    civil::{Fields, SECONDS_PER_DAY},
-    error::DateError,
-};
+use super::civil::{Fields, SECONDS_PER_DAY};
+use super::error::DateError;
 
 /// The time zone abbreviations PHP knows, as
 /// `array_keys(DateTimeZone::listAbbreviations())` lists them in PHP

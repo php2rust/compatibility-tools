@@ -5,10 +5,10 @@
 
 use std::cmp::Ordering;
 
-use php2rust_value::{
-    PhpArray, Value,
-    ops::{add, bit_and, compare, concat, div, float_to_int, modulo, mul, neg, pow, sub, to_int},
+use php2rust_value::ops::{
+    add, bit_and, compare, concat, div, float_to_int, modulo, mul, neg, pow, sub, to_int,
 };
+use php2rust_value::{PhpArray, Value};
 
 fn s(text: &str) -> Value {
     Value::from(text)

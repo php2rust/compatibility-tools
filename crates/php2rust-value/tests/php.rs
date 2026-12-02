@@ -7,15 +7,13 @@
     reason = "the tests build bytes and code points from known small values"
 )]
 
-use php2rust_value::{
-    Key, PhpArray, Value,
-    json::{JsonFlags, encode_string},
-    numeric::{
-        Number, float_to_string, hexdec, is_numeric, json_float, octdec, string_to_float,
-        string_to_int, var_export_float,
-    },
-    pcre::{is_space_u, is_zs_u},
+use php2rust_value::json::{JsonFlags, encode_string};
+use php2rust_value::numeric::{
+    Number, float_to_string, hexdec, is_numeric, json_float, octdec, string_to_float,
+    string_to_int, var_export_float,
 };
+use php2rust_value::pcre::{is_space_u, is_zs_u};
+use php2rust_value::{Key, PhpArray, Value};
 use serde_json::Value as Json;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -221,7 +219,7 @@ fn pcre_space_classes_match_php() -> TestResult {
             .filter_map(Json::as_u64)
             .map(|c| c as u32)
             .collect();
-        let actual: Vec<u32> = (0..=0x0010_FFFF_u32)
+        let actual: Vec<u32> = (0..=0x0010_ffff_u32)
             .filter_map(char::from_u32)
             .filter(|&c| class(c))
             .map(u32::from)
@@ -259,7 +257,9 @@ fn recorder_classes() -> (
     php2rust_value::serialize::Classes,
     php2rust_value::constants::Registry,
 ) {
-    use php2rust_value::{constants::Registry, object::EnumCase, serialize::Classes};
+    use php2rust_value::constants::Registry;
+    use php2rust_value::object::EnumCase;
+    use php2rust_value::serialize::Classes;
     let mut classes = Classes::new();
     classes.allow_with_defaults(
         "RecorderAllowed",

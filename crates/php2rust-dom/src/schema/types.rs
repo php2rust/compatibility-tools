@@ -9,9 +9,10 @@
 //!
 //! Upstream: none
 
+use std::fmt::Write as _;
+
 use super::{Builtin, Schema, Variety};
 use crate::chars::{is_name_char, is_name_start};
-use std::fmt::Write as _;
 
 /// A value the validator cannot decide (a character class needing
 /// Unicode data this crate does not carry).

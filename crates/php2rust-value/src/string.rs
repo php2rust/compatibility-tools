@@ -2,7 +2,11 @@
 //!
 //! Upstream: none
 
-use std::{borrow::Borrow, cmp::Ordering, fmt, ops::Deref, sync::Arc};
+use std::borrow::Borrow;
+use std::cmp::Ordering;
+use std::fmt;
+use std::ops::Deref;
+use std::sync::Arc;
 
 /// A PHP string: bytes, not necessarily UTF-8.
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -133,7 +137,7 @@ pub fn levenshtein(a: &[u8], b: &[u8]) -> usize {
 
 /// PHP's default trim characters (not Rust's ASCII whitespace set).
 pub fn trim(s: &[u8]) -> &[u8] {
-    let strip = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0B);
+    let strip = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0b);
     let start = s.iter().position(|b| !strip(b)).unwrap_or(s.len());
     let end = s.iter().rposition(|b| !strip(b)).map_or(start, |i| i + 1);
     &s[start..end]

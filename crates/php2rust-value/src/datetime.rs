@@ -9,15 +9,11 @@
 //!
 //! Upstream: none
 
-use std::{
-    fmt::Write,
-    sync::{Arc, Mutex, PoisonError},
-};
+use std::fmt::Write;
+use std::sync::{Arc, Mutex, PoisonError};
 
-use crate::{
-    array::PhpArray,
-    value::{PhpObject, Value},
-};
+use crate::array::PhpArray;
+use crate::value::{PhpObject, Value};
 
 /// A `DateTimeZone`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

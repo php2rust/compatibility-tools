@@ -16,7 +16,10 @@
 
 use std::fmt::Write;
 
-use crate::{array::PhpArray, dateparse::Unsupported, string::PhpString, value::PhpObject};
+use crate::array::PhpArray;
+use crate::dateparse::Unsupported;
+use crate::string::PhpString;
+use crate::value::PhpObject;
 
 /// A `DateInterval` built from a duration: no `days` (`false`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

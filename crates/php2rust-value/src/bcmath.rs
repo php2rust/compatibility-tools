@@ -12,11 +12,9 @@
 
 use std::cmp::Ordering;
 
-use crate::{
-    array::PhpArray,
-    string::PhpString,
-    value::{PhpObject, Thrown, Value},
-};
+use crate::array::PhpArray;
+use crate::string::PhpString;
+use crate::value::{PhpObject, Thrown, Value};
 
 /// A `BcMath\Number`.
 #[derive(Debug, Clone, PartialEq, Eq)]

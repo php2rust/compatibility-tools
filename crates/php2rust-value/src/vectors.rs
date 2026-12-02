@@ -16,13 +16,11 @@ use std::sync::Arc;
 
 use serde_json::Value as Json;
 
-use crate::{
-    array::{Key, PhpArray},
-    datetime::{DateTimeImmutable, Fields, TimeZone},
-    object::{ArrayObject, EnumCase, GenericObject, StdClass, StringableObject},
-    string::PhpString,
-    value::Value,
-};
+use crate::array::{Key, PhpArray};
+use crate::datetime::{DateTimeImmutable, Fields, TimeZone};
+use crate::object::{ArrayObject, EnumCase, GenericObject, StdClass, StringableObject};
+use crate::string::PhpString;
+use crate::value::Value;
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 

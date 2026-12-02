@@ -13,16 +13,15 @@
 //!
 //! Upstream: none
 
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
+use std::sync::Arc;
 
-use crate::{
-    array::{Key, PhpArray},
-    constants::Registry,
-    numeric::serialize_float,
-    object::{EnumCase, GenericObject, StdClass},
-    string::PhpString,
-    value::{Object, PhpObject, Value},
-};
+use crate::array::{Key, PhpArray};
+use crate::constants::Registry;
+use crate::numeric::serialize_float;
+use crate::object::{EnumCase, GenericObject, StdClass};
+use crate::string::PhpString;
+use crate::value::{Object, PhpObject, Value};
 
 /// Builds an object of an allowed class from its unserialized properties.
 pub type Constructor = Arc<dyn Fn(PhpArray) -> Object + Send + Sync>;

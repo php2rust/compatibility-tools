@@ -25,24 +25,24 @@ pub(crate) fn detect(b: &[u8]) -> Detected {
         return Detected::Utf8 { bom: 0 };
     }
     match [b[0], b[1], b[2], b[3]] {
-        [0, 0, 0, 0x3C] | [0x3C, 0, 0, 0] | [0, 0, 0x3C, 0] | [0, 0x3C, 0, 0] => {
+        [0, 0, 0, 0x3c] | [0x3c, 0, 0, 0] | [0, 0, 0x3c, 0] | [0, 0x3c, 0, 0] => {
             Detected::Other("UCS-4")
         }
-        [0x4C, 0x6F, 0xA7, 0x94] => Detected::Other("EBCDIC"),
-        [0, 0x3C, 0, 0x3F] => Detected::Utf16 {
+        [0x4c, 0x6f, 0xa7, 0x94] => Detected::Other("EBCDIC"),
+        [0, 0x3c, 0, 0x3f] => Detected::Utf16 {
             little_endian: false,
             bom: 0,
         },
-        [0x3C, 0, 0x3F, 0] => Detected::Utf16 {
+        [0x3c, 0, 0x3f, 0] => Detected::Utf16 {
             little_endian: true,
             bom: 0,
         },
-        [0xEF, 0xBB, 0xBF, _] => Detected::Utf8 { bom: 3 },
-        [0xFE, 0xFF, _, _] => Detected::Utf16 {
+        [0xef, 0xbb, 0xbf, _] => Detected::Utf8 { bom: 3 },
+        [0xfe, 0xff, _, _] => Detected::Utf16 {
             little_endian: false,
             bom: 2,
         },
-        [0xFF, 0xFE, _, _] => Detected::Utf16 {
+        [0xff, 0xfe, _, _] => Detected::Utf16 {
             little_endian: true,
             bom: 2,
         },
@@ -65,14 +65,14 @@ pub(crate) fn utf16_to_utf8(b: &[u8], little_endian: bool) -> Result<Vec<u8>, us
     while i + 1 < b.len() {
         let Some(u) = unit(i) else { break };
         let c = match u {
-            0xD800..=0xDBFF => match unit(i + 2) {
-                Some(l @ 0xDC00..=0xDFFF) => {
+            0xd800..=0xdbff => match unit(i + 2) {
+                Some(l @ 0xdc00..=0xdfff) => {
                     i += 2;
-                    0x10000 + ((u32::from(u) - 0xD800) << 10) + (u32::from(l) - 0xDC00)
+                    0x10000 + ((u32::from(u) - 0xd800) << 10) + (u32::from(l) - 0xdc00)
                 }
                 _ => return Err(i),
             },
-            0xDC00..=0xDFFF => return Err(i),
+            0xdc00..=0xdfff => return Err(i),
             _ => u32::from(u),
         };
         i += 2;

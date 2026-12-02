@@ -404,29 +404,29 @@ impl Parser {
     fn decode_strict(&self, i: usize) -> Option<(u32, usize)> {
         let c = self.byte_at(i);
         let b1 = self.byte_at(i + 1);
-        if (c & 0x40) == 0 || c == 0xC0 || (b1 & 0xC0) != 0x80 {
+        if (c & 0x40) == 0 || c == 0xc0 || (b1 & 0xc0) != 0x80 {
             return None;
         }
-        if (c & 0xE0) == 0xE0 {
+        if (c & 0xe0) == 0xe0 {
             let b2 = self.byte_at(i + 2);
-            if (b2 & 0xC0) != 0x80 {
+            if (b2 & 0xc0) != 0x80 {
                 return None;
             }
-            if (c & 0xF0) == 0xF0 {
+            if (c & 0xf0) == 0xf0 {
                 let b3 = self.byte_at(i + 3);
-                if (c & 0xF8) != 0xF0 || (b3 & 0xC0) != 0x80 {
+                if (c & 0xf8) != 0xf0 || (b3 & 0xc0) != 0x80 {
                     return None;
                 }
                 let v = (u32::from(c & 7) << 18)
-                    | (u32::from(b1 & 0x3F) << 12)
-                    | (u32::from(b2 & 0x3F) << 6)
-                    | u32::from(b3 & 0x3F);
+                    | (u32::from(b1 & 0x3f) << 12)
+                    | (u32::from(b2 & 0x3f) << 6)
+                    | u32::from(b3 & 0x3f);
                 return (v >= 0x10000).then_some((v, 4));
             }
-            let v = (u32::from(c & 0xF) << 12) | (u32::from(b1 & 0x3F) << 6) | u32::from(b2 & 0x3F);
+            let v = (u32::from(c & 0xf) << 12) | (u32::from(b1 & 0x3f) << 6) | u32::from(b2 & 0x3f);
             return (v >= 0x800).then_some((v, 3));
         }
-        let v = (u32::from(c & 0x1F) << 6) | u32::from(b1 & 0x3F);
+        let v = (u32::from(c & 0x1f) << 6) | u32::from(b1 & 0x3f);
         (v >= 0x80).then_some((v, 2))
     }
 
@@ -449,11 +449,11 @@ impl Parser {
         let i = self.input.pos;
         let c = self.byte_at(i);
         if c < 0x80 || self.latin1 {
-            if c == 0x0D {
-                if self.byte_at(i + 1) == 0x0A {
+            if c == 0x0d {
+                if self.byte_at(i + 1) == 0x0a {
                     self.input.pos += 1;
                 }
-                return (0x0A, 1);
+                return (0x0a, 1);
             }
             return (u32::from(c), 1);
         }
@@ -501,30 +501,30 @@ impl Parser {
             p.latin1 = true;
             p.input.pos += 1;
         };
-        if c == 0xC0 || (b1 & 0xC0) != 0x80 {
+        if c == 0xc0 || (b1 & 0xc0) != 0x80 {
             return fail(self);
         }
-        if (c & 0xE0) == 0xE0 {
+        if (c & 0xe0) == 0xe0 {
             let b2 = self.byte_at(i + 2);
-            if (b2 & 0xC0) != 0x80 {
+            if (b2 & 0xc0) != 0x80 {
                 return fail(self);
             }
             let v;
-            if (c & 0xF0) == 0xF0 {
+            if (c & 0xf0) == 0xf0 {
                 let b3 = self.byte_at(i + 3);
-                if (c & 0xF8) != 0xF0 || (b3 & 0xC0) != 0x80 {
+                if (c & 0xf8) != 0xf0 || (b3 & 0xc0) != 0x80 {
                     return fail(self);
                 }
                 v = (u32::from(c & 7) << 18)
-                    | (u32::from(b1 & 0x3F) << 12)
-                    | (u32::from(b2 & 0x3F) << 6)
-                    | u32::from(b3 & 0x3F);
+                    | (u32::from(b1 & 0x3f) << 12)
+                    | (u32::from(b2 & 0x3f) << 6)
+                    | u32::from(b3 & 0x3f);
                 self.input.pos += 4;
             } else {
-                v = (u32::from(c & 0xF) << 12) | (u32::from(b1 & 0x3F) << 6) | u32::from(b2 & 0x3F);
+                v = (u32::from(c & 0xf) << 12) | (u32::from(b1 & 0x3f) << 6) | u32::from(b2 & 0x3f);
                 self.input.pos += 3;
             }
-            if (0xD800..0xE000).contains(&v) || (0xFFFE..0x10000).contains(&v) || v >= 0x0011_0000 {
+            if (0xd800..0xe000).contains(&v) || (0xfffe..0x10000).contains(&v) || v >= 0x0011_0000 {
                 self.fatal(9, &format!("Char 0x{v:X} out of allowed range"));
             }
         } else {
@@ -1262,7 +1262,7 @@ impl Parser {
             && !(self.raw() == b'/' && self.nxt(1) == b'>')
             && {
                 let b = self.raw();
-                b >= 0x20 || matches!(b, 0x09 | 0x0A | 0x0D)
+                b >= 0x20 || matches!(b, 0x09 | 0x0a | 0x0d)
             }
             && !self.halted
         {
@@ -1540,7 +1540,7 @@ impl Parser {
         let mut i = start;
         while i < self.input.end {
             let c = self.input.buf[i];
-            if c == q || !(0x20..=0x7F).contains(&c) || c == b'&' || c == b'<' {
+            if c == q || !(0x20..=0x7f).contains(&c) || c == b'&' || c == b'<' {
                 break;
             }
             i += 1;
@@ -1584,7 +1584,7 @@ impl Parser {
                     buf.push_str(&text);
                 }
             } else {
-                if matches!(c, 0x20 | 0x0D | 0x0A | 0x09) {
+                if matches!(c, 0x20 | 0x0d | 0x0a | 0x09) {
                     if !buf.is_empty() || !normalize {
                         if !normalize || !in_space {
                             buf.push(' ');
@@ -2114,7 +2114,7 @@ impl Parser {
         loop {
             while {
                 let c = self.byte_at(i);
-                (c > b'-' && c <= 0x7F) || (0x20..b'-').contains(&c) || c == 0x09
+                (c > b'-' && c <= 0x7f) || (0x20..b'-').contains(&c) || c == 0x09
             } {
                 i += 1;
                 self.input.col += 1;
@@ -2378,13 +2378,13 @@ pub(crate) fn predefined(name: &str) -> Option<char> {
 
 /// The bytes that keep libxml's character-data fast path going.
 fn fast_char(c: u8) -> bool {
-    (0x20..=0x7F).contains(&c) || c == 0x09 || c == 0x0A
+    (0x20..=0x7f).contains(&c) || c == 0x09 || c == 0x0a
 }
 
 /// libxml's `test_char_data`: ASCII that character data's fast path
 /// takes without a closer look.
 fn test_char_data(c: u8) -> bool {
-    c == 0x09 || ((0x20..=0x7F).contains(&c) && c != b'<' && c != b'&' && c != b']')
+    c == 0x09 || ((0x20..=0x7f).contains(&c) && c != b'<' && c != b'&' && c != b']')
 }
 
 /// The length in bytes of the `Name` at the start of `s`.

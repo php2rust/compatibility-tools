@@ -13,9 +13,12 @@
 //!
 //! Upstream: none
 
-use std::{collections::HashMap, fmt, sync::Arc};
+use std::collections::HashMap;
+use std::fmt;
+use std::sync::Arc;
 
-use crate::{string::PhpString, value::Value};
+use crate::string::PhpString;
+use crate::value::Value;
 
 /// An array key.
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]

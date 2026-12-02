@@ -113,7 +113,7 @@ pub fn iconv(from: &str, to: &str, input: &[u8]) -> Result<Vec<u8>, Error> {
     if from_charset == Charset::Utf8
         && to_charset == Charset::Utf8
         && let Err(e) = std::str::from_utf8(input)
-        && matches!(input.get(e.valid_up_to()), Some(0xF4..=0xFD))
+        && matches!(input.get(e.valid_up_to()), Some(0xf4..=0xfd))
     {
         // glibc copies the old 4- to 6-byte forms beyond U+10FFFF from
         // UTF-8 to UTF-8 (and refuses them for any other charset); not
@@ -190,11 +190,11 @@ fn decode_utf16(
     let endian = match endian {
         Some(e) => e,
         None => match rest {
-            [0xFF, 0xFE, ..] => {
+            [0xff, 0xfe, ..] => {
                 rest = &rest[2..];
                 Endian::Little
             }
-            [0xFE, 0xFF, ..] => {
+            [0xfe, 0xff, ..] => {
                 rest = &rest[2..];
                 Endian::Big
             }
@@ -208,17 +208,17 @@ fn decode_utf16(
         let unit = unit16([a, b], endian);
         rest = &rest[2..];
         let c = match unit {
-            0xD800..=0xDBFF if surrogates => {
+            0xd800..=0xdbff if surrogates => {
                 let [c, d, ..] = *rest else {
                     return (chars, Some(Error::Incomplete));
                 };
                 let low = unit16([c, d], endian);
-                if !(0xDC00..=0xDFFF).contains(&low) {
+                if !(0xdc00..=0xdfff).contains(&low) {
                     return (chars, Some(Error::Illegal));
                 }
                 rest = &rest[2..];
                 char::from_u32(
-                    0x10000 + ((u32::from(unit) - 0xD800) << 10) + (u32::from(low) - 0xDC00),
+                    0x10000 + ((u32::from(unit) - 0xd800) << 10) + (u32::from(low) - 0xdc00),
                 )
             }
             _ => char::from_u32(u32::from(unit)),
@@ -237,11 +237,11 @@ fn decode_utf32(input: &[u8], endian: Option<Endian>) -> (Vec<char>, Option<Erro
     let endian = match endian {
         Some(e) => e,
         None => match rest {
-            [0xFF, 0xFE, 0, 0, ..] => {
+            [0xff, 0xfe, 0, 0, ..] => {
                 rest = &rest[4..];
                 Endian::Little
             }
-            [0, 0, 0xFE, 0xFF, ..] => {
+            [0, 0, 0xfe, 0xff, ..] => {
                 rest = &rest[4..];
                 Endian::Big
             }
@@ -268,20 +268,20 @@ fn decode_utf32(input: &[u8], endian: Option<Endian>) -> (Vec<char>, Option<Erro
 /// JIS X 0208 pairs where glibc's table (JIS0208.TXT) and WHATWG's index
 /// (`encoding_rs`) give different characters: glibc's character.
 const GLIBC_JIS0208: [([u8; 2], char); 8] = [
-    ([0x21, 0x3D], '\u{2015}'),
+    ([0x21, 0x3d], '\u{2015}'),
     ([0x21, 0x40], '\u{FF3C}'),
     ([0x21, 0x41], '\u{301C}'),
     ([0x21, 0x42], '\u{2016}'),
-    ([0x21, 0x5D], '\u{2212}'),
+    ([0x21, 0x5d], '\u{2212}'),
     ([0x21, 0x71], '\u{00A2}'),
     ([0x21, 0x72], '\u{00A3}'),
-    ([0x22, 0x4C], '\u{00AC}'),
+    ([0x22, 0x4c], '\u{00AC}'),
 ];
 
 /// A pair in a row of JIS X 0208 itself (rows 1 to 8 and 16 to 84):
 /// WHATWG's index also has NEC's and IBM's rows, which glibc does not.
 fn jis0208_row(pair: [u8; 2]) -> bool {
-    (0x21..=0x7E).contains(&pair[1]) && matches!(pair[0], 0x21..=0x28 | 0x30..=0x74)
+    (0x21..=0x7e).contains(&pair[1]) && matches!(pair[0], 0x21..=0x28 | 0x30..=0x74)
 }
 
 /// The character of a JIS X 0208 pair, as glibc reads it.
@@ -292,7 +292,7 @@ fn jis0208_char(pair: [u8; 2]) -> Option<char> {
     if let Some((_, c)) = GLIBC_JIS0208.iter().find(|(p, _)| *p == pair) {
         return Some(*c);
     }
-    let bytes = [0x1B, b'$', b'B', pair[0], pair[1]];
+    let bytes = [0x1b, b'$', b'B', pair[0], pair[1]];
     let mut decoder = encoding_rs::ISO_2022_JP.new_decoder_without_bom_handling();
     let mut text = String::with_capacity(16);
     let (result, _) = decoder.decode_to_string_without_replacement(&bytes, &mut text, true);
@@ -335,7 +335,7 @@ fn decode_iso2022jp(input: &[u8]) -> (Vec<char>, Option<Error>) {
     let mut i = 0;
     while i < input.len() {
         let b = input[i];
-        if b == 0x1B {
+        if b == 0x1b {
             let rest = &input[i + 1..];
             let switch = match rest {
                 [b'(', b'B', ..] => Some(JisMode::Ascii),
@@ -360,8 +360,8 @@ fn decode_iso2022jp(input: &[u8]) -> (Vec<char>, Option<Error>) {
         match mode {
             JisMode::Ascii => chars.push(char::from(b)),
             JisMode::Roman => chars.push(match b {
-                0x5C => '\u{A5}',
-                0x7E => '\u{203E}',
+                0x5c => '\u{A5}',
+                0x7e => '\u{203E}',
                 _ => char::from(b),
             }),
             JisMode::Jis0208 if b < 0x21 => chars.push(char::from(b)),
@@ -399,7 +399,7 @@ fn encode_iso2022jp(chars: &[char], out: &mut Vec<u8>) -> Result<(), Error> {
             out.push(u8::try_from(u32::from(c)).map_err(|_| Error::Illegal)?);
         } else if c == '\u{A5}' || c == '\u{203E}' {
             switch(out, JisMode::Roman);
-            out.push(if c == '\u{A5}' { 0x5C } else { 0x7E });
+            out.push(if c == '\u{A5}' { 0x5c } else { 0x7e });
         } else {
             let pair = jis0208_pair(c).ok_or(Error::Illegal)?;
             switch(out, JisMode::Jis0208);
@@ -430,7 +430,7 @@ fn encode(charset: Charset, chars: &[char]) -> Result<Vec<u8>, Error> {
         })?,
         Charset::Utf16(endian) => {
             if endian.is_none() && !chars.is_empty() {
-                out.extend_from_slice(&[0xFF, 0xFE]);
+                out.extend_from_slice(&[0xff, 0xfe]);
             }
             let endian = endian.unwrap_or(Endian::Little);
             let mut buf = [0; 2];
@@ -448,7 +448,7 @@ fn encode(charset: Charset, chars: &[char]) -> Result<Vec<u8>, Error> {
         }
         Charset::Utf32(endian) => {
             if endian.is_none() && !chars.is_empty() {
-                out.extend_from_slice(&[0xFF, 0xFE, 0, 0]);
+                out.extend_from_slice(&[0xff, 0xfe, 0, 0]);
             }
             for &c in chars {
                 let bytes = match endian {
@@ -484,14 +484,14 @@ fn encode_single(
 /// ISO-8859-15: ISO-8859-1 with eight characters changed.
 fn latin9(b: u8) -> char {
     match b {
-        0xA4 => '€',
-        0xA6 => 'Š',
-        0xA8 => 'š',
-        0xB4 => 'Ž',
-        0xB8 => 'ž',
-        0xBC => 'Œ',
-        0xBD => 'œ',
-        0xBE => 'Ÿ',
+        0xa4 => '€',
+        0xa6 => 'Š',
+        0xa8 => 'š',
+        0xb4 => 'Ž',
+        0xb8 => 'ž',
+        0xbc => 'Œ',
+        0xbd => 'œ',
+        0xbe => 'Ÿ',
         _ => char::from(b),
     }
 }
@@ -533,7 +533,7 @@ fn cp1252(b: u8) -> Option<char> {
         Some('Ÿ'),
     ];
     match b {
-        0x80..=0x9F => HIGH[usize::from(b - 0x80)],
+        0x80..=0x9f => HIGH[usize::from(b - 0x80)],
         _ => Some(char::from(b)),
     }
 }

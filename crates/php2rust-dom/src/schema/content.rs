@@ -21,8 +21,7 @@
 //!
 //! Upstream: none
 
-use super::QName;
-use super::{Max, Particle, Schema, Term, Wildcard};
+use super::{Max, Particle, QName, Schema, Term, Wildcard};
 
 /// One entry of an expected list.
 #[derive(Clone, Debug, PartialEq, Eq)]

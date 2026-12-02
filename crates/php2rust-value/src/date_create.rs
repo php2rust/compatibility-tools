@@ -28,11 +28,9 @@
 //!
 //! Upstream: none
 
-use crate::{
-    dateparse::{Unsupported, known_word},
-    datetime::{DateTimeImmutable, Fields, TimeZone},
-    string::PhpString,
-};
+use crate::dateparse::{Unsupported, known_word};
+use crate::datetime::{DateTimeImmutable, Fields, TimeZone};
+use crate::string::PhpString;
 
 /// What the constructor gives: the date, or the message of the
 /// `DateMalformedStringException` it throws.

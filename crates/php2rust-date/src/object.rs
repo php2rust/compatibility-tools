@@ -15,10 +15,8 @@
 //!
 //! Upstream: none
 
-use std::{
-    cmp::Ordering,
-    sync::{Arc, Mutex, PoisonError},
-};
+use std::cmp::Ordering;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rust_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 

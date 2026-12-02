@@ -19,12 +19,10 @@
 
 use std::collections::BTreeMap;
 
-use super::{
-    civil::Fields,
-    datetime::DateTimeImmutable,
-    error::DateError,
-    zone::{DateTimeZone, Hint, date_default_timezone_get},
-};
+use super::civil::Fields;
+use super::datetime::DateTimeImmutable;
+use super::error::DateError;
+use super::zone::{DateTimeZone, Hint, date_default_timezone_get};
 
 /// `DateTimeImmutable::getLastErrors()` after a failed or warned parse.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

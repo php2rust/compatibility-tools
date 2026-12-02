@@ -33,12 +33,12 @@
 
 use std::cmp::Ordering;
 
-use crate::{
-    array::PhpArray,
-    numeric::{Number, float_to_string, leading_numeric_value, numeric_value, string_to_int},
-    string::PhpString,
-    value::{Thrown, Value},
+use crate::array::PhpArray;
+use crate::numeric::{
+    Number, float_to_string, leading_numeric_value, numeric_value, string_to_int,
 };
+use crate::string::PhpString;
+use crate::value::{Thrown, Value};
 
 /// The type name PHP's operator errors use.
 fn operand_type(value: &Value) -> String {

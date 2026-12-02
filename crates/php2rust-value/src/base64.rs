@@ -47,11 +47,11 @@ pub fn decode(text: &[u8]) -> Vec<u8> {
         let Some(v) = ALPHABET.iter().position(|&a| a == c) else {
             continue;
         };
-        buffer = ((buffer << 6) | v as u32) & 0xFFFF;
+        buffer = ((buffer << 6) | v as u32) & 0xffff;
         bits += 6;
         if bits >= 8 {
             bits -= 8;
-            out.push(((buffer >> bits) & 0xFF) as u8);
+            out.push(((buffer >> bits) & 0xff) as u8);
         }
     }
     out

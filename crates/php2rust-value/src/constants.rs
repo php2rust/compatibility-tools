@@ -7,10 +7,8 @@
 
 use std::collections::HashMap;
 
-use crate::{
-    object::EnumCase,
-    value::{Object, Value},
-};
+use crate::object::EnumCase;
+use crate::value::{Object, Value};
 
 /// Constants and enums visible to a resolver.
 #[derive(Debug, Clone, Default)]

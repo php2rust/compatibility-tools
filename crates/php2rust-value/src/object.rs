@@ -6,11 +6,9 @@
 
 use std::sync::Arc;
 
-use crate::{
-    array::{Key, PhpArray},
-    string::PhpString,
-    value::{Object, PhpObject, Thrown, Value},
-};
+use crate::array::{Key, PhpArray};
+use crate::string::PhpString;
+use crate::value::{Object, PhpObject, Thrown, Value};
 
 /// `stdClass`: dynamic public properties. Property names are kept as
 /// array keys, so `(object) ['0' => 1]` and back gives the int key `0`,

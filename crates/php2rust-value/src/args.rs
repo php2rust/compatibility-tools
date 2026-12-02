@@ -7,10 +7,8 @@
 //!
 //! Upstream: none
 
-use crate::{
-    array::{Key, PhpArray},
-    value::{Thrown, Value},
-};
+use crate::array::{Key, PhpArray};
+use crate::value::{Thrown, Value};
 
 /// A declared parameter: its name (without `$`) and its default value,
 /// `None` when it is required.

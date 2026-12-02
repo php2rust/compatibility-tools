@@ -6,7 +6,9 @@
 //! Upstream: none
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use php2rust_value::{PhpObject, Value, constants::Registry, object::EnumCase};
+use php2rust_value::constants::Registry;
+use php2rust_value::object::EnumCase;
+use php2rust_value::{PhpObject, Value};
 use serde_json::{Value as Json, json};
 
 fn registry() -> Registry {

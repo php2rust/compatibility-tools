@@ -18,10 +18,8 @@
 //!
 //! Upstream: none
 
-use std::{
-    fmt,
-    sync::{Arc, Mutex, MutexGuard, PoisonError},
-};
+use std::fmt;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 /// A PHP object handle to a `T`.
 pub struct Handle<T>(Arc<Mutex<T>>);

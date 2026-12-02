@@ -535,7 +535,7 @@ impl Parser<'_> {
             after += 1;
         }
         if self.s.get(after).is_some_and(u8::is_ascii_alphabetic)
-            || self.s.get(after) == Some(&0xC2)
+            || self.s.get(after) == Some(&0xc2)
         {
             let value = self.digits(n)?;
             return self.relative(sign * value);
@@ -573,7 +573,7 @@ impl Parser<'_> {
         }
         let start = self.pos;
         while self.pos < self.s.len()
-            && (self.s[self.pos].is_ascii_alphabetic() || matches!(self.s[self.pos], 0xC2 | 0xB5))
+            && (self.s[self.pos].is_ascii_alphabetic() || matches!(self.s[self.pos], 0xc2 | 0xb5))
         {
             self.pos += 1;
         }

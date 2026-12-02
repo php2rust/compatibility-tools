@@ -4,12 +4,9 @@
 //!
 //! Upstream: none
 
-use php2rust_value::{
-    Value,
-    html::html_entity_decode,
-    json::{JsonError, decode_assoc},
-    vectors,
-};
+use php2rust_value::html::html_entity_decode;
+use php2rust_value::json::{JsonError, decode_assoc};
+use php2rust_value::{Value, vectors};
 use serde_json::Value as Json;
 
 /// Reads a vector file whose values nest past `serde_json`'s default limit.

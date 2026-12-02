@@ -6,12 +6,9 @@
 
 use std::sync::Arc;
 
-use php2rust_value::{
-    PhpArray, PhpObject, PhpString, Thrown, Value,
-    json::{EncodeFailure, JSON_HEX_TAG, JsonError, decode_object, encode},
-    object::StdClass,
-    vectors,
-};
+use php2rust_value::json::{EncodeFailure, JSON_HEX_TAG, JsonError, decode_object, encode};
+use php2rust_value::object::StdClass;
+use php2rust_value::{PhpArray, PhpObject, PhpString, Thrown, Value, vectors};
 use serde_json::Value as Json;
 
 /// The recorder's `JsonSerializableValue`: `jsonSerialize()` returns `v`.

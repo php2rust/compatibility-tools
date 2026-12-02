@@ -8,10 +8,8 @@
 //!
 //! Upstream: none
 
-use std::{
-    cell::Cell,
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::cell::Cell;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 thread_local! {
     static MOCKED: Cell<Option<i64>> = const { Cell::new(None) };

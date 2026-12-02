@@ -8,12 +8,9 @@
 
 use std::sync::Arc;
 
-use php2rust_value::{
-    Value,
-    object::StdClass,
-    var_dump::{Unsupported, var_dump},
-    vectors,
-};
+use php2rust_value::object::StdClass;
+use php2rust_value::var_dump::{Unsupported, var_dump};
+use php2rust_value::{Value, vectors};
 use serde_json::Value as Json;
 
 #[test]

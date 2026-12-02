@@ -5,7 +5,7 @@
 
 /// `S`, tested on a byte as libxml does (`IS_BLANK_CH`).
 pub(crate) fn is_blank(b: u8) -> bool {
-    matches!(b, 0x20 | 0x09 | 0x0A | 0x0D)
+    matches!(b, 0x20 | 0x09 | 0x0a | 0x0d)
 }
 
 /// `Char`.
@@ -43,8 +43,8 @@ pub(crate) fn is_pubid_char(b: u8) -> bool {
     b.is_ascii_alphanumeric()
         || matches!(
             b,
-            0x20 | 0x0D
-                | 0x0A
+            0x20 | 0x0d
+                | 0x0a
                 | b'-'
                 | b'\''
                 | b'('

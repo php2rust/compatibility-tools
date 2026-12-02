@@ -18,12 +18,10 @@ pub mod object;
 mod parse;
 mod zone;
 
-pub use datetime::{DateTimeImmutable, Timestamp};
+pub use datetime::{DateTimeImmutable, Timestamp, system_now};
 pub use error::DateError;
 pub use from_format::{FormatError, LastErrors};
 pub use zone::{DateTimeZone, date_default_timezone_get, date_default_timezone_set};
-
-pub use datetime::system_now;
 
 /// The date and time fields of `date_parse($datetime)`; `None` is PHP's
 /// `false`. Microseconds stand for `fraction`.
