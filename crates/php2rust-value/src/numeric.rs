@@ -32,7 +32,7 @@ impl Number {
         clippy::cast_precision_loss,
         reason = "PHP's int and float conversions and comparisons"
     )]
-    pub fn as_f64(self) -> f64 {
+    pub const fn as_f64(self) -> f64 {
         match self {
             Self::Int(i) => i as f64,
             Self::Float(f) => f,
@@ -40,7 +40,7 @@ impl Number {
     }
 }
 
-fn is_space(b: u8) -> bool {
+const fn is_space(b: u8) -> bool {
     matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c)
 }
 
@@ -397,7 +397,7 @@ pub fn serialize_float(value: f64) -> String {
     clippy::cast_possible_truncation,
     reason = "PHP's int and float conversions and comparisons"
 )]
-pub fn float_key(value: f64) -> i64 {
+pub const fn float_key(value: f64) -> i64 {
     if value.is_finite() { value as i64 } else { 0 }
 }
 

@@ -60,7 +60,7 @@ impl<'a> Cursor<'a> {
         }
     }
 
-    fn done(&self) -> bool {
+    const fn done(&self) -> bool {
         self.at >= self.text.len()
     }
 

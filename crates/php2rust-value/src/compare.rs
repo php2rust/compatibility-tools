@@ -127,7 +127,7 @@ fn hidden_state_equal(x: &crate::Object, y: &crate::Object) -> bool {
 }
 
 /// An int or float value as a number.
-fn number(value: &Value) -> Number {
+const fn number(value: &Value) -> Number {
     match value {
         Value::Float(f) => Number::Float(*f),
         Value::Int(i) => Number::Int(*i),

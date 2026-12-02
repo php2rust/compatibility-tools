@@ -51,14 +51,14 @@ impl Key {
         }
     }
 
-    pub fn as_int(&self) -> Option<i64> {
+    pub const fn as_int(&self) -> Option<i64> {
         match self {
             Self::Int(i) => Some(*i),
             Self::Str(_) => None,
         }
     }
 
-    pub fn as_str(&self) -> Option<&PhpString> {
+    pub const fn as_str(&self) -> Option<&PhpString> {
         match self {
             Self::Int(_) => None,
             Self::Str(s) => Some(s),

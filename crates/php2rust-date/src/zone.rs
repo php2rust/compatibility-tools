@@ -85,7 +85,7 @@ const PERIOD: i64 = 146_097 * SECONDS_PER_DAY;
 /// are moved into range by whole periods.
 const LIMIT: i64 = 190_000_000_000;
 
-fn shift(seconds: i64) -> (i64, i64) {
+const fn shift(seconds: i64) -> (i64, i64) {
     if seconds > LIMIT {
         let k = (seconds - LIMIT) / PERIOD + 1;
         (seconds - k * PERIOD, k * PERIOD)
@@ -170,7 +170,7 @@ impl DateTimeZone {
     }
 
     /// A type 1 zone (`+02:00`), as `@timestamp` and `P` give.
-    pub(crate) fn offset(seconds: i32) -> Self {
+    pub(crate) const fn offset(seconds: i32) -> Self {
         Self {
             kind: Kind::Offset(seconds),
         }
@@ -197,7 +197,7 @@ impl DateTimeZone {
 
     /// `timezone_type` of `(array) $date`: 1 offset, 2 abbreviation, 3
     /// identifier.
-    pub fn timezone_type(&self) -> u8 {
+    pub const fn timezone_type(&self) -> u8 {
         match self.kind {
             Kind::Offset(_) => 1,
             Kind::Abbr(_) => 2,
@@ -205,7 +205,7 @@ impl DateTimeZone {
         }
     }
 
-    pub(crate) fn is_identifier(&self) -> bool {
+    pub(crate) const fn is_identifier(&self) -> bool {
         matches!(self.kind, Kind::Id { .. })
     }
 

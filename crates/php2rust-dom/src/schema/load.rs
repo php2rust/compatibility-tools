@@ -216,7 +216,7 @@ struct B<'a> {
 type R<T> = Result<T, SchemaError>;
 
 impl B<'_> {
-    fn doc(&self, d: usize) -> &Document {
+    const fn doc(&self, d: usize) -> &Document {
         &self.docs[d].doc
     }
 
@@ -1209,7 +1209,7 @@ impl Schema {
 
     /// `xs:anyType`.
     #[expect(clippy::unused_self, reason = "a method, as the other schema lookups")]
-    pub(crate) fn any_type(&self) -> usize {
+    pub(crate) const fn any_type(&self) -> usize {
         0
     }
 }

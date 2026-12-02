@@ -16,7 +16,7 @@ pub enum ErrorLevel {
 
 impl ErrorLevel {
     /// The integer PHP exposes as `LibXMLError::$level`.
-    pub fn as_int(self) -> u8 {
+    pub const fn as_int(self) -> u8 {
         match self {
             ErrorLevel::Warning => 1,
             ErrorLevel::Error => 2,

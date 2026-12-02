@@ -269,7 +269,7 @@ impl Builtin {
     ];
 
     /// The local name in the XML Schema namespace.
-    pub(crate) fn name(self) -> &'static str {
+    pub(crate) const fn name(self) -> &'static str {
         match self {
             Builtin::AnySimpleType => "anySimpleType",
             Builtin::String => "string",
@@ -329,7 +329,7 @@ pub(crate) enum IdcKind {
 }
 
 impl IdcKind {
-    pub(crate) fn word(self) -> &'static str {
+    pub(crate) const fn word(self) -> &'static str {
         match self {
             IdcKind::Unique => "unique",
             IdcKind::Key => "key",

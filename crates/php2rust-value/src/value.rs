@@ -224,18 +224,18 @@ impl Value {
         Self::String(s.into())
     }
 
-    pub fn is_null(&self) -> bool {
+    pub const fn is_null(&self) -> bool {
         matches!(self, Self::Null)
     }
 
-    pub fn as_array(&self) -> Option<&PhpArray> {
+    pub const fn as_array(&self) -> Option<&PhpArray> {
         match self {
             Self::Array(a) => Some(a),
             _ => None,
         }
     }
 
-    pub fn as_string(&self) -> Option<&PhpString> {
+    pub const fn as_string(&self) -> Option<&PhpString> {
         match self {
             Self::String(s) => Some(s),
             _ => None,

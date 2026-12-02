@@ -31,12 +31,12 @@ impl Value {
     }
 
     /// Whether this is `null`.
-    pub fn is_null(&self) -> bool {
+    pub const fn is_null(&self) -> bool {
         matches!(self, Value::Null)
     }
 
     /// The type name PHP uses in error messages.
-    pub fn type_name(&self) -> &'static str {
+    pub const fn type_name(&self) -> &'static str {
         match self {
             Value::Null => "null",
             Value::Bool(_) => "bool",
@@ -48,7 +48,7 @@ impl Value {
     }
 
     /// The type name `gettype()` reports.
-    pub fn gettype(&self) -> &'static str {
+    pub const fn gettype(&self) -> &'static str {
         match self {
             Value::Null => "NULL",
             Value::Bool(_) => "boolean",

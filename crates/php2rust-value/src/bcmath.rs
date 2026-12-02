@@ -82,7 +82,7 @@ impl BcNumber {
     }
 
     /// `$number->scale`.
-    pub fn scale(&self) -> usize {
+    pub const fn scale(&self) -> usize {
         self.fraction.len()
     }
 

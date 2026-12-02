@@ -24,7 +24,7 @@ pub enum NodeType {
 
 impl NodeType {
     /// `$node->nodeType`.
-    pub fn as_int(self) -> u8 {
+    pub const fn as_int(self) -> u8 {
         match self {
             NodeType::Element => 1,
             NodeType::Text => 3,
@@ -164,7 +164,7 @@ impl Document {
         clippy::unused_self,
         reason = "the document node belongs to a document; callers ask a document for it, as $doc in PHP"
     )]
-    pub fn root(&self) -> NodeId {
+    pub const fn root(&self) -> NodeId {
         NodeId(0)
     }
 
@@ -187,7 +187,7 @@ impl Document {
     }
 
     /// `$doc->xmlStandalone`.
-    pub fn xml_standalone(&self) -> bool {
+    pub const fn xml_standalone(&self) -> bool {
         self.standalone
     }
 

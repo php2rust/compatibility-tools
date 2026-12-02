@@ -123,7 +123,7 @@ pub(crate) fn float_text(value: f64) -> String {
 impl DateTimeImmutable {
     /// The instant `sse` seconds and `us` microseconds after the epoch, shown
     /// in `zone`.
-    pub fn from_parts(sse: i64, us: u32, zone: DateTimeZone) -> Self {
+    pub const fn from_parts(sse: i64, us: u32, zone: DateTimeZone) -> Self {
         Self { sse, us, zone }
     }
 
@@ -206,7 +206,7 @@ impl DateTimeImmutable {
         Fields::from_local(self.local_seconds(&info), self.us)
     }
 
-    pub(crate) fn zone(&self) -> &DateTimeZone {
+    pub(crate) const fn zone(&self) -> &DateTimeZone {
         &self.zone
     }
 
@@ -241,12 +241,12 @@ impl DateTimeImmutable {
     }
 
     /// `getTimestamp()`.
-    pub fn get_timestamp(&self) -> i64 {
+    pub const fn get_timestamp(&self) -> i64 {
         self.sse
     }
 
     /// `getMicrosecond()`.
-    pub fn get_microsecond(&self) -> u32 {
+    pub const fn get_microsecond(&self) -> u32 {
         self.us
     }
 

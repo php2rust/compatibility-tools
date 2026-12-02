@@ -113,7 +113,7 @@ impl<'s> List<'s> {
 }
 
 impl<'s> Cursor<'s> {
-    pub(crate) fn new(schema: &'s Schema, root: Option<&'s Particle>) -> Self {
+    pub(crate) const fn new(schema: &'s Schema, root: Option<&'s Particle>) -> Self {
         Cursor {
             schema,
             root,

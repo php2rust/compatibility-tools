@@ -42,7 +42,7 @@ pub fn urlencode(bytes: &[u8]) -> Vec<u8> {
     encode(bytes, false)
 }
 
-fn hex(digit: u8) -> Option<u8> {
+const fn hex(digit: u8) -> Option<u8> {
     match digit {
         b'0'..=b'9' => Some(digit - b'0'),
         b'a'..=b'f' => Some(digit - b'a' + 10),

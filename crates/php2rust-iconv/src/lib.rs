@@ -39,7 +39,7 @@ impl Error {
     /// The notice PHP raises with the `false` result (not for
     /// [`Error::Unsupported`], which PHP may well convert).
     #[must_use]
-    pub fn notice(&self) -> Option<&'static str> {
+    pub const fn notice(&self) -> Option<&'static str> {
         match self {
             Self::Illegal => Some("iconv(): Detected an illegal character in input string"),
             Self::Incomplete => {
@@ -173,7 +173,7 @@ fn decode_utf8(input: &[u8]) -> (Vec<char>, Option<Error>) {
     }
 }
 
-fn unit16(pair: [u8; 2], endian: Endian) -> u16 {
+const fn unit16(pair: [u8; 2], endian: Endian) -> u16 {
     match endian {
         Endian::Big => u16::from_be_bytes(pair),
         Endian::Little => u16::from_le_bytes(pair),

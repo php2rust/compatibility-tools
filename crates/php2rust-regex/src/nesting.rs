@@ -160,7 +160,7 @@ fn push_text(branch: &mut Vec<Node>, text: &[u8]) {
     }
 }
 
-fn is_lookaround(open: &[u8]) -> bool {
+const fn is_lookaround(open: &[u8]) -> bool {
     matches!(open, b"(?=" | b"(?!" | b"(?<=" | b"(?<!")
 }
 

@@ -263,7 +263,7 @@ fn unit(word: &[u8]) -> Option<Unit> {
     })
 }
 
-fn is_space(byte: u8) -> bool {
+const fn is_space(byte: u8) -> bool {
     matches!(byte, b' ' | b'\t')
 }
 
@@ -604,7 +604,7 @@ impl Parser<'_> {
         Ok(())
     }
 
-    fn reset_time(&mut self, hour: i64) {
+    const fn reset_time(&mut self, hour: i64) {
         self.out.hour = Some(hour);
         self.out.minute = Some(0);
         self.out.second = Some(0);

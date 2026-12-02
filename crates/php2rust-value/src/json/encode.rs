@@ -199,13 +199,13 @@ pub(super) fn escape(bytes: &[u8], flags: i64) -> Option<String> {
 }
 
 impl Encoder {
-    fn partial(&self) -> bool {
+    const fn partial(&self) -> bool {
         self.flags & JSON_PARTIAL_OUTPUT_ON_ERROR != 0
     }
 
     /// Records an error: without partial output, one that stops ends the
     /// encoding.
-    fn fail(&mut self, error: JsonError, stops: bool) -> Result<(), Stop> {
+    const fn fail(&mut self, error: JsonError, stops: bool) -> Result<(), Stop> {
         self.error = Some(error);
         if stops && !self.partial() {
             return Err(Stop::Error);

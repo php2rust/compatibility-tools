@@ -869,7 +869,7 @@ pub enum ParamType {
 }
 
 impl ParamType {
-    fn name(self) -> &'static str {
+    const fn name(self) -> &'static str {
         match self {
             ParamType::Int => "int",
             ParamType::Float => "float",

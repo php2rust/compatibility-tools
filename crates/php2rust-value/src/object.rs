@@ -27,7 +27,7 @@ impl StdClass {
     pub const CLASS: &'static str = "stdClass";
 
     /// `(object) $array`.
-    pub fn from_array(properties: PhpArray) -> Self {
+    pub const fn from_array(properties: PhpArray) -> Self {
         Self { properties }
     }
 
@@ -83,12 +83,12 @@ pub struct ArrayObject {
 impl ArrayObject {
     pub const CLASS: &'static str = "ArrayObject";
 
-    pub fn new(storage: PhpArray) -> Self {
+    pub const fn new(storage: PhpArray) -> Self {
         Self { storage }
     }
 
     /// `getArrayCopy()`, which is also what iterating it gives.
-    pub fn storage(&self) -> &PhpArray {
+    pub const fn storage(&self) -> &PhpArray {
         &self.storage
     }
 }
@@ -175,12 +175,12 @@ pub struct ArrayIterator {
 impl ArrayIterator {
     pub const CLASS: &'static str = "ArrayIterator";
 
-    pub fn new(storage: PhpArray) -> Self {
+    pub const fn new(storage: PhpArray) -> Self {
         Self { storage }
     }
 
     /// `getArrayCopy()`.
-    pub fn storage(&self) -> &PhpArray {
+    pub const fn storage(&self) -> &PhpArray {
         &self.storage
     }
 }
@@ -357,7 +357,7 @@ impl EnumCase {
         &self.name
     }
 
-    pub fn value(&self) -> Option<&Value> {
+    pub const fn value(&self) -> Option<&Value> {
         self.value.as_ref()
     }
 
@@ -548,7 +548,7 @@ pub enum EnumFromError {
 }
 
 impl EnumFromError {
-    pub fn class(&self) -> &'static str {
+    pub const fn class(&self) -> &'static str {
         match self {
             Self::TypeError(_) => "TypeError",
             Self::ValueError(_) => "ValueError",

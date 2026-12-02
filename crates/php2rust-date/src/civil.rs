@@ -8,7 +8,7 @@
 pub(crate) const SECONDS_PER_DAY: i64 = 86_400;
 
 /// Days since 1970-01-01 of a valid date (H. Hinnant's algorithm).
-pub(crate) fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+pub(crate) const fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     let y = if month <= 2 { year - 1 } else { year };
     let era = y.div_euclid(400);
     let yoe = y - era * 400;
@@ -32,11 +32,11 @@ pub(crate) fn civil_from_days(days: i64) -> (i64, i64, i64) {
     (year, month, day)
 }
 
-pub(crate) fn is_leap(year: i64) -> bool {
+pub(crate) const fn is_leap(year: i64) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
-pub(crate) fn days_in_month(year: i64, month: i64) -> i64 {
+pub(crate) const fn days_in_month(year: i64, month: i64) -> i64 {
     match month {
         2 if is_leap(year) => 29,
         2 => 28,
@@ -46,7 +46,7 @@ pub(crate) fn days_in_month(year: i64, month: i64) -> i64 {
 }
 
 /// 0 for Sunday to 6 for Saturday.
-pub(crate) fn weekday(days: i64) -> i64 {
+pub(crate) const fn weekday(days: i64) -> i64 {
     (days + 4).rem_euclid(7)
 }
 
@@ -115,7 +115,7 @@ pub(crate) fn iso_week(days: i64) -> (i64, i64) {
 
 /// The day number of ISO year `year`, week `week`, day `day` (1 = Monday),
 /// with PHP's rollover of out-of-range weeks and days.
-pub(crate) fn from_iso_week(year: i64, week: i64, day: i64) -> i64 {
+pub(crate) const fn from_iso_week(year: i64, week: i64, day: i64) -> i64 {
     let jan4 = days_from_civil(year, 1, 4);
     let jan4_iso = (weekday(jan4) + 6) % 7 + 1;
     let week1_monday = jan4 - (jan4_iso - 1);

@@ -178,11 +178,11 @@ fn pct(b: &[u8], i: usize) -> Option<()> {
     ok.then_some(())
 }
 
-fn unreserved(c: u8) -> bool {
+const fn unreserved(c: u8) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, b'-' | b'.' | b'_' | b'~')
 }
 
-fn sub_delim(c: u8) -> bool {
+const fn sub_delim(c: u8) -> bool {
     matches!(
         c,
         b'!' | b'$' | b'&' | b'\'' | b'(' | b')' | b'*' | b'+' | b',' | b';' | b'='

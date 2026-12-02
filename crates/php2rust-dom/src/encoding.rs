@@ -20,7 +20,7 @@ pub(crate) enum Detected {
     Other(&'static str),
 }
 
-pub(crate) fn detect(b: &[u8]) -> Detected {
+pub(crate) const fn detect(b: &[u8]) -> Detected {
     if b.len() < 4 {
         return Detected::Utf8 { bom: 0 };
     }

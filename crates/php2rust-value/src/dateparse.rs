@@ -148,7 +148,7 @@ const KEYWORDS: &[&str] = &[
 ];
 
 /// PHP's whitespace for dates: space, tab and the line breaks.
-fn is_space(byte: u8) -> bool {
+const fn is_space(byte: u8) -> bool {
     matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c)
 }
 
@@ -204,11 +204,11 @@ struct Scanner<'a> {
 }
 
 impl<'a> Scanner<'a> {
-    fn new(text: &'a [u8]) -> Self {
+    const fn new(text: &'a [u8]) -> Self {
         Self { text, at: 0 }
     }
 
-    fn done(&self) -> bool {
+    const fn done(&self) -> bool {
         self.at >= self.text.len()
     }
 
@@ -365,7 +365,7 @@ fn now_fields(now: i64) -> Fields {
     DateTimeImmutable::from_timestamp(now, 0, TimeZone::Utc).local_fields()
 }
 
-fn midnight(fields: Fields) -> Fields {
+const fn midnight(fields: Fields) -> Fields {
     Fields {
         hour: 0,
         minute: 0,

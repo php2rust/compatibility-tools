@@ -57,7 +57,7 @@ fn year_text(year: i64) -> String {
     format!("{sign}{:04}", year.unsigned_abs())
 }
 
-fn suffix(day: i64) -> &'static str {
+const fn suffix(day: i64) -> &'static str {
     match day {
         1 | 21 | 31 => "st",
         2 | 22 => "nd",
