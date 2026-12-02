@@ -6,8 +6,6 @@
 //! Upstream: none
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::sync::Arc;
-
 use php2rust_value::object::StdClass;
 use php2rust_value::var_dump::{Unsupported, var_dump};
 use php2rust_value::{Value, vectors};
@@ -38,7 +36,7 @@ fn var_dump_matches_php() {
 
 #[test]
 fn objects_are_refused() {
-    let object = Value::Object(Arc::new(StdClass::default()));
+    let object = Value::new_object(StdClass::default());
     assert_eq!(
         var_dump(&[Value::Array(php2rust_value::PhpArray::from_iter([(
             php2rust_value::Key::Int(0),

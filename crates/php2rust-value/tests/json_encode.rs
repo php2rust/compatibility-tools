@@ -4,7 +4,6 @@
 //!
 //! Upstream: none
 
-use std::sync::Arc;
 use std::thread;
 
 use php2rust_value::json::{EncodeFailure, JSON_HEX_TAG, JsonError, decode_object, encode};
@@ -67,15 +66,11 @@ fn prepare(value: Value) -> Value {
         Value::Array(array) => Value::Array(map(&array)),
         Value::Object(object) => match object.class() {
             "JsonSerializableValue" => {
-                Value::Object(Arc::new(SerializableValue(map(&object.properties()))))
+                Value::new_object(SerializableValue(map(&object.properties())))
             }
-            "JsonSerializableThrows" => {
-                Value::Object(Arc::new(SerializableThrows(object.properties())))
-            }
+            "JsonSerializableThrows" => Value::new_object(SerializableThrows(object.properties())),
             StdClass::CLASS => StdClass::object(map(&object.properties())),
-            "ArrayObject" => Value::Object(Arc::new(object::ArrayObject::new(map(
-                &object.properties()
-            )))),
+            "ArrayObject" => Value::new_object(object::ArrayObject::new(map(&object.properties()))),
             _ => Value::Object(object),
         },
         other => other,

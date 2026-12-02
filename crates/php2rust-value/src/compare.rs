@@ -24,12 +24,11 @@
 //!
 //! Upstream: none
 
-use std::sync::Arc;
-use std::{cmp, ptr};
+use std::cmp;
 
 use crate::array::PhpArray;
 use crate::numeric::{Number, float_to_string, numeric_value};
-use crate::value::Value;
+use crate::value::{Value, same_object};
 
 #[expect(
     clippy::float_cmp,
@@ -102,7 +101,7 @@ pub fn loose_equals(a: &Value, b: &Value) -> bool {
         (Array(x), Array(y)) => arrays_equal(x, y),
         (Array(_), _) | (_, Array(_)) => false,
         (Object(x), Object(y)) => {
-            ptr::addr_eq(Arc::as_ptr(x), Arc::as_ptr(y))
+            same_object(x, y)
                 || x.compare_to(&**y) == Some(cmp::Ordering::Equal)
                 || (x.compare_to(&**y).is_none()
                     && x.class() == y.class()

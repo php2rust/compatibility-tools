@@ -3,6 +3,10 @@
 //! Upstream: none
 
 use std::any::Any;
+#[expect(
+    clippy::disallowed_types,
+    reason = "a PHP object is a handle: every copy of the value refers to the same instance"
+)]
 use std::sync::Arc;
 use std::{cmp, error, fmt, ptr};
 
@@ -165,7 +169,20 @@ impl dyn PhpObject {
     }
 }
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "a PHP object is a handle: every copy of the value refers to the same instance"
+)]
 pub type Object = Arc<dyn PhpObject>;
+
+/// Whether `a` and `b` are the same PHP object instance (`===` on objects).
+#[expect(
+    clippy::disallowed_types,
+    reason = "a PHP object is a handle: every copy of the value refers to the same instance"
+)]
+pub fn same_object(a: &Object, b: &Object) -> bool {
+    ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b))
+}
 
 /// A PHP value.
 #[derive(Clone, Default)]
@@ -181,6 +198,15 @@ pub enum Value {
 }
 
 impl Value {
+    /// A new PHP object instance holding `object`.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "a PHP object is a handle: every copy of the value refers to the same instance"
+    )]
+    pub fn new_object(object: impl PhpObject) -> Self {
+        Self::Object(Arc::new(object))
+    }
+
     /// PHP boolean conversion.
     pub fn is_truthy(&self) -> bool {
         match self {
@@ -261,7 +287,7 @@ impl Value {
             (Self::String(a), Self::String(b)) => a == b,
             (Self::Array(a), Self::Array(b)) => a == b,
             (Self::Object(a), Self::Object(b)) => {
-                ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b))
+                same_object(a, b)
                     // Enum cases are singletons in PHP.
                     || matches!(
                         (a.downcast_ref::<EnumCase>(), b.downcast_ref::<EnumCase>()),

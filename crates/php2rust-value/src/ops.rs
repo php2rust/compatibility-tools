@@ -32,8 +32,6 @@
 )]
 
 use std::cmp::Ordering;
-use std::ptr;
-use std::sync::Arc;
 
 use crate::array::PhpArray;
 use crate::numeric;
@@ -41,7 +39,7 @@ use crate::numeric::{
     Number, float_to_string, leading_numeric_value, numeric_value, string_to_int,
 };
 use crate::string::PhpString;
-use crate::value::{Thrown, Value};
+use crate::value::{Thrown, Value, same_object};
 
 /// The type name PHP's operator errors use.
 fn operand_type(value: &Value) -> String {
@@ -372,7 +370,7 @@ pub fn compare(a: &Value, b: &Value) -> Ordering {
         (Array(_), _) => Ordering::Greater,
         (_, Array(_)) => Ordering::Less,
         (Object(x), Object(y)) => {
-            if ptr::addr_eq(Arc::as_ptr(x), Arc::as_ptr(y)) {
+            if same_object(x, y) {
                 Ordering::Equal
             } else if let Some(order) = x.compare_to(&**y) {
                 order

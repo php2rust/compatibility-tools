@@ -18,6 +18,11 @@
 //!
 //! Upstream: none
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "a handle is shared by design: every copy of a PHP value refers to the same instance"
+)]
+
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::{fmt, mem};
 
@@ -30,6 +35,10 @@ impl<T> Handle<T> {
         Self(Arc::new(Mutex::new(value)))
     }
 
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "PHP has no lock poisoning: a panic while the value was held leaves it as the panic left it, and it is used as is"
+    )]
     fn lock(&self) -> MutexGuard<'_, T> {
         // A panic while holding the value leaves it as the panic left it;
         // PHP has no poisoning, so the value is used as is.

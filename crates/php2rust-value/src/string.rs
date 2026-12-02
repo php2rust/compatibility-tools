@@ -2,6 +2,11 @@
 //!
 //! Upstream: none
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "PHP strings have value semantics: copies share storage through Arc and copy on write (guide: avoid Rc and Arc, unless the alternative is unreasonably complex)"
+)]
+
 use std::borrow::{Borrow, Cow};
 use std::cmp::Ordering;
 use std::ops::Deref;

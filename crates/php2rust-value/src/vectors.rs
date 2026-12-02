@@ -13,7 +13,6 @@
 //! Upstream: none
 
 use std::error;
-use std::sync::Arc;
 
 use serde_json::Value as Json;
 
@@ -130,10 +129,10 @@ pub fn decode(json: &Json) -> Result<Value, Error> {
             if class == StdClass::CLASS {
                 StdClass::object(properties)
             } else {
-                Value::Object(Arc::new(GenericObject::new(class, properties)))
+                Value::new_object(GenericObject::new(class, properties))
             }
         }
-        "arrayobject" => Value::Object(Arc::new(ArrayObject::new(pairs(&json[1])?))),
+        "arrayobject" => Value::new_object(ArrayObject::new(pairs(&json[1])?)),
         "stringable" => StringableObject::object("Text", base64(text(&json[1])?)?),
         "enum" => {
             let backing = if json[3].is_null() {
@@ -143,15 +142,15 @@ pub fn decode(json: &Json) -> Result<Value, Error> {
             };
             Value::Object(EnumCase::new(text(&json[1])?, text(&json[2])?, backing).object())
         }
-        "datetime" => Value::Object(Arc::new(datetime(text(&json[1])?, text(&json[2])?)?)),
+        "datetime" => Value::new_object(datetime(text(&json[1])?, text(&json[2])?)?),
         "tagged" => {
             let mut properties = PhpArray::new();
             properties.insert("tag", Value::from(text(&json[1])?));
             properties.insert("value", decode(&json[2])?);
-            Value::Object(Arc::new(GenericObject::new(
+            Value::new_object(GenericObject::new(
                 "Symfony\\Component\\Yaml\\Tag\\TaggedValue",
                 properties,
-            )))
+            ))
         }
         other => return Err(format!("cannot decode {other}").into()),
     })

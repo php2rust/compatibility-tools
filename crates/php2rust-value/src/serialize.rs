@@ -14,6 +14,10 @@
 //! Upstream: none
 
 use std::collections::HashMap;
+#[expect(
+    clippy::disallowed_types,
+    reason = "a constructor is registered once and shared by every copy of the class table"
+)]
 use std::sync::Arc;
 use std::{fmt, str};
 
@@ -26,6 +30,10 @@ use crate::string::PhpString;
 use crate::value::{Object, PhpObject, Value};
 
 /// Builds an object of an allowed class from its unserialized properties.
+#[expect(
+    clippy::disallowed_types,
+    reason = "a constructor is registered once and shared by every copy of the class table"
+)]
 pub type Constructor = Arc<dyn Fn(PhpArray) -> Object + Send + Sync>;
 
 /// The classes `unserialize()` may create, and the enums it may resolve.
@@ -365,7 +373,7 @@ impl Reader<'_> {
                 for (k, v) in properties.iter() {
                     object.insert(k.clone(), v.clone());
                 }
-                Value::Object(Arc::new(GenericObject::new(canonical.clone(), object)))
+                Value::new_object(GenericObject::new(canonical.clone(), object))
             }
             None => {
                 let mut incomplete = PhpArray::new();
@@ -374,10 +382,7 @@ impl Reader<'_> {
                     Value::String(PhpString::from(class)),
                 );
                 incomplete.union(&properties);
-                Value::Object(Arc::new(GenericObject::new(
-                    "__PHP_Incomplete_Class",
-                    incomplete,
-                )))
+                Value::new_object(GenericObject::new("__PHP_Incomplete_Class", incomplete))
             }
         }
     }

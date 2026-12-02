@@ -10,7 +10,7 @@
 //! Upstream: none
 
 use std::fmt::Write;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Mutex, PoisonError};
 
 use crate::array::PhpArray;
 use crate::clock;
@@ -309,7 +309,7 @@ impl DateTimeImmutable {
 
     /// This instant as a PHP object.
     pub fn object(self) -> Value {
-        Value::Object(Arc::new(self))
+        Value::new_object(self)
     }
 }
 
@@ -352,15 +352,23 @@ impl DateTime {
 
     /// A new `DateTime` object holding `date`.
     pub fn object(date: DateTimeImmutable) -> Value {
-        Value::Object(Arc::new(Self::new(date)))
+        Value::new_object(Self::new(date))
     }
 
     /// The current instant and zone.
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the lock only guards a Copy value that is replaced whole, so a panic cannot leave it half-written"
+    )]
     pub fn get(&self) -> DateTimeImmutable {
         *self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// `setTimezone($zone)`, in place.
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the lock only guards a Copy value that is replaced whole, so a panic cannot leave it half-written"
+    )]
     pub fn set_timezone(&self, zone: TimeZone) {
         let mut date = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         *date = date.set_timezone(zone);

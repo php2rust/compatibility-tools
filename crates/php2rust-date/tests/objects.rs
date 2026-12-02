@@ -7,7 +7,6 @@
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
 use std::slice;
-use std::sync::Arc;
 
 use php2rust_date::object::{DateTime, date_of};
 use php2rust_date::{DateTimeImmutable, DateTimeZone};
@@ -52,7 +51,7 @@ fn make(case: &Json) -> Value {
     let date = DateTimeImmutable::new(case["text"].as_str().unwrap(), Some(&zone)).unwrap();
     match case["class"].as_str().unwrap() {
         "DateTime" => DateTime::object(date),
-        _ => Value::Object(Arc::new(date)),
+        _ => Value::new_object(date),
     }
 }
 
@@ -108,7 +107,7 @@ fn zones() {
     for case in d["zones"].as_array().unwrap() {
         let zone = DateTimeZone::new(case["name"].as_str().unwrap()).unwrap();
         assert_eq!(array_json(&zone.properties()), case["array"], "{case}");
-        let object = Value::Object(Arc::new(zone));
+        let object = Value::new_object(zone);
         assert_eq!(
             json!(text(&call(&object, "getName", &[]).unwrap())),
             case["get_name"]
@@ -120,16 +119,14 @@ fn zones() {
 fn calls() {
     let d = data();
     let paris = DateTimeZone::new("Europe/Paris").unwrap();
-    let base = Value::Object(Arc::new(
-        DateTimeImmutable::new("2010-10-04 13:45", Some(&paris)).unwrap(),
-    ));
+    let base = Value::new_object(DateTimeImmutable::new("2010-10-04 13:45", Some(&paris)).unwrap());
     for case in d["calls"].as_array().unwrap() {
         let arg = case["arg"].as_str().unwrap();
         let result = match case["call"].as_str().unwrap() {
             "setTimezone" => call(
                 &base,
                 "setTimezone",
-                &[Value::Object(Arc::new(DateTimeZone::new(arg).unwrap()))],
+                &[Value::new_object(DateTimeZone::new(arg).unwrap())],
             ),
             _ => call(&base, "modify", &[arg.into()]),
         };

@@ -5,6 +5,10 @@
 //! Upstream: none
 
 use std::fmt;
+#[expect(
+    clippy::disallowed_types,
+    reason = "shared enum declarations and closures; see the items that use it"
+)]
 use std::sync::Arc;
 
 use crate::array::{Key, PhpArray};
@@ -29,7 +33,7 @@ impl StdClass {
 
     /// `(object) $array` as a value.
     pub fn object(properties: PhpArray) -> Value {
-        Value::Object(Arc::new(Self::from_array(properties)))
+        Value::new_object(Self::from_array(properties))
     }
 }
 
@@ -306,6 +310,10 @@ pub type EnumDeclaration = [(String, Option<Value>)];
 /// [`crate::constants::Registry::define_enum`]) knows its enum's cases, so
 /// the static methods `cases()`, and for a backed enum `from()` and
 /// `tryFrom()`, can be called on it as PHP allows (`$case->cases()`).
+#[expect(
+    clippy::disallowed_types,
+    reason = "the cases of one enum share their declaration, as PHP enum cases are singletons of one class"
+)]
 #[derive(Debug, Clone, PartialEq)]
 pub struct EnumCase {
     class: String,
@@ -328,6 +336,10 @@ impl EnumCase {
 
     /// The cases of `enum $class { case ...; }`, in declaration order, each
     /// knowing the others.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the cases of one enum share their declaration, as PHP enum cases are singletons of one class"
+    )]
     pub fn declare(class: &str, cases: &[(String, Option<Value>)]) -> Vec<Self> {
         let declaration: Arc<EnumDeclaration> = cases.to_vec().into();
         cases
@@ -349,6 +361,10 @@ impl EnumCase {
         self.value.as_ref()
     }
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "a PHP object is a handle: every copy of the value refers to the same instance"
+    )]
     pub fn object(self) -> Object {
         Arc::new(self)
     }
@@ -453,7 +469,7 @@ impl StringableObject {
 
     /// The object as a value.
     pub fn object(class: impl Into<String>, text: impl Into<PhpString>) -> Value {
-        Value::Object(Arc::new(Self::new(class, text)))
+        Value::new_object(Self::new(class, text))
     }
 }
 
@@ -476,19 +492,27 @@ pub type ClosureFn = dyn Fn(&[Value]) -> Value + Send + Sync;
 
 /// A `\Closure`: a Rust function taking PHP values. Cloning the value
 /// gives the same closure, as PHP's objects are handles.
+#[expect(
+    clippy::disallowed_types,
+    reason = "a PHP closure is an object: copies of the value share the instance"
+)]
 #[derive(Clone)]
 pub struct Closure(Arc<ClosureFn>);
 
 impl Closure {
     pub const CLASS: &'static str = "Closure";
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "a PHP closure is an object: copies of the value share the instance"
+    )]
     pub fn new(f: impl Fn(&[Value]) -> Value + Send + Sync + 'static) -> Self {
         Self(Arc::new(f))
     }
 
     /// The closure as a value.
     pub fn object(f: impl Fn(&[Value]) -> Value + Send + Sync + 'static) -> Value {
-        Value::Object(Arc::new(Self::new(f)))
+        Value::new_object(Self::new(f))
     }
 
     /// `$closure(...$arguments)`.

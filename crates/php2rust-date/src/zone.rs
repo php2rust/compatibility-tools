@@ -375,6 +375,10 @@ static DEFAULT: RwLock<Option<DateTimeZone>> = RwLock::new(None);
 
 /// `date_default_timezone_get()`: `UTC` unless set, PHP's own default
 /// without `date.timezone` in php.ini.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the lock only guards a value that is replaced whole, so a panic cannot leave it half-written"
+)]
 pub fn date_default_timezone_get() -> DateTimeZone {
     DEFAULT
         .read()
@@ -385,6 +389,10 @@ pub fn date_default_timezone_get() -> DateTimeZone {
 
 /// `date_default_timezone_set()`: only identifiers are accepted, as in
 /// PHP (which warns and returns false for anything else).
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the lock only guards a value that is replaced whole, so a panic cannot leave it half-written"
+)]
 pub fn date_default_timezone_set(timezone_identifier: &str) -> bool {
     let zone = if timezone_identifier == "UTC" {
         Some(DateTimeZone::utc())

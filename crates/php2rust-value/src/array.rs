@@ -13,6 +13,11 @@
 //!
 //! Upstream: none
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "PHP arrays have value semantics: copies share storage through Arc and copy on write (guide: avoid Rc and Arc, unless the alternative is unreasonably complex)"
+)]
+
 use std::borrow::Cow;
 use std::collections::{HashMap, hash_map};
 use std::sync::Arc;
