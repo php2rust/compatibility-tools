@@ -19,6 +19,7 @@ history.
 | [php2rust-iconv](crates/php2rust-iconv) | `iconv()` as glibc converts: UTF-8, UTF-16, UTF-32, UCS-2, ASCII, ISO-8859-1, ISO-8859-15, Windows-1252, ISO-2022-JP; other charsets are refused |
 | [php2rust-dom](crates/php2rust-dom) | A part of the DOM extension (`DOMDocument::loadXML()`, the read API, `schemaValidateSource()`, a `DOMXPath::evaluate()` subset) with libxml's diagnostics |
 | [php2rust-runtime](crates/php2rust-runtime) | The runtime for Rust code that the php2rust converter generates: `Value` with type juggling, copy-on-write `PhpArray`, byte strings, `<=>` and number rules, a per-request `Context`, and string, array and math built-ins |
+| [php2rust-test-support](crates/php2rust-test-support) | Not a PHP runtime crate: test helpers for the ports (recorded vectors, PHPUnit's `assertSame`/`expectException` rules, locks for process-wide state), without a dependency on the other crates |
 
 **Scope.** The crates cover what symfony-rs and php2rust needed so far, not
 all of PHP. php2rust-runtime and php2rust-value overlap (both have a PHP

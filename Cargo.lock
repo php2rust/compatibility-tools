@@ -181,6 +181,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rust-test-support"
+version = "0.1.0"
+dependencies = [
+ "rstest",
+ "serde_json",
+]
+
+[[package]]
 name = "php2rust-value"
 version = "0.1.0"
 dependencies = [
