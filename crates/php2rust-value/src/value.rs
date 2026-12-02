@@ -117,14 +117,23 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
 }
 
 /// An exception a PHP method threw: its class, message and code.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Thrown {
     pub class: String,
     pub message: PhpString,
     pub code: i64,
     /// The preceding exception, if one was supplied or chained.
     pub previous: Option<Box<Self>>,
+    /// The other properties of the exception object, by name. For example,
+    /// `OptimisticLockException::getEntity()` reads its entity from here.
+    /// This is empty for most exceptions.
+    pub properties: PhpArray,
 }
+
+/// The property values compare with `===`. A `NAN` float property is the
+/// only value that is not equal to itself, so this is close enough to `Eq`
+/// for exceptions.
+impl Eq for Thrown {}
 
 impl Thrown {
     pub fn new(class: impl Into<String>, message: impl Into<PhpString>, code: i64) -> Self {
@@ -133,7 +142,20 @@ impl Thrown {
             message: message.into(),
             code,
             previous: None,
+            properties: PhpArray::new(),
         }
+    }
+
+    /// Sets the property `name` of the exception object to `value`.
+    #[must_use]
+    pub fn with_property(mut self, name: &str, value: Value) -> Self {
+        self.properties.insert(name, value);
+        self
+    }
+
+    /// The value of the property `name`, or `None` when it is not set.
+    pub fn property(&self, name: &str) -> Option<&Value> {
+        self.properties.get(&Key::from(name))
     }
 
     /// Appends a distinct exception at the end of this exception's chain.
