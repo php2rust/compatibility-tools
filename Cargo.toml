@@ -123,6 +123,12 @@ unused_rounding = "warn"
 volatile_composites = "warn"
 while_float = "warn"
 
+# Nursery lints not enabled:
+# clippy::suboptimal_flops  # nursery, not enabled: 3 hits / mul_add rounds once, PHP rounds the multiply and the add separately
+# clippy::too_long_first_doc_paragraph  # nursery, not enabled: 33 hits / module docs open with the PHP behaviour and its source on purpose
+# clippy::option_if_let_else  # nursery, not enabled: 54 hits / map_or_else chains read worse than the if-let/match they replace
+# clippy::redundant_pub_crate  # nursery, not enabled: 60 hits / pub(crate) in private modules states intent; conflicts with unreachable_pub style
+
 # Not enabled: exhaustive_enums and exhaustive_structs
 # (#apply-non_exhaustive-to-publicly-exposed-enums). They protect published APIs from
 # breaking changes; these crates are internal (publish = false).
