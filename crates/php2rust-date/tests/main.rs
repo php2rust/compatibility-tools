@@ -1,0 +1,8 @@
+//! The integration tests, built as one binary: one link instead of one per
+//! file. Each `tests/*.rs` file is a module; the shared helpers are
+//! compiled once here.
+
+#![allow(clippy::expect_used, reason = "test code; a panic is a test failure")]
+
+mod objects;
+mod php_date;

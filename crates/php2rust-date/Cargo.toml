@@ -5,6 +5,13 @@ edition = "2024"
 license = "MIT"
 publish = false
 description = "PHP's date extension (DateTimeImmutable, DateTimeZone, the date text parser, format(), createFromFormat()), written from PHP's manual and observed behaviour"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
 
 [dependencies]
 php2rust-value = { path = "../php2rust-value" }

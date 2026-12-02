@@ -5,6 +5,13 @@ edition = "2024"
 license = "MIT"
 publish = false
 description = "The subset of PHP's DOM extension Symfony's XML loaders use, with libxml's parse diagnostics, written from PHP's observed behaviour"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
 
 [dependencies]
 
