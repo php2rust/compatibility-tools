@@ -514,8 +514,7 @@ fn time(scanner: &mut Scanner<'_>, text: &[u8]) -> Result<Option<(i64, i64, i64)
     if minute.len() != 2 {
         return Err(unsupported_err(text));
     }
-    let mut second = 0;
-    if scanner.eat(b':') {
+    let second = if scanner.eat(b':') {
         let digits = scanner.digits(2);
         if digits.len() != 2
             || scanner
@@ -524,8 +523,10 @@ fn time(scanner: &mut Scanner<'_>, text: &[u8]) -> Result<Option<(i64, i64, i64)
         {
             return Err(unsupported_err(text));
         }
-        second = number(digits);
-    }
+        number(digits)
+    } else {
+        0
+    };
     let (hour, minute) = (number(hour), number(minute));
     if hour > 24 || minute > 59 || second > 60 {
         return Ok(None);

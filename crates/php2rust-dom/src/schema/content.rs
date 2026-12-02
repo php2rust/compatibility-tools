@@ -289,8 +289,7 @@ impl<'s> Cursor<'s> {
         }
         // The outermost repeatable choice the cursor is in.
         let region = self.frames.iter().position(|f| counted_choice(f.p));
-        let mut k = self.frames.len();
-        if let Some(h) = region {
+        let mut k = if let Some(h) = region {
             // Within the round: only what it still requires.
             let mut inner = List { atoms: Vec::new() };
             let mut open = true;
@@ -303,8 +302,10 @@ impl<'s> Cursor<'s> {
             if !open {
                 return inner.atoms;
             }
-            k = h;
-        }
+            h
+        } else {
+            self.frames.len()
+        };
         while k > 0 {
             k -= 1;
             let f = self.frames[k];

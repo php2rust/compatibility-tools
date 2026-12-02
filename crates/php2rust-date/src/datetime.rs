@@ -216,10 +216,11 @@ impl DateTimeImmutable {
             .map_err(|e| parse_error(&e, modifier, "DateTimeImmutable::modify(): "))?;
         let info = self.zone_info();
         let mut f = Fields::from_local(self.local_seconds(&info), self.us);
-        let mut zone = self.zone.clone();
-        if parsed.timestamp {
-            zone = DateTimeZone::offset(0);
-        }
+        let zone = if parsed.timestamp {
+            DateTimeZone::offset(0)
+        } else {
+            self.zone.clone()
+        };
         if let (Some(y), Some(m), Some(d)) = (parsed.year, parsed.month, parsed.day) {
             (f.year, f.month, f.day) = (y, m, d);
         }

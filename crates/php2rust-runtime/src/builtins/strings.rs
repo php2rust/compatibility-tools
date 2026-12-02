@@ -774,16 +774,17 @@ fn format_printf(format: &[u8], args: &[Value], ctx: &mut Context) -> PhpResult<
             width = width * 10 + (d - b'0') as usize;
             i += 1;
         }
-        let mut precision = None;
-        if at(i) == Some(b'.') {
+        let precision = if at(i) == Some(b'.') {
             i += 1;
             let mut p = 0usize;
             while let Some(d @ b'0'..=b'9') = at(i) {
                 p = p * 10 + (d - b'0') as usize;
                 i += 1;
             }
-            precision = Some(p);
-        }
+            Some(p)
+        } else {
+            None
+        };
         let Some(spec) = at(i) else {
             return Err(PhpError::value_error(
                 "Missing format specifier at end of string",

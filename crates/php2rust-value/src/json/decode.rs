@@ -187,14 +187,15 @@ impl Scanner<'_> {
             Some(b'1'..=b'9') => self.digits(),
             _ => return Err(JsonError::Syntax),
         }
-        let mut float = false;
-        if self.s.get(self.i) == Some(&b'.')
+        let mut float = if self.s.get(self.i) == Some(&b'.')
             && self.s.get(self.i + 1).is_some_and(u8::is_ascii_digit)
         {
             self.i += 1;
             self.digits();
-            float = true;
-        }
+            true
+        } else {
+            false
+        };
         if let Some(b'e' | b'E') = self.s.get(self.i) {
             let sign = usize::from(matches!(self.s.get(self.i + 1), Some(b'+' | b'-')));
             if self

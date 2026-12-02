@@ -390,10 +390,11 @@ pub fn date_create(text: &[u8], zone_argument: Option<TimeZone>) -> Created {
     if !(1..=12).contains(&fields.month) || fields.day > 31 {
         return Err(unsupported(text));
     }
-    let mut zone = None;
-    if !cursor.done() {
-        zone = time_and_zone(&mut cursor, &mut fields).map_err(|()| unsupported(text))?;
-    }
+    let zone = if cursor.done() {
+        None
+    } else {
+        time_and_zone(&mut cursor, &mut fields).map_err(|()| unsupported(text))?
+    };
     Ok(Ok(DateTimeImmutable::from_fields(
         fields,
         zone.unwrap_or(default_zone),
