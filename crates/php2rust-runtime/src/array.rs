@@ -204,6 +204,7 @@ impl PhpArray {
 
     /// Renumbers integer keys from 0 in order, keeping string keys (what
     /// `array_shift`, `array_merge` and friends do).
+    #[must_use]
     pub fn renumbered(&self) -> PhpArray {
         let mut out = PhpArray::new();
         for (k, v) in self.iter() {

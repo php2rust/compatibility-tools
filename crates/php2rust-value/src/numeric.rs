@@ -19,6 +19,8 @@
 //! Upstream: none
 
 /// An `int|float` result.
+use std::cmp;
+use std::{iter, str};
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Number {
     Int(i64),
@@ -121,7 +123,7 @@ fn checked_int(number: &[u8]) -> Option<i64> {
 fn parse_float(digits: &[u8]) -> f64 {
     // The prefix is ASCII digits, sign, point and exponent, which Rust
     // parses as the same decimal number.
-    std::str::from_utf8(digits)
+    str::from_utf8(digits)
         .ok()
         .and_then(|s| s.parse::<f64>().ok())
         .unwrap_or(0.0)
@@ -156,12 +158,12 @@ pub fn leading_numeric_value(s: &[u8]) -> Option<Number> {
     clippy::cast_precision_loss,
     reason = "PHP's int and float conversions and comparisons"
 )]
-pub fn compare_string_with_int(s: &[u8], int: i64) -> std::cmp::Ordering {
+pub fn compare_string_with_int(s: &[u8], int: i64) -> cmp::Ordering {
     match numeric_value(s) {
         Some(Number::Int(value)) => value.cmp(&int),
         Some(Number::Float(value)) => value
             .partial_cmp(&(int as f64))
-            .unwrap_or(std::cmp::Ordering::Greater),
+            .unwrap_or(cmp::Ordering::Greater),
         None => s.cmp(int.to_string().as_bytes()),
     }
 }
@@ -266,13 +268,13 @@ fn layout(value: f64, digits: &str, exponent: i32, precision: i32, e: char) -> S
         out.push_str(&exponent.unsigned_abs().to_string());
     } else if exponent < 0 {
         out.push_str("0.");
-        out.extend(std::iter::repeat_n('0', (-exponent - 1) as usize));
+        out.extend(iter::repeat_n('0', (-exponent - 1) as usize));
         out.push_str(digits);
     } else {
         let int_len = exponent as usize + 1;
         if digits.len() <= int_len {
             out.push_str(digits);
-            out.extend(std::iter::repeat_n('0', int_len - digits.len()));
+            out.extend(iter::repeat_n('0', int_len - digits.len()));
         } else {
             out.push_str(&digits[..int_len]);
             out.push('.');

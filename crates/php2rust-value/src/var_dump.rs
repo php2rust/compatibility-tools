@@ -9,7 +9,7 @@
 //!
 //! Upstream: none
 
-use std::fmt;
+use std::{error, fmt};
 
 use crate::array::Key;
 use crate::numeric::var_dump_float;
@@ -32,7 +32,7 @@ impl fmt::Display for Unsupported {
     }
 }
 
-impl std::error::Error for Unsupported {}
+impl error::Error for Unsupported {}
 
 /// `var_dump(...$values)`: each value in turn.
 pub fn var_dump(values: &[Value]) -> Result<Vec<u8>, Unsupported> {

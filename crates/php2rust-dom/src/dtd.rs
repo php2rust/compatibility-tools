@@ -7,11 +7,13 @@
 //!
 //! Upstream: none
 
+use std::mem;
+
 use crate::chars::{is_blank, is_char, is_pubid_char};
 use crate::dom::Kind;
 use crate::error::RefusalReason;
 use crate::parser::{Entity, EntityKind, Input, Parser, string_char_ref};
-use crate::uri;
+use crate::{parser, uri};
 
 impl Parser {
     /// `SKIP_BLANKS` inside the DTD, where blanks are read with `NEXT`,
@@ -280,7 +282,7 @@ impl Parser {
                     return;
                 }
                 let input = Input::new(content);
-                let prev = std::mem::replace(&mut self.input, input);
+                let prev = mem::replace(&mut self.input, input);
                 self.input_stack.push(prev);
             }
         }
@@ -434,7 +436,7 @@ impl Parser {
         while i < b.len() {
             if b[i] == b'%' || (b[i] == b'&' && b.get(i + 1) != Some(&b'#')) {
                 let tmp = b[i];
-                let n = crate::parser::name_len(&raw[i + 1..]);
+                let n = parser::name_len(&raw[i + 1..]);
                 if n == 0 || b.get(i + 1 + n) != Some(&b';') {
                     self.fatal(
                         87,
@@ -485,7 +487,7 @@ impl Parser {
                     }
                 }
             } else if b[i] == b'%' {
-                let n = crate::parser::name_len(&s[i + 1..]);
+                let n = parser::name_len(&s[i + 1..]);
                 let name = s[i + 1..i + 1 + n].to_owned();
                 i += n + 2;
                 match self.pentities.get(&name) {
@@ -718,7 +720,7 @@ impl Parser {
             if self.well_formed && !self.halted {
                 self.dtd_has_decls = true;
                 if !cdata {
-                    self.special_atts.insert((elem.clone(), attr.clone()));
+                    self.special_atts.insert((elem.clone(), attr));
                 }
             }
         }

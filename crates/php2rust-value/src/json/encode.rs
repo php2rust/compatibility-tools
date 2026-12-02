@@ -49,13 +49,12 @@
 //! Upstream: none
 
 use std::fmt::Write;
+use std::{iter, str};
 
 use super::JsonError;
-use crate::{
-    Key, PhpArray, Thrown, Value,
-    numeric::{Number, json_float, numeric_value},
-    object::EnumCase,
-};
+use crate::numeric::{Number, json_float, numeric_value};
+use crate::object::EnumCase;
+use crate::{Key, PhpArray, Thrown, Value};
 
 pub const JSON_HEX_TAG: i64 = 1;
 pub const JSON_HEX_AMP: i64 = 2;
@@ -120,16 +119,16 @@ enum Piece {
 /// The pieces of `bytes`, as `json_encode()` cuts them.
 fn pieces(bytes: &[u8]) -> impl Iterator<Item = Piece> + '_ {
     let mut at = 0;
-    std::iter::from_fn(move || {
+    iter::from_fn(move || {
         let first = *bytes.get(at)?;
         if first < 0x80 {
             at += 1;
             return Some(Piece::Char(char::from(first)));
         }
         let len = match first {
-            0xC2..=0xDF => 2,
-            0xE0..=0xEF => 3,
-            0xF0..=0xF4 => 4,
+            0xc2..=0xdf => 2,
+            0xe0..=0xef => 3,
+            0xf0..=0xf4 => 4,
             _ => {
                 at += 1;
                 return Some(Piece::Invalid);
@@ -138,12 +137,12 @@ fn pieces(bytes: &[u8]) -> impl Iterator<Item = Piece> + '_ {
         let continuation = bytes[at + 1..]
             .iter()
             .take(len - 1)
-            .take_while(|b| (0x80..=0xBF).contains(*b))
+            .take_while(|b| (0x80..=0xbf).contains(*b))
             .count();
         let piece = &bytes[at..at + 1 + continuation];
         at += piece.len();
         Some(
-            std::str::from_utf8(piece)
+            str::from_utf8(piece)
                 .ok()
                 .and_then(|s| s.chars().next())
                 .map_or(Piece::Invalid, Piece::Char),

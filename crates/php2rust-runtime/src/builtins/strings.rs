@@ -1,13 +1,16 @@
+use std::cmp::Ordering;
 use std::{iter, str};
 
 use super::math::php_round;
 use super::{bool_arg, float_arg, int_arg, str_arg};
 use crate::context::Context;
 use crate::error::{PhpError, PhpResult};
+use crate::format::split_scientific;
+use crate::numeric::{int_to_len, len_to_int};
 use crate::{PhpArray, Value, format, rt};
 
-fn bytes(v: Vec<u8>) -> PhpResult<Value> {
-    Ok(Value::from(v))
+fn bytes(v: Vec<u8>) -> Value {
+    Value::from(v)
 }
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
@@ -51,20 +54,20 @@ pub fn strlen(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
 
 /// PHP's [`strtoupper()`](https://www.php.net/manual/en/function.strtoupper.php).
 pub fn strtoupper(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
-    bytes(
+    Ok(bytes(
         str_arg("strtoupper", args, 0, "string", ctx)?
             .as_bytes()
             .to_ascii_uppercase(),
-    )
+    ))
 }
 
 /// PHP's [`strtolower()`](https://www.php.net/manual/en/function.strtolower.php).
 pub fn strtolower(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
-    bytes(
+    Ok(bytes(
         str_arg("strtolower", args, 0, "string", ctx)?
             .as_bytes()
             .to_ascii_lowercase(),
-    )
+    ))
 }
 
 /// PHP's [`ucfirst()`](https://www.php.net/manual/en/function.ucfirst.php).
@@ -75,7 +78,7 @@ pub fn ucfirst(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     if let Some(b) = s.first_mut() {
         b.make_ascii_uppercase();
     }
-    bytes(s)
+    Ok(bytes(s))
 }
 
 /// PHP's [`lcfirst()`](https://www.php.net/manual/en/function.lcfirst.php).
@@ -86,7 +89,7 @@ pub fn lcfirst(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     if let Some(b) = s.first_mut() {
         b.make_ascii_lowercase();
     }
-    bytes(s)
+    Ok(bytes(s))
 }
 
 /// PHP's [`ucwords()`](https://www.php.net/manual/en/function.ucwords.php).
@@ -101,13 +104,13 @@ pub fn ucwords(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
         None => b" \t\r\n\x0c\x0b".to_vec(),
     };
     let mut at_word_start = true;
-    for b in s.iter_mut() {
+    for b in &mut s {
         if at_word_start {
             b.make_ascii_uppercase();
         }
         at_word_start = delimiters.contains(b);
     }
-    bytes(s)
+    Ok(bytes(s))
 }
 
 /// PHP's [`str_repeat()`](https://www.php.net/manual/en/function.str-repeat.php).
@@ -119,13 +122,13 @@ pub fn str_repeat(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
             "str_repeat(): Argument #2 ($times) must be greater than or equal to 0",
         ));
     }
-    bytes(s.as_bytes().repeat(times as usize))
+    Ok(bytes(s.as_bytes().repeat(int_to_len(times))))
 }
 
 /// PHP's [`substr()`](https://www.php.net/manual/en/function.substr.php).
 pub fn substr(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     let s = str_arg("substr", args, 0, "string", ctx)?;
-    let len = s.len() as i64;
+    let len = len_to_int(s.len());
     let mut offset = int_arg("substr", args, 1, "offset", ctx)?;
     if offset > len {
         return Ok(Value::from(""));
@@ -145,7 +148,9 @@ pub fn substr(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
             }
         }
     };
-    bytes(s.as_bytes()[offset as usize..(offset + length) as usize].to_vec())
+    Ok(bytes(
+        s.as_bytes()[int_to_len(offset)..int_to_len(offset + length)].to_vec(),
+    ))
 }
 
 fn search_offset(
@@ -159,18 +164,18 @@ fn search_offset(
     } else {
         0
     };
-    let len = haystack_len as i64;
+    let len = len_to_int(haystack_len);
     let start = if offset < 0 { len + offset } else { offset };
     if start < 0 || start > len {
         return Err(PhpError::value_error(format!(
             "{func}(): Argument #3 ($offset) must be contained in argument #1 ($haystack)"
         )));
     }
-    Ok(start as usize)
+    Ok(int_to_len(start))
 }
 
-fn position(found: Option<usize>, base: usize) -> PhpResult<Value> {
-    Ok(found.map_or(Value::Bool(false), |i| Value::from(base + i)))
+fn position(found: Option<usize>, base: usize) -> Value {
+    found.map_or(Value::Bool(false), |i| Value::from(base + i))
 }
 
 /// PHP's [`strpos()`](https://www.php.net/manual/en/function.strpos.php).
@@ -178,7 +183,7 @@ pub fn strpos(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     let h = str_arg("strpos", args, 0, "haystack", ctx)?;
     let n = str_arg("strpos", args, 1, "needle", ctx)?;
     let start = search_offset("strpos", h.len(), args, ctx)?;
-    position(find(&h.as_bytes()[start..], n.as_bytes()), start)
+    Ok(position(find(&h.as_bytes()[start..], n.as_bytes()), start))
 }
 
 /// PHP's [`stripos()`](https://www.php.net/manual/en/function.stripos.php).
@@ -190,7 +195,7 @@ pub fn stripos(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
         .as_bytes()
         .to_ascii_lowercase();
     let start = search_offset("stripos", h.len(), args, ctx)?;
-    position(find(&h[start..], &n), start)
+    Ok(position(find(&h[start..], &n), start))
 }
 
 /// PHP's [`strrpos()`](https://www.php.net/manual/en/function.strrpos.php).
@@ -198,7 +203,7 @@ pub fn strrpos(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     let h = str_arg("strrpos", args, 0, "haystack", ctx)?;
     let n = str_arg("strrpos", args, 1, "needle", ctx)?;
     let start = search_offset("strrpos", h.len(), args, ctx)?;
-    position(rfind(&h.as_bytes()[start..], n.as_bytes()), start)
+    Ok(position(rfind(&h.as_bytes()[start..], n.as_bytes()), start))
 }
 
 /// PHP's [`str_contains()`](https://www.php.net/manual/en/function.str-contains.php).
@@ -277,9 +282,9 @@ pub fn str_replace(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
             }
             Ok(Value::Array(out))
         }
-        _ => bytes(apply(
+        _ => Ok(bytes(apply(
             str_arg("str_replace", args, 2, "subject", ctx)?.as_bytes(),
-        )),
+        ))),
     }
 }
 
@@ -332,7 +337,7 @@ fn trim_impl(func: &str, args: &[Value], ends: Ends, ctx: &mut Context) -> PhpRe
             end -= 1;
         }
     }
-    bytes(b[start..end].to_vec())
+    Ok(bytes(b[start..end].to_vec()))
 }
 
 /// PHP's [`trim()`](https://www.php.net/manual/en/function.trim.php).
@@ -355,7 +360,7 @@ pub fn implode(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     let (separator, pieces) = match args {
         [Value::Array(a)] => (Vec::new(), a),
         [sep, Value::Array(a)] => (rt::to_str(sep, ctx).as_bytes().to_vec(), a),
-        [Value::Array(_), other] | [_, other] => {
+        [_, other] => {
             return Err(PhpError::type_error(format!(
                 "implode(): Argument #2 ($array) must be of type ?array, {} given",
                 other.type_name()
@@ -376,7 +381,7 @@ pub fn implode(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
         }
         out.extend_from_slice(rt::to_str(v, ctx).as_bytes());
     }
-    bytes(out)
+    Ok(bytes(out))
 }
 
 /// PHP's [`join()`](https://www.php.net/manual/en/function.join.php).
@@ -399,16 +404,19 @@ pub fn explode(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
         i64::MAX
     };
     let parts = split(s.as_bytes(), sep.as_bytes());
-    let parts: Vec<Vec<u8>> = if limit > 0 {
-        let limit = limit.min(parts.len() as i64) as usize;
-        let mut out: Vec<Vec<u8>> = parts[..limit - 1].iter().map(|p| p.to_vec()).collect();
-        out.push(parts[limit - 1..].join(sep.as_bytes()));
-        out
-    } else if limit < 0 {
-        let keep = parts.len().saturating_sub(limit.unsigned_abs() as usize);
-        parts[..keep].iter().map(|p| p.to_vec()).collect()
-    } else {
-        vec![s.as_bytes().to_vec()]
+    let parts: Vec<Vec<u8>> = match limit.cmp(&0) {
+        Ordering::Greater => {
+            let limit = int_to_len(limit).min(parts.len());
+            let mut out: Vec<Vec<u8>> = parts[..limit - 1].iter().map(|p| p.to_vec()).collect();
+            out.push(parts[limit - 1..].join(sep.as_bytes()));
+            out
+        }
+        Ordering::Less => {
+            let drop = usize::try_from(limit.unsigned_abs()).unwrap_or(usize::MAX);
+            let keep = parts.len().saturating_sub(drop);
+            parts[..keep].iter().map(|p| p.to_vec()).collect()
+        }
+        Ordering::Equal => vec![s.as_bytes().to_vec()],
     };
     Ok(Value::Array(PhpArray::from_list(
         parts.into_iter().map(Value::from),
@@ -421,7 +429,7 @@ pub fn strrev(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
         .as_bytes()
         .to_vec();
     s.reverse();
-    bytes(s)
+    Ok(bytes(s))
 }
 
 /// PHP's [`str_pad()`](https://www.php.net/manual/en/function.str-pad.php).
@@ -439,7 +447,7 @@ pub fn str_pad(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     } else {
         1
     };
-    if length <= s.len() as i64 {
+    if length <= len_to_int(s.len()) {
         return Ok(Value::Str(s));
     }
     if pad.is_empty() {
@@ -447,7 +455,7 @@ pub fn str_pad(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
             "str_pad(): Argument #3 ($pad_string) must be a non-empty string",
         ));
     }
-    let total = length as usize - s.len();
+    let total = int_to_len(length) - s.len();
     let left = match pad_type {
         0 => total,
         1 => 0,
@@ -462,7 +470,7 @@ pub fn str_pad(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     let mut out = padding(left);
     out.extend_from_slice(s.as_bytes());
     out.extend(padding(total - left));
-    bytes(out)
+    Ok(bytes(out))
 }
 
 /// PHP's [`str_split()`](https://www.php.net/manual/en/function.str-split.php).
@@ -480,7 +488,7 @@ pub fn str_split(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     }
     let chunks = s
         .as_bytes()
-        .chunks(length as usize)
+        .chunks(int_to_len(length))
         .map(|c| Value::from(c.to_vec()));
     Ok(Value::Array(PhpArray::from_list(chunks)))
 }
@@ -541,12 +549,12 @@ pub fn htmlspecialchars(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
                     b"&#039;"
                 } else {
                     b"&apos;"
-                })
+                });
             }
             _ => out.push(b),
         }
     }
-    bytes(out)
+    Ok(bytes(out))
 }
 
 /// PHP's [`nl2br()`](https://www.php.net/manual/en/function.nl2br.php).
@@ -571,19 +579,22 @@ pub fn nl2br(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
         }
         i += 1;
     }
-    bytes(out)
+    Ok(bytes(out))
 }
 
 /// PHP's [`ord()`](https://www.php.net/manual/en/function.ord.php).
 pub fn ord(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     let s = str_arg("ord", args, 0, "character", ctx)?;
-    Ok(Value::Int(s.as_bytes().first().copied().unwrap_or(0) as i64))
+    Ok(Value::Int(i64::from(
+        s.as_bytes().first().copied().unwrap_or(0),
+    )))
 }
 
 /// PHP's [`chr()`](https://www.php.net/manual/en/function.chr.php).
 pub fn chr(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     let code = int_arg("chr", args, 0, "codepoint", ctx)?;
-    bytes(vec![code.rem_euclid(256) as u8])
+    // The code modulo 256 is its low byte.
+    Ok(bytes(vec![code.to_le_bytes()[0]]))
 }
 
 /// PHP's [`strcmp()`](https://www.php.net/manual/en/function.strcmp.php).
@@ -614,7 +625,7 @@ pub fn number_format(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
         None => b",".to_vec(),
     };
     let rounded = php_round(num, decimals);
-    let text = format!("{:.*}", decimals as usize, rounded.abs());
+    let text = format!("{:.*}", int_to_len(decimals), rounded.abs());
     let (int_part, frac_part) = match text.split_once('.') {
         Some((i, f)) => (i, Some(f)),
         None => (text.as_str(), None),
@@ -633,13 +644,13 @@ pub fn number_format(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
         out.extend_from_slice(&dec_point);
         out.extend_from_slice(frac.as_bytes());
     }
-    bytes(out)
+    Ok(bytes(out))
 }
 
 /// PHP's [`sprintf()`](https://www.php.net/manual/en/function.sprintf.php).
 pub fn sprintf(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     let format = str_arg("sprintf", args, 0, "format", ctx)?;
-    bytes(format_printf(format.as_bytes(), &args[1..], ctx)?)
+    Ok(bytes(format_printf(format.as_bytes(), &args[1..], ctx)?))
 }
 
 /// PHP's [`printf()`](https://www.php.net/manual/en/function.printf.php).
@@ -689,9 +700,8 @@ fn pad_to(body: Vec<u8>, width: usize, pad: u8, align: Align, content: Content) 
 
 /// PHP's `%e`: the exponent has no zero padding (`1.5e+3`).
 fn php_exponential(f: f64, precision: usize, upper: bool) -> String {
-    let s = format!("{:.*e}", precision, f);
-    let (mantissa, exponent) = s.split_once('e').expect("exponent format");
-    let exponent: i32 = exponent.parse().expect("exponent");
+    let s = format!("{f:.precision$e}");
+    let (mantissa, exponent) = split_scientific(&s);
     let e = if upper { 'E' } else { 'e' };
     format!(
         "{mantissa}{e}{}{}",
@@ -700,6 +710,15 @@ fn php_exponential(f: f64, precision: usize, upper: bool) -> String {
     )
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "one match over printf's conversion specifiers keeps them side by side"
+)]
+#[expect(
+    clippy::cast_sign_loss,
+    clippy::cast_possible_truncation,
+    reason = "%u, %x, %o and %b print the int's two's-complement bits and %c its low byte, as PHP does"
+)]
 fn format_printf(format: &[u8], args: &[Value], ctx: &mut Context) -> PhpResult<Vec<u8>> {
     let mut out = Vec::new();
     let mut next_arg = 0usize;
@@ -724,8 +743,8 @@ fn format_printf(format: &[u8], args: &[Value], ctx: &mut Context) -> PhpResult<
             .unwrap_or(format.len());
         if digits_end > i && at(digits_end) == Some(b'$') {
             let n: usize = str::from_utf8(&format[i..digits_end])
-                .expect("ASCII digits are UTF-8")
-                .parse()
+                .ok()
+                .and_then(|digits| digits.parse().ok())
                 .unwrap_or(0);
             if n == 0 {
                 return Err(PhpError::value_error(

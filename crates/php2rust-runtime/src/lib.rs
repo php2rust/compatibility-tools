@@ -6,6 +6,8 @@
 //! state, so one request can never observe memory owned by another.
 
 #![forbid(unsafe_code)]
+// The workspace does not enable missing_docs yet; this crate is fully documented.
+#![warn(missing_docs)]
 
 use std::io;
 

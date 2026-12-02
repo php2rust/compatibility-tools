@@ -6,11 +6,10 @@
 //! Upstream: none
 
 use std::collections::HashMap;
+use std::f64::consts;
 
-use crate::{
-    object::EnumCase,
-    value::{Object, Value},
-};
+use crate::object::EnumCase;
+use crate::value::{Object, Value};
 
 /// Constants and enums visible to a resolver.
 #[derive(Debug, Clone, Default)]
@@ -39,7 +38,7 @@ impl Registry {
             ("PHP_FLOAT_MIN", Value::Float(f64::MIN_POSITIVE)),
             ("PHP_FLOAT_DIG", Value::Int(15)),
             ("PHP_EOL", Value::from("\n")),
-            ("M_PI", Value::Float(std::f64::consts::PI)),
+            ("M_PI", Value::Float(consts::PI)),
             ("NAN", Value::Float(f64::NAN)),
             ("INF", Value::Float(f64::INFINITY)),
             ("NULL", Value::Null),

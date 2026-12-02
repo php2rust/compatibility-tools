@@ -18,7 +18,7 @@
 //!
 //! Upstream: none
 
-use std::fmt;
+use std::{error, fmt};
 
 use crate::datetime::{DAY_NAMES, DateTimeImmutable, Fields, MONTH_NAMES, TimeZone, weekday};
 
@@ -32,7 +32,7 @@ impl fmt::Display for Unsupported {
     }
 }
 
-impl std::error::Error for Unsupported {}
+impl error::Error for Unsupported {}
 
 type Parsed<T> = Result<Option<T>, Unsupported>;
 

@@ -8,7 +8,7 @@ use crate::value::Value;
 /// `include_once` bookkeeping.
 ///
 /// A `Context` is created per request and dropped at the end of it. Nothing
-/// outlives the request, which rules out the PHP2Shell bug class (request
+/// outlives the request, which rules out the `PHP2Shell` bug class (request
 /// state left behind for the next request on the same worker) by construction.
 #[derive(Default)]
 pub struct Context {

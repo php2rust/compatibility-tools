@@ -28,7 +28,10 @@
 //!
 //! Upstream: none
 
-use crate::{Key, PhpArray, PhpString, Value, object::StdClass};
+use std::{error, fmt, str};
+
+use crate::object::StdClass;
+use crate::{Key, PhpArray, PhpString, Value};
 
 /// A `json_decode()` error, as `json_last_error()` and
 /// `json_last_error_msg()` report it.
@@ -88,13 +91,13 @@ impl JsonError {
     }
 }
 
-impl std::fmt::Display for JsonError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for JsonError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.message())
     }
 }
 
-impl std::error::Error for JsonError {}
+impl error::Error for JsonError {}
 
 #[derive(Debug, PartialEq)]
 enum Token {
@@ -118,12 +121,12 @@ struct Scanner<'a> {
 /// The length of the valid UTF-8 sequence at the start of `s`, if any.
 fn utf8_len(s: &[u8]) -> Option<usize> {
     let len = match s.first()? {
-        0xC2..=0xDF => 2,
-        0xE0..=0xEF => 3,
-        0xF0..=0xF4 => 4,
+        0xc2..=0xdf => 2,
+        0xe0..=0xef => 3,
+        0xf0..=0xf4 => 4,
         _ => return None,
     };
-    std::str::from_utf8(s.get(..len)?).ok().map(|_| len)
+    str::from_utf8(s.get(..len)?).ok().map(|_| len)
 }
 
 impl Scanner<'_> {
@@ -159,7 +162,7 @@ impl Scanner<'_> {
                 }
                 return Err(JsonError::Syntax);
             }
-            0x00..=0x1F => return Err(JsonError::CtrlChar),
+            0x00..=0x1f => return Err(JsonError::CtrlChar),
             0x80.. if utf8_len(&self.s[self.i..]).is_none() => return Err(JsonError::Utf8),
             _ => return Err(JsonError::Syntax),
         };
@@ -205,7 +208,7 @@ impl Scanner<'_> {
             }
         }
         // the token is ASCII: digits, a sign, `.` and `e`
-        let text = std::str::from_utf8(&self.s[start..self.i]).map_err(|_| JsonError::Syntax)?;
+        let text = str::from_utf8(&self.s[start..self.i]).map_err(|_| JsonError::Syntax)?;
         let value = if float {
             Value::Float(text.parse().map_err(|_| JsonError::Syntax)?)
         } else if let Ok(i) = text.parse::<i64>() {
@@ -224,7 +227,7 @@ impl Scanner<'_> {
             return Err(JsonError::Syntax);
         }
         self.i += 4;
-        let text = std::str::from_utf8(digits).map_err(|_| JsonError::Syntax)?;
+        let text = str::from_utf8(digits).map_err(|_| JsonError::Syntax)?;
         u32::from_str_radix(text, 16).map_err(|_| JsonError::Syntax)
     }
 
@@ -234,7 +237,7 @@ impl Scanner<'_> {
             Some(b'\\') => b'\\',
             Some(b'/') => b'/',
             Some(b'b') => 0x08,
-            Some(b'f') => 0x0C,
+            Some(b'f') => 0x0c,
             Some(b'n') => b'\n',
             Some(b'r') => b'\r',
             Some(b't') => b'\t',
@@ -242,18 +245,18 @@ impl Scanner<'_> {
                 self.i += 1;
                 let unit = self.hex4()?;
                 let code = match unit {
-                    0xD800..=0xDBFF => {
+                    0xd800..=0xdbff => {
                         if self.s.get(self.i..self.i + 2) != Some(b"\\u") {
                             return Err(JsonError::Utf16);
                         }
                         self.i += 2;
                         let low = self.hex4().map_err(|_| JsonError::Utf16)?;
-                        if !(0xDC00..=0xDFFF).contains(&low) {
+                        if !(0xdc00..=0xdfff).contains(&low) {
                             return Err(JsonError::Utf16);
                         }
-                        0x10000 + ((unit - 0xD800) << 10) + (low - 0xDC00)
+                        0x10000 + ((unit - 0xd800) << 10) + (low - 0xdc00)
                     }
-                    0xDC00..=0xDFFF => return Err(JsonError::Utf16),
+                    0xdc00..=0xdfff => return Err(JsonError::Utf16),
                     unit => unit,
                 };
                 let c = char::from_u32(code).ok_or(JsonError::Utf16)?;
@@ -283,7 +286,7 @@ impl Scanner<'_> {
                     self.i += 1;
                     self.escape(&mut out)?;
                 }
-                0x00..=0x1F => return Err(JsonError::CtrlChar),
+                0x00..=0x1f => return Err(JsonError::CtrlChar),
                 0x80.. => {
                     let len = utf8_len(&self.s[self.i..]).ok_or(JsonError::Utf8)?;
                     out.extend_from_slice(&self.s[self.i..self.i + len]);
@@ -333,6 +336,10 @@ fn object(map: PhpArray, assoc: bool) -> Value {
     }
 }
 
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors json_decode()'s $associative and JSON_BIGINT_AS_STRING, independent options"
+)]
 fn decode_with(
     json: &[u8],
     depth: usize,

@@ -4,14 +4,11 @@
 //!
 //! Upstream: none
 
-use std::sync::Arc;
+use std::thread;
 
-use php2rust_value::{
-    PhpArray, PhpObject, PhpString, Thrown, Value,
-    json::{EncodeFailure, JSON_HEX_TAG, JsonError, decode_object, encode},
-    object::StdClass,
-    vectors,
-};
+use php2rust_value::json::{EncodeFailure, JSON_HEX_TAG, JsonError, decode_object, encode};
+use php2rust_value::object::StdClass;
+use php2rust_value::{PhpArray, PhpObject, PhpString, Thrown, Value, object, vectors};
 use serde_json::Value as Json;
 
 /// The recorder's `JsonSerializableValue`: `jsonSerialize()` returns `v`.
@@ -69,15 +66,11 @@ fn prepare(value: Value) -> Value {
         Value::Array(array) => Value::Array(map(&array)),
         Value::Object(object) => match object.class() {
             "JsonSerializableValue" => {
-                Value::Object(Arc::new(SerializableValue(map(&object.properties()))))
+                Value::new_object(SerializableValue(map(&object.properties())))
             }
-            "JsonSerializableThrows" => {
-                Value::Object(Arc::new(SerializableThrows(object.properties())))
-            }
+            "JsonSerializableThrows" => Value::new_object(SerializableThrows(object.properties())),
             StdClass::CLASS => StdClass::object(map(&object.properties())),
-            "ArrayObject" => Value::Object(Arc::new(php2rust_value::object::ArrayObject::new(
-                map(&object.properties()),
-            ))),
+            "ArrayObject" => Value::new_object(object::ArrayObject::new(map(&object.properties()))),
             _ => Value::Object(object),
         },
         other => other,
@@ -221,7 +214,7 @@ fn decode_cases(data: &Json) -> Result<(), vectors::Error> {
 
 /// Runs a replay on a thread with room for the 513-level vectors.
 fn deep(f: fn(&Json) -> Result<(), vectors::Error>) -> Result<(), String> {
-    std::thread::Builder::new()
+    thread::Builder::new()
         .stack_size(256 << 20)
         .spawn(move || {
             let data = data().map_err(|e| e.to_string())?;

@@ -22,6 +22,8 @@
 //!
 //! Upstream: none
 
+use std::str;
+
 use super::zone::{ABBREVIATIONS, DateTimeZone};
 
 /// Relative offsets (`+1 day`), added field by field.
@@ -535,7 +537,7 @@ impl Parser<'_> {
             after += 1;
         }
         if self.s.get(after).is_some_and(u8::is_ascii_alphabetic)
-            || self.s.get(after) == Some(&0xC2)
+            || self.s.get(after) == Some(&0xc2)
         {
             let value = self.digits(n)?;
             return self.relative(sign * value);
@@ -573,7 +575,7 @@ impl Parser<'_> {
         }
         let start = self.pos;
         while self.pos < self.s.len()
-            && (self.s[self.pos].is_ascii_alphabetic() || matches!(self.s[self.pos], 0xC2 | 0xB5))
+            && (self.s[self.pos].is_ascii_alphabetic() || matches!(self.s[self.pos], 0xc2 | 0xb5))
         {
             self.pos += 1;
         }
@@ -630,8 +632,8 @@ impl Parser<'_> {
             if self.out.zone.is_some() {
                 return Ok(());
             }
-            let name = std::str::from_utf8(&self.s[start..self.pos])
-                .map_err(|_| ParseError::Unsupported)?;
+            let name =
+                str::from_utf8(&self.s[start..self.pos]).map_err(|_| ParseError::Unsupported)?;
             return match DateTimeZone::identifier(name) {
                 Some(zone) => {
                     self.out.zone = Some(zone);
@@ -698,7 +700,7 @@ impl Parser<'_> {
                 .iter()
                 .any(|k| k.len() > 6 && lower.starts_with(k.as_bytes()))
                 || is_abbreviation(prefix)
-                || std::str::from_utf8(&word[..6])
+                || str::from_utf8(&word[..6])
                     .ok()
                     .and_then(DateTimeZone::identifier)
                     .is_some()
@@ -714,10 +716,7 @@ impl Parser<'_> {
             // PHP ignores a second zone.
             return Ok(());
         }
-        match std::str::from_utf8(word)
-            .ok()
-            .and_then(DateTimeZone::identifier)
-        {
+        match str::from_utf8(word).ok().and_then(DateTimeZone::identifier) {
             Some(zone) => {
                 self.out.zone = Some(zone);
                 Ok(())

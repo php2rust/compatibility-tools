@@ -4,7 +4,9 @@ use std::collections::HashSet;
 use super::{array_arg, array_target, bool_arg, int_arg, number_arg};
 use crate::context::Context;
 use crate::error::{PhpError, PhpResult};
-use crate::numeric::{self, Number, Numericity};
+use crate::numeric::{
+    self, Number, Numericity, float_to_int_saturating, int_to_float, int_to_len, len_to_int,
+};
 use crate::{Key, PhpArray, Value, rt};
 
 fn count_recursive(a: &PhpArray) -> usize {
@@ -135,7 +137,7 @@ pub fn array_reverse(args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
 /// PHP's [`array_slice()`](https://www.php.net/manual/en/function.array-slice.php).
 pub fn array_slice(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     let a = array_arg("array_slice", args, 0, "array")?;
-    let n = a.len() as i64;
+    let n = len_to_int(a.len());
     let offset = int_arg("array_slice", args, 1, "offset", ctx)?;
     let preserve = bool_arg("array_slice", args, 3, "preserve_keys")?;
     let start = if offset < 0 {
@@ -156,7 +158,7 @@ pub fn array_slice(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
         }
     };
     let mut out = PhpArray::new();
-    for (k, v) in a.iter().skip(start as usize).take(length as usize) {
+    for (k, v) in a.iter().skip(int_to_len(start)).take(int_to_len(length)) {
         match k {
             Key::Int(_) if !preserve => {
                 out.push(v.clone());
@@ -175,16 +177,17 @@ pub fn range(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     };
     if let (Some(a), Some(b)) = (single_char(&args[0]), single_char(&args[1])) {
         let step = if args.len() > 2 {
-            int_arg("range", args, 2, "step", ctx)?
+            let step = int_arg("range", args, 2, "step", ctx)?
                 .unsigned_abs()
-                .max(1)
+                .max(1);
+            usize::try_from(step).unwrap_or(usize::MAX)
         } else {
             1
         };
         let chars: Vec<u8> = if a <= b {
-            (a..=b).step_by(step as usize).collect()
+            (a..=b).step_by(step).collect()
         } else {
-            (b..=a).rev().step_by(step as usize).collect()
+            (b..=a).rev().step_by(step).collect()
         };
         return Ok(Value::Array(PhpArray::from_list(
             chars.into_iter().map(|c| Value::from(vec![c])),
@@ -203,32 +206,33 @@ pub fn range(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
         ));
     }
     let mut out = PhpArray::new();
-    match (start, end, step) {
-        (Number::Int(a), Number::Int(b), Number::Int(s)) => {
-            let s = s.unsigned_abs() as i64;
-            if a <= b {
-                let mut i = a;
-                while i <= b {
-                    out.push(Value::Int(i));
-                    let Some(next) = i.checked_add(s) else { break };
-                    i = next;
-                }
-            } else {
-                let mut i = a;
-                while i >= b {
-                    out.push(Value::Int(i));
-                    let Some(next) = i.checked_sub(s) else { break };
-                    i = next;
-                }
+    if let (Number::Int(a), Number::Int(b), Number::Int(s)) = (start, end, step) {
+        let s = s.unsigned_abs();
+        if a <= b {
+            let mut i = a;
+            while i <= b {
+                out.push(Value::Int(i));
+                let Some(next) = i.checked_add_unsigned(s) else {
+                    break;
+                };
+                i = next;
+            }
+        } else {
+            let mut i = a;
+            while i >= b {
+                out.push(Value::Int(i));
+                let Some(next) = i.checked_sub_unsigned(s) else {
+                    break;
+                };
+                i = next;
             }
         }
-        _ => {
-            let (a, b, s) = (start.as_f64(), end.as_f64(), step.as_f64().abs());
-            let count = ((b - a).abs() / s).floor() as i64;
-            let dir = if a <= b { 1.0 } else { -1.0 };
-            for i in 0..=count {
-                out.push(Value::Float(a + dir * i as f64 * s));
-            }
+    } else {
+        let (a, b, s) = (start.as_f64(), end.as_f64(), step.as_f64().abs());
+        let count = float_to_int_saturating(((b - a).abs() / s).floor());
+        let dir = if a <= b { 1.0 } else { -1.0 };
+        for i in 0..=count {
+            out.push(Value::Float(a + dir * int_to_float(i) * s));
         }
     }
     Ok(Value::Array(out))
@@ -252,7 +256,7 @@ fn fold_numbers(
                 Numericity::Numeric(x) | Numericity::Leading(x) => Value::from(x),
                 Numericity::NonNumeric => Value::Int(0),
             },
-            Value::Bool(b) => Value::Int(*b as i64),
+            Value::Bool(b) => Value::Int(i64::from(*b)),
             Value::Null => Value::Int(0),
             Value::Array(_) => {
                 ctx.warn(format!("{func}(): Addition is not supported on type array"));

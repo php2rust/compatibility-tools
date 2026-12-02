@@ -29,12 +29,13 @@
 //!
 //! Upstream: none
 
-use crate::{
-    array::{Key, PhpArray},
-    object::Closure,
-    string::PhpString,
-    value::Value,
-};
+use std::{error, fmt};
+
+use crate::array::{Key, PhpArray};
+use crate::numeric;
+use crate::object::Closure;
+use crate::string::PhpString;
+use crate::value::Value;
 
 // The constants' values, as PHP 8.4 defines them (checked against the
 // recording).
@@ -162,13 +163,13 @@ const SHAPE_FLAGS: i64 =
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Unsupported(pub String);
 
-impl std::fmt::Display for Unsupported {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for Unsupported {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "filter_var() is not ported for {}", self.0)
     }
 }
 
-impl std::error::Error for Unsupported {}
+impl error::Error for Unsupported {}
 
 /// The filters this port reproduces.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -233,8 +234,8 @@ fn option_int(value: &Value, name: &str) -> Result<i64, Unsupported> {
     match value {
         Value::Int(i) => Ok(*i),
         Value::Float(f) if f.is_finite() => Ok(*f as i64),
-        Value::String(s) if crate::numeric::is_numeric(s.as_bytes()) => {
-            Ok(crate::numeric::string_to_int(s.as_bytes()))
+        Value::String(s) if numeric::is_numeric(s.as_bytes()) => {
+            Ok(numeric::string_to_int(s.as_bytes()))
         }
         other => Err(Unsupported(format!(
             "a {} {name} option",

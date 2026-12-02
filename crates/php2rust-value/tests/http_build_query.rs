@@ -6,11 +6,8 @@
 //!
 //! Upstream: none
 
-use php2rust_value::{
-    Value,
-    url::{QueryEncoding, http_build_query_with},
-    vectors,
-};
+use php2rust_value::url::{QueryEncoding, http_build_query_with};
+use php2rust_value::{Value, vectors};
 use serde_json::Value as Json;
 
 #[test]

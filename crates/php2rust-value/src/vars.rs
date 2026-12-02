@@ -34,6 +34,10 @@ pub enum Duplicate {
 
 /// What [`register`] did.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "two independent facts about one registration"
+)]
 pub struct Registered {
     /// The value was stored.
     pub stored: bool,

@@ -7,35 +7,35 @@
     reason = "the tests build bytes and code points from known small values"
 )]
 
-use php2rust_value::{
-    Key, PhpArray, Value,
-    json::{JsonFlags, encode_string},
-    numeric::{
-        Number, float_to_string, hexdec, is_numeric, json_float, octdec, string_to_float,
-        string_to_int, var_export_float,
-    },
-    pcre::{is_space_u, is_zs_u},
+use std::error;
+
+use php2rust_value::json::{JsonFlags, encode_string};
+use php2rust_value::numeric::{
+    Number, float_to_string, hexdec, is_numeric, json_float, octdec, string_to_float,
+    string_to_int, var_export_float,
 };
+use php2rust_value::pcre::{is_space_u, is_zs_u};
+use php2rust_value::{Key, PhpArray, Value, constants, serialize, vectors};
 use serde_json::Value as Json;
 
-type TestResult = Result<(), Box<dyn std::error::Error>>;
+type TestResult = Result<(), Box<dyn error::Error>>;
 
-fn vectors() -> Result<Json, Box<dyn std::error::Error>> {
+fn vectors() -> Result<Json, Box<dyn error::Error>> {
     Ok(serde_json::from_str(include_str!("data/php.json"))?)
 }
 
-fn rows<'a>(json: &'a Json, key: &str) -> Result<&'a Vec<Json>, Box<dyn std::error::Error>> {
+fn rows<'a>(json: &'a Json, key: &str) -> Result<&'a Vec<Json>, Box<dyn error::Error>> {
     json[key]
         .as_array()
         .ok_or_else(|| format!("no {key}").into())
 }
 
-fn float(bits: &Json) -> Result<f64, Box<dyn std::error::Error>> {
+fn float(bits: &Json) -> Result<f64, Box<dyn error::Error>> {
     let hex = bits.as_str().ok_or("bits are not a string")?;
     Ok(f64::from_bits(u64::from_str_radix(hex, 16)?))
 }
 
-fn base64(text: &Json) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+fn base64(text: &Json) -> Result<Vec<u8>, Box<dyn error::Error>> {
     // A small decoder: the vectors are the only base64 these tests read.
     const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let text = text.as_str().ok_or("not base64")?;
@@ -56,7 +56,7 @@ fn base64(text: &Json) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
 }
 
 /// A recorded `[type, value]`.
-fn typed(json: &Json) -> Result<Value, Box<dyn std::error::Error>> {
+fn typed(json: &Json) -> Result<Value, Box<dyn error::Error>> {
     Ok(match json[0].as_str().ok_or("no type")? {
         "null" => Value::Null,
         "bool" => Value::Bool(json[1].as_bool().ok_or("not a bool")?),
@@ -221,7 +221,7 @@ fn pcre_space_classes_match_php() -> TestResult {
             .filter_map(Json::as_u64)
             .map(|c| c as u32)
             .collect();
-        let actual: Vec<u32> = (0..=0x0010_FFFF_u32)
+        let actual: Vec<u32> = (0..=0x0010_ffff_u32)
             .filter_map(char::from_u32)
             .filter(|&c| class(c))
             .map(u32::from)
@@ -255,11 +255,10 @@ fn json_encode_of_strings_matches_php() -> TestResult {
     Ok(())
 }
 
-fn recorder_classes() -> (
-    php2rust_value::serialize::Classes,
-    php2rust_value::constants::Registry,
-) {
-    use php2rust_value::{constants::Registry, object::EnumCase, serialize::Classes};
+fn recorder_classes() -> (serialize::Classes, constants::Registry) {
+    use php2rust_value::constants::Registry;
+    use php2rust_value::object::EnumCase;
+    use php2rust_value::serialize::Classes;
     let mut classes = Classes::new();
     classes.allow_with_defaults(
         "RecorderAllowed",
@@ -284,9 +283,9 @@ fn recorder_classes() -> (
 fn serialize_matches_php() -> TestResult {
     let json = vectors()?;
     for row in rows(&json, "serialize")? {
-        let value = php2rust_value::vectors::decode(&row[0]).map_err(|e| e.to_string())?;
+        let value = vectors::decode(&row[0]).map_err(|e| e.to_string())?;
         let expected = base64(&row[1])?;
-        let actual = php2rust_value::serialize::serialize(&value);
+        let actual = serialize::serialize(&value);
         assert_eq!(
             actual.as_bytes(),
             expected.as_slice(),
@@ -303,7 +302,7 @@ fn unserialize_matches_php_with_an_allow_list() -> TestResult {
     for row in rows(&json, "unserialize")? {
         let input = base64(&row[0])?;
         let shown = String::from_utf8_lossy(&input).into_owned();
-        let actual = php2rust_value::serialize::unserialize(&input, &classes, &constants);
+        let actual = serialize::unserialize(&input, &classes, &constants);
         if row[1][0] == "false" {
             assert!(
                 actual.is_none(),
@@ -311,11 +310,11 @@ fn unserialize_matches_php_with_an_allow_list() -> TestResult {
             );
             continue;
         }
-        let expected = php2rust_value::vectors::decode(&row[1]).map_err(|e| e.to_string())?;
+        let expected = vectors::decode(&row[1]).map_err(|e| e.to_string())?;
         let actual = actual.ok_or_else(|| format!("unserialize({shown:?}) failed"))?;
         assert_eq!(actual.debug_type(), expected.debug_type(), "{shown:?}");
         assert!(
-            php2rust_value::vectors::phpunit_equals(&expected, &actual),
+            vectors::phpunit_equals(&expected, &actual),
             "unserialize({shown:?}): {actual:?} vs {expected:?}"
         );
     }

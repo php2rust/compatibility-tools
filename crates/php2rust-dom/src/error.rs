@@ -4,7 +4,7 @@
 //!
 //! Upstream: none
 
-use std::fmt;
+use std::{error, fmt};
 
 /// `LIBXML_ERR_WARNING`, `LIBXML_ERR_ERROR`, `LIBXML_ERR_FATAL`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -136,4 +136,4 @@ impl fmt::Display for Refusal {
     }
 }
 
-impl std::error::Error for LoadError {}
+impl error::Error for LoadError {}

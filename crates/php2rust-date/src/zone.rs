@@ -9,14 +9,14 @@
 //!
 //! Upstream: none
 
+use std::str;
 use std::sync::{PoisonError, RwLock};
 
 use jiff::tz::{AmbiguousOffset, TimeZone as JiffZone};
+use jiff::{civil, tz};
 
-use super::{
-    civil::{Fields, SECONDS_PER_DAY},
-    error::DateError,
-};
+use super::civil::{Fields, SECONDS_PER_DAY};
+use super::error::DateError;
 
 /// The time zone abbreviations PHP knows, as
 /// `array_keys(DateTimeZone::listAbbreviations())` lists them in PHP
@@ -251,7 +251,7 @@ impl DateTimeZone {
         };
         let (shifted, _) = shift(local);
         let f = Fields::from_local(shifted, 0);
-        let civil = jiff::civil::DateTime::new(
+        let civil = civil::DateTime::new(
             i16::try_from(f.year).ok()?,
             i8::try_from(f.month).ok()?,
             i8::try_from(f.day).ok()?,
@@ -277,7 +277,7 @@ impl DateTimeZone {
             Kind::Abbr(_) => return local,
             Kind::Id { .. } => {}
         }
-        let instant = |offset: jiff::tz::Offset| local - i64::from(offset.seconds());
+        let instant = |offset: tz::Offset| local - i64::from(offset.seconds());
         match self.ambiguous(local) {
             None => local,
             Some(AmbiguousOffset::Unambiguous { offset }) => instant(offset),
@@ -346,7 +346,7 @@ pub(crate) fn parse_offset(text: &str) -> Option<Result<i32, ()>> {
         if b.is_empty() || !b.iter().all(u8::is_ascii_digit) {
             return None;
         }
-        std::str::from_utf8(b).ok()?.parse().ok()
+        str::from_utf8(b).ok()?.parse().ok()
     };
     // (hour digits, minute digits, second digits) by the text's shape.
     let (hours, minutes, seconds): (&[u8], &[u8], &[u8]) = match rest {
@@ -375,6 +375,10 @@ static DEFAULT: RwLock<Option<DateTimeZone>> = RwLock::new(None);
 
 /// `date_default_timezone_get()`: `UTC` unless set, PHP's own default
 /// without `date.timezone` in php.ini.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the lock only guards a value that is replaced whole, so a panic cannot leave it half-written"
+)]
 pub fn date_default_timezone_get() -> DateTimeZone {
     DEFAULT
         .read()
@@ -385,6 +389,10 @@ pub fn date_default_timezone_get() -> DateTimeZone {
 
 /// `date_default_timezone_set()`: only identifiers are accepted, as in
 /// PHP (which warns and returns false for anything else).
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the lock only guards a value that is replaced whole, so a panic cannot leave it half-written"
+)]
 pub fn date_default_timezone_set(timezone_identifier: &str) -> bool {
     let zone = if timezone_identifier == "UTC" {
         Some(DateTimeZone::utc())

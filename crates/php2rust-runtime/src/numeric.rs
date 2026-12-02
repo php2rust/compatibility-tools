@@ -8,10 +8,41 @@ pub enum Number {
     Float(f64),
 }
 
+/// PHP's int-to-float conversion: the nearest double (exact up to 2^53).
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "PHP converts int to float by rounding to the nearest double, as `as` does"
+)]
+pub fn int_to_float(i: i64) -> f64 {
+    i as f64
+}
+
+/// A float as an int, truncating toward zero and saturating at the `i64`
+/// range (NaN becomes 0): PHP's conversion for numeric strings and for
+/// floats already known to be integral.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "truncating and saturating is the conversion wanted here"
+)]
+pub fn float_to_int_saturating(f: f64) -> i64 {
+    f as i64
+}
+
+/// A length or count as a PHP int.
+pub fn len_to_int(len: usize) -> i64 {
+    i64::try_from(len).unwrap_or(i64::MAX)
+}
+
+/// A PHP int as a length or offset: negative values become 0, values
+/// beyond `usize` saturate.
+pub fn int_to_len(i: i64) -> usize {
+    usize::try_from(i.max(0)).unwrap_or(usize::MAX)
+}
+
 impl Number {
     pub fn as_f64(self) -> f64 {
         match self {
-            Number::Int(i) => i as f64,
+            Number::Int(i) => int_to_float(i),
             Number::Float(f) => f,
         }
     }
@@ -108,6 +139,13 @@ fn parse_prefix(s: &[u8]) -> Option<(Number, usize)> {
 
 /// PHP's `zend_dval_to_lval`: NaN and infinities become 0, out-of-range values
 /// wrap modulo 2^64 (the 64-bit platform behavior).
+#[expect(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_possible_wrap,
+    reason = "zend_dval_to_lval truncates and wraps modulo 2^64 by design"
+)]
 pub fn float_to_int(f: f64) -> i64 {
     if !f.is_finite() {
         return 0;
@@ -140,7 +178,7 @@ mod tests {
     #[case::hex_is_not_numeric(b"0x1A", Numericity::Leading(Number::Int(0)))]
     #[case::beyond_i64(
         b"9223372036854775808",
-        Numericity::Numeric(Number::Float(i64::MAX as f64))
+        Numericity::Numeric(Number::Float(int_to_float(i64::MAX)))
     )]
     fn classifies_like_php8(#[case] bytes: &[u8], #[case] expected: Numericity) {
         assert_eq!(classify(bytes), expected);
@@ -149,7 +187,7 @@ mod tests {
     #[rstest]
     #[case::nan(f64::NAN, 0)]
     #[case::truncates(-3.9, -3)]
-    #[case::wraps_at_2_64(1.8446744073709552e19, 0)]
+    #[case::wraps_at_2_64(1.844_674_407_370_955_2e19, 0)]
     fn float_to_int_wraps(#[case] value: f64, #[case] expected: i64) {
         assert_eq!(float_to_int(value), expected);
     }

@@ -2,7 +2,16 @@
 //!
 //! Upstream: none
 
-use std::{borrow::Borrow, cmp::Ordering, fmt, ops::Deref, sync::Arc};
+#![expect(
+    clippy::disallowed_types,
+    reason = "PHP strings have value semantics: copies share storage through Arc and copy on write (guide: avoid Rc and Arc, unless the alternative is unreasonably complex)"
+)]
+
+use std::borrow::{Borrow, Cow};
+use std::cmp::Ordering;
+use std::ops::Deref;
+use std::sync::Arc;
+use std::{fmt, mem, str};
 
 /// A PHP string: bytes, not necessarily UTF-8.
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
@@ -19,11 +28,11 @@ impl PhpString {
 
     /// The string as UTF-8, if it is.
     pub fn to_str(&self) -> Option<&str> {
-        std::str::from_utf8(&self.0).ok()
+        str::from_utf8(&self.0).ok()
     }
 
     /// The string as UTF-8, with invalid sequences replaced.
-    pub fn to_string_lossy(&self) -> std::borrow::Cow<'_, str> {
+    pub fn to_string_lossy(&self) -> Cow<'_, str> {
         String::from_utf8_lossy(&self.0)
     }
 
@@ -126,14 +135,14 @@ pub fn levenshtein(a: &[u8], b: &[u8]) -> usize {
             let delete = previous[j + 1] + 1;
             current[j + 1] = replace.min(insert).min(delete);
         }
-        std::mem::swap(&mut previous, &mut current);
+        mem::swap(&mut previous, &mut current);
     }
     previous[b.len()]
 }
 
 /// PHP's default trim characters (not Rust's ASCII whitespace set).
 pub fn trim(s: &[u8]) -> &[u8] {
-    let strip = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0B);
+    let strip = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0 | 0x0b);
     let start = s.iter().position(|b| !strip(b)).unwrap_or(s.len());
     let end = s.iter().rposition(|b| !strip(b)).map_or(start, |i| i + 1);
     &s[start..end]

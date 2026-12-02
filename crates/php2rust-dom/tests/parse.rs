@@ -10,8 +10,10 @@
 //! Upstream: none
 
 use std::collections::BTreeMap;
+use std::{iter, thread};
 
 use php2rust_dom::{Document, LoadError, LoadOptions, NodeId, NodeType, load_xml};
+use php2rust_value::base64;
 use serde_json::{Value, json};
 
 /// Cases answered differently, and why. `refused`: this crate refuses
@@ -70,11 +72,11 @@ const KNOWN: &[(&str, &str)] = &[
 
 fn input(case: &Value) -> Vec<u8> {
     match case["input"].as_str() {
-        Some(b64) => php2rust_value::base64::decode_strict(b64.as_bytes()).expect("base64"),
+        Some(b64) => base64::decode_strict(b64.as_bytes()).expect("base64"),
         None => match case["name"].as_str() {
             Some("attribute value 20 MB") => {
                 let mut v = b"<a x=\"".to_vec();
-                v.extend(std::iter::repeat_n(b'v', 20_000_000));
+                v.extend(iter::repeat_n(b'v', 20_000_000));
                 v.extend_from_slice(b"\"/>");
                 v
             }
@@ -268,7 +270,7 @@ fn load_xml_matches_recorded_php() {
     // The recorded trees nest deeply. When the workspace builds serde_json
     // with `unbounded_depth` (yaml and http-foundation enable it), reading
     // and comparing them needs more than the 2 MiB test-thread stack.
-    std::thread::Builder::new()
+    thread::Builder::new()
         .stack_size(64 * 1024 * 1024)
         .spawn(load_xml_matches_recorded_php_body)
         .expect("spawn")

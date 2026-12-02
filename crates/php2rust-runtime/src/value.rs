@@ -75,22 +75,18 @@ impl Value {
     pub fn to_int(&self) -> i64 {
         match self {
             Value::Null => 0,
-            Value::Bool(b) => *b as i64,
+            Value::Bool(b) => i64::from(*b),
             Value::Int(i) => *i,
             Value::Float(f) => numeric::float_to_int(*f),
             Value::Str(s) => match numeric::classify(s.as_bytes()) {
                 Numericity::Numeric(Number::Int(i)) | Numericity::Leading(Number::Int(i)) => i,
                 // Strings saturate rather than wrap.
                 Numericity::Numeric(Number::Float(f)) | Numericity::Leading(Number::Float(f)) => {
-                    if f.is_nan() {
-                        0
-                    } else {
-                        f as i64
-                    }
+                    numeric::float_to_int_saturating(f)
                 }
                 Numericity::NonNumeric => 0,
             },
-            Value::Array(a) => !a.is_empty() as i64,
+            Value::Array(a) => i64::from(!a.is_empty()),
         }
     }
 
@@ -102,7 +98,7 @@ impl Value {
                 Numericity::Numeric(n) | Numericity::Leading(n) => n.as_f64(),
                 Numericity::NonNumeric => 0.0,
             },
-            other => other.to_int() as f64,
+            other => numeric::int_to_float(other.to_int()),
         }
     }
 
@@ -141,7 +137,7 @@ impl From<i64> for Value {
 
 impl From<usize> for Value {
     fn from(i: usize) -> Self {
-        Value::Int(i as i64)
+        Value::Int(numeric::len_to_int(i))
     }
 }
 

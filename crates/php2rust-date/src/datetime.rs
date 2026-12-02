@@ -16,19 +16,15 @@
 //!
 //! Upstream: none
 
-use std::{
-    cmp::Ordering,
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::cmp::Ordering;
+use std::time::{SystemTime, UNIX_EPOCH};
 
-use super::{
-    civil::{Fields, from_iso_week},
-    error::DateError,
-    format,
-    from_format::{self, FormatError},
-    parse::{ParseError, Parsed, parse},
-    zone::{DateTimeZone, Hint, OffsetInfo, date_default_timezone_get},
-};
+use super::civil::{Fields, from_iso_week};
+use super::error::DateError;
+use super::format;
+use super::from_format::{self, FormatError};
+use super::parse::{ParseError, Parsed, parse};
+use super::zone::{DateTimeZone, Hint, OffsetInfo, date_default_timezone_get};
 
 /// `DateTimeImmutable`. `==` and `<` compare instants, as PHP's do.
 #[derive(Debug, Clone)]

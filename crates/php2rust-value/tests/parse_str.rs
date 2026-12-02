@@ -5,7 +5,8 @@
 //!
 //! Upstream: none
 
-use php2rust_value::{Value, vars::parse_str, vectors};
+use php2rust_value::vars::parse_str;
+use php2rust_value::{Value, vectors};
 use serde_json::Value as Json;
 
 /// `===` on the decoded values: same types, same keys in the same order.

@@ -22,7 +22,7 @@
 //! Upstream: none
 
 use std::collections::HashSet;
-use std::fmt;
+use std::{fmt, str};
 
 use crate::dom::{Document, NodeId, NodeType};
 
@@ -323,7 +323,7 @@ pub fn evaluate(doc: &Document, expression: &[u8]) -> Result<Vec<NodeId>, XPathE
         Some(nul) => &expression[..nul],
         None => expression,
     };
-    let expression = std::str::from_utf8(expression).map_err(|_| XPathError::Invalid)?;
+    let expression = str::from_utf8(expression).map_err(|_| XPathError::Invalid)?;
     let tokens = tokenize(expression)?;
     let mut parser = Parser { tokens, at: 0 };
     let paths = parser.union()?;

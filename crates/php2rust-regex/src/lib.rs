@@ -16,6 +16,8 @@
 //!
 //! Upstream: none
 
+use std::sync::LazyLock;
+use std::{error, str};
 mod nesting;
 
 use std::fmt;
@@ -41,7 +43,7 @@ impl fmt::Display for PcreError {
     }
 }
 
-impl std::error::Error for PcreError {}
+impl error::Error for PcreError {}
 
 /// `preg_match()` returned `false` while matching: a subject that is not
 /// UTF-8 under `/u`, or the backtracking limit; the message is
@@ -55,7 +57,7 @@ impl fmt::Display for MatchError {
     }
 }
 
-impl std::error::Error for MatchError {}
+impl error::Error for MatchError {}
 
 /// A compiled `preg_*` pattern.
 #[derive(Debug, Clone)]
@@ -107,7 +109,7 @@ impl Pcre {
                 }
             }
         }
-        if utf8 && std::str::from_utf8(body).is_err() {
+        if utf8 && str::from_utf8(body).is_err() {
             return Err(PcreError::Compile(
                 "UTF-8 error: the pattern is not valid UTF-8".into(),
             ));
@@ -193,7 +195,7 @@ impl Pcre {
     ) -> Result<Option<Groups>, MatchError> {
         let runtime = |e: fancy_regex::Error| MatchError(e.to_string());
         if self.utf8 {
-            let text = std::str::from_utf8(subject).map_err(|_| {
+            let text = str::from_utf8(subject).map_err(|_| {
                 MatchError("Malformed UTF-8 characters, possibly incorrectly encoded".into())
             })?;
             let Some(caps) = self
@@ -434,6 +436,10 @@ enum Prev {
     NotRepeatable,
 }
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the pattern's /u and /D modifiers as PHP gives them, independent of each other"
+)]
 struct Translator<'a> {
     p: &'a [u8],
     pos: usize,
@@ -459,8 +465,8 @@ enum NameChar {
 }
 
 /// `[\p{L}]` and `[\p{Nd}]`, from fancy-regex's Unicode tables.
-static NAME_CLASSES: std::sync::LazyLock<Option<(fancy_regex::Regex, fancy_regex::Regex)>> =
-    std::sync::LazyLock::new(|| {
+static NAME_CLASSES: LazyLock<Option<(fancy_regex::Regex, fancy_regex::Regex)>> =
+    LazyLock::new(|| {
         Some((
             fancy_regex::Regex::new(r"^\p{L}$").ok()?,
             fancy_regex::Regex::new(r"^\p{Nd}$").ok()?,
@@ -476,7 +482,7 @@ fn name_char(bytes: &[u8]) -> Option<(usize, NameChar)> {
         0xf0..=0xf7 => 4,
         _ => return None,
     };
-    let c = std::str::from_utf8(bytes.get(..len)?).ok()?;
+    let c = str::from_utf8(bytes.get(..len)?).ok()?;
     let (letter, digit) = NAME_CLASSES.as_ref()?;
     if letter.is_match(c).unwrap_or(false) {
         Some((len, NameChar::Letter))
@@ -544,7 +550,7 @@ impl Translator<'_> {
                 _ => 4,
             }
             .min(rest.len());
-            let c = std::str::from_utf8(&rest[..len])
+            let c = str::from_utf8(&rest[..len])
                 .ok()
                 .and_then(|s| s.chars().next())
                 .map_or(0xfffd, u32::from);
@@ -672,7 +678,7 @@ impl Translator<'_> {
             if s.is_empty() || !s.iter().all(u8::is_ascii_digit) {
                 return None;
             }
-            std::str::from_utf8(s).ok()?.parse().ok()
+            str::from_utf8(s).ok()?.parse().ok()
         };
         let (min, max) = match inner.iter().position(|&c| c == b',') {
             None => match parse(inner) {
@@ -762,7 +768,7 @@ impl Translator<'_> {
                     if hex.is_empty() || !hex.iter().all(u8::is_ascii_hexdigit) {
                         return compile_err("non-hex character in \\x{}");
                     }
-                    let v = u32::from_str_radix(std::str::from_utf8(hex).unwrap_or("0"), 16)
+                    let v = u32::from_str_radix(str::from_utf8(hex).unwrap_or("0"), 16)
                         .unwrap_or(u32::MAX);
                     self.pos += close + 2;
                     self.check_code_point(v)?
@@ -792,8 +798,8 @@ impl Translator<'_> {
                 if oct.is_empty() || !oct.iter().all(|c| (b'0'..=b'7').contains(c)) {
                     return compile_err("non-octal character in \\o{}");
                 }
-                let v = u32::from_str_radix(std::str::from_utf8(oct).unwrap_or("0"), 8)
-                    .unwrap_or(u32::MAX);
+                let v =
+                    u32::from_str_radix(str::from_utf8(oct).unwrap_or("0"), 8).unwrap_or(u32::MAX);
                 self.pos += close + 2;
                 self.check_code_point(v)?
             }
@@ -1022,7 +1028,7 @@ impl Translator<'_> {
         if start == self.pos {
             return unsupported("\\g with a group name or \\g<...>");
         }
-        let n: usize = std::str::from_utf8(&self.p[start..self.pos])
+        let n: usize = str::from_utf8(&self.p[start..self.pos])
             .ok()
             .and_then(|s| s.parse().ok())
             .unwrap_or(0);

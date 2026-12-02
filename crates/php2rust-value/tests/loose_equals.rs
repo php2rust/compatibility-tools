@@ -5,7 +5,8 @@
 //!
 //! Upstream: none
 
-use php2rust_value::{compare::loose_equals, vectors};
+use php2rust_value::compare::loose_equals;
+use php2rust_value::vectors;
 use serde_json::Value as Json;
 
 #[test]

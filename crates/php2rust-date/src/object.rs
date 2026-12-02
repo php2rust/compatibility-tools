@@ -15,10 +15,8 @@
 //!
 //! Upstream: none
 
-use std::{
-    cmp::Ordering,
-    sync::{Arc, Mutex, PoisonError},
-};
+use std::cmp::Ordering;
+use std::sync::{Mutex, PoisonError};
 
 use php2rust_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
@@ -113,7 +111,7 @@ fn read_method(
         "gettimestamp" => Ok(Value::Int(date.get_timestamp())),
         "getmicrosecond" => Ok(Value::Int(i64::from(date.get_microsecond()))),
         "getoffset" => Ok(Value::Int(i64::from(date.get_offset()))),
-        "gettimezone" => Ok(Value::Object(Arc::new(date.get_timezone()))),
+        "gettimezone" => Ok(Value::new_object(date.get_timezone())),
         _ => return None,
     })
 }
@@ -157,7 +155,7 @@ impl PhpObject for DateTimeImmutable {
             "settimezone" => {
                 let argument = arguments.first().cloned().unwrap_or(Value::Null);
                 match zone_of(&argument) {
-                    Some(zone) => Ok(Value::Object(Arc::new(self.set_timezone(&zone)))),
+                    Some(zone) => Ok(Value::new_object(self.set_timezone(&zone))),
                     None => Err(type_error(
                         "DateTimeImmutable::setTimezone",
                         1,
@@ -169,7 +167,7 @@ impl PhpObject for DateTimeImmutable {
             "modify" => {
                 string_argument("DateTimeImmutable::modify", arguments, 1).and_then(|modifier| {
                     self.modify(&modifier)
-                        .map(|date| Value::Object(Arc::new(date)))
+                        .map(Value::new_object)
                         .map_err(|e| thrown(&e))
                 })
             }
@@ -196,10 +194,14 @@ impl DateTime {
 
     /// A new `DateTime` object holding `date`.
     pub fn object(date: DateTimeImmutable) -> Value {
-        Value::Object(Arc::new(Self::new(date)))
+        Value::new_object(Self::new(date))
     }
 
     /// The current instant and zone.
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the lock only guards a Copy value that is replaced whole, so a panic cannot leave it half-written"
+    )]
     pub fn get(&self) -> DateTimeImmutable {
         self.0
             .lock()
@@ -207,6 +209,10 @@ impl DateTime {
             .clone()
     }
 
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the lock only guards a Copy value that is replaced whole, so a panic cannot leave it half-written"
+    )]
     fn replace(&self, date: DateTimeImmutable) {
         *self.0.lock().unwrap_or_else(PoisonError::into_inner) = date;
     }

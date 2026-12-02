@@ -13,9 +13,19 @@
 //!
 //! Upstream: none
 
-use std::{collections::HashMap, fmt, sync::Arc};
+#![expect(
+    clippy::disallowed_types,
+    reason = "PHP arrays have value semantics: copies share storage through Arc and copy on write (guide: avoid Rc and Arc, unless the alternative is unreasonably complex)"
+)]
 
-use crate::{string::PhpString, value::Value};
+use std::borrow::Cow;
+use std::collections::{HashMap, hash_map};
+use std::sync::Arc;
+use std::{cmp, error, fmt, iter, slice, str};
+
+use crate::numeric;
+use crate::string::PhpString;
+use crate::value::Value;
 
 /// An array key.
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -26,10 +36,10 @@ pub enum Key {
 
 impl Key {
     /// The key's PHP string representation, borrowing string keys.
-    pub fn bytes(&self) -> std::borrow::Cow<'_, [u8]> {
+    pub fn bytes(&self) -> Cow<'_, [u8]> {
         match self {
-            Self::Int(i) => std::borrow::Cow::Owned(i.to_string().into_bytes()),
-            Self::Str(s) => std::borrow::Cow::Borrowed(s.as_bytes()),
+            Self::Int(i) => Cow::Owned(i.to_string().into_bytes()),
+            Self::Str(s) => Cow::Borrowed(s.as_bytes()),
         }
     }
 
@@ -74,7 +84,7 @@ fn canonical_int(bytes: &[u8]) -> Option<i64> {
     if !canonical {
         return None;
     }
-    std::str::from_utf8(bytes).ok()?.parse().ok()
+    str::from_utf8(bytes).ok()?.parse().ok()
 }
 
 impl Key {
@@ -88,7 +98,7 @@ impl Key {
             Value::Null => Self::Str(PhpString::default()),
             Value::Bool(b) => Self::Int(i64::from(*b)),
             Value::Int(i) => Self::Int(*i),
-            Value::Float(f) => Self::Int(crate::numeric::float_key(*f)),
+            Value::Float(f) => Self::Int(numeric::float_key(*f)),
             Value::String(s) => Self::from(s.clone()),
             Value::Array(_) | Value::Object(_) => return None,
         })
@@ -148,7 +158,7 @@ impl fmt::Display for NextElementOccupied {
     }
 }
 
-impl std::error::Error for NextElementOccupied {}
+impl error::Error for NextElementOccupied {}
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 enum Next {
@@ -217,10 +227,10 @@ impl PhpArray {
             };
         }
         match data.index.entry(key) {
-            std::collections::hash_map::Entry::Occupied(entry) => {
+            hash_map::Entry::Occupied(entry) => {
                 data.entries[*entry.get()].1 = value;
             }
-            std::collections::hash_map::Entry::Vacant(entry) => {
+            hash_map::Entry::Vacant(entry) => {
                 data.entries.push((entry.key().clone(), value));
                 entry.insert(data.entries.len() - 1);
             }
@@ -324,9 +334,9 @@ impl PhpArray {
     clippy::cast_precision_loss,
     reason = "short names for the compared keys and values"
 )]
-pub fn compare_keys(a: &Key, b: &Key) -> std::cmp::Ordering {
+pub fn compare_keys(a: &Key, b: &Key) -> cmp::Ordering {
     use crate::numeric::numeric_value;
-    let number = |s: &PhpString| numeric_value(s.as_bytes()).map(crate::numeric::Number::as_f64);
+    let number = |s: &PhpString| numeric_value(s.as_bytes()).map(numeric::Number::as_f64);
     match (a, b) {
         (Key::Int(a), Key::Int(b)) => a.cmp(b),
         (Key::Str(a), Key::Str(b)) => match (number(a), number(b)) {
@@ -343,8 +353,7 @@ pub fn compare_keys(a: &Key, b: &Key) -> std::cmp::Ordering {
 
 impl<'a> IntoIterator for &'a PhpArray {
     type Item = (&'a Key, &'a Value);
-    type IntoIter =
-        std::iter::Map<std::slice::Iter<'a, (Key, Value)>, fn(&(Key, Value)) -> (&Key, &Value)>;
+    type IntoIter = iter::Map<slice::Iter<'a, (Key, Value)>, fn(&(Key, Value)) -> (&Key, &Value)>;
 
     fn into_iter(self) -> Self::IntoIter {
         self.0.entries.iter().map(|(key, value)| (key, value))

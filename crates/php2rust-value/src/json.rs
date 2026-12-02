@@ -17,6 +17,10 @@ pub use encode::{
 
 /// The `json_encode()` flags that affect strings.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "one field per json_encode() flag bit, as PHP's flags are independent"
+)]
 pub struct JsonFlags {
     pub unescaped_slashes: bool,
     pub unescaped_unicode: bool,

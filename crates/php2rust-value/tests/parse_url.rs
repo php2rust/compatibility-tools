@@ -6,11 +6,9 @@
 //!
 //! Upstream: none
 
-use php2rust_value::{
-    Value,
-    url::parse_url,
-    vectors::{self, Error, base64},
-};
+use php2rust_value::Value;
+use php2rust_value::url::parse_url;
+use php2rust_value::vectors::{self, Error, base64};
 
 #[test]
 fn recorded_parse_url() -> Result<(), Error> {
