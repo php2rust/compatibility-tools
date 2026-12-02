@@ -208,8 +208,8 @@ pub fn range(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     let mut out = PhpArray::new();
     if let (Number::Int(a), Number::Int(b), Number::Int(s)) = (start, end, step) {
         let s = s.unsigned_abs();
+        let mut i = a;
         if a <= b {
-            let mut i = a;
             while i <= b {
                 out.push(Value::Int(i));
                 let Some(next) = i.checked_add_unsigned(s) else {
@@ -218,7 +218,6 @@ pub fn range(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
                 i = next;
             }
         } else {
-            let mut i = a;
             while i >= b {
                 out.push(Value::Int(i));
                 let Some(next) = i.checked_sub_unsigned(s) else {

@@ -73,6 +73,9 @@ unimplemented = "warn"
 dbg_macro = "deny"
 print_stdout = "warn"
 
+# Nursery lints, enabled one at a time (never the whole group).
+branches_sharing_code = "warn"  # hoist code every branch repeats
+
 # Not enabled: exhaustive_enums and exhaustive_structs
 # (#apply-non_exhaustive-to-publicly-exposed-enums). They protect published APIs from
 # breaking changes; these crates are internal (publish = false).
