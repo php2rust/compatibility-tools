@@ -65,13 +65,17 @@ php2rust-value = { path = "../php2rust-compatibility-tools/crates/php2rust-value
 
 ## Checks
 
-There is no hosted CI. Run the checks locally:
+There is no hosted CI. Run the checks locally with one command:
 
 ```sh
-cargo fmt --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+python scripts/port_check.py
 ```
+
+It runs the script tests, `cargo +nightly fmt --all --check` (rustfmt.toml
+has nightly-only options), `cargo clippy --workspace --all-targets -- -D
+warnings` with and without `--all-features`, and `cargo test --workspace
+--all-features`. Every check runs even after a failure; the failures are
+listed at the end and the exit status is non-zero if any failed.
 
 Some functions are also tested through symfony-rs's components (for
 example php2rust-regex through symfony-finder's 137 recorded patterns, and
