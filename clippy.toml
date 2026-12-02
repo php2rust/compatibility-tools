@@ -6,3 +6,34 @@ allow-print-in-tests = true
 allow-dbg-in-tests = false
 # Product and standard names used as prose in doc comments.
 doc-valid-idents = ["PHPUnit", "XPath", ".."]
+
+# Settings shared by every php2rust repo, for the Google Rust style guide
+# (https://google.github.io/styleguide/rustguide.html). The lints themselves are
+# enabled in `[workspace.lints]` in Cargo.toml; `#section` names the guide section.
+
+# These crates are internal (publish = false), so API lints apply to public items too.
+avoid-breaking-exported-api = false
+
+# #prefer-enum-over-bool-in-apis: two or more bool parameters or fields need an enum.
+max-fn-params-bools = 1
+max-struct-bools = 1
+
+# #qualify-calls-to-top-level-functions-with-a-module-name: `fs::read(..)` after
+# `use std::fs;`, not `std::fs::read(..)`.
+absolute-paths-max-segments = 2
+
+disallowed-types = [
+    # #avoid-rc-and-arc: shared ownership is a judgment call, so each use carries an
+    # `#[expect(clippy::disallowed_types, reason = "...")]` that records why.
+    { path = "std::rc::Rc", reason = "prefer unique ownership and borrowing (guide: avoid Rc and Arc)" },
+    { path = "std::sync::Arc", reason = "prefer unique ownership and borrowing (guide: avoid Rc and Arc)" },
+]
+
+disallowed-methods = [
+    # #dont-call-paniccatch_unwind
+    { path = "std::panic::catch_unwind", reason = "guide: don't call panic::catch_unwind" },
+    # #handling-poison: never reach inside a poisoned lock.
+    { path = "std::sync::PoisonError::into_inner", reason = "guide: handling poison" },
+    { path = "std::sync::PoisonError::get_ref", reason = "guide: handling poison" },
+    { path = "std::sync::PoisonError::get_mut", reason = "guide: handling poison" },
+]
