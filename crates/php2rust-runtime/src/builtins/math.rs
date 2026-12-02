@@ -33,7 +33,7 @@ pub(crate) fn php_round(value: f64, places: i64) -> f64 {
     let rounded = kept + u64::from(digits[keep] >= 5);
     // `keep` digits from exponent + 1 down leave the last one at 10^-places.
     let scale = -places;
-    let result: f64 = format!("{rounded}e{scale}").parse().unwrap_or(value.abs());
+    let result: f64 = format!("{rounded}e{scale}").parse().unwrap_or_else(|_| value.abs());
     result.copysign(value)
 }
 
