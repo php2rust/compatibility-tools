@@ -10,7 +10,6 @@
 //! refused set shows up here.
 //!
 //! Upstream: none
-#![allow(clippy::expect_used)]
 
 use php2rust_date::{DateError, DateTimeImmutable, DateTimeZone, FormatError, date_parse};
 use serde_json::{Value, json};
