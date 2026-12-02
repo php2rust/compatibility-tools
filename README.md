@@ -1,5 +1,24 @@
 # php2rust-compatibility-tools
 
+<a href="https://www.php2rust.io/"><img src="php2rust.svg" alt="php2rust — PHP to Rust" width="360" height="88"></a>
+
+[Website](https://www.php2rust.io/) · [All projects](https://github.com/php2rust)
+
+## Purpose
+
+The main purpose of php2rust is to support the migration of applications
+built on PHP's Symfony framework to Rust. The long-term goal is to replace
+all non-Rust code in those applications while preserving application behavior.
+
+Dependencies are ported as separate projects to keep the code modular,
+reduce complexity, and make each component easier to develop and maintain.
+
+**These ports are migration components, not drop-in replacements for PHP
+packages.** They provide building blocks for converting applications to Rust;
+they are not intended to be installed in an existing PHP application as
+package substitutes. Supported behavior is limited to each project's
+documented scope.
+
 Rust libraries that copy PHP's runtime behaviour, for projects that port PHP
 code to Rust (by hand or with a converter). Each rule is written from PHP
 8.4's observed behaviour and its manual, and tests replay answers recorded
@@ -70,3 +89,4 @@ PHP 8.4.27 Docker image (`oracle/`) and writes the crate's
 
 MIT, see [LICENSE](LICENSE). Not affiliated with or endorsed by the PHP
 Group, Symfony or the Doctrine Project.
+
