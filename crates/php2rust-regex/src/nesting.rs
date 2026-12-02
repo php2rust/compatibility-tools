@@ -17,7 +17,7 @@ enum Node {
     Text(Vec<u8>),
     Group {
         open: Vec<u8>,
-        branches: Vec<Vec<Node>>,
+        branches: Vec<Vec<Self>>,
         /// `)` and its quantifier
         close: Vec<u8>,
     },

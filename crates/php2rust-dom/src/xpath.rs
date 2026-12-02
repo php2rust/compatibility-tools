@@ -38,8 +38,8 @@ pub enum XPathError {
 impl fmt::Display for XPathError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            XPathError::Invalid => f.write_str("Invalid expression"),
-            XPathError::Refused(what) => write!(f, "XPath outside the evaluated subset: {what}"),
+            Self::Invalid => f.write_str("Invalid expression"),
+            Self::Refused(what) => write!(f, "XPath outside the evaluated subset: {what}"),
         }
     }
 }

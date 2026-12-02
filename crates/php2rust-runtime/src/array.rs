@@ -24,22 +24,22 @@ impl Key {
     /// Builds a key from string bytes, applying PHP's normalization:
     /// canonical decimal integers (`"5"`, `"-3"`) become int keys, anything
     /// else (`"05"`, `"-0"`, `"1.5"`) stays a string key.
-    pub fn from_bytes(bytes: &[u8]) -> Key {
+    pub fn from_bytes(bytes: &[u8]) -> Self {
         if is_canonical_int(bytes)
             && let Some(i) = str::from_utf8(bytes)
                 .ok()
                 .and_then(|s| s.parse::<i64>().ok())
         {
-            return Key::Int(i);
+            return Self::Int(i);
         }
-        Key::Str(PhpString::from(bytes))
+        Self::Str(PhpString::from(bytes))
     }
 
     /// The key as a PHP value, as `foreach` and `array_keys()` see it.
     pub fn to_value(&self) -> Value {
         match self {
-            Key::Int(i) => Value::Int(*i),
-            Key::Str(s) => Value::Str(s.clone()),
+            Self::Int(i) => Value::Int(*i),
+            Self::Str(s) => Value::Str(s.clone()),
         }
     }
 }
@@ -47,7 +47,7 @@ impl Key {
 impl From<&str> for Key {
     /// A normalized key from a string literal: `Key::from("5") == Key::Int(5)`.
     fn from(s: &str) -> Self {
-        Key::from_bytes(s.as_bytes())
+        Self::from_bytes(s.as_bytes())
     }
 }
 
@@ -75,12 +75,12 @@ pub struct PhpArray(Rc<ArrayData>);
 impl PhpArray {
     /// An empty array.
     pub fn new() -> Self {
-        PhpArray::default()
+        Self::default()
     }
 
     /// A list (`[0 => a, 1 => b, ...]`) of the given values.
     pub fn from_list(values: impl IntoIterator<Item = Value>) -> Self {
-        let mut array = PhpArray::new();
+        let mut array = Self::new();
         for v in values {
             array.push(v);
         }
@@ -205,8 +205,8 @@ impl PhpArray {
     /// Renumbers integer keys from 0 in order, keeping string keys (what
     /// `array_shift`, `array_merge` and friends do).
     #[must_use]
-    pub fn renumbered(&self) -> PhpArray {
-        let mut out = PhpArray::new();
+    pub fn renumbered(&self) -> Self {
+        let mut out = Self::new();
         for (k, v) in self.iter() {
             match k {
                 Key::Int(_) => {

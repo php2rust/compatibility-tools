@@ -17,7 +17,7 @@ pub struct PhpString(Rc<Vec<u8>>);
 impl PhpString {
     /// A string holding `bytes`.
     pub fn new(bytes: Vec<u8>) -> Self {
-        PhpString(Rc::new(bytes))
+        Self(Rc::new(bytes))
     }
 
     /// The bytes.
@@ -54,24 +54,24 @@ impl fmt::Debug for PhpString {
 
 impl From<Vec<u8>> for PhpString {
     fn from(bytes: Vec<u8>) -> Self {
-        PhpString::new(bytes)
+        Self::new(bytes)
     }
 }
 
 impl From<&[u8]> for PhpString {
     fn from(bytes: &[u8]) -> Self {
-        PhpString::new(bytes.to_vec())
+        Self::new(bytes.to_vec())
     }
 }
 
 impl From<&str> for PhpString {
     fn from(s: &str) -> Self {
-        PhpString::new(s.as_bytes().to_vec())
+        Self::new(s.as_bytes().to_vec())
     }
 }
 
 impl From<String> for PhpString {
     fn from(s: String) -> Self {
-        PhpString::new(s.into_bytes())
+        Self::new(s.into_bytes())
     }
 }

@@ -1163,8 +1163,8 @@ pub(crate) fn parse(
 
 impl Schema {
     /// The built-in types (indexed as [`Builtin::ALL`]) and `xs:anyType`.
-    fn with_builtins() -> Schema {
-        let mut s = Schema {
+    fn with_builtins() -> Self {
+        let mut s = Self {
             elements: Vec::new(),
             global_elements: HashMap::new(),
             attributes: Vec::new(),

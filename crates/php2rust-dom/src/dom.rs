@@ -26,14 +26,14 @@ impl NodeType {
     /// `$node->nodeType`.
     pub const fn as_int(self) -> u8 {
         match self {
-            NodeType::Element => 1,
-            NodeType::Text => 3,
-            NodeType::CData => 4,
-            NodeType::EntityReference => 5,
-            NodeType::ProcessingInstruction => 7,
-            NodeType::Comment => 8,
-            NodeType::Document => 9,
-            NodeType::DocumentType => 10,
+            Self::Element => 1,
+            Self::Text => 3,
+            Self::CData => 4,
+            Self::EntityReference => 5,
+            Self::ProcessingInstruction => 7,
+            Self::Comment => 8,
+            Self::Document => 9,
+            Self::DocumentType => 10,
         }
     }
 }
@@ -104,7 +104,7 @@ pub struct Document {
 
 impl Document {
     pub(crate) fn new() -> Self {
-        Document {
+        Self {
             nodes: vec![Node {
                 kind: Kind::Document,
                 parent: None,

@@ -88,7 +88,7 @@ pub struct StrBuilder(Vec<u8>);
 impl StrBuilder {
     /// An empty string.
     pub fn new() -> Self {
-        StrBuilder::default()
+        Self::default()
     }
 
     /// Appends literal text.
@@ -871,11 +871,11 @@ pub enum ParamType {
 impl ParamType {
     const fn name(self) -> &'static str {
         match self {
-            ParamType::Int => "int",
-            ParamType::Float => "float",
-            ParamType::String => "string",
-            ParamType::Bool => "bool",
-            ParamType::Array => "array",
+            Self::Int => "int",
+            Self::Float => "float",
+            Self::String => "string",
+            Self::Bool => "bool",
+            Self::Array => "array",
         }
     }
 }

@@ -123,7 +123,7 @@ pub struct Thrown {
     pub message: PhpString,
     pub code: i64,
     /// The preceding exception, if one was supplied or chained.
-    pub previous: Option<Box<Thrown>>,
+    pub previous: Option<Box<Self>>,
 }
 
 impl Thrown {
@@ -140,7 +140,7 @@ impl Thrown {
     /// This models PHP throwing a new exception from a `finally` block
     /// while a different exception is already being propagated.
     #[must_use]
-    pub fn append_previous(mut self, previous: Thrown) -> Self {
+    pub fn append_previous(mut self, previous: Self) -> Self {
         let mut tail = &mut self;
         while let Some(ref mut next) = tail.previous {
             tail = next;
@@ -210,13 +210,13 @@ impl Value {
     /// PHP boolean conversion.
     pub fn is_truthy(&self) -> bool {
         match self {
-            Value::Null => false,
-            Value::Bool(b) => *b,
-            Value::Int(i) => *i != 0,
-            Value::Float(f) => *f != 0.0,
-            Value::String(s) => string::truthy(s.as_bytes()),
-            Value::Array(a) => !a.is_empty(),
-            Value::Object(_) => true,
+            Self::Null => false,
+            Self::Bool(b) => *b,
+            Self::Int(i) => *i != 0,
+            Self::Float(f) => *f != 0.0,
+            Self::String(s) => string::truthy(s.as_bytes()),
+            Self::Array(a) => !a.is_empty(),
+            Self::Object(_) => true,
         }
     }
 

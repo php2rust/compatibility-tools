@@ -42,8 +42,8 @@ pub fn int_to_len(i: i64) -> usize {
 impl Number {
     pub const fn as_f64(self) -> f64 {
         match self {
-            Number::Int(i) => int_to_float(i),
-            Number::Float(f) => f,
+            Self::Int(i) => int_to_float(i),
+            Self::Float(f) => f,
         }
     }
 }

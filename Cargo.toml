@@ -79,6 +79,7 @@ derive_partial_eq_without_eq = "warn"  # derive Eq where it holds
 or_fun_call = "warn"  # no eager work in unwrap_or/map_or defaults
 useless_let_if_seq = "warn"  # `let x = if ..` over let-then-assign
 missing_const_for_fn = "warn"  # const fn where the body allows it (respects rust-version)
+use_self = "warn"  # `Self` inside impls
 
 # Not enabled: exhaustive_enums and exhaustive_structs
 # (#apply-non_exhaustive-to-publicly-exposed-enums). They protect published APIs from

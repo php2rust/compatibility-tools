@@ -80,9 +80,9 @@ pub(crate) struct Pattern {
 #[derive(Clone, Debug)]
 enum Ast {
     Class(Class),
-    Concat(Vec<Ast>),
-    Alt(Vec<Ast>),
-    Repeat(Box<Ast>, u32, Option<u32>),
+    Concat(Vec<Self>),
+    Alt(Vec<Self>),
+    Repeat(Box<Self>, u32, Option<u32>),
 }
 
 struct Parser<'a> {
@@ -414,7 +414,7 @@ impl Builder {
 impl Pattern {
     /// Compiles a `pattern` facet's value; `Err` names what is not
     /// supported or malformed.
-    pub(crate) fn compile(source: &str) -> Result<Pattern, String> {
+    pub(crate) fn compile(source: &str) -> Result<Self, String> {
         let chars: Vec<char> = source.chars().collect();
         let mut p = Parser { s: &chars, i: 0 };
         let ast = p.alt()?;
@@ -425,7 +425,7 @@ impl Pattern {
         let frag = b.build(&ast);
         let m = b.push(Node::Match);
         b.patch(&frag.outs, m);
-        Ok(Pattern {
+        Ok(Self {
             source: source.to_owned(),
             nodes: b.nodes,
             start: frag.start,

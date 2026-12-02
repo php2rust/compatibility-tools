@@ -299,7 +299,7 @@ impl PhpArray {
 
     /// `$this += $other`: the keys of `other` not in `self`, appended in
     /// `other`'s order.
-    pub fn union(&mut self, other: &PhpArray) {
+    pub fn union(&mut self, other: &Self) {
         for (key, value) in other.iter() {
             if !self.contains_key(key) {
                 self.insert(key.clone(), value.clone());

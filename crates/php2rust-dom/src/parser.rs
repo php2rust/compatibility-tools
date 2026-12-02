@@ -80,7 +80,7 @@ impl Input {
             buf.truncate(nul);
         }
         let end = buf.len();
-        Input {
+        Self {
             buf,
             pos: 0,
             end,
@@ -236,7 +236,7 @@ impl Parser {
             }
             Detected::Other(name) => return refuse(RefusalReason::Encoding { name: name.into() }),
         };
-        Ok(Parser {
+        Ok(Self {
             input: Input::new(buf),
             input_stack: Vec::new(),
             latin1: false,
@@ -492,7 +492,7 @@ impl Parser {
             return;
         }
         let b1 = self.byte_at(i + 1);
-        let fail = |p: &mut Parser| {
+        let fail = |p: &mut Self| {
             let m = if p.remaining() < 4 {
                 "Input is not proper UTF-8, indicate encoding !".to_owned()
             } else {
