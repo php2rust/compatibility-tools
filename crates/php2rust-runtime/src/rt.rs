@@ -9,13 +9,19 @@ use crate::array::{Key, PhpArray};
 use crate::context::Context;
 use crate::error::{PhpError, PhpResult};
 use crate::format;
-use crate::numeric::{self, Number, Numericity};
+use crate::numeric::{
+    self, Number, Numericity, float_to_int_saturating, int_to_float, int_to_len, len_to_int,
+};
 use crate::string::PhpString;
 use crate::value::Value;
 
 // ---------------------------------------------------------------- output
 
 /// `echo`: converts the value to a string, as PHP does, and writes it.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "generated code calls every statement helper the same way, with `?`"
+)]
 pub fn echo(value: &Value, ctx: &mut Context) -> PhpResult<()> {
     let s = to_str(value, ctx);
     ctx.write(s.as_bytes());
@@ -34,6 +40,10 @@ pub fn print(value: &Value, ctx: &mut Context) -> PhpResult<Value> {
 }
 
 /// `exit` / `die`. A string argument is printed; an int is the exit status.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "PHP passes the int to exit(), which keeps only its low bits"
+)]
 pub fn exit(arg: Option<&Value>, ctx: &mut Context) -> PhpResult<Value> {
     let code = match arg {
         Some(Value::Int(code)) => *code as i32,
@@ -113,10 +123,10 @@ fn unsupported_operands(op: &str, a: &Value, b: &Value) -> PhpError {
 fn operand(v: &Value, op: &str, a: &Value, b: &Value, ctx: &mut Context) -> PhpResult<Number> {
     Ok(match v {
         Value::Null => Number::Int(0),
-        Value::Bool(b) => Number::Int(*b as i64),
-        Value::Int(i) => Number::Int(*i),
-        Value::Float(f) => Number::Float(*f),
-        Value::Str(s) => match numeric::classify(s.as_bytes()) {
+        Value::Bool(flag) => Number::Int(i64::from(*flag)),
+        Value::Int(int) => Number::Int(*int),
+        Value::Float(float) => Number::Float(*float),
+        Value::Str(text) => match numeric::classify(text.as_bytes()) {
             Numericity::Numeric(n) => n,
             Numericity::Leading(n) => {
                 ctx.warn("A non-numeric value encountered");
@@ -139,9 +149,9 @@ fn int_or_float(
     float_op: fn(f64, f64) -> f64,
 ) -> Value {
     match (x, y) {
-        (Number::Int(i), Number::Int(j)) => match int_op(i, j) {
+        (Number::Int(lhs), Number::Int(rhs)) => match int_op(lhs, rhs) {
             Some(r) => Value::Int(r),
-            None => Value::Float(float_op(i as f64, j as f64)),
+            None => Value::Float(float_op(int_to_float(lhs), int_to_float(rhs))),
         },
         _ => Value::Float(float_op(x.as_f64(), y.as_f64())),
     }
@@ -181,7 +191,9 @@ pub fn div(a: &Value, b: &Value, ctx: &mut Context) -> PhpResult<Value> {
         return Err(PhpError::division_by_zero("Division by zero"));
     }
     Ok(match (x, y) {
-        (Number::Int(i), Number::Int(j)) if i.checked_rem(j) == Some(0) => Value::Int(i / j),
+        (Number::Int(lhs), Number::Int(rhs)) if lhs.checked_rem(rhs) == Some(0) => {
+            Value::Int(lhs / rhs)
+        }
         _ => Value::Float(x.as_f64() / y.as_f64()),
     })
 }
@@ -204,21 +216,24 @@ fn int_operand(n: Number, ctx: &mut Context) -> i64 {
 /// `a % b`, on integers.
 pub fn rem(a: &Value, b: &Value, ctx: &mut Context) -> PhpResult<Value> {
     let (x, y) = operands("%", a, b, ctx)?;
-    let (i, j) = (int_operand(x, ctx), int_operand(y, ctx));
-    if j == 0 {
+    let (lhs, rhs) = (int_operand(x, ctx), int_operand(y, ctx));
+    if rhs == 0 {
         return Err(PhpError::division_by_zero("Modulo by zero"));
     }
-    Ok(Value::Int(i.wrapping_rem(j)))
+    Ok(Value::Int(lhs.wrapping_rem(rhs)))
 }
 
 /// `a ** b`.
 pub fn pow(a: &Value, b: &Value, ctx: &mut Context) -> PhpResult<Value> {
     let (x, y) = operands("**", a, b, ctx)?;
     Ok(match (x, y) {
-        (Number::Int(i), Number::Int(j)) if j >= 0 => {
-            match u32::try_from(j).ok().and_then(|j| i.checked_pow(j)) {
-                Some(r) => Value::Int(r),
-                None => Value::Float((i as f64).powf(j as f64)),
+        (Number::Int(base), Number::Int(exp)) if exp >= 0 => {
+            match u32::try_from(exp)
+                .ok()
+                .and_then(|exp| base.checked_pow(exp))
+            {
+                Some(power) => Value::Int(power),
+                None => Value::Float(int_to_float(base).powf(int_to_float(exp))),
             }
         }
         _ => Value::Float(x.as_f64().powf(y.as_f64())),
@@ -320,6 +335,10 @@ pub fn bit_not(a: &Value) -> PhpResult<Value> {
 }
 
 /// `a . b`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "generated code calls every operator the same way, with `?`"
+)]
 pub fn concat(a: &Value, b: &Value, ctx: &mut Context) -> PhpResult<Value> {
     let mut bytes = to_str(a, ctx).as_bytes().to_vec();
     bytes.extend_from_slice(to_str(b, ctx).as_bytes());
@@ -327,6 +346,10 @@ pub fn concat(a: &Value, b: &Value, ctx: &mut Context) -> PhpResult<Value> {
 }
 
 /// `$s .= $x`, appending in place when the string is not shared.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "generated code calls every operator the same way, with `?`"
+)]
 pub fn concat_assign(target: &mut Value, rhs: &Value, ctx: &mut Context) -> PhpResult<Value> {
     let suffix = to_str(rhs, ctx);
     if !matches!(target, Value::Str(_)) {
@@ -342,13 +365,7 @@ pub fn concat_assign(target: &mut Value, rhs: &Value, ctx: &mut Context) -> PhpR
 
 fn cmp_f64(x: f64, y: f64) -> Ordering {
     // ZEND_THREEWAY_COMPARE: anything involving NaN compares as "greater".
-    if x == y {
-        Ordering::Equal
-    } else if x < y {
-        Ordering::Less
-    } else {
-        Ordering::Greater
-    }
+    x.partial_cmp(&y).unwrap_or(Ordering::Greater)
 }
 
 fn cmp_numbers(x: Number, y: Number) -> Ordering {
@@ -400,11 +417,11 @@ fn cmp_arrays(a: &PhpArray, b: &PhpArray) -> Ordering {
 
 /// PHP 8's `zend_compare` (the `<=>` operator).
 pub fn compare(a: &Value, b: &Value) -> Ordering {
-    use Value::*;
+    use Value::{Array, Bool, Float, Int, Null, Str};
     match (a, b) {
         (Int(i), Int(j)) => i.cmp(j),
-        (Int(i), Float(f)) => cmp_f64(*i as f64, *f),
-        (Float(f), Int(i)) => cmp_f64(*f, *i as f64),
+        (Int(i), Float(f)) => cmp_f64(int_to_float(*i), *f),
+        (Float(f), Int(i)) => cmp_f64(*f, int_to_float(*i)),
         (Float(f), Float(g)) => cmp_f64(*f, *g),
         (Array(x), Array(y)) => cmp_arrays(x, y),
         (Null, Null) => Ordering::Equal,
@@ -431,7 +448,7 @@ pub fn loose_eq(a: &Value, b: &Value) -> bool {
 
 /// `===`
 pub fn strict_eq(a: &Value, b: &Value) -> bool {
-    use Value::*;
+    use Value::{Array, Bool, Float, Int, Null, Str};
     match (a, b) {
         (Null, Null) => true,
         (Bool(x), Bool(y)) => x == y,
@@ -525,13 +542,13 @@ pub fn inc(v: &mut Value) -> PhpResult<()> {
         Value::Null => Value::Int(1),
         Value::Int(i) => i
             .checked_add(1)
-            .map_or(Value::Float(*i as f64 + 1.0), Value::Int),
+            .map_or(Value::Float(int_to_float(*i) + 1.0), Value::Int),
         Value::Float(f) => Value::Float(f + 1.0),
         Value::Bool(_) => return Ok(()),
         Value::Str(s) => match numeric::numeric(s.as_bytes()) {
             Some(Number::Int(i)) => i
                 .checked_add(1)
-                .map_or(Value::Float(i as f64 + 1.0), Value::Int),
+                .map_or(Value::Float(int_to_float(i) + 1.0), Value::Int),
             Some(Number::Float(f)) => Value::Float(f + 1.0),
             None => Value::from(increment_string(s.as_bytes())),
         },
@@ -546,13 +563,13 @@ pub fn dec(v: &mut Value) -> PhpResult<()> {
         Value::Null | Value::Bool(_) => return Ok(()),
         Value::Int(i) => i
             .checked_sub(1)
-            .map_or(Value::Float(*i as f64 - 1.0), Value::Int),
+            .map_or(Value::Float(int_to_float(*i) - 1.0), Value::Int),
         Value::Float(f) => Value::Float(f - 1.0),
         Value::Str(s) if s.is_empty() => Value::Int(-1),
         Value::Str(s) => match numeric::numeric(s.as_bytes()) {
             Some(Number::Int(i)) => i
                 .checked_sub(1)
-                .map_or(Value::Float(i as f64 - 1.0), Value::Int),
+                .map_or(Value::Float(int_to_float(i) - 1.0), Value::Int),
             Some(Number::Float(f)) => Value::Float(f - 1.0),
             None => return Ok(()),
         },
@@ -594,7 +611,7 @@ pub fn key(k: &Value, ctx: &mut Context) -> PhpResult<Key> {
     Ok(match k {
         Value::Int(i) => Key::Int(*i),
         Value::Str(s) => Key::from_bytes(s.as_bytes()),
-        Value::Bool(b) => Key::Int(*b as i64),
+        Value::Bool(b) => Key::Int(i64::from(*b)),
         Value::Null => Key::Str(PhpString::default()),
         Value::Float(f) => Key::Int(int_operand(Number::Float(*f), ctx)),
         Value::Array(_) => {
@@ -615,7 +632,7 @@ fn describe_key(k: &Key) -> String {
 fn string_offset(s: &PhpString, k: &Value, ctx: &mut Context) -> PhpResult<Option<usize>> {
     let i = match k {
         Value::Int(i) => *i,
-        Value::Bool(b) => *b as i64,
+        Value::Bool(b) => i64::from(*b),
         Value::Float(f) => numeric::float_to_int(*f),
         Value::Str(o) => match numeric::numeric(o.as_bytes()) {
             Some(Number::Int(i)) => i,
@@ -633,13 +650,13 @@ fn string_offset(s: &PhpString, k: &Value, ctx: &mut Context) -> PhpResult<Optio
             )));
         }
     };
-    let len = s.len() as i64;
+    let len = len_to_int(s.len());
     let idx = if i < 0 { len + i } else { i };
     if idx < 0 || idx >= len {
         ctx.warn(format!("Uninitialized string offset {i}"));
         return Ok(None);
     }
-    Ok(Some(idx as usize))
+    Ok(Some(int_to_len(idx)))
 }
 
 /// Reads `$base[$k]`.
@@ -647,12 +664,11 @@ pub fn dim_get(base: &Value, k: &Value, ctx: &mut Context) -> PhpResult<Value> {
     match base {
         Value::Array(a) => {
             let key = key(k, ctx)?;
-            match a.get(&key) {
-                Some(v) => Ok(v.clone()),
-                None => {
-                    ctx.warn(format!("Undefined array key {}", describe_key(&key)));
-                    Ok(Value::Null)
-                }
+            if let Some(v) = a.get(&key) {
+                Ok(v.clone())
+            } else {
+                ctx.warn(format!("Undefined array key {}", describe_key(&key)));
+                Ok(Value::Null)
             }
         }
         Value::Str(s) => Ok(match string_offset(s, k, ctx)? {
@@ -676,7 +692,7 @@ pub fn dim_quiet(base: &Value, k: &Value) -> Option<Value> {
             let key = match k {
                 Value::Int(i) => Key::Int(*i),
                 Value::Str(s) => Key::from_bytes(s.as_bytes()),
-                Value::Bool(b) => Key::Int(*b as i64),
+                Value::Bool(b) => Key::Int(i64::from(*b)),
                 Value::Null => Key::Str(PhpString::default()),
                 Value::Float(f) => Key::Int(numeric::float_to_int(*f)),
                 Value::Array(_) => return None,
@@ -692,9 +708,9 @@ pub fn dim_quiet(base: &Value, k: &Value) -> Option<Value> {
                 },
                 _ => return None,
             };
-            let idx = if i < 0 { s.len() as i64 + i } else { i };
-            (idx >= 0 && (idx as usize) < s.len())
-                .then(|| Value::from(vec![s.as_bytes()[idx as usize]]))
+            let idx = if i < 0 { len_to_int(s.len()) + i } else { i };
+            (idx >= 0 && int_to_len(idx) < s.len())
+                .then(|| Value::from(vec![s.as_bytes()[int_to_len(idx)]]))
         }
         _ => None,
     }
@@ -906,18 +922,20 @@ pub fn coerce_param(
         | (ParamType::String, Value::Str(_))
         | (ParamType::Bool, Value::Bool(_))
         | (ParamType::Array, Value::Array(_)) => Some(v.clone()),
-        (ParamType::Float, Value::Int(i)) => Some(Value::Float(*i as f64)),
+        (ParamType::Float, Value::Int(i)) => Some(Value::Float(int_to_float(*i))),
         _ if mode == TypeMode::Strict => None,
         (ParamType::Int, Value::Float(f)) if f.fract() == 0.0 && f.is_finite() => {
-            Some(Value::Int(*f as i64))
+            Some(Value::Int(float_to_int_saturating(*f)))
         }
-        (ParamType::Int, Value::Bool(b)) => Some(Value::Int(*b as i64)),
+        (ParamType::Int, Value::Bool(b)) => Some(Value::Int(i64::from(*b))),
         (ParamType::Int, Value::Str(s)) => match numeric::numeric(s.as_bytes()) {
             Some(Number::Int(i)) => Some(Value::Int(i)),
-            Some(Number::Float(f)) if f.fract() == 0.0 => Some(Value::Int(f as i64)),
+            Some(Number::Float(f)) if f.fract() == 0.0 => {
+                Some(Value::Int(float_to_int_saturating(f)))
+            }
             _ => None,
         },
-        (ParamType::Float, Value::Bool(b)) => Some(Value::Float(*b as i64 as f64)),
+        (ParamType::Float, Value::Bool(b)) => Some(Value::Float(f64::from(u8::from(*b)))),
         (ParamType::Float, Value::Str(s)) => {
             numeric::numeric(s.as_bytes()).map(|n| Value::Float(n.as_f64()))
         }
@@ -959,9 +977,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(clippy::float_cmp, reason = "the sum must be exactly 2^63")]
     fn int_overflow_becomes_float() {
         let r = add(&Value::Int(i64::MAX), &Value::Int(1), &mut Context::new()).unwrap();
-        assert!(matches!(r, Value::Float(f) if f == i64::MAX as f64));
+        assert!(matches!(r, Value::Float(f) if f == int_to_float(i64::MAX)));
     }
 
     #[rstest]

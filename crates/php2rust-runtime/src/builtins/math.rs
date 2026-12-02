@@ -4,6 +4,7 @@ use std::f64::consts::PI;
 use super::{array_arg, float_arg, int_arg, number_arg};
 use crate::context::Context;
 use crate::error::{PhpError, PhpResult};
+use crate::format::split_scientific;
 use crate::numeric::Number;
 use crate::{Value, rt};
 
@@ -14,27 +15,25 @@ pub(crate) fn php_round(value: f64, places: i64) -> f64 {
     if !value.is_finite() || value == 0.0 {
         return value;
     }
-    let places = places.clamp(-400, 400) as i32;
+    let places = i32::try_from(places.clamp(-400, 400)).unwrap_or_default();
     let sci = format!("{:.14e}", value.abs());
-    let (mantissa, exponent) = sci.split_once('e').expect("exponent format");
-    let exponent: i32 = exponent.parse().expect("exponent");
+    let (mantissa, exponent) = split_scientific(&sci);
     let digits: Vec<u64> = mantissa
         .bytes()
         .filter(u8::is_ascii_digit)
         .map(|b| u64::from(b - b'0'))
         .collect();
-    let keep = exponent + 1 + places;
-    if keep < 0 {
+    let Ok(keep) = usize::try_from(exponent + 1 + places) else {
         return 0.0_f64.copysign(value);
-    }
-    if keep as usize >= digits.len() {
+    };
+    if keep >= digits.len() {
         return value;
     }
-    let keep = keep as usize;
     let kept = digits[..keep].iter().fold(0u64, |acc, d| acc * 10 + d);
     let rounded = kept + u64::from(digits[keep] >= 5);
-    let scale = exponent + 1 - keep as i32;
-    let result: f64 = format!("{rounded}e{scale}").parse().expect("float");
+    // `keep` digits from exponent + 1 down leave the last one at 10^-places.
+    let scale = -places;
+    let result: f64 = format!("{rounded}e{scale}").parse().unwrap_or(value.abs());
     result.copysign(value)
 }
 
@@ -47,7 +46,8 @@ pub fn abs(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
     Ok(match number_arg("abs", args, 0, "num", ctx)? {
         Number::Int(i) => i
             .checked_abs()
-            .map_or(Value::Float(-(i as f64)), Value::Int),
+            // Only i64::MIN overflows: abs(PHP_INT_MIN) is the float 2^63.
+            .map_or(Value::Float(2.0_f64.powi(63)), Value::Int),
         Number::Float(f) => Value::Float(f.abs()),
     })
 }
@@ -159,7 +159,7 @@ mod tests {
     #[case::below_half(0.4, 0, 0.0)]
     #[case::carry(9.99, 1, 10.0)]
     #[case::negative_places(1234.0, -2, 1200.0)]
-    #[case::large(1234567.891, 2, 1234567.89)]
+    #[case::large(1_234_567.891, 2, 1_234_567.89)]
     fn rounds_like_php(#[case] value: f64, #[case] places: i64, #[case] expected: f64) {
         assert_eq!(php_round(value, places), expected);
     }

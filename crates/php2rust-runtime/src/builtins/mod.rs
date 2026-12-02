@@ -5,6 +5,12 @@
 //! receive it as `&mut Value` and the remaining arguments as a slice.
 //! [`BUILTINS`] tells the transpiler which functions exist and their arity.
 
+// Every builtin has the dispatch table's signature, fallible or not.
+#![expect(
+    clippy::unnecessary_wraps,
+    reason = "builtins share the dispatch table's signature"
+)]
+
 mod arrays;
 mod math;
 mod strings;
@@ -274,7 +280,7 @@ pub(crate) fn number_arg(
         }
         Some(Value::Int(n)) => Ok(Number::Int(*n)),
         Some(Value::Float(n)) => Ok(Number::Float(*n)),
-        Some(Value::Bool(b)) => Ok(Number::Int(*b as i64)),
+        Some(Value::Bool(b)) => Ok(Number::Int(i64::from(*b))),
         Some(v @ Value::Str(s)) => match numeric::classify(s.as_bytes()) {
             Numericity::Numeric(n) => Ok(n),
             _ => Err(type_error(func, i, name, "int|float", v)),
@@ -301,8 +307,7 @@ pub(crate) fn int_arg(
             }
             Ok(numeric::float_to_int(f))
         }
-        Ok(Number::Float(_)) => Err(type_error(func, i, name, "int", &args[i])),
-        Err(_) => Err(type_error(func, i, name, "int", &args[i])),
+        Ok(Number::Float(_)) | Err(_) => Err(type_error(func, i, name, "int", &args[i])),
     }
 }
 
@@ -416,7 +421,6 @@ pub fn intval(args: &[Value], ctx: &mut Context) -> PhpResult<Value> {
         10
     };
     match (&args[0], base) {
-        (_, 10) => Ok(Value::Int(args[0].to_int())),
         (Value::Str(s), 0 | 2 | 8 | 16) => {
             let text = s.to_string_lossy();
             let t = text.trim_start();

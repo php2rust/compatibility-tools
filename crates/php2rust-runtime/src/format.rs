@@ -16,6 +16,13 @@ pub fn float_repr(f: f64) -> String {
     php_gcvt(f, 0)
 }
 
+/// Splits Rust's `{:e}` output (`d.ddde-x`) into its mantissa and exponent.
+pub(crate) fn split_scientific(sci: &str) -> (&str, i32) {
+    sci.split_once('e')
+        .and_then(|(mantissa, exponent)| Some((mantissa, exponent.parse().ok()?)))
+        .unwrap_or((sci, 0))
+}
+
 /// Reproduces the output of PHP's `php_gcvt`, built on Rust's own float
 /// formatting rather than translated from PHP's source. `precision == 0`
 /// selects the shortest round-trip digits with a 17-digit threshold.
@@ -30,16 +37,15 @@ pub fn php_gcvt(value: f64, precision: usize) -> String {
             "INF".into()
         };
     }
-    let ndigit = if precision == 0 { 17 } else { precision } as i32;
+    let ndigit = i32::try_from(if precision == 0 { 17 } else { precision }).unwrap_or(i32::MAX);
     let sci = if precision == 0 {
         format!("{:e}", value.abs())
     } else {
         format!("{:.*e}", precision - 1, value.abs())
     };
-    let (mantissa, exponent) = sci.split_once('e').expect("exponent format");
-    let exponent: i32 = exponent.parse().expect("exponent");
-    let mut digits: Vec<u8> = mantissa.bytes().filter(|b| *b != b'.').collect();
-    while digits.len() > 1 && digits.last() == Some(&b'0') {
+    let (mantissa, exponent) = split_scientific(&sci);
+    let mut digits: String = mantissa.chars().filter(|c| *c != '.').collect();
+    while digits.len() > 1 && digits.ends_with('0') {
         digits.pop();
     }
     let decpt = if value == 0.0 { 1 } else { exponent + 1 };
@@ -48,7 +54,6 @@ pub fn php_gcvt(value: f64, precision: usize) -> String {
     if value.is_sign_negative() {
         out.push('-');
     }
-    let digits = String::from_utf8(digits).expect("ascii digits");
     if decpt < -3 || decpt > ndigit {
         let e = decpt - 1;
         out.push_str(&digits[..1]);
@@ -59,10 +64,10 @@ pub fn php_gcvt(value: f64, precision: usize) -> String {
         out.push_str(&e.abs().to_string());
     } else if decpt <= 0 {
         out.push_str("0.");
-        out.extend(iter::repeat_n('0', (-decpt) as usize));
+        out.extend(iter::repeat_n('0', usize::try_from(-decpt).unwrap_or(0)));
         out.push_str(&digits);
     } else {
-        let int_len = decpt as usize;
+        let int_len = usize::try_from(decpt).unwrap_or(0);
         if digits.len() <= int_len {
             out.push_str(&digits);
             out.extend(iter::repeat_n('0', int_len - digits.len()));
@@ -152,7 +157,7 @@ mod tests {
     #[case::small_negative(-0.0001, "-0.0001")]
     #[case::small_exponent(0.00001, "1.0E-5")]
     #[case::negative_zero(-0.0, "-0")]
-    #[case::i64_max(i64::MAX as f64, "9.2233720368548E+18")]
+    #[case::i64_max(9_223_372_036_854_775_808.0, "9.2233720368548E+18")]
     #[case::infinity(f64::INFINITY, "INF")]
     fn echo_precision(#[case] value: f64, #[case] expected: &str) {
         assert_eq!(float_to_string(value), expected);
@@ -164,7 +169,7 @@ mod tests {
     #[case::whole(1.0, "1")]
     #[case::fraction(1.5, "1.5")]
     // Shortest round-trip digits, so 16 digits here, not 17.
-    #[case::i64_max(i64::MAX as f64, "9.223372036854776E+18")]
+    #[case::i64_max(9_223_372_036_854_775_808.0, "9.223372036854776E+18")]
     fn serialize_precision(#[case] value: f64, #[case] expected: &str) {
         assert_eq!(float_repr(value), expected);
     }
