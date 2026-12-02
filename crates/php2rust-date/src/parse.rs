@@ -321,11 +321,7 @@ impl Parser<'_> {
     }
 
     fn expect_separator(&self) -> Step {
-        if self.at_end_or_space() {
-            Ok(())
-        } else {
-            Err(ParseError::Unsupported)
-        }
+        self.at_end_or_space().ok_or(ParseError::Unsupported)
     }
 
     fn digit_count(&self) -> usize {

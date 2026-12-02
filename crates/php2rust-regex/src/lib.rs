@@ -727,7 +727,7 @@ impl Translator<'_> {
         match self.peek() {
             Some(b'?') => {
                 self.pos += 1;
-                lazy = !lazy;
+                lazy.toggle();
                 if lazy {
                     self.out.push('?');
                 }
