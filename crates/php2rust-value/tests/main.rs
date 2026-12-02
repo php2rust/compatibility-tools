@@ -1,0 +1,20 @@
+//! The integration tests, built as one binary: one link instead of one per
+//! file. Each `tests/*.rs` file is a module; the shared helpers are
+//! compiled once here.
+
+mod dates;
+mod decoders;
+mod enums;
+mod exception_chain;
+mod filter;
+mod format_hour;
+mod http_build_query;
+mod json_encode;
+mod lazy_properties;
+mod loose_equals;
+mod named_args;
+mod ops;
+mod parse_str;
+mod parse_url;
+mod php;
+mod var_dump;
