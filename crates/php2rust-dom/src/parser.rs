@@ -1397,7 +1397,7 @@ impl Parser {
                     name,
                     local_name: el_local,
                     prefix: el_prefix,
-                    namespace_uri: nsname.clone(),
+                    namespace_uri: nsname,
                     attributes,
                     namespaces: self.ns[ns_start..].to_vec(),
                 };

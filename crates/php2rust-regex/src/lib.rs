@@ -436,6 +436,10 @@ enum Prev {
     NotRepeatable,
 }
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the pattern's /u and /D modifiers as PHP gives them, independent of each other"
+)]
 struct Translator<'a> {
     p: &'a [u8],
     pos: usize,

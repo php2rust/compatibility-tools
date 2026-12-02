@@ -720,7 +720,7 @@ impl Parser {
             if self.well_formed && !self.halted {
                 self.dtd_has_decls = true;
                 if !cdata {
-                    self.special_atts.insert((elem.clone(), attr.clone()));
+                    self.special_atts.insert((elem.clone(), attr));
                 }
             }
         }

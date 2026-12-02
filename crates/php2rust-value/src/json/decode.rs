@@ -336,6 +336,10 @@ fn object(map: PhpArray, assoc: bool) -> Value {
     }
 }
 
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors json_decode()'s $associative and JSON_BIGINT_AS_STRING, independent options"
+)]
 fn decode_with(
     json: &[u8],
     depth: usize,

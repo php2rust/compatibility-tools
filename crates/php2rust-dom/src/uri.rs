@@ -5,6 +5,10 @@
 //! Upstream: none
 
 /// The parse result libxml's diagnostics need.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "two independent facts about a parsed URI, not a mode"
+)]
 pub(crate) struct Uri {
     pub(crate) has_scheme: bool,
     pub(crate) has_fragment: bool,

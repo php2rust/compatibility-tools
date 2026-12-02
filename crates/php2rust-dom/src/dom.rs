@@ -160,6 +160,10 @@ impl Document {
     }
 
     /// The document node itself.
+    #[expect(
+        clippy::unused_self,
+        reason = "the document node belongs to a document; callers ask a document for it, as $doc in PHP"
+    )]
     pub fn root(&self) -> NodeId {
         NodeId(0)
     }

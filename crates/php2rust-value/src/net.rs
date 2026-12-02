@@ -120,6 +120,10 @@ pub fn parse_ipv6(s: &[u8]) -> Option<[u8; 16]> {
 /// `false !== filter_var($s, FILTER_VALIDATE_IP, $flags)` with
 /// `FILTER_FLAG_IPV4` (`v4`), `FILTER_FLAG_IPV6` (`v6`), both or neither
 /// (either family).
+#[expect(
+    clippy::fn_params_excessive_bools,
+    reason = "mirrors the independent FILTER_FLAG_IPV4 and FILTER_FLAG_IPV6 flags"
+)]
 pub fn validate_ip(s: &[u8], v4: bool, v6: bool) -> bool {
     let (v4, v6) = if v4 || v6 { (v4, v6) } else { (true, true) };
     (v4 && parse_ipv4(s).is_some()) || (v6 && parse_ipv6(s).is_some())
