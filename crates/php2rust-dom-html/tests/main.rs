@@ -1,0 +1,10 @@
+//! The integration tests, built as one binary: one link instead of one per
+//! file. Each `tests/*.rs` file is a module.
+
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    reason = "test code; a panic is a test failure"
+)]
+
+mod load_html;
