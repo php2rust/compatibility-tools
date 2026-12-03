@@ -186,7 +186,11 @@ pub enum Constant {
 
 /// Every predefined constant, by name.
 pub const CONSTANTS: &[(&str, Constant)] = &[
-    ("PHP_EOL", Constant::Str("\n")),
+    // `"\r\n"` on Windows, `"\n"` elsewhere, as PHP's manual gives it
+    (
+        "PHP_EOL",
+        Constant::Str(if cfg!(windows) { "\r\n" } else { "\n" }),
+    ),
     ("PHP_INT_MAX", Constant::Int(i64::MAX)),
     ("PHP_INT_MIN", Constant::Int(i64::MIN)),
     ("PHP_INT_SIZE", Constant::Int(8)),
