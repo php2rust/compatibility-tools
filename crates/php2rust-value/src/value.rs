@@ -14,6 +14,7 @@ use crate::args::Parameter;
 use crate::array::{Key, PhpArray};
 use crate::numeric::float_to_string;
 use crate::object::EnumCase;
+use crate::stream::Resource;
 use crate::string;
 use crate::string::PhpString;
 
@@ -217,6 +218,8 @@ pub enum Value {
     String(PhpString),
     Array(PhpArray),
     Object(Object),
+    /// A resource: a stream from [`crate::stream`].
+    Resource(Resource),
 }
 
 impl Value {
@@ -238,7 +241,7 @@ impl Value {
             Self::Float(f) => *f != 0.0,
             Self::String(s) => string::truthy(s.as_bytes()),
             Self::Array(a) => !a.is_empty(),
-            Self::Object(_) => true,
+            Self::Object(_) | Self::Resource(_) => true,
         }
     }
 
@@ -281,6 +284,7 @@ impl Value {
             Self::String(_) => "string".to_owned(),
             Self::Array(_) => "array".to_owned(),
             Self::Object(o) => debug_class_name(o.class()).to_owned(),
+            Self::Resource(r) => r.debug_type().to_owned(),
         }
     }
 
@@ -291,6 +295,7 @@ impl Value {
         match self {
             Self::Bool(true) => "true".to_owned(),
             Self::Bool(false) => "false".to_owned(),
+            Self::Resource(_) => "resource".to_owned(),
             other => other.debug_type(),
         }
     }
@@ -308,6 +313,7 @@ impl Value {
             (Self::Float(a), Self::Float(b)) => a == b,
             (Self::String(a), Self::String(b)) => a == b,
             (Self::Array(a), Self::Array(b)) => a == b,
+            (Self::Resource(a), Self::Resource(b)) => a.same(b),
             (Self::Object(a), Self::Object(b)) => {
                 same_object(a, b)
                     // Enum cases are singletons in PHP.
@@ -320,8 +326,8 @@ impl Value {
         }
     }
 
-    /// `(string) $value` for scalars and null; `None` for arrays and
-    /// objects (PHP warns or fails there).
+    /// `(string) $value` for scalars, null and resources ("Resource id
+    /// #5"); `None` for arrays and objects (PHP warns or fails there).
     pub fn to_php_string(&self) -> Option<PhpString> {
         Some(match self {
             Self::Null | Self::Bool(false) => PhpString::default(),
@@ -329,6 +335,7 @@ impl Value {
             Self::Int(i) => PhpString::from(i.to_string()),
             Self::Float(f) => PhpString::from(float_to_string(*f)),
             Self::String(s) => s.clone(),
+            Self::Resource(r) => PhpString::from(format!("Resource id #{}", r.id())),
             Self::Array(_) | Self::Object(_) => return None,
         })
     }
@@ -338,7 +345,7 @@ impl Value {
         match self {
             Self::Bool(_) | Self::Int(_) | Self::Float(_) | Self::String(_) => true,
             Self::Object(o) => o.to_php_string().is_some(),
-            Self::Null | Self::Array(_) => false,
+            Self::Null | Self::Array(_) | Self::Resource(_) => false,
         }
     }
 
@@ -380,6 +387,7 @@ impl fmt::Debug for Value {
             Self::String(s) => write!(f, "{s:?}"),
             Self::Array(a) => write!(f, "{a:?}"),
             Self::Object(o) => write!(f, "{o:?}"),
+            Self::Resource(r) => write!(f, "{r:?}"),
         }
     }
 }

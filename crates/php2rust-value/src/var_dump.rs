@@ -79,6 +79,10 @@ fn dump(value: &Value, depth: usize, out: &mut Vec<u8>) -> Result<(), Unsupporte
             indent(out, depth);
             out.extend_from_slice(b"}\n");
         }
+        Value::Resource(r) => {
+            let kind = r.resource_type();
+            out.extend_from_slice(format!("resource({}) of type ({kind})\n", r.id()).as_bytes());
+        }
         Value::Object(object) => {
             return Err(Unsupported {
                 class: object.class().to_owned(),

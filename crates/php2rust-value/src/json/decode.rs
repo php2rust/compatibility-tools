@@ -57,6 +57,8 @@ pub enum JsonError {
     Utf16,
     /// `JSON_ERROR_NON_BACKED_ENUM` (`json_encode()`).
     NonBackedEnum,
+    /// `JSON_ERROR_UNSUPPORTED_TYPE` (`json_encode()` of a resource).
+    UnsupportedType,
 }
 
 impl JsonError {
@@ -71,6 +73,7 @@ impl JsonError {
             Self::InfOrNan => 7,
             Self::InvalidPropertyName => 9,
             Self::Utf16 => 10,
+            Self::UnsupportedType => 8,
             Self::NonBackedEnum => 11,
         }
     }
@@ -87,6 +90,7 @@ impl JsonError {
             Self::InvalidPropertyName => "The decoded property name is invalid",
             Self::Utf16 => "Single unpaired UTF-16 surrogate in unicode escape",
             Self::NonBackedEnum => "Non-backed enums have no default serialization",
+            Self::UnsupportedType => "Type is not supported",
         }
     }
 }

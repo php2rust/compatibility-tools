@@ -91,8 +91,8 @@ impl Key {
     /// The key PHP uses for `$array[$value]`: ints and strings as
     /// `from_bytes`, `true`/`false` as 1/0, `null` as `""`, floats
     /// truncated toward zero (PHP warns when it drops a fraction).
-    /// Arrays and objects are not keys (`None`, PHP's "Illegal offset
-    /// type").
+    /// A resource is its id (PHP warns). Arrays and objects are not keys
+    /// (`None`, PHP's "Illegal offset type").
     pub fn from_value(value: &Value) -> Option<Self> {
         Some(match value {
             Value::Null => Self::Str(PhpString::default()),
@@ -100,6 +100,7 @@ impl Key {
             Value::Int(i) => Self::Int(*i),
             Value::Float(f) => Self::Int(numeric::float_key(*f)),
             Value::String(s) => Self::from(s.clone()),
+            Value::Resource(r) => Self::Int(r.id()),
             Value::Array(_) | Value::Object(_) => return None,
         })
     }

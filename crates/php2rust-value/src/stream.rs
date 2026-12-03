@@ -1,0 +1,825 @@
+//! Stream resources: `fopen()` on `php://memory`, `php://temp`, `data:`
+//! URIs (RFC 2397) and files, `tmpfile()`, and the stream functions
+//! `fread()`, `fwrite()`, `fseek()`, `ftell()`, `rewind()`, `feof()`,
+//! `fclose()`, `stream_get_contents()`, `stream_get_meta_data()`,
+//! `is_resource()` and `get_resource_type()`. A stream is a
+//! [`Value::Resource`].
+//!
+//! Each function answers what PHP 8.4.27 answers in the oracle
+//! (tests/data/streams.json, `oracle/recorders/php_value_streams.php`),
+//! including the warnings and notices it raises: PHP prints them, and here
+//! they are kept per thread for [`take_warnings()`]. A closed stream gives
+//! PHP's `TypeError` ("supplied resource is not a valid stream resource")
+//! as a [`Thrown`].
+//!
+//! Not copied: PHP's read buffer (so `unread_bytes` is always 0, and a
+//! file another process changes is read as it is now), `php://temp`
+//! moving to a file past its memory limit (not visible to these
+//! functions), stream contexts, filters, other wrappers (`php://stdin`,
+//! `http://` and others are refused with [`Unsupported`]) and resource
+//! ids as PHP numbers them: ids here count up from 4 in each process (PHP
+//! CLI gives 1 to 3 to `STDIN`, `STDOUT` and `STDERR`), and other
+//! resources PHP opens are not counted.
+//!
+//! Upstream: none
+
+use std::cell::RefCell;
+use std::fs::{self, File, OpenOptions};
+use std::io::{ErrorKind, Read, Seek, SeekFrom, Write};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::{env, fmt, mem, process};
+
+use crate::array::PhpArray;
+use crate::dateparse::Unsupported;
+use crate::string::PhpString;
+use crate::value::{Thrown, Value};
+use crate::{base64, path, url};
+
+/// PHP's chunk size, which its read error messages name.
+const CHUNK: usize = 8192;
+
+/// A PHP resource. Clones are the same resource (`===`), as copies of a
+/// PHP resource value are.
+#[derive(Clone)]
+#[expect(
+    clippy::disallowed_types,
+    reason = "a PHP resource is a handle: every copy of the value refers to the same stream"
+)]
+pub struct Resource(Arc<Inner>);
+
+struct Inner {
+    id: i64,
+    /// `None` once closed.
+    stream: Mutex<Option<Stream>>,
+}
+
+static NEXT_ID: AtomicI64 = AtomicI64::new(4);
+
+thread_local! {
+    static WARNINGS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+/// The warnings and notices the stream functions raised on this thread
+/// since the last call, oldest first (PHP prints them, or gives them to
+/// an error handler).
+pub fn take_warnings() -> Vec<String> {
+    WARNINGS.with_borrow_mut(mem::take)
+}
+
+fn warn(message: String) {
+    WARNINGS.with_borrow_mut(|w| w.push(message));
+}
+
+/// What a stream may do, from its mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Access {
+    Read,
+    Write,
+    ReadWrite,
+    /// `a`: writes go to the end.
+    Append,
+    /// `a+`.
+    ReadAppend,
+}
+
+impl Access {
+    const fn readable(self) -> bool {
+        matches!(self, Self::Read | Self::ReadWrite | Self::ReadAppend)
+    }
+
+    const fn writable(self) -> bool {
+        !matches!(self, Self::Read)
+    }
+
+    const fn appends(self) -> bool {
+        matches!(self, Self::Append | Self::ReadAppend)
+    }
+}
+
+/// Where the bytes are.
+enum Backing {
+    /// `php://memory`, `php://temp` and `data:`.
+    Memory(Vec<u8>),
+    File(File),
+}
+
+/// The kind of stream, for `stream_get_meta_data()`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Kind {
+    Memory,
+    Temp,
+    /// `data:`, with its media type and parameters (in order) and whether
+    /// it was base64.
+    Data {
+        mediatype: Option<String>,
+        parameters: Vec<(String, String)>,
+        base64: bool,
+    },
+    File,
+}
+
+struct Stream {
+    backing: Backing,
+    kind: Kind,
+    access: Access,
+    /// The mode `stream_get_meta_data()` shows.
+    mode: String,
+    uri: String,
+    /// `ftell()`; -1 after a failed seek on a memory stream (`ftell()`
+    /// then gives false).
+    position: i64,
+    eof: bool,
+    /// The file `tmpfile()` made, removed on close.
+    temporary: Option<PathBuf>,
+}
+
+impl Drop for Stream {
+    fn drop(&mut self) {
+        if let Some(path) = self.temporary.take() {
+            // Close the file before removing it (Windows needs that).
+            self.backing = Backing::Memory(Vec::new());
+            let _ = fs::remove_file(path);
+        }
+    }
+}
+
+impl Stream {
+    fn new(backing: Backing, kind: Kind, access: Access, mode: &str, uri: &str) -> Self {
+        Self {
+            backing,
+            kind,
+            access,
+            mode: mode.to_owned(),
+            uri: uri.to_owned(),
+            position: 0,
+            eof: false,
+            temporary: None,
+        }
+    }
+
+    fn size(&mut self) -> i64 {
+        match &mut self.backing {
+            Backing::Memory(data) => i64::try_from(data.len()).unwrap_or(i64::MAX),
+            Backing::File(file) => file
+                .metadata()
+                .map_or(0, |m| i64::try_from(m.len()).unwrap_or(i64::MAX)),
+        }
+    }
+
+    /// Reads up to `length` bytes: `None` when the stream cannot be read
+    /// (a file opened for writing only).
+    fn read(&mut self, length: usize) -> Option<Vec<u8>> {
+        let start = u64::try_from(self.position.max(0)).unwrap_or(0);
+        let out = match &mut self.backing {
+            Backing::Memory(data) => {
+                let start = usize::try_from(start).unwrap_or(usize::MAX).min(data.len());
+                let end = start.saturating_add(length).min(data.len());
+                data[start..end].to_vec()
+            }
+            Backing::File(file) => {
+                if !self.access.readable() {
+                    return None;
+                }
+                let mut out = Vec::new();
+                if file.seek(SeekFrom::Start(start)).is_ok() {
+                    let _ = file
+                        .take(u64::try_from(length).unwrap_or(u64::MAX))
+                        .read_to_end(&mut out);
+                }
+                out
+            }
+        };
+        if out.len() < length {
+            self.eof = true;
+        }
+        self.position += i64::try_from(out.len()).unwrap_or(0);
+        Some(out)
+    }
+
+    /// Writes at the position (or at the end in append mode): `false`
+    /// when the stream cannot be written.
+    fn write(&mut self, bytes: &[u8]) -> bool {
+        if !self.access.writable() {
+            return false;
+        }
+        let appends = self.access.appends();
+        let at = usize::try_from(self.position.max(0)).unwrap_or(usize::MAX);
+        match &mut self.backing {
+            Backing::Memory(data) => {
+                if appends {
+                    data.extend_from_slice(bytes);
+                } else {
+                    if data.len() < at {
+                        data.resize(at, 0);
+                    }
+                    let end = at + bytes.len();
+                    if data.len() < end {
+                        data.resize(end, 0);
+                    }
+                    data[at..end].copy_from_slice(bytes);
+                }
+            }
+            Backing::File(file) => {
+                let to = if appends {
+                    SeekFrom::End(0)
+                } else {
+                    SeekFrom::Start(at as u64)
+                };
+                if file.seek(to).is_err() || file.write_all(bytes).is_err() {
+                    return false;
+                }
+            }
+        }
+        let written = i64::try_from(bytes.len()).unwrap_or(i64::MAX);
+        let from = if appends {
+            self.position
+        } else {
+            i64::try_from(at).unwrap_or(i64::MAX)
+        };
+        self.position = from.saturating_add(written);
+        true
+    }
+
+    /// `fseek()`: 0, or -1 for a position before the start.
+    /// `fseek()`: 0, or -1 for a position before the start. On a
+    /// memory stream (`php://memory`, `php://temp`, `data:`) PHP 8.4
+    /// marks the position unknown (`ftell()` false, reads from the start)
+    /// after a failed `SEEK_END`, and on `php://memory` also after a
+    /// failed `SEEK_CUR`; a `SEEK_CUR` from that state lands on
+    /// `PHP_INT_MAX`. A failed `SEEK_SET`, and any failed seek on a file,
+    /// leaves the position as it was.
+    fn seek(&mut self, offset: i64, whence: i64) -> i64 {
+        let memory = matches!(self.backing, Backing::Memory(_));
+        let target = match whence {
+            SEEK_SET => Some(offset),
+            SEEK_CUR if memory && self.position < 0 => Some(i64::MAX),
+            SEEK_CUR => self.position.checked_add(offset),
+            SEEK_END => self.size().checked_add(offset),
+            _ => None,
+        };
+        match target {
+            Some(target) if target >= 0 => {
+                self.position = target;
+                self.eof = false;
+                0
+            }
+            _ => {
+                let unknown = match whence {
+                    SEEK_END => memory,
+                    SEEK_CUR => self.kind == Kind::Memory,
+                    _ => false,
+                };
+                if unknown {
+                    self.position = -1;
+                }
+                -1
+            }
+        }
+    }
+
+    fn meta_data(&self) -> PhpArray {
+        let mut meta = PhpArray::new();
+        let stdio = |meta: &mut PhpArray| {
+            meta.insert("timed_out", false.into());
+            meta.insert("blocked", true.into());
+            meta.insert("eof", self.eof.into());
+        };
+        let (wrapper, stream_type) = match &self.kind {
+            Kind::Memory => {
+                stdio(&mut meta);
+                ("PHP", "MEMORY")
+            }
+            Kind::Temp => ("PHP", "TEMP"),
+            Kind::Data {
+                mediatype,
+                parameters,
+                base64,
+            } => {
+                if let Some(mediatype) = mediatype {
+                    meta.insert("mediatype", mediatype.as_str().into());
+                }
+                for (name, value) in parameters {
+                    meta.insert(name.as_str(), value.as_str().into());
+                }
+                meta.insert("base64", (*base64).into());
+                ("RFC2397", "RFC2397")
+            }
+            Kind::File => {
+                stdio(&mut meta);
+                ("plainfile", "STDIO")
+            }
+        };
+        meta.insert("wrapper_type", wrapper.into());
+        meta.insert("stream_type", stream_type.into());
+        meta.insert("mode", self.mode.as_str().into());
+        meta.insert("unread_bytes", 0.into());
+        meta.insert("seekable", true.into());
+        meta.insert("uri", self.uri.as_str().into());
+        meta
+    }
+}
+
+/// `SEEK_SET`.
+pub const SEEK_SET: i64 = 0;
+/// `SEEK_CUR`.
+pub const SEEK_CUR: i64 = 1;
+/// `SEEK_END`.
+pub const SEEK_END: i64 = 2;
+
+impl Resource {
+    #[expect(
+        clippy::disallowed_types,
+        reason = "a PHP resource is a handle: every copy of the value refers to the same stream"
+    )]
+    fn new(stream: Stream) -> Self {
+        Self(Arc::new(Inner {
+            id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
+            stream: Mutex::new(Some(stream)),
+        }))
+    }
+
+    /// `(int) $resource`.
+    pub fn id(&self) -> i64 {
+        self.0.id
+    }
+
+    /// Whether `self` and `other` are the same resource (`===`).
+    #[expect(
+        clippy::disallowed_types,
+        reason = "a PHP resource is a handle: every copy of the value refers to the same stream"
+    )]
+    pub fn same(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "each call leaves the stream whole before it can panic, so a poisoned lock holds a usable stream"
+    )]
+    fn lock(&self) -> MutexGuard<'_, Option<Stream>> {
+        self.0.stream.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Whether the resource is still open (`is_resource()`).
+    pub fn is_open(&self) -> bool {
+        self.lock().is_some()
+    }
+
+    /// `get_resource_type()`: "stream", or "Unknown" once closed.
+    pub fn resource_type(&self) -> &'static str {
+        if self.is_open() { "stream" } else { "Unknown" }
+    }
+
+    /// `gettype()`: "resource", or "resource (closed)".
+    pub fn type_name(&self) -> &'static str {
+        if self.is_open() {
+            "resource"
+        } else {
+            "resource (closed)"
+        }
+    }
+
+    /// `get_debug_type()`: "resource (stream)", or "resource (closed)".
+    pub fn debug_type(&self) -> &'static str {
+        if self.is_open() {
+            "resource (stream)"
+        } else {
+            "resource (closed)"
+        }
+    }
+
+    /// Runs `f` on the open stream, or gives `function`'s `TypeError`.
+    fn with<T>(&self, function: &str, f: impl FnOnce(&mut Stream) -> T) -> Result<T, Thrown> {
+        match self.lock().as_mut() {
+            Some(stream) => Ok(f(stream)),
+            None => Err(not_a_stream(function)),
+        }
+    }
+}
+
+impl fmt::Debug for Resource {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "resource({}) of type ({})",
+            self.id(),
+            self.resource_type()
+        )
+    }
+}
+
+fn not_a_stream(function: &str) -> Thrown {
+    Thrown::new(
+        "TypeError",
+        format!("{function}(): supplied resource is not a valid stream resource"),
+        0,
+    )
+}
+
+/// `is_resource($value)`: an open resource.
+pub fn is_resource(value: &Value) -> bool {
+    matches!(value, Value::Resource(r) if r.is_open())
+}
+
+/// `get_resource_type($resource)`.
+pub fn get_resource_type(resource: &Resource) -> &'static str {
+    resource.resource_type()
+}
+
+fn unsupported(text: &[u8]) -> Unsupported {
+    Unsupported(String::from_utf8_lossy(text).into_owned())
+}
+
+/// `fopen($filename, $mode)`: `Ok(None)` for PHP's `false` (with its
+/// warnings in [`take_warnings()`]). Reads `php://memory`, `php://temp`
+/// (and `php://temp/maxmemory:N`), `data:` and `data://` URIs, `file://`
+/// URIs and paths; other wrappers are refused.
+pub fn fopen(filename: &[u8], mode: &[u8]) -> Result<Option<Resource>, Unsupported> {
+    let name = String::from_utf8_lossy(filename).into_owned();
+    let mode_text = String::from_utf8_lossy(mode).into_owned();
+    if let Some(rest) = strip_prefix_ignore_case(filename, b"php://") {
+        return php_stream(rest, filename, mode, &name);
+    }
+    if let Some(rest) = filename.strip_prefix(b"data:") {
+        return Ok(data(
+            rest.strip_prefix(b"//").unwrap_or(rest),
+            &name,
+            &mode_text,
+        ));
+    }
+    let path = if let Some(rest) = strip_prefix_ignore_case(filename, b"file://") {
+        rest
+    } else if has_scheme(filename) {
+        return Err(unsupported(filename));
+    } else {
+        filename
+    };
+    let Some(access) = file_access(mode) else {
+        warn(format!(
+            "fopen({name}): Failed to open stream: `{mode_text}' is not a valid mode for fopen"
+        ));
+        return Ok(None);
+    };
+    let Some(os_path) = path::to_path(path).filter(|_| !path.is_empty()) else {
+        return Err(unsupported(filename));
+    };
+    let mut options = OpenOptions::new();
+    let first = mode.first().copied().unwrap_or(b'r');
+    options
+        .read(access.readable())
+        .write(access.writable() && !access.appends())
+        .append(access.appends());
+    match first {
+        b'w' => {
+            options.create(true).truncate(true);
+        }
+        b'a' | b'c' => {
+            options.create(true);
+        }
+        b'x' => {
+            options.create_new(true);
+        }
+        _ => {}
+    }
+    match options.open(&os_path) {
+        Ok(file) => {
+            let stream = Stream::new(
+                Backing::File(file),
+                Kind::File,
+                access,
+                &mode_text,
+                &String::from_utf8_lossy(path),
+            );
+            Ok(Some(Resource::new(stream)))
+        }
+        Err(e) => {
+            let reason = match e.kind() {
+                ErrorKind::NotFound => "No such file or directory".to_owned(),
+                ErrorKind::AlreadyExists => "File exists".to_owned(),
+                ErrorKind::PermissionDenied => "Permission denied".to_owned(),
+                ErrorKind::IsADirectory => "Is a directory".to_owned(),
+                _ => return Err(unsupported(filename)),
+            };
+            warn(format!("fopen({name}): Failed to open stream: {reason}"));
+            Ok(None)
+        }
+    }
+}
+
+/// `php://memory` and `php://temp`, from the text after `php://`.
+fn php_stream(
+    rest: &[u8],
+    filename: &[u8],
+    mode: &[u8],
+    name: &str,
+) -> Result<Option<Resource>, Unsupported> {
+    let lower = rest.to_ascii_lowercase();
+    let kind = if lower == b"memory" {
+        Kind::Memory
+    } else if lower.starts_with(b"temp") {
+        // A memory limit of 0 (or text that reads as 0) makes PHP's
+        // stream a file at once, writable whatever the mode: refused.
+        if let Some(at) = lower.windows(11).position(|w| w == b"/maxmemory:") {
+            let limit = &lower[at + 11..];
+            if limit.is_empty()
+                || !limit.iter().all(u8::is_ascii_digit)
+                || limit.iter().all(|&b| b == b'0')
+            {
+                return Err(unsupported(filename));
+            }
+        }
+        Kind::Temp
+    } else if [
+        &b"stdin"[..],
+        b"stdout",
+        b"stderr",
+        b"input",
+        b"output",
+        b"fd",
+        b"filter",
+    ]
+    .iter()
+    .any(|w| lower.starts_with(w))
+    {
+        return Err(unsupported(filename));
+    } else {
+        warn("fopen(): Invalid php:// URL specified".to_owned());
+        warn(format!(
+            "fopen({name}): Failed to open stream: operation failed"
+        ));
+        return Ok(None);
+    };
+    // PHP: read-only unless the mode has `w`, `a` or `+`.
+    let access = if mode.contains(&b'a') {
+        Access::ReadAppend
+    } else if mode.iter().any(|b| matches!(b, b'w' | b'+')) {
+        Access::ReadWrite
+    } else {
+        Access::Read
+    };
+    let shown = match access {
+        Access::Read => "rb",
+        Access::ReadAppend => "a+b",
+        _ => "w+b",
+    };
+    let stream = Stream::new(Backing::Memory(Vec::new()), kind, access, shown, name);
+    Ok(Some(Resource::new(stream)))
+}
+
+fn strip_prefix_ignore_case<'a>(text: &'a [u8], prefix: &[u8]) -> Option<&'a [u8]> {
+    (text.len() >= prefix.len() && text[..prefix.len()].eq_ignore_ascii_case(prefix))
+        .then(|| &text[prefix.len()..])
+}
+
+/// Whether a name starts with `scheme://` (a stream wrapper).
+fn has_scheme(name: &[u8]) -> bool {
+    let scheme = name
+        .iter()
+        .take_while(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-' | b'.'))
+        .count();
+    scheme > 0 && name[scheme..].starts_with(b"://")
+}
+
+/// A file mode's access: the first letter `r`, `w`, `a`, `x` or `c`, and
+/// `+` anywhere for reading and writing.
+fn file_access(mode: &[u8]) -> Option<Access> {
+    let plus = mode.contains(&b'+');
+    Some(match (mode.first()?, plus) {
+        (b'r', false) => Access::Read,
+        (b'a', false) => Access::Append,
+        (b'a', true) => Access::ReadAppend,
+        (b'w' | b'x' | b'c', false) => Access::Write,
+        (b'r' | b'w' | b'x' | b'c', true) => Access::ReadWrite,
+        _ => return None,
+    })
+}
+
+/// A `data:` stream (RFC 2397) from the text after `data:` or `data://`.
+fn data(text: &[u8], name: &str, mode: &str) -> Option<Resource> {
+    let fail = |reason: &str| {
+        warn(format!(
+            "fopen({name}): Failed to open stream: rfc2397: {reason}"
+        ));
+        None
+    };
+    let Some(comma) = text.iter().position(|&b| b == b',') else {
+        return fail("no comma in URL");
+    };
+    let (header, payload) = (&text[..comma], &text[comma + 1..]);
+    let string = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
+    let mut mediatype = None;
+    let mut rest = header;
+    if !header.is_empty() {
+        let semi = header.iter().position(|&b| b == b';');
+        let slash = header.iter().position(|&b| b == b'/');
+        match (semi, slash) {
+            (None, None) => return fail("illegal media type"),
+            (None, Some(_)) => {
+                mediatype = Some(string(header));
+                rest = &[];
+            }
+            (Some(semi), Some(slash)) if slash < semi => {
+                mediatype = Some(string(&header[..semi]));
+                rest = &header[semi..];
+            }
+            (Some(semi), _) if semi != 0 => return fail("illegal media type"),
+            _ => {}
+        }
+    }
+    let mut parameters = Vec::new();
+    let mut base64 = false;
+    while let Some(after) = rest.strip_prefix(b";") {
+        let end = after.iter().position(|&b| b == b';').unwrap_or(after.len());
+        let parameter = &after[..end];
+        match parameter.iter().position(|&b| b == b'=') {
+            Some(eq) => {
+                parameters.push((string(&parameter[..eq]), string(&parameter[eq + 1..])));
+            }
+            None if parameter == b"base64" && end == after.len() => base64 = true,
+            None => return fail("illegal parameter"),
+        }
+        rest = &after[end..];
+    }
+    let bytes = if base64 {
+        let digits: Vec<u8> = payload
+            .iter()
+            .copied()
+            .filter(|b| !matches!(b, b' ' | b'\t' | b'\r' | b'\n'))
+            .collect();
+        match base64::decode_strict(&digits) {
+            Some(bytes) => bytes,
+            None => return fail("unable to decode"),
+        }
+    } else {
+        url::urldecode(payload)
+    };
+    let kind = Kind::Data {
+        mediatype,
+        parameters,
+        base64,
+    };
+    let stream = Stream::new(Backing::Memory(bytes), kind, Access::Read, mode, name);
+    Some(Resource::new(stream))
+}
+
+/// `tmpfile()`: a new file in the system's temporary directory, opened
+/// `r+b` and removed when the stream is closed. `None` (PHP's `false`)
+/// when no file can be made.
+pub fn tmpfile() -> Option<Resource> {
+    let dir = env::temp_dir();
+    let pid = process::id();
+    for _ in 0..100 {
+        let n = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+        let path = dir.join(format!("php{pid:x}{n:x}"));
+        if let Ok(file) = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create_new(true)
+            .open(&path)
+        {
+            let uri = path::from_path(&path);
+            let mut stream = Stream::new(
+                Backing::File(file),
+                Kind::File,
+                Access::ReadWrite,
+                "r+b",
+                &String::from_utf8_lossy(&uri),
+            );
+            stream.temporary = Some(path);
+            return Some(Resource::new(stream));
+        }
+    }
+    None
+}
+
+/// `fread($stream, $length)`: `Ok(None)` for PHP's `false`.
+pub fn fread(stream: &Resource, length: i64) -> Result<Option<PhpString>, Thrown> {
+    let length = usize::try_from(length)
+        .ok()
+        .filter(|&l| l > 0)
+        .ok_or_else(|| {
+            Thrown::new(
+                "ValueError",
+                "fread(): Argument #2 ($length) must be greater than 0",
+                0,
+            )
+        })?;
+    stream.with("fread", |s| {
+        let bytes = s.read(length);
+        if bytes.is_none() {
+            warn(format!(
+                "fread(): Read of {CHUNK} bytes failed with errno=9 Bad file descriptor"
+            ));
+        }
+        bytes.map(PhpString::from)
+    })
+}
+
+/// `fwrite($stream, $data)`: the bytes written, `Ok(None)` for PHP's
+/// `false`.
+pub fn fwrite(stream: &Resource, data: &[u8]) -> Result<Option<i64>, Thrown> {
+    stream.with("fwrite", |s| {
+        if data.is_empty() {
+            return Some(0);
+        }
+        if s.write(data) {
+            return Some(i64::try_from(data.len()).unwrap_or(i64::MAX));
+        }
+        match s.kind {
+            Kind::Data { .. } => warn("fwrite(): Stream is not writable".to_owned()),
+            Kind::File => warn(format!(
+                "fwrite(): Write of {} bytes failed with errno=9 Bad file descriptor",
+                data.len()
+            )),
+            Kind::Memory | Kind::Temp => {}
+        }
+        None
+    })
+}
+
+/// `fseek($stream, $offset, $whence)`: 0, or -1 when it fails.
+pub fn fseek(stream: &Resource, offset: i64, whence: i64) -> Result<i64, Thrown> {
+    stream.with("fseek", |s| s.seek(offset, whence))
+}
+
+/// `ftell($stream)`: `Ok(None)` for PHP's `false`.
+pub fn ftell(stream: &Resource) -> Result<Option<i64>, Thrown> {
+    stream.with("ftell", |s| (s.position >= 0).then_some(s.position))
+}
+
+/// `rewind($stream)`.
+pub fn rewind(stream: &Resource) -> Result<bool, Thrown> {
+    stream.with("rewind", |s| s.seek(0, SEEK_SET) == 0)
+}
+
+/// `feof($stream)`.
+pub fn feof(stream: &Resource) -> Result<bool, Thrown> {
+    stream.with("feof", |s| s.eof)
+}
+
+/// `fclose($stream)`.
+pub fn fclose(stream: &Resource) -> Result<bool, Thrown> {
+    let closed = stream.lock().take();
+    match closed {
+        Some(_) => Ok(true),
+        None => Err(not_a_stream("fclose")),
+    }
+}
+
+/// `stream_get_contents($stream, $length, $offset)`: `length` `None` or
+/// -1 reads to the end; `offset` -1 reads from the current position.
+/// `Ok(None)` for PHP's `false`.
+pub fn stream_get_contents(
+    stream: &Resource,
+    length: Option<i64>,
+    offset: i64,
+) -> Result<Option<PhpString>, Thrown> {
+    let length = match length.unwrap_or(-1) {
+        -1 => usize::MAX,
+        n => usize::try_from(n).map_err(|_| {
+            Thrown::new(
+                "ValueError",
+                "stream_get_contents(): Argument #2 ($length) must be greater than or equal to -1",
+                0,
+            )
+        })?,
+    };
+    stream.with("stream_get_contents", |s| {
+        if offset >= 0 && offset != s.position && s.seek(offset, SEEK_SET) != 0 {
+            warn(format!(
+                "stream_get_contents(): Failed to seek to position {offset} in the stream"
+            ));
+            return None;
+        }
+        if length == 0 {
+            return Some(PhpString::from(Vec::new()));
+        }
+        Some(PhpString::from(s.read(length).unwrap_or_else(|| {
+            warn(format!(
+                "stream_get_contents(): Read of {CHUNK} bytes failed with errno=9 Bad file descriptor"
+            ));
+            Vec::new()
+        })))
+    })
+}
+
+/// `stream_get_meta_data($stream)`.
+pub fn stream_get_meta_data(stream: &Resource) -> Result<PhpArray, Thrown> {
+    stream.with("stream_get_meta_data", |s| s.meta_data())
+}
+
+/// A new `php://temp` stream (`fopen('php://temp', 'rb+')`) holding
+/// `bytes`, at position 0: what Doctrine's `BlobType` makes of a string.
+pub fn temp_stream(bytes: &[u8]) -> Resource {
+    let mut stream = Stream::new(
+        Backing::Memory(bytes.to_vec()),
+        Kind::Temp,
+        Access::ReadWrite,
+        "w+b",
+        "php://temp",
+    );
+    stream.position = 0;
+    Resource::new(stream)
+}

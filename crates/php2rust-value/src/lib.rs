@@ -31,6 +31,7 @@ pub mod ops;
 pub mod path;
 pub mod pcre;
 pub mod serialize;
+pub mod stream;
 pub mod string;
 pub mod url;
 pub mod value;

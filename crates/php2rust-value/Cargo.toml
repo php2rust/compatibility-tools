@@ -19,6 +19,9 @@ vectors = ["dep:serde_json"]
 
 [dependencies]
 serde_json = { version = "1.0.154", optional = true }
+# IANA time zones from the bundled tzdb (the same as php2rust-date), for
+# named `TimeZone`s and the default time zone.
+jiff = { version = "1.0.3", default-features = false, features = ["std", "tzdb-bundle-always"] }
 
 [dev-dependencies]
 php2rust-value = { path = ".", features = ["vectors"] }

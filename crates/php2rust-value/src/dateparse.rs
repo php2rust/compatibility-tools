@@ -795,6 +795,6 @@ pub fn create_from_format_rfc2822(text: &[u8]) -> Parsed<DateTimeImmutable> {
         second: number(second),
         microsecond: 0,
     };
-    let timestamp = resolve(fields, zone, Some(day));
+    let timestamp = resolve(fields, zone.clone(), Some(day));
     Ok(Some(DateTimeImmutable::from_timestamp(timestamp, 0, zone)))
 }

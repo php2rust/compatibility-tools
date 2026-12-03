@@ -108,6 +108,9 @@ fn datetime(full: &str, zone: &str) -> Result<DateTimeImmutable, Error> {
     let zone = match zone {
         "UTC" => TimeZone::Utc,
         "Z" => TimeZone::Zulu,
+        named if named.contains('/') => {
+            TimeZone::identifier(named).ok_or_else(|| Error::from(format!("zone {named}")))?
+        }
         _ => TimeZone::Offset(seconds),
     };
     Ok(DateTimeImmutable::from_fields(fields, zone))
@@ -175,7 +178,7 @@ fn to_bool(value: &Value) -> bool {
         Value::Float(f) => *f != 0.0,
         Value::String(s) => !(s.is_empty() || s.as_bytes() == b"0"),
         Value::Array(a) => !a.is_empty(),
-        Value::Object(_) => true,
+        Value::Object(_) | Value::Resource(_) => true,
     }
 }
 
