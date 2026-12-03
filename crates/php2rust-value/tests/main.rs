@@ -13,6 +13,7 @@ mod json_encode;
 mod lazy_properties;
 mod loose_equals;
 mod named_args;
+mod named_zones;
 mod ops;
 mod parse_str;
 mod parse_url;

@@ -108,6 +108,9 @@ fn datetime(full: &str, zone: &str) -> Result<DateTimeImmutable, Error> {
     let zone = match zone {
         "UTC" => TimeZone::Utc,
         "Z" => TimeZone::Zulu,
+        named if named.contains('/') => {
+            TimeZone::identifier(named).ok_or_else(|| Error::from(format!("zone {named}")))?
+        }
         _ => TimeZone::Offset(seconds),
     };
     Ok(DateTimeImmutable::from_fields(fields, zone))

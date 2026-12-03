@@ -10,10 +10,10 @@
 //! Upstream: none
 
 use std::str;
-use std::sync::{PoisonError, RwLock};
 
 use jiff::tz::{AmbiguousOffset, TimeZone as JiffZone};
 use jiff::{civil, tz};
+use php2rust_value::datetime;
 
 use super::civil::{Fields, SECONDS_PER_DAY};
 use super::error::DateError;
@@ -371,39 +371,20 @@ pub(crate) fn parse_offset(text: &str) -> Option<Result<i32, ()>> {
     Some(Ok(sign * seconds))
 }
 
-static DEFAULT: RwLock<Option<DateTimeZone>> = RwLock::new(None);
-
 /// `date_default_timezone_get()`: `UTC` unless set, PHP's own default
-/// without `date.timezone` in php.ini.
-#[expect(
-    clippy::disallowed_methods,
-    reason = "the lock only guards a value that is replaced whole, so a panic cannot leave it half-written"
-)]
+/// without `date.timezone` in php.ini. The default is php-value's
+/// (`php2rust_value::datetime`, kept per thread), so both crates share one.
 pub fn date_default_timezone_get() -> DateTimeZone {
-    DEFAULT
-        .read()
-        .unwrap_or_else(PoisonError::into_inner)
-        .clone()
-        .unwrap_or_else(DateTimeZone::utc)
+    let name = datetime::date_default_timezone_get().name();
+    if name == "UTC" {
+        DateTimeZone::utc()
+    } else {
+        DateTimeZone::identifier(&name).unwrap_or_else(DateTimeZone::utc)
+    }
 }
 
 /// `date_default_timezone_set()`: only identifiers are accepted, as in
 /// PHP (which warns and returns false for anything else).
-#[expect(
-    clippy::disallowed_methods,
-    reason = "the lock only guards a value that is replaced whole, so a panic cannot leave it half-written"
-)]
 pub fn date_default_timezone_set(timezone_identifier: &str) -> bool {
-    let zone = if timezone_identifier == "UTC" {
-        Some(DateTimeZone::utc())
-    } else {
-        DateTimeZone::identifier(timezone_identifier)
-    };
-    match zone {
-        Some(zone) => {
-            *DEFAULT.write().unwrap_or_else(PoisonError::into_inner) = Some(zone);
-            true
-        }
-        None => false,
-    }
+    datetime::date_default_timezone_set(timezone_identifier)
 }

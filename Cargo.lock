@@ -192,6 +192,7 @@ dependencies = [
 name = "php2rust-value"
 version = "0.1.0"
 dependencies = [
+ "jiff",
  "php2rust-value",
  "serde_json",
 ]

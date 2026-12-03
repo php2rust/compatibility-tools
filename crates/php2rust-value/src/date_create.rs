@@ -9,7 +9,7 @@
 //! Formats") and checked on the answers PHP 8.4.27 gave in the oracle
 //! (doctrine-dbal's tests/data/php.json, `oracle/recorders/doctrine_dbal.php`,
 //! keys `create_from_format` and `date_create`). The default time zone is
-//! UTC, as in the oracle.
+//! [`date_default_timezone_get()`] (UTC unless set, as in the oracle).
 //!
 //! `createFromFormat()` reads the format characters `d j m n Y H G i s u
 //! v T e O P`, a leading `!`, a trailing `|`, `\` escapes, the separators
@@ -29,7 +29,7 @@
 //! Upstream: none
 
 use crate::dateparse::{Unsupported, known_word};
-use crate::datetime::{DateTimeImmutable, Fields, TimeZone};
+use crate::datetime::{DateTimeImmutable, Fields, TimeZone, date_default_timezone_get};
 use crate::string::PhpString;
 
 /// What the constructor gives: the date, or the message of the
@@ -183,7 +183,7 @@ fn set(field: &mut Option<i64>, value: i64, text: &[u8]) -> Result<(), Unsupport
 
 /// `createFromFormat($format, $text, $zone)`: `Ok(None)` for PHP's
 /// `false`. `zone` is the `$timezone` argument, used when the text names
-/// no zone (UTC when `None`).
+/// no zone (the default time zone when `None`).
 pub fn create_from_format(
     format: &[u8],
     text: &[u8],
@@ -275,7 +275,11 @@ fn resolve(
     zone_argument: Option<TimeZone>,
     text: &[u8],
 ) -> Result<Option<DateTimeImmutable>, Unsupported> {
-    let zone = read.zone.or(zone_argument).unwrap_or(TimeZone::Utc);
+    let zone = read
+        .zone
+        .clone()
+        .or(zone_argument)
+        .unwrap_or_else(date_default_timezone_get);
     let nothing_read = read.year.is_none()
         && read.month.is_none()
         && read.day.is_none()
@@ -299,7 +303,7 @@ fn resolve(
         }
         return Ok(Some(DateTimeImmutable::now(zone)));
     } else {
-        let now = DateTimeImmutable::now(zone).local_fields();
+        let now = DateTimeImmutable::now(zone.clone()).local_fields();
         let time_read = read.hour.is_some() || read.minute.is_some() || read.second.is_some();
         let time =
             |field: Option<i64>, current: i64| field.unwrap_or(if time_read { 0 } else { current });
@@ -329,7 +333,7 @@ pub fn date_create(text: &[u8], zone_argument: Option<TimeZone>) -> Created {
     if has_unread_bytes(text) {
         return Err(unsupported(text));
     }
-    let default_zone = zone_argument.unwrap_or(TimeZone::Utc);
+    let default_zone = zone_argument.unwrap_or_else(date_default_timezone_get);
     let start = text
         .iter()
         .take_while(|&&b| matches!(b, b' ' | b'\t'))
