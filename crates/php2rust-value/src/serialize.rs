@@ -127,6 +127,8 @@ fn write(out: &mut Vec<u8>, value: &Value) {
         Value::Int(i) => out.extend_from_slice(format!("i:{i};").as_bytes()),
         Value::Float(f) => out.extend_from_slice(format!("d:{};", serialize_float(*f)).as_bytes()),
         Value::String(s) => string(out, s),
+        // PHP serializes a resource as `i:0;`.
+        Value::Resource(_) => out.extend_from_slice(b"i:0;"),
         Value::Array(a) => {
             out.extend_from_slice(b"a:");
             pairs(out, a, false);

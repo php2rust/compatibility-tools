@@ -137,7 +137,7 @@ fn build_pairs(
             }
             return Some(());
         }
-        Value::Object(_) => return None,
+        Value::Object(_) | Value::Resource(_) => return None,
     };
     let mut pair = name;
     pair.push(b'=');

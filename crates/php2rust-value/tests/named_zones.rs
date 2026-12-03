@@ -1,6 +1,6 @@
 //! Named time zones (`TimeZone::identifier()`), the default time zone and
 //! the constructor and `createFromFormat()` in them, against the answers
-//! PHP 8.4.27 gave in the oracle (tests/data/named_zones.json,
+//! PHP 8.4.27 gave in the oracle (`tests/data/named_zones.json`,
 //! `oracle/recorders/php_value_named_zones.php`).
 //!
 //! Upstream: none

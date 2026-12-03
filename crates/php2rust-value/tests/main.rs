@@ -18,4 +18,5 @@ mod ops;
 mod parse_str;
 mod parse_url;
 mod php;
+mod streams;
 mod var_dump;

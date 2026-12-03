@@ -270,6 +270,11 @@ impl Encoder {
                 let list = self.flags & JSON_FORCE_OBJECT == 0 && array.is_list();
                 return self.members(array, list);
             }
+            // PHP writes `null` in partial output.
+            Value::Resource(_) => {
+                self.out.push_str("null");
+                return self.fail(JsonError::UnsupportedType, true);
+            }
             Value::Object(object) => {
                 if let Some(case) = object.downcast_ref::<EnumCase>() {
                     return if let Some(backing) = case.value() {

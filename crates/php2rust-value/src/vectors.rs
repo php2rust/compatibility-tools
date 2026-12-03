@@ -178,7 +178,7 @@ fn to_bool(value: &Value) -> bool {
         Value::Float(f) => *f != 0.0,
         Value::String(s) => !(s.is_empty() || s.as_bytes() == b"0"),
         Value::Array(a) => !a.is_empty(),
-        Value::Object(_) => true,
+        Value::Object(_) | Value::Resource(_) => true,
     }
 }
 

@@ -437,10 +437,12 @@ pub fn float_to_int(value: f64) -> i64 {
     wrapped as i64
 }
 
-/// `(int) $value`. An object is 1 (PHP also warns).
+/// `(int) $value`. An object is 1 (PHP also warns); a resource is its
+/// id.
 pub fn int_cast(value: &crate::Value) -> i64 {
     use crate::Value;
     match value {
+        Value::Resource(r) => r.id(),
         Value::Null | Value::Bool(false) => 0,
         Value::Bool(true) | Value::Object(_) => 1,
         Value::Int(i) => *i,

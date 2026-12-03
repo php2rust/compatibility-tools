@@ -82,7 +82,7 @@ fn arrays_equal(a: &PhpArray, b: &PhpArray) -> bool {
 
 /// `$a == $b`.
 pub fn loose_equals(a: &Value, b: &Value) -> bool {
-    use Value::{Array, Bool, Float, Int, Null, Object, String};
+    use Value::{Array, Bool, Float, Int, Null, Object, Resource, String};
     match (a, b) {
         (Null, Null) => true,
         (Null, String(s)) | (String(s), Null) => s.is_empty(),
@@ -100,6 +100,9 @@ pub fn loose_equals(a: &Value, b: &Value) -> bool {
         }
         (Array(x), Array(y)) => arrays_equal(x, y),
         (Array(_), _) | (_, Array(_)) => false,
+        // A resource compares as its id.
+        (Resource(r), _) => loose_equals(&Int(r.id()), b),
+        (_, Resource(r)) => loose_equals(a, &Int(r.id())),
         (Object(x), Object(y)) => {
             same_object(x, y)
                 || x.compare_to(&**y) == Some(cmp::Ordering::Equal)

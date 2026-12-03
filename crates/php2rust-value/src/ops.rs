@@ -69,6 +69,7 @@ fn operand(value: &Value) -> Option<Number> {
         Value::Int(i) => Number::Int(*i),
         Value::Float(f) => Number::Float(*f),
         Value::String(s) => leading_numeric_value(s.as_bytes())?,
+        Value::Resource(r) => Number::Int(r.id()),
         Value::Array(_) | Value::Object(_) => return None,
     })
 }
@@ -249,9 +250,10 @@ fn number_to_int(n: Number) -> i64 {
     }
 }
 
-/// `(int) $value`.
+/// `(int) $value`: a resource is its id.
 pub fn to_int(value: &Value) -> i64 {
     match value {
+        Value::Resource(r) => r.id(),
         Value::Null | Value::Bool(false) => 0,
         Value::Bool(true) | Value::Object(_) => 1,
         Value::Int(i) => *i,
@@ -348,7 +350,7 @@ fn arrays_cmp(a: &PhpArray, b: &PhpArray) -> Ordering {
 
 /// `$a <=> $b`. An uncomparable pair reads as greater (PHP returns 1).
 pub fn compare(a: &Value, b: &Value) -> Ordering {
-    use Value::{Array, Bool, Float, Int, Null, Object, String};
+    use Value::{Array, Bool, Float, Int, Null, Object, Resource, String};
     match (a, b) {
         (Null, Null) => Ordering::Equal,
         (Null, String(s)) => b"".as_slice().cmp(s.as_bytes()),
@@ -369,6 +371,9 @@ pub fn compare(a: &Value, b: &Value) -> Ordering {
         (Array(x), Array(y)) => arrays_cmp(x, y),
         (Array(_), _) => Ordering::Greater,
         (_, Array(_)) => Ordering::Less,
+        // A resource compares as its id.
+        (Resource(r), _) => compare(&Int(r.id()), b),
+        (_, Resource(r)) => compare(a, &Int(r.id())),
         (Object(x), Object(y)) => {
             if same_object(x, y) {
                 Ordering::Equal
