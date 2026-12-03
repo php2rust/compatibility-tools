@@ -11,6 +11,7 @@
 #   scripts/record.sh value-args   crates/php2rust-value/tests/data/named_args.json
 #   scripts/record.sh value-enums  crates/php2rust-value/tests/data/enums.json
 #   scripts/record.sh value-error-handler crates/php2rust-value/tests/data/error_handler.json
+#   scripts/record.sh value-magic-properties crates/php2rust-value/tests/data/magic_properties.json
 #   scripts/record.sh date         crates/php2rust-date/tests/data/php_date.json, objects.json
 #   scripts/record.sh dom          crates/php2rust-dom/tests/data/parse.json
 #   scripts/record.sh dom-schema   crates/php2rust-dom/tests/data/schema.json
@@ -85,6 +86,10 @@ value_error_handler() {
     record oracle php_value_error_handler.php "$value_dir/error_handler.json" 'len(d["cases"]), "error handler cases"'
 }
 
+value_magic_properties() {
+    record oracle php_value_magic_properties.php "$value_dir/magic_properties.json" 'len(d), "property reads"'
+}
+
 value_exception_chain() {
     record oracle php_value_exception_chain.php "$value_dir/exception_chain.json" 'len(d), "exception chains"'
 }
@@ -152,6 +157,7 @@ case "${1:-}" in
     value-format-hour) value_format_hour ;;
     value-exception-chain) value_exception_chain ;;
     value-error-handler) value_error_handler ;;
+    value-magic-properties) value_magic_properties ;;
     value-args) value_args ;;
     value-enums) value_enums ;;
     value-lazy-properties) value_lazy_properties ;;
@@ -166,6 +172,6 @@ case "${1:-}" in
     dom-integer) dom_integer ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_error_handler; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; php_iconv; dom; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
+    all) value; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; php_iconv; dom; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
     *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-args|value-enums|value-lazy-properties|value-var-dump|date|iconv|dom|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac

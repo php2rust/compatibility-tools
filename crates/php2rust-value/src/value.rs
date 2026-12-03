@@ -81,6 +81,15 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
         self.properties().get(&Key::from_bytes(name)).cloned()
     }
 
+    /// `isset($object->$name) ? $object->$name : null`, as Twig's
+    /// `getAttribute()` reads a property: `None` when it is not set, or
+    /// what a magic `__isset()` or `__get()` throws. Override it for a
+    /// class whose magic methods can throw; by default it is
+    /// [`PhpObject::property`], which cannot.
+    fn try_property(&self, name: &[u8]) -> Result<Option<Value>, Thrown> {
+        Ok(self.property(name))
+    }
+
     /// `$object[$offset]` for a class implementing `\ArrayAccess`
     /// (`offsetGet()`); `None` for any other class.
     fn offset_get(&self, offset: &Value) -> Option<Result<Value, Thrown>> {
