@@ -6,6 +6,10 @@ These crates copy PHP's runtime behaviour in Rust. Rules:
   included), and no PCRE or libxml source. PHP's behaviour is learned by
   running it (`oracle/`) and from its documentation, then written
   independently.
+  One exception, by the owner's decision (3 Dec 2026): php2rust-dom-html,
+  libxml's HTML parser and serializer, is derived from libxml2 2.9.14's
+  sources (MIT, copyright Daniel Veillard), with `LICENSE-libxml2` kept
+  next to it. The rule holds for every other crate, php2rust-dom included.
 - Copy behaviour, not style. If PHP's behaviour is surprising, keep it and
   pin it with a test. If it cannot be kept, refuse the input with an error
   rather than approximate it.
