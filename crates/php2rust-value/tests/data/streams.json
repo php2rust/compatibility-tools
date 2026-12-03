@@ -1,7 +1,7 @@
 {
     "streams": [
         [
-            "php:\/\/memory",
+            "php://memory",
             "r",
             true,
             [],
@@ -17,7 +17,7 @@
                         "mode": "rb",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "php:\/\/memory"
+                        "uri": "php://memory"
                     },
                     [],
                     null
@@ -174,7 +174,7 @@
                 ],
                 [
                     "ftell",
-                    0,
+                    9223372036854775807,
                     [],
                     null
                 ],
@@ -186,7 +186,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    9223372036854775807,
                     [],
                     null
                 ],
@@ -406,7 +406,7 @@
             ]
         ],
         [
-            "php:\/\/memory",
+            "php://memory",
             "rb+",
             true,
             [],
@@ -422,7 +422,7 @@
                         "mode": "w+b",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "php:\/\/memory"
+                        "uri": "php://memory"
                     },
                     [],
                     null
@@ -591,7 +591,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    12,
                     [],
                     null
                 ],
@@ -811,7 +811,7 @@
             ]
         ],
         [
-            "php:\/\/memory",
+            "php://memory",
             "w",
             true,
             [],
@@ -827,7 +827,7 @@
                         "mode": "w+b",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "php:\/\/memory"
+                        "uri": "php://memory"
                     },
                     [],
                     null
@@ -996,7 +996,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    12,
                     [],
                     null
                 ],
@@ -1216,7 +1216,7 @@
             ]
         ],
         [
-            "php:\/\/memory",
+            "php://memory",
             "a+",
             true,
             [],
@@ -1232,7 +1232,7 @@
                         "mode": "a+b",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "php:\/\/memory"
+                        "uri": "php://memory"
                     },
                     [],
                     null
@@ -1401,7 +1401,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    12,
                     [],
                     null
                 ],
@@ -1621,7 +1621,7 @@
             ]
         ],
         [
-            "php:\/\/temp",
+            "php://temp",
             "rb+",
             true,
             [],
@@ -1634,7 +1634,7 @@
                         "mode": "w+b",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "php:\/\/temp"
+                        "uri": "php://temp"
                     },
                     [],
                     null
@@ -1803,7 +1803,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    12,
                     [],
                     null
                 ],
@@ -2023,7 +2023,7 @@
             ]
         ],
         [
-            "php:\/\/temp",
+            "php://temp",
             "r",
             true,
             [],
@@ -2036,7 +2036,7 @@
                         "mode": "rb",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "php:\/\/temp"
+                        "uri": "php://temp"
                     },
                     [],
                     null
@@ -2193,7 +2193,7 @@
                 ],
                 [
                     "ftell",
-                    0,
+                    9223372036854775807,
                     [],
                     null
                 ],
@@ -2205,7 +2205,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    9223372036854775807,
                     [],
                     null
                 ],
@@ -2425,7 +2425,7 @@
             ]
         ],
         [
-            "php:\/\/temp\/maxmemory:16",
+            "php://temp/maxmemory:16",
             "w+",
             true,
             [],
@@ -2438,7 +2438,7 @@
                         "mode": "w+b",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "php:\/\/temp\/maxmemory:16"
+                        "uri": "php://temp/maxmemory:16"
                     },
                     [],
                     null
@@ -2607,7 +2607,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    12,
                     [],
                     null
                 ],
@@ -2827,7 +2827,7 @@
             ]
         ],
         [
-            "data:\/\/text\/plain;base64,aGVsbG8gd29ybGQ=",
+            "data://text/plain;base64,aGVsbG8gd29ybGQ=",
             "r",
             true,
             [],
@@ -2835,14 +2835,14 @@
                 [
                     "meta",
                     {
-                        "mediatype": "text\/plain",
+                        "mediatype": "text/plain",
                         "base64": true,
                         "wrapper_type": "RFC2397",
                         "stream_type": "RFC2397",
                         "mode": "r",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "data:\/\/text\/plain;base64,aGVsbG8gd29ybGQ="
+                        "uri": "data://text/plain;base64,aGVsbG8gd29ybGQ="
                     },
                     [],
                     null
@@ -3013,7 +3013,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    12,
                     [],
                     null
                 ],
@@ -3235,7 +3235,7 @@
             ]
         ],
         [
-            "data:\/\/text\/plain;base64,aGVsbG8gd29ybGQ=",
+            "data://text/plain;base64,aGVsbG8gd29ybGQ=",
             "r+",
             true,
             [],
@@ -3243,14 +3243,14 @@
                 [
                     "meta",
                     {
-                        "mediatype": "text\/plain",
+                        "mediatype": "text/plain",
                         "base64": true,
                         "wrapper_type": "RFC2397",
                         "stream_type": "RFC2397",
                         "mode": "r+",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "data:\/\/text\/plain;base64,aGVsbG8gd29ybGQ="
+                        "uri": "data://text/plain;base64,aGVsbG8gd29ybGQ="
                     },
                     [],
                     null
@@ -3421,7 +3421,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    12,
                     [],
                     null
                 ],
@@ -3643,7 +3643,7 @@
             ]
         ],
         [
-            "data:text\/plain,hello%20world",
+            "data:text/plain,hello%20world",
             "rb",
             true,
             [],
@@ -3651,14 +3651,14 @@
                 [
                     "meta",
                     {
-                        "mediatype": "text\/plain",
+                        "mediatype": "text/plain",
                         "base64": false,
                         "wrapper_type": "RFC2397",
                         "stream_type": "RFC2397",
                         "mode": "rb",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "data:text\/plain,hello%20world"
+                        "uri": "data:text/plain,hello%20world"
                     },
                     [],
                     null
@@ -3829,7 +3829,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    12,
                     [],
                     null
                 ],
@@ -4051,7 +4051,7 @@
             ]
         ],
         [
-            "data:\/\/text\/plain,abc",
+            "data://text/plain,abc",
             "r",
             true,
             [],
@@ -4059,14 +4059,14 @@
                 [
                     "meta",
                     {
-                        "mediatype": "text\/plain",
+                        "mediatype": "text/plain",
                         "base64": false,
                         "wrapper_type": "RFC2397",
                         "stream_type": "RFC2397",
                         "mode": "r",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "data:\/\/text\/plain,abc"
+                        "uri": "data://text/plain,abc"
                     },
                     [],
                     null
@@ -4237,7 +4237,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    4,
                     [],
                     null
                 ],
@@ -4459,7 +4459,7 @@
             ]
         ],
         [
-            "data:\/\/application\/octet-stream;base64,AIv\/",
+            "data://application/octet-stream;base64,AIv/",
             "rb",
             true,
             [],
@@ -4467,14 +4467,14 @@
                 [
                     "meta",
                     {
-                        "mediatype": "application\/octet-stream",
+                        "mediatype": "application/octet-stream",
                         "base64": true,
                         "wrapper_type": "RFC2397",
                         "stream_type": "RFC2397",
                         "mode": "rb",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "data:\/\/application\/octet-stream;base64,AIv\/"
+                        "uri": "data://application/octet-stream;base64,AIv/"
                     },
                     [],
                     null
@@ -4645,7 +4645,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    4,
                     [],
                     null
                 ],
@@ -4867,20 +4867,20 @@
             ]
         ],
         [
-            "data:\/\/text\/plain;base64,!!!",
+            "data://text/plain;base64,!!!",
             "r",
             false,
             [
-                "fopen(data:\/\/text\/plain;base64,!!!): Failed to open stream: rfc2397: unable to decode"
+                "fopen(data://text/plain;base64,!!!): Failed to open stream: rfc2397: unable to decode"
             ],
             []
         ],
         [
-            "data:\/\/text\/plain",
+            "data://text/plain",
             "r",
             false,
             [
-                "fopen(data:\/\/text\/plain): Failed to open stream: rfc2397: no comma in URL"
+                "fopen(data://text/plain): Failed to open stream: rfc2397: no comma in URL"
             ],
             []
         ],
@@ -5070,7 +5070,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    4,
                     [],
                     null
                 ],
@@ -5292,7 +5292,7 @@
             ]
         ],
         [
-            "data:text\/plain;charset=utf-8,abc",
+            "data:text/plain;charset=utf-8,abc",
             "r",
             true,
             [],
@@ -5300,7 +5300,7 @@
                 [
                     "meta",
                     {
-                        "mediatype": "text\/plain",
+                        "mediatype": "text/plain",
                         "charset": "utf-8",
                         "base64": false,
                         "wrapper_type": "RFC2397",
@@ -5308,7 +5308,7 @@
                         "mode": "r",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "data:text\/plain;charset=utf-8,abc"
+                        "uri": "data:text/plain;charset=utf-8,abc"
                     },
                     [],
                     null
@@ -5479,7 +5479,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    4,
                     [],
                     null
                 ],
@@ -5886,7 +5886,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    4,
                     [],
                     null
                 ],
@@ -6108,7 +6108,7 @@
             ]
         ],
         [
-            "data:\/\/text\/plain;foo=bar;base64,YWJj",
+            "data://text/plain;foo=bar;base64,YWJj",
             "r",
             true,
             [],
@@ -6116,7 +6116,7 @@
                 [
                     "meta",
                     {
-                        "mediatype": "text\/plain",
+                        "mediatype": "text/plain",
                         "foo": "bar",
                         "base64": true,
                         "wrapper_type": "RFC2397",
@@ -6124,7 +6124,7 @@
                         "mode": "r",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "data:\/\/text\/plain;foo=bar;base64,YWJj"
+                        "uri": "data://text/plain;foo=bar;base64,YWJj"
                     },
                     [],
                     null
@@ -6295,7 +6295,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    4,
                     [],
                     null
                 ],
@@ -6517,7 +6517,7 @@
             ]
         ],
         [
-            "data:text\/plain;base64,YWJ",
+            "data:text/plain;base64,YWJ",
             "r",
             true,
             [],
@@ -6525,14 +6525,14 @@
                 [
                     "meta",
                     {
-                        "mediatype": "text\/plain",
+                        "mediatype": "text/plain",
                         "base64": true,
                         "wrapper_type": "RFC2397",
                         "stream_type": "RFC2397",
                         "mode": "r",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "data:text\/plain;base64,YWJ"
+                        "uri": "data:text/plain;base64,YWJ"
                     },
                     [],
                     null
@@ -6703,7 +6703,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    2,
                     [],
                     null
                 ],
@@ -6925,7 +6925,7 @@
             ]
         ],
         [
-            "data:text\/plain;base64,YW Jj",
+            "data:text/plain;base64,YW Jj",
             "r",
             true,
             [],
@@ -6933,14 +6933,14 @@
                 [
                     "meta",
                     {
-                        "mediatype": "text\/plain",
+                        "mediatype": "text/plain",
                         "base64": true,
                         "wrapper_type": "RFC2397",
                         "stream_type": "RFC2397",
                         "mode": "r",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "data:text\/plain;base64,YW Jj"
+                        "uri": "data:text/plain;base64,YW Jj"
                     },
                     [],
                     null
@@ -7111,7 +7111,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    4,
                     [],
                     null
                 ],
@@ -7342,11 +7342,11 @@
             []
         ],
         [
-            "data:text\/plain;x,abc",
+            "data:text/plain;x,abc",
             "r",
             false,
             [
-                "fopen(data:text\/plain;x,abc): Failed to open stream: rfc2397: illegal parameter"
+                "fopen(data:text/plain;x,abc): Failed to open stream: rfc2397: illegal parameter"
             ],
             []
         ],
@@ -7536,7 +7536,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    5,
                     [],
                     null
                 ],
@@ -7943,7 +7943,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    4,
                     [],
                     null
                 ],
@@ -8165,17 +8165,17 @@
             ]
         ],
         [
-            "php:\/\/nothing",
+            "php://nothing",
             "r",
             false,
             [
-                "fopen(): Invalid php:\/\/ URL specified",
-                "fopen(php:\/\/nothing): Failed to open stream: operation failed"
+                "fopen(): Invalid php:// URL specified",
+                "fopen(php://nothing): Failed to open stream: operation failed"
             ],
             []
         ],
         [
-            "php:\/\/memory",
+            "php://memory",
             "q",
             true,
             [],
@@ -8191,7 +8191,7 @@
                         "mode": "rb",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "php:\/\/memory"
+                        "uri": "php://memory"
                     },
                     [],
                     null
@@ -8348,7 +8348,7 @@
                 ],
                 [
                     "ftell",
-                    0,
+                    9223372036854775807,
                     [],
                     null
                 ],
@@ -8360,7 +8360,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    9223372036854775807,
                     [],
                     null
                 ],
@@ -8580,7 +8580,7 @@
             ]
         ],
         [
-            "PHP:\/\/Memory",
+            "PHP://Memory",
             "w",
             true,
             [],
@@ -8596,7 +8596,7 @@
                         "mode": "w+b",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "PHP:\/\/Memory"
+                        "uri": "PHP://Memory"
                     },
                     [],
                     null
@@ -8765,7 +8765,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    12,
                     [],
                     null
                 ],
@@ -8985,7 +8985,7 @@
             ]
         ],
         [
-            "php:\/\/tempx",
+            "php://tempx",
             "r",
             true,
             [],
@@ -8998,7 +8998,7 @@
                         "mode": "rb",
                         "unread_bytes": 0,
                         "seekable": true,
-                        "uri": "php:\/\/tempx"
+                        "uri": "php://tempx"
                     },
                     [],
                     null
@@ -9155,7 +9155,7 @@
                 ],
                 [
                     "ftell",
-                    0,
+                    9223372036854775807,
                     [],
                     null
                 ],
@@ -9167,7 +9167,7 @@
                 ],
                 [
                     "ftell",
-                    false,
+                    9223372036854775807,
                     [],
                     null
                 ],

@@ -32,12 +32,10 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::{env, fmt, mem, process};
 
 use crate::array::PhpArray;
-use crate::base64;
 use crate::dateparse::Unsupported;
-use crate::path;
 use crate::string::PhpString;
-use crate::url;
 use crate::value::{Thrown, Value};
+use crate::{base64, path, url};
 
 /// PHP's chunk size, which its read error messages name.
 const CHUNK: usize = 8192;
@@ -245,9 +243,18 @@ impl Stream {
     }
 
     /// `fseek()`: 0, or -1 for a position before the start.
+    /// `fseek()`: 0, or -1 for a position before the start. On a
+    /// memory stream (`php://memory`, `php://temp`, `data:`) PHP 8.4
+    /// marks the position unknown (`ftell()` false, reads from the start)
+    /// after a failed `SEEK_END`, and on `php://memory` also after a
+    /// failed `SEEK_CUR`; a `SEEK_CUR` from that state lands on
+    /// `PHP_INT_MAX`. A failed `SEEK_SET`, and any failed seek on a file,
+    /// leaves the position as it was.
     fn seek(&mut self, offset: i64, whence: i64) -> i64 {
+        let memory = matches!(self.backing, Backing::Memory(_));
         let target = match whence {
             SEEK_SET => Some(offset),
+            SEEK_CUR if memory && self.position < 0 => Some(i64::MAX),
             SEEK_CUR => self.position.checked_add(offset),
             SEEK_END => self.size().checked_add(offset),
             _ => None,
@@ -259,7 +266,12 @@ impl Stream {
                 0
             }
             _ => {
-                if matches!(self.backing, Backing::Memory(_)) {
+                let unknown = match whence {
+                    SEEK_END => memory,
+                    SEEK_CUR => self.kind == Kind::Memory,
+                    _ => false,
+                };
+                if unknown {
                     self.position = -1;
                 }
                 -1

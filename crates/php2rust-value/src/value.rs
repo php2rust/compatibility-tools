@@ -295,6 +295,7 @@ impl Value {
         match self {
             Self::Bool(true) => "true".to_owned(),
             Self::Bool(false) => "false".to_owned(),
+            Self::Resource(_) => "resource".to_owned(),
             other => other.debug_type(),
         }
     }

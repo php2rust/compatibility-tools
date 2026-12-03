@@ -45,6 +45,7 @@ use crate::value::{Thrown, Value, same_object};
 fn operand_type(value: &Value) -> String {
     match value {
         Value::Bool(_) => "bool".to_owned(),
+        Value::Resource(_) => "resource".to_owned(),
         other => other.debug_type(),
     }
 }
@@ -69,8 +70,8 @@ fn operand(value: &Value) -> Option<Number> {
         Value::Int(i) => Number::Int(*i),
         Value::Float(f) => Number::Float(*f),
         Value::String(s) => leading_numeric_value(s.as_bytes())?,
-        Value::Resource(r) => Number::Int(r.id()),
-        Value::Array(_) | Value::Object(_) => return None,
+        // PHP 8 throws for a resource operand, as for arrays.
+        Value::Array(_) | Value::Object(_) | Value::Resource(_) => return None,
     })
 }
 

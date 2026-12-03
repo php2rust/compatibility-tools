@@ -12,9 +12,7 @@
     reason = "test helpers; a panic is a test failure"
 )]
 
-use std::env;
-use std::fs;
-use std::{process, slice};
+use std::{env, fs, process, slice};
 
 use php2rust_value::compare::loose_equals;
 use php2rust_value::ops::{spaceship, to_float, to_int};
