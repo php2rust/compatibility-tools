@@ -11,6 +11,11 @@ use std::f64::consts;
 use crate::object::EnumCase;
 use crate::value::{Object, Value};
 
+/// `PHP_EOL`: the end of line of the platform PHP runs on, `"\r\n"` on
+/// Windows and `"\n"` elsewhere (PHP's manual; the Linux oracle gives
+/// `"\n"`).
+pub const PHP_EOL: &str = if cfg!(windows) { "\r\n" } else { "\n" };
+
 /// Constants and enums visible to a resolver.
 #[derive(Debug, Clone, Default)]
 pub struct Registry {
@@ -24,7 +29,7 @@ impl Registry {
         Self::default()
     }
 
-    /// PHP's core constants that do not depend on the build: `PHP_INT_MAX`,
+    /// PHP's core constants (all fixed but `PHP_EOL`): `PHP_INT_MAX`,
     /// `PHP_INT_MIN`, `PHP_INT_SIZE`, `PHP_FLOAT_*`, `PHP_EOL`, `M_PI`,
     /// `NAN`, `INF`, and `NULL` / `TRUE` / `FALSE`.
     pub fn with_core() -> Self {
@@ -37,7 +42,7 @@ impl Registry {
             ("PHP_FLOAT_MAX", Value::Float(f64::MAX)),
             ("PHP_FLOAT_MIN", Value::Float(f64::MIN_POSITIVE)),
             ("PHP_FLOAT_DIG", Value::Int(15)),
-            ("PHP_EOL", Value::from("\n")),
+            ("PHP_EOL", Value::from(PHP_EOL)),
             ("M_PI", Value::Float(consts::PI)),
             ("NAN", Value::Float(f64::NAN)),
             ("INF", Value::Float(f64::INFINITY)),
@@ -101,5 +106,21 @@ impl Registry {
                     .map(|(_, cases)| cases)
             })
             .map(Vec::as_slice)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{PHP_EOL, Registry};
+    use crate::value::Value;
+
+    #[test]
+    fn php_eol_is_the_platform_end_of_line() {
+        let expected = if cfg!(windows) { "\r\n" } else { "\n" };
+        assert_eq!(PHP_EOL, expected);
+        assert_eq!(
+            Registry::with_core().constant("PHP_EOL"),
+            Some(&Value::from(expected))
+        );
     }
 }
