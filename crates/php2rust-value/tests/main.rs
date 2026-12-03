@@ -10,6 +10,7 @@ mod exception_chain;
 mod filter;
 mod format_hour;
 mod http_build_query;
+mod iteration;
 mod json_encode;
 mod lazy_properties;
 mod loose_equals;

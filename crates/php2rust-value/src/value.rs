@@ -12,6 +12,7 @@ use std::{cmp, error, fmt, ptr};
 
 use crate::args::Parameter;
 use crate::array::{Key, PhpArray};
+use crate::iteration::{Foreach, Keys, PhpIterator};
 use crate::numeric::float_to_string;
 use crate::object::EnumCase;
 use crate::stream::Resource;
@@ -112,7 +113,21 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
 
     /// `foreach ($object as $key => $value)` for a class implementing
     /// `\Traversable`: the pairs in order; `None` for any other class.
+    /// By default, every pair of [`PhpObject::iterator`].
     fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
+        let iterator = match self.iterator()? {
+            Ok(iterator) => iterator,
+            Err(thrown) => return Some(Err(thrown)),
+        };
+        Some(Foreach::new(iterator, Keys::With).collect())
+    }
+
+    /// The `\Iterator` that `foreach` steps through, one call at a time
+    /// ([`crate::iteration::foreach`]): the object itself for an
+    /// `\Iterator`, what `getIterator()` gives for an
+    /// `\IteratorAggregate` (or what it threw); `None` for a class that is
+    /// not `\Traversable` or only implements [`PhpObject::traverse`].
+    fn iterator(&self) -> Option<Result<Box<dyn PhpIterator>, Thrown>> {
         None
     }
 

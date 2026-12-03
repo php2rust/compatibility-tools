@@ -41,6 +41,7 @@ behaviour and checked against vectors recorded in the oracle container
 | `base64::decode()` (non-strict `base64_decode()`: bytes outside the alphabet skipped, trailing bits dropped) | 15 recorded answers |
 | `PhpArray::ksort()`, `array::compare_keys()` (PHP 8's `<=>` on keys) | symfony-http-foundation's header-bag vectors |
 | `Thrown::append_previous()` for distinct errors raised during unwinding: append the prior exception after any existing previous chain | PHP 8.4.27 finally-block vectors (`tests/exception_chain.rs`) |
+| `iteration::foreach()`, `PhpObject::iterator()` and `iteration::Generator`: `foreach` over a `Traversable` one step at a time. The `Iterator` methods are called in PHP's order, with and without the key, with `break`, with an exception from each method, and through nested `IteratorAggregate`s. A generator computes only what the loop takes and refuses a rewind after it has advanced, or any traversal once it is closed. `PhpObject::traverse()` collects `iterator()` by default | PHP 8.4.27 vectors (`tests/iteration.rs`) |
 | `lazy_properties::LazyProperties`: native lazy ghost property completion, raw assignment, skip and explicit initialization | PHP 8.4.27 vectors (`tests/lazy_properties.rs`) |
 | `datetime::DateTimeImmutable::format()` and `DateTime::format()`: `G` (24-hour clock without leading zero), alongside the existing documented formats | PHP 8.4.27 hour vectors (`tests/format_hour.rs`) |
 | `datetime::DateTime` (mutable, a handle), `DateTimeImmutable::now()`, `set_timezone()`, `offset()` | doctrine-dbal's date type tests |
