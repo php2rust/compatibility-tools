@@ -1,0 +1,307 @@
+[
+    {
+        "name": "keys",
+        "with_key": true,
+        "break_after": null,
+        "throw_in": null,
+        "throw_at": 0,
+        "depth": 0,
+        "aggregate_throws": false,
+        "log": [
+            "rewind 0",
+            "valid 0",
+            "current 0",
+            "key 0",
+            "body a=>x",
+            "next 0",
+            "valid 1",
+            "current 1",
+            "key 1",
+            "body b=>y",
+            "next 1",
+            "valid 2",
+            "current 2",
+            "key 2",
+            "body c=>z",
+            "next 2",
+            "valid 3"
+        ]
+    },
+    {
+        "name": "values",
+        "with_key": false,
+        "break_after": null,
+        "throw_in": null,
+        "throw_at": 0,
+        "depth": 0,
+        "aggregate_throws": false,
+        "log": [
+            "rewind 0",
+            "valid 0",
+            "current 0",
+            "body x",
+            "next 0",
+            "valid 1",
+            "current 1",
+            "body y",
+            "next 1",
+            "valid 2",
+            "current 2",
+            "body z",
+            "next 2",
+            "valid 3"
+        ]
+    },
+    {
+        "name": "break",
+        "with_key": true,
+        "break_after": 1,
+        "throw_in": null,
+        "throw_at": 0,
+        "depth": 0,
+        "aggregate_throws": false,
+        "log": [
+            "rewind 0",
+            "valid 0",
+            "current 0",
+            "key 0",
+            "body a=>x"
+        ]
+    },
+    {
+        "name": "break_values",
+        "with_key": false,
+        "break_after": 2,
+        "throw_in": null,
+        "throw_at": 0,
+        "depth": 0,
+        "aggregate_throws": false,
+        "log": [
+            "rewind 0",
+            "valid 0",
+            "current 0",
+            "body x",
+            "next 0",
+            "valid 1",
+            "current 1",
+            "body y"
+        ]
+    },
+    {
+        "name": "rewind_throws",
+        "with_key": true,
+        "break_after": null,
+        "throw_in": "rewind",
+        "throw_at": 0,
+        "depth": 0,
+        "aggregate_throws": false,
+        "log": [
+            "rewind 0",
+            "caught RuntimeException: rewind failed at 0"
+        ]
+    },
+    {
+        "name": "valid_throws",
+        "with_key": true,
+        "break_after": null,
+        "throw_in": "valid",
+        "throw_at": 1,
+        "depth": 0,
+        "aggregate_throws": false,
+        "log": [
+            "rewind 0",
+            "valid 0",
+            "current 0",
+            "key 0",
+            "body a=>x",
+            "next 0",
+            "valid 1",
+            "caught RuntimeException: valid failed at 1"
+        ]
+    },
+    {
+        "name": "current_throws",
+        "with_key": true,
+        "break_after": null,
+        "throw_in": "current",
+        "throw_at": 1,
+        "depth": 0,
+        "aggregate_throws": false,
+        "log": [
+            "rewind 0",
+            "valid 0",
+            "current 0",
+            "key 0",
+            "body a=>x",
+            "next 0",
+            "valid 1",
+            "current 1",
+            "caught RuntimeException: current failed at 1"
+        ]
+    },
+    {
+        "name": "key_throws",
+        "with_key": true,
+        "break_after": null,
+        "throw_in": "key",
+        "throw_at": 2,
+        "depth": 0,
+        "aggregate_throws": false,
+        "log": [
+            "rewind 0",
+            "valid 0",
+            "current 0",
+            "key 0",
+            "body a=>x",
+            "next 0",
+            "valid 1",
+            "current 1",
+            "key 1",
+            "body b=>y",
+            "next 1",
+            "valid 2",
+            "current 2",
+            "key 2",
+            "caught RuntimeException: key failed at 2"
+        ]
+    },
+    {
+        "name": "next_throws",
+        "with_key": true,
+        "break_after": null,
+        "throw_in": "next",
+        "throw_at": 0,
+        "depth": 0,
+        "aggregate_throws": false,
+        "log": [
+            "rewind 0",
+            "valid 0",
+            "current 0",
+            "key 0",
+            "body a=>x",
+            "next 0",
+            "caught RuntimeException: next failed at 0"
+        ]
+    },
+    {
+        "name": "aggregate",
+        "with_key": true,
+        "break_after": null,
+        "throw_in": null,
+        "throw_at": 0,
+        "depth": 1,
+        "aggregate_throws": false,
+        "log": [
+            "getIterator",
+            "rewind 0",
+            "valid 0",
+            "current 0",
+            "key 0",
+            "body a=>x",
+            "next 0",
+            "valid 1",
+            "current 1",
+            "key 1",
+            "body b=>y",
+            "next 1",
+            "valid 2",
+            "current 2",
+            "key 2",
+            "body c=>z",
+            "next 2",
+            "valid 3"
+        ]
+    },
+    {
+        "name": "nested_aggregate",
+        "with_key": false,
+        "break_after": null,
+        "throw_in": null,
+        "throw_at": 0,
+        "depth": 2,
+        "aggregate_throws": false,
+        "log": [
+            "getIterator",
+            "getIterator",
+            "rewind 0",
+            "valid 0",
+            "current 0",
+            "body x",
+            "next 0",
+            "valid 1",
+            "current 1",
+            "body y",
+            "next 1",
+            "valid 2",
+            "current 2",
+            "body z",
+            "next 2",
+            "valid 3"
+        ]
+    },
+    {
+        "name": "aggregate_throws",
+        "with_key": true,
+        "break_after": null,
+        "throw_in": null,
+        "throw_at": 0,
+        "depth": 1,
+        "aggregate_throws": true,
+        "log": [
+            "getIterator",
+            "caught LogicException: getIterator failed"
+        ]
+    },
+    {
+        "name": "infinite_generator",
+        "seen": [
+            0,
+            1,
+            2
+        ],
+        "computed": [
+            0,
+            1,
+            2
+        ]
+    },
+    {
+        "name": "generator_again",
+        "first_break": 1,
+        "runs": [
+            [
+                "a=>1"
+            ],
+            [
+                "a=>1",
+                "b=>2"
+            ]
+        ]
+    },
+    {
+        "name": "generator_again",
+        "first_break": 2,
+        "runs": [
+            [
+                "a=>1",
+                "b=>2"
+            ],
+            [
+                "caught Exception: Cannot rewind a generator that was already run"
+            ]
+        ]
+    },
+    {
+        "name": "generator_again",
+        "first_break": null,
+        "runs": [
+            [
+                "a=>1",
+                "b=>2"
+            ],
+            [
+                "caught Exception: Cannot traverse an already closed generator"
+            ]
+        ]
+    }
+]

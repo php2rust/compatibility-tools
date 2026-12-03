@@ -23,6 +23,7 @@ pub mod error_handler;
 pub mod filter;
 pub mod handle;
 pub mod html;
+pub mod iteration;
 pub mod json;
 pub mod lazy_properties;
 pub mod net;
