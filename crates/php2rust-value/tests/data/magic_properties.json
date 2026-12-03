@@ -1,0 +1,137 @@
+[
+    [
+        "Magic",
+        "declared",
+        [
+            "set",
+            true,
+            "declared"
+        ]
+    ],
+    [
+        "Magic",
+        "nothing",
+        [
+            "set",
+            false,
+            null
+        ]
+    ],
+    [
+        "Magic",
+        "magic",
+        [
+            "set",
+            true,
+            "magic"
+        ]
+    ],
+    [
+        "Magic",
+        "null",
+        [
+            "set",
+            true,
+            null
+        ]
+    ],
+    [
+        "Magic",
+        "missing",
+        [
+            "set",
+            false,
+            null
+        ]
+    ],
+    [
+        "IssetThrows",
+        "declared",
+        [
+            "thrown",
+            "Exception",
+            "Hey! Don't try to isset me!"
+        ]
+    ],
+    [
+        "IssetThrows",
+        "nothing",
+        [
+            "thrown",
+            "Exception",
+            "Hey! Don't try to isset me!"
+        ]
+    ],
+    [
+        "IssetThrows",
+        "magic",
+        [
+            "thrown",
+            "Exception",
+            "Hey! Don't try to isset me!"
+        ]
+    ],
+    [
+        "IssetThrows",
+        "null",
+        [
+            "thrown",
+            "Exception",
+            "Hey! Don't try to isset me!"
+        ]
+    ],
+    [
+        "IssetThrows",
+        "missing",
+        [
+            "thrown",
+            "Exception",
+            "Hey! Don't try to isset me!"
+        ]
+    ],
+    [
+        "GetThrows",
+        "declared",
+        [
+            "thrown",
+            "LogicException",
+            "No \"declared\" here."
+        ]
+    ],
+    [
+        "GetThrows",
+        "nothing",
+        [
+            "thrown",
+            "LogicException",
+            "No \"nothing\" here."
+        ]
+    ],
+    [
+        "GetThrows",
+        "magic",
+        [
+            "thrown",
+            "LogicException",
+            "No \"magic\" here."
+        ]
+    ],
+    [
+        "GetThrows",
+        "null",
+        [
+            "thrown",
+            "LogicException",
+            "No \"null\" here."
+        ]
+    ],
+    [
+        "GetThrows",
+        "missing",
+        [
+            "thrown",
+            "LogicException",
+            "No \"missing\" here."
+        ]
+    ]
+]

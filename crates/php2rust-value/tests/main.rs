@@ -13,6 +13,7 @@ mod http_build_query;
 mod json_encode;
 mod lazy_properties;
 mod loose_equals;
+mod magic_properties;
 mod named_args;
 mod named_zones;
 mod ops;
