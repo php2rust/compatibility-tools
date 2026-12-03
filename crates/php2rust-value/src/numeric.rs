@@ -306,6 +306,36 @@ pub fn float_to_string(value: f64) -> String {
     layout(value, &digits, exponent, 14, 'E')
 }
 
+/// `sprintf()`'s `%g` (or `%G`, `upper`) conversion of `value`, without
+/// flags or width: `precision` significant digits (6 when `None`, 1 for
+/// 0, at most 53), plain unless the exponent is below -4 or at least the
+/// precision, else `d.de+X`. NAN is `NaN`.
+pub fn format_g(value: f64, precision: Option<usize>, upper: bool) -> String {
+    if value.is_nan() {
+        return "NaN".to_owned();
+    }
+    if let Some(s) = special(value) {
+        return s.to_owned();
+    }
+    if value == 0.0 {
+        return if value.is_sign_negative() { "-0" } else { "0" }.to_owned();
+    }
+    let precision = match precision {
+        None => 6,
+        Some(0) => 1,
+        Some(p) => p.min(53),
+    };
+    let (digits, exponent) = decimal_digits(value, Some(precision));
+    let threshold = i32::try_from(precision).unwrap_or(i32::MAX);
+    layout(
+        value,
+        &digits,
+        exponent,
+        threshold,
+        if upper { 'E' } else { 'e' },
+    )
+}
+
 /// `var_export($float, true)`, with `serialize_precision = -1`.
 pub fn var_export_float(value: f64) -> String {
     if let Some(s) = special(value) {

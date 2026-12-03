@@ -98,6 +98,10 @@ value_iteration() {
     record oracle php_value_iteration.php "$value_dir/iteration.json" 'len(d), "iteration cases"'
 }
 
+value_sprintf_g() {
+    record oracle php_value_sprintf_g.php "$value_dir/sprintf_g.json" 'len(d), "%g conversions"'
+}
+
 value_lazy_properties() {
     record oracle php_value_lazy_properties.php "$value_dir/lazy_properties.json" 'len(d), "lazy-property steps"'
 }
@@ -161,6 +165,7 @@ case "${1:-}" in
     value-format-hour) value_format_hour ;;
     value-exception-chain) value_exception_chain ;;
     value-iteration) value_iteration ;;
+    value-sprintf-g) value_sprintf_g ;;
     value-error-handler) value_error_handler ;;
     value-magic-properties) value_magic_properties ;;
     value-args) value_args ;;
@@ -177,6 +182,6 @@ case "${1:-}" in
     dom-integer) dom_integer ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; php_iconv; dom; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
-    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-args|value-enums|value-lazy-properties|value-var-dump|date|iconv|dom|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
+    all) value; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; php_iconv; dom; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
+    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|date|iconv|dom|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac
