@@ -25,6 +25,7 @@ jiff = { version = "1.0.3", default-features = false, features = ["std", "tzdb-b
 
 [dev-dependencies]
 php2rust-value = { path = ".", features = ["vectors"] }
+rstest = { version = "0.28.0", default-features = false }
 serde_json = { version = "1.0.154", features = ["unbounded_depth"] }
 
 [lints]

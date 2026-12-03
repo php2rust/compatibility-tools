@@ -22,7 +22,8 @@
 //! - `(int)` of a float outside the int range wraps modulo 2^64; NAN and
 //!   the infinities give 0.
 //!
-//! PHP's warnings are not reported.
+//! PHP's warnings are not reported, except "Array to string conversion",
+//! which goes to the current [`crate::error_handler`].
 //!
 //! Upstream: none
 
@@ -34,12 +35,12 @@
 use std::cmp::Ordering;
 
 use crate::array::PhpArray;
-use crate::numeric;
 use crate::numeric::{
     Number, float_to_string, leading_numeric_value, numeric_value, string_to_int,
 };
 use crate::string::PhpString;
 use crate::value::{Thrown, Value, same_object};
+use crate::{error_handler, numeric};
 
 /// The type name PHP's operator errors use.
 fn operand_type(value: &Value) -> String {
@@ -273,11 +274,15 @@ pub fn to_float(value: &Value) -> f64 {
     }
 }
 
-/// `(string) $value`: an array is `"Array"` (PHP warns), an object needs
+/// `(string) $value`: an array is `"Array"` (with the "Array to string
+/// conversion" warning, see [`crate::error_handler`]), an object needs
 /// `__toString()`.
 pub fn to_string(value: &Value) -> Result<PhpString, Thrown> {
     match value {
-        Value::Array(_) => Ok(PhpString::from("Array")),
+        Value::Array(_) => {
+            error_handler::warning("Array to string conversion")?;
+            Ok(PhpString::from("Array"))
+        }
         Value::Object(o) => o.to_php_string().ok_or_else(|| {
             Thrown::new(
                 "Error",

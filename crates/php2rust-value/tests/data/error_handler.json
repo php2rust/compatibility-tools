@@ -1,0 +1,304 @@
+{
+    "E_WARNING": 2,
+    "E_NOTICE": 8,
+    "E_DEPRECATED": 8192,
+    "cases": [
+        {
+            "operation": "cast",
+            "value": "empty",
+            "no_handler": [
+                "result",
+                "Array"
+            ],
+            "throwing": [
+                "thrown",
+                "ErrorException",
+                "Array to string conversion",
+                2
+            ],
+            "handled": [
+                [
+                    "result",
+                    "Array"
+                ],
+                [
+                    [
+                        2,
+                        "Array to string conversion"
+                    ]
+                ]
+            ],
+            "masked": [
+                [
+                    "result",
+                    "Array"
+                ],
+                []
+            ]
+        },
+        {
+            "operation": "cast",
+            "value": "list",
+            "no_handler": [
+                "result",
+                "Array"
+            ],
+            "throwing": [
+                "thrown",
+                "ErrorException",
+                "Array to string conversion",
+                2
+            ],
+            "handled": [
+                [
+                    "result",
+                    "Array"
+                ],
+                [
+                    [
+                        2,
+                        "Array to string conversion"
+                    ]
+                ]
+            ],
+            "masked": [
+                [
+                    "result",
+                    "Array"
+                ],
+                []
+            ]
+        },
+        {
+            "operation": "cast",
+            "value": "map",
+            "no_handler": [
+                "result",
+                "Array"
+            ],
+            "throwing": [
+                "thrown",
+                "ErrorException",
+                "Array to string conversion",
+                2
+            ],
+            "handled": [
+                [
+                    "result",
+                    "Array"
+                ],
+                [
+                    [
+                        2,
+                        "Array to string conversion"
+                    ]
+                ]
+            ],
+            "masked": [
+                [
+                    "result",
+                    "Array"
+                ],
+                []
+            ]
+        },
+        {
+            "operation": "concat_left",
+            "value": "empty",
+            "no_handler": [
+                "result",
+                "Arrayx"
+            ],
+            "throwing": [
+                "thrown",
+                "ErrorException",
+                "Array to string conversion",
+                2
+            ],
+            "handled": [
+                [
+                    "result",
+                    "Arrayx"
+                ],
+                [
+                    [
+                        2,
+                        "Array to string conversion"
+                    ]
+                ]
+            ],
+            "masked": [
+                [
+                    "result",
+                    "Arrayx"
+                ],
+                []
+            ]
+        },
+        {
+            "operation": "concat_left",
+            "value": "list",
+            "no_handler": [
+                "result",
+                "Arrayx"
+            ],
+            "throwing": [
+                "thrown",
+                "ErrorException",
+                "Array to string conversion",
+                2
+            ],
+            "handled": [
+                [
+                    "result",
+                    "Arrayx"
+                ],
+                [
+                    [
+                        2,
+                        "Array to string conversion"
+                    ]
+                ]
+            ],
+            "masked": [
+                [
+                    "result",
+                    "Arrayx"
+                ],
+                []
+            ]
+        },
+        {
+            "operation": "concat_left",
+            "value": "map",
+            "no_handler": [
+                "result",
+                "Arrayx"
+            ],
+            "throwing": [
+                "thrown",
+                "ErrorException",
+                "Array to string conversion",
+                2
+            ],
+            "handled": [
+                [
+                    "result",
+                    "Arrayx"
+                ],
+                [
+                    [
+                        2,
+                        "Array to string conversion"
+                    ]
+                ]
+            ],
+            "masked": [
+                [
+                    "result",
+                    "Arrayx"
+                ],
+                []
+            ]
+        },
+        {
+            "operation": "concat_right",
+            "value": "empty",
+            "no_handler": [
+                "result",
+                "xArray"
+            ],
+            "throwing": [
+                "thrown",
+                "ErrorException",
+                "Array to string conversion",
+                2
+            ],
+            "handled": [
+                [
+                    "result",
+                    "xArray"
+                ],
+                [
+                    [
+                        2,
+                        "Array to string conversion"
+                    ]
+                ]
+            ],
+            "masked": [
+                [
+                    "result",
+                    "xArray"
+                ],
+                []
+            ]
+        },
+        {
+            "operation": "concat_right",
+            "value": "list",
+            "no_handler": [
+                "result",
+                "xArray"
+            ],
+            "throwing": [
+                "thrown",
+                "ErrorException",
+                "Array to string conversion",
+                2
+            ],
+            "handled": [
+                [
+                    "result",
+                    "xArray"
+                ],
+                [
+                    [
+                        2,
+                        "Array to string conversion"
+                    ]
+                ]
+            ],
+            "masked": [
+                [
+                    "result",
+                    "xArray"
+                ],
+                []
+            ]
+        },
+        {
+            "operation": "concat_right",
+            "value": "map",
+            "no_handler": [
+                "result",
+                "xArray"
+            ],
+            "throwing": [
+                "thrown",
+                "ErrorException",
+                "Array to string conversion",
+                2
+            ],
+            "handled": [
+                [
+                    "result",
+                    "xArray"
+                ],
+                [
+                    [
+                        2,
+                        "Array to string conversion"
+                    ]
+                ]
+            ],
+            "masked": [
+                [
+                    "result",
+                    "xArray"
+                ],
+                []
+            ]
+        }
+    ]
+}

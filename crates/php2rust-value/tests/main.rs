@@ -5,6 +5,7 @@
 mod dates;
 mod decoders;
 mod enums;
+mod error_handler;
 mod exception_chain;
 mod filter;
 mod format_hour;

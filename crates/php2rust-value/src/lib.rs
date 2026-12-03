@@ -19,6 +19,7 @@ pub mod date_create;
 pub mod date_interval;
 pub mod dateparse;
 pub mod datetime;
+pub mod error_handler;
 pub mod filter;
 pub mod handle;
 pub mod html;
