@@ -44604,6 +44604,342 @@
             "zone": "Europe/Paris",
             "result": "2010-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
             "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:s",
+            "string": "2010-01-28T15:00:00",
+            "zone": "UTC",
+            "result": "2010-01-28 15:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:s",
+            "string": "2010-01-28T15:00:00",
+            "zone": "Europe/Paris",
+            "result": "2010-01-28 15:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:s",
+            "string": "2010-01-28 15:00:00",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 2,
+                "errors": {
+                    "10": "Unexpected data found."
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:s",
+            "string": "2010-01-28 15:00:00",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 2,
+                "errors": {
+                    "10": "Unexpected data found."
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:s",
+            "string": "2010-01-28",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "10": "Not enough data available to satisfy format"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:s",
+            "string": "2010-01-28",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "10": "Not enough data available to satisfy format"
+                }
+            }
+        },
+        {
+            "format": "!\\Y-Y",
+            "string": "Y-2010",
+            "zone": "UTC",
+            "result": "2010-01-01 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!\\Y-Y",
+            "string": "Y-2010",
+            "zone": "Europe/Paris",
+            "result": "2010-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!\\Y-Y",
+            "string": "X-2010",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 3,
+                "errors": [
+                    "Unexpected data found."
+                ]
+            }
+        },
+        {
+            "format": "!\\Y-Y",
+            "string": "X-2010",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 3,
+                "errors": [
+                    "Unexpected data found."
+                ]
+            }
+        },
+        {
+            "format": "!Y\\\\",
+            "string": "2010\\",
+            "zone": "UTC",
+            "result": "2010-01-01 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y\\\\",
+            "string": "2010\\",
+            "zone": "Europe/Paris",
+            "result": "2010-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y\\\\",
+            "string": "2010",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "4": "Not enough data available to satisfy format"
+                }
+            }
+        },
+        {
+            "format": "!Y\\\\",
+            "string": "2010",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "4": "Not enough data available to satisfy format"
+                }
+            }
+        },
+        {
+            "format": "!Y\\\\",
+            "string": "2010x",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 2,
+                "errors": {
+                    "4": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "!Y\\\\",
+            "string": "2010x",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 2,
+                "errors": {
+                    "4": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "!Y\\",
+            "string": "2010",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "4": "Not enough data available to satisfy format"
+                }
+            }
+        },
+        {
+            "format": "!Y\\",
+            "string": "2010",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "4": "Not enough data available to satisfy format"
+                }
+            }
+        },
+        {
+            "format": "!Y\\",
+            "string": "2010x",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 2,
+                "errors": {
+                    "4": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "!Y\\",
+            "string": "2010x",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 2,
+                "errors": {
+                    "4": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "!\\\\Y",
+            "string": "\\2010",
+            "zone": "UTC",
+            "result": "2010-01-01 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!\\\\Y",
+            "string": "\\2010",
+            "zone": "Europe/Paris",
+            "result": "2010-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!\\x\\-Y",
+            "string": "x-2010",
+            "zone": "UTC",
+            "result": "2010-01-01 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!\\x\\-Y",
+            "string": "x-2010",
+            "zone": "Europe/Paris",
+            "result": "2010-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!\\ Y",
+            "string": "  2010",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "1": "Unexpected data found."
+                }
+            }
+        },
+        {
+            "format": "!\\ Y",
+            "string": "  2010",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "1": "Unexpected data found."
+                }
+            }
+        },
+        {
+            "format": "!\\1Y",
+            "string": "12010",
+            "zone": "UTC",
+            "result": "2010-01-01 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!\\1Y",
+            "string": "12010",
+            "zone": "Europe/Paris",
+            "result": "2010-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y\\T",
+            "string": "2010",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "4": "Not enough data available to satisfy format"
+                }
+            }
+        },
+        {
+            "format": "!Y\\T",
+            "string": "2010",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "4": "Not enough data available to satisfy format"
+                }
+            }
         }
     ],
     "timestamps": [

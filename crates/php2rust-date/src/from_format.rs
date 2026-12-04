@@ -1,6 +1,7 @@
 //! `DateTimeImmutable::createFromFormat()` for formats made of `Y`, `m`,
 //! `n`, `d`, `j`, `H`, `G`, `i`, `s`, `u`, `v`, `U`, the separators
-//! `; : / . , - ( )`, spaces and the resets `!` and `|`. Other format
+//! `; : / . , - ( )`, spaces, escaped characters (`\T`) and the resets `!`
+//! and `|`. Other format
 //! characters are refused as unsupported.
 //!
 //! The rules come from the PHP manual and the answers PHP 8.4.27 gave in
@@ -124,6 +125,23 @@ pub(crate) fn create_from_format(
                     ptr += 1;
                 }
             }
+            // An escaped character must be the next one; one that is not
+            // records an error at the position and does not advance, as a
+            // separator does. Neither message can show in
+            // `getLastErrors()`: what follows always records its own error
+            // at the same position.
+            '\\' => match chars.next() {
+                None => log.error(ptr, "Escaped character expected"),
+                // PHP escapes one byte: a multibyte character is refused.
+                Some(escaped) if !escaped.is_ascii() => return Err(unsupported()),
+                Some(escaped) => {
+                    if char::from(s[ptr]) == escaped {
+                        ptr += 1;
+                    } else {
+                        log.error(ptr, "The escaped character could not be found");
+                    }
+                }
+            },
             ';' | ':' | '/' | '.' | ',' | '-' | '(' | ')' => {
                 if char::from(s[ptr]) == c {
                     ptr += 1;

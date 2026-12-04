@@ -15,7 +15,7 @@ re-exports it as `symfony_clock::php`.
 | `date_parse()` and `new DateTimeImmutable($text, $zone)`: dates, times, zones, `@timestamp`, relative offsets and words in the recorded texts | oracle `parse` (292 texts x 4 zones) |
 | `modify()`, with PHP's gap and fold rules | oracle `modify` (5,840, 1,100 refused) |
 | `format()`: all format characters | oracle `format` (44 instants, every character) |
-| `createFromFormat()` with `getLastErrors()` warnings and errors | oracle `from_format` (202) |
+| `createFromFormat()` with `getLastErrors()` warnings and errors, escaped characters | oracle `from_format` (232) |
 | `createFromTimestamp()` of ints and floats, `DateRangeError` | oracle `timestamps` (636) |
 | `setTime()`, `setDate()`, `setISODate()`, `setTimestamp()`, `setMicrosecond()`, `setTimezone()` | oracle `setters` (264, 5 refused) |
 | `date_default_timezone_get()` / `date_default_timezone_set()` (a process-wide `RwLock`, UTC by default) | oracle `default_timezone` |
