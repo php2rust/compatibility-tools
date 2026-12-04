@@ -15,3 +15,12 @@ services:
     volumes:
       - ${SYMFONY_RS:-../../symfony-rs}/upstream:/upstream:ro
       - ${SYMFONY_DEMO:-../../symfony-demo}:/demo:ro
+  # PHP 8.4.27 on ICU 78.3 (icu78.Dockerfile), for php2rust-intl: the ICU
+  # symfony/intl's data comes from and the CLDR ICU4X 2.3 ships.
+  php-icu78:
+    build:
+      context: .
+      dockerfile: icu78.Dockerfile
+    image: php2rust-oracle:8.4.27-icu78.3
+    volumes:
+      - ..:/work:ro
