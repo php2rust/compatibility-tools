@@ -4,6 +4,7 @@
 
 mod dates;
 mod decoders;
+mod deep_clone;
 mod enums;
 mod error_handler;
 mod exception_chain;

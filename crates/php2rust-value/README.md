@@ -56,9 +56,19 @@ behaviour and checked against vectors recorded in the oracle container
 | `numeric::{float_to_int, int_cast, float_cast}`: `(int)` of a float (modular wrap past the int range) and of any value, `(float)` of any value | doctrine-dbal's integer and float type tests |
 | `PhpObject::compare_to()`: a class's own comparison, used by `compare::loose_equals()` and `ops::compare()` before the plain-object rules (php2rust-date's dates compare instants) | php2rust-date `tests/objects.rs` (64 recorded comparisons) |
 | `object::Closure` (a `\Closure` over a Rust function), `StringableObject`, `PhpObject::to_php_string()` (`\Stringable`), `numeric::numeric_value()` | Unit use in dependants |
+| `deep_clone`: var-exporter's `DeepCloner` (symfony/polyfill-deepclone): `is_static()` (`isStaticValue()`), `deep_clone()` copying arrays and objects, each object once per graph, enum cases kept; `PhpObject::deep_clone()` per class (stdClass, generic objects, `ArrayObject`, `ArrayIterator`; php2rust-date's date classes); any other class, a closure or a resource gives `NotInstantiable` with the polyfill's message | 17 recorded cases (`tests/data/deep_clone.json`, oracle/recorders/php_value_deep_clone.php, run with symfony/demo's vendor/); php2rust-date `tests/objects.rs` |
 
 Arrays have value semantics: a clone shares storage until one side is
 written (`Arc::make_mut`). Removing a key is O(n). Objects are handles
 (`Arc<dyn PhpObject>`); concrete classes (stdClass, DateTimeImmutable,
 enum cases) and `serialize()`/`unserialize()` come with the components
 that need them.
+
+Deep copies (owner's decision, 4 Dec 2026): symfony/cache's ArrayAdapter
+stores a `DeepCloner` copy of each value, and PHP can copy any object
+graph, while a Rust object here is an opaque handle. The options were
+(a) a per-class copy hook on `PhpObject`, (b) copying only values without
+objects and refusing objects, (c) keeping objects as shared handles,
+which PHP does not do. (a) was chosen: a class whose state is PHP values
+implements `PhpObject::deep_clone()`; a class without it takes PHP's
+failure path for a value `DeepCloner` rejects.

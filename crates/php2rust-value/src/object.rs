@@ -12,8 +12,9 @@ use std::fmt;
 use std::sync::Arc;
 
 use crate::array::{Key, PhpArray};
+use crate::deep_clone::{DeepCloner, NotInstantiable};
 use crate::string::PhpString;
-use crate::value::{Object, PhpObject, Thrown, Value};
+use crate::value::{Object, PhpObject, Thrown, Value, new_object};
 
 /// `stdClass`: dynamic public properties. Property names are kept as
 /// array keys, so `(object) ['0' => 1]` and back gives the int key `0`,
@@ -38,6 +39,12 @@ impl StdClass {
 }
 
 impl PhpObject for StdClass {
+    fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(new_object(Self {
+            properties: cloner.array(&self.properties)?,
+        }))
+    }
+
     fn class(&self) -> &str {
         Self::CLASS
     }
@@ -65,6 +72,13 @@ impl GenericObject {
 }
 
 impl PhpObject for GenericObject {
+    fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(new_object(Self {
+            class: self.class.clone(),
+            properties: cloner.array(&self.properties)?,
+        }))
+    }
+
     fn class(&self) -> &str {
         &self.class
     }
@@ -94,6 +108,12 @@ impl ArrayObject {
 }
 
 impl PhpObject for ArrayObject {
+    fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(new_object(Self {
+            storage: cloner.array(&self.storage)?,
+        }))
+    }
+
     fn class(&self) -> &str {
         Self::CLASS
     }
@@ -186,6 +206,12 @@ impl ArrayIterator {
 }
 
 impl PhpObject for ArrayIterator {
+    fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(new_object(Self {
+            storage: cloner.array(&self.storage)?,
+        }))
+    }
+
     fn class(&self) -> &str {
         Self::CLASS
     }
