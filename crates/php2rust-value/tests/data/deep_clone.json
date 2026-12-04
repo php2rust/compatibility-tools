@@ -1,0 +1,121 @@
+{
+    "php": "8.4.27",
+    "cases": [
+        {
+            "name": "int",
+            "static": true,
+            "serialized": "i:1;",
+            "same_serialized": true
+        },
+        {
+            "name": "float",
+            "static": true,
+            "serialized": "d:1.5;",
+            "same_serialized": true
+        },
+        {
+            "name": "string",
+            "static": true,
+            "serialized": "s:3:\"a:b\";",
+            "same_serialized": true
+        },
+        {
+            "name": "null",
+            "static": true,
+            "serialized": "N;",
+            "same_serialized": true
+        },
+        {
+            "name": "true",
+            "static": true,
+            "serialized": "b:1;",
+            "same_serialized": true
+        },
+        {
+            "name": "array",
+            "static": true,
+            "serialized": "a:3:{i:0;i:1;i:1;s:1:\"x\";i:2;a:2:{i:0;i:2;i:1;i:3;}}",
+            "same_serialized": true
+        },
+        {
+            "name": "enum",
+            "static": true,
+            "serialized": "E:11:\"Suit:Hearts\";",
+            "same_serialized": true,
+            "new_instance": false
+        },
+        {
+            "name": "array_of_enums",
+            "static": true,
+            "serialized": "a:2:{s:1:\"h\";E:11:\"Suit:Hearts\";s:1:\"s\";E:11:\"Suit:Spades\";}",
+            "same_serialized": true
+        },
+        {
+            "name": "std",
+            "static": false,
+            "serialized": "O:8:\"stdClass\":2:{s:1:\"a\";i:1;s:1:\"b\";a:2:{i:0;i:1;i:1;i:2;}}",
+            "same_serialized": true,
+            "new_instance": true
+        },
+        {
+            "name": "std_nested",
+            "static": false,
+            "serialized": "O:8:\"stdClass\":1:{s:5:\"child\";O:8:\"stdClass\":1:{s:1:\"n\";s:1:\"v\";}}",
+            "same_serialized": true,
+            "new_instance": true
+        },
+        {
+            "name": "shared",
+            "static": false,
+            "serialized": "a:2:{i:0;O:8:\"stdClass\":1:{s:1:\"a\";i:1;}i:1;r:2;}",
+            "same_serialized": true,
+            "still_shared": true,
+            "new_instance": true
+        },
+        {
+            "name": "array_object",
+            "static": false,
+            "serialized": "O:11:\"ArrayObject\":4:{i:0;i:0;i:1;a:2:{i:0;i:1;i:1;i:2;}i:2;a:0:{}i:3;N;}",
+            "same_serialized": true,
+            "new_instance": true
+        },
+        {
+            "name": "array_iterator",
+            "static": false,
+            "serialized": "O:13:\"ArrayIterator\":4:{i:0;i:0;i:1;a:1:{s:1:\"k\";s:1:\"v\";}i:2;a:0:{}i:3;N;}",
+            "same_serialized": true,
+            "new_instance": true
+        },
+        {
+            "name": "point",
+            "static": false,
+            "serialized": "O:5:\"Point\":2:{s:1:\"x\";i:1;s:1:\"y\";i:2;}",
+            "same_serialized": true,
+            "new_instance": true
+        },
+        {
+            "name": "resource",
+            "error": {
+                "class": "Symfony\\Component\\VarExporter\\Exception\\NotInstantiableTypeException",
+                "message": "Type \"stream resource\" is not instantiable.",
+                "is_exception": true
+            }
+        },
+        {
+            "name": "closed_resource",
+            "error": {
+                "class": "Symfony\\Component\\VarExporter\\Exception\\NotInstantiableTypeException",
+                "message": "Type \"Unknown resource\" is not instantiable.",
+                "is_exception": true
+            }
+        },
+        {
+            "name": "closure",
+            "error": {
+                "class": "Symfony\\Component\\VarExporter\\Exception\\NotInstantiableTypeException",
+                "message": "Type \"Closure\" is not instantiable.",
+                "is_exception": true
+            }
+        }
+    ]
+}

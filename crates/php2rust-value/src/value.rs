@@ -12,6 +12,7 @@ use std::{cmp, error, fmt, ptr};
 
 use crate::args::Parameter;
 use crate::array::{Key, PhpArray};
+use crate::deep_clone::{DeepCloner, NotInstantiable};
 use crate::iteration::{Foreach, Keys, PhpIterator};
 use crate::numeric::float_to_string;
 use crate::object::EnumCase;
@@ -57,6 +58,15 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
 
     /// The public methods, as `get_class_methods()` lists them from
     /// outside the class (declaration order, parents after).
+    /// A copy of the object for var-exporter's `DeepCloner`
+    /// ([`crate::deep_clone`]): a new instance whose PHP values are copied
+    /// through `cloner`. By default the class cannot be copied, as the
+    /// polyfill refuses a class it cannot instantiate.
+    fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        let _ = cloner;
+        Err(NotInstantiable::of_type(self.class()))
+    }
+
     fn methods(&self) -> Vec<String> {
         Vec::new()
     }
@@ -221,6 +231,16 @@ impl dyn PhpObject {
     reason = "a PHP object is a handle: every copy of the value refers to the same instance"
 )]
 pub type Object = Arc<dyn PhpObject>;
+
+/// A new PHP object instance holding `object`, as an [`Object`] handle
+/// ([`Value::new_object`] gives it as a value).
+#[expect(
+    clippy::disallowed_types,
+    reason = "a PHP object is a handle: every copy of the value refers to the same instance"
+)]
+pub fn new_object(object: impl PhpObject) -> Object {
+    Arc::new(object)
+}
 
 /// Whether `a` and `b` are the same PHP object instance (`===` on objects).
 #[expect(

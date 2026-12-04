@@ -18,6 +18,8 @@
 use std::cmp::Ordering;
 use std::sync::{Mutex, PoisonError};
 
+use php2rust_value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rust_value::value::{Object, new_object};
 use php2rust_value::{PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::{DateError, DateTimeImmutable, DateTimeZone};
@@ -125,6 +127,11 @@ const READ_METHODS: [&str; 5] = [
 ];
 
 impl PhpObject for DateTimeImmutable {
+    /// A copy, as `DeepCloner` copies the date classes.
+    fn deep_clone(&self, _: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(new_object(self.clone()))
+    }
+
     fn class(&self) -> &'static str {
         "DateTimeImmutable"
     }
@@ -238,6 +245,11 @@ impl DateTime {
 }
 
 impl PhpObject for DateTime {
+    /// A copy, as `DeepCloner` copies the date classes.
+    fn deep_clone(&self, _: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(new_object(Self::deep_clone(self)))
+    }
+
     fn class(&self) -> &'static str {
         "DateTime"
     }
@@ -267,6 +279,11 @@ impl PhpObject for DateTime {
 }
 
 impl PhpObject for DateTimeZone {
+    /// A copy, as `DeepCloner` copies the date classes.
+    fn deep_clone(&self, _: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(new_object(self.clone()))
+    }
+
     fn class(&self) -> &'static str {
         "DateTimeZone"
     }

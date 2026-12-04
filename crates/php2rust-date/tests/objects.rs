@@ -11,6 +11,8 @@ use std::slice;
 use php2rust_date::object::{DateTime, date_of};
 use php2rust_date::{DateTimeImmutable, DateTimeZone};
 use php2rust_value::compare::loose_equals;
+use php2rust_value::deep_clone::deep_clone;
+use php2rust_value::value::same_object;
 use php2rust_value::{PhpArray, PhpObject, Thrown, Value, ops};
 use serde_json::{Value as Json, json};
 
@@ -186,4 +188,27 @@ fn mutable_datetime() {
     assert_eq!(copy.get().format("Y-m-d H:i e"), "2010-10-04 13:45 UTC");
     assert!(date.modify("Bad Date").is_err());
     assert_eq!(date.get().format("Y-m-d H:i"), "2010-10-03 21:45");
+}
+
+/// `DeepCloner` copies the date classes, as the polyfill does (its
+/// instantiable classes): a new instance with the same instant and zone.
+#[test]
+fn deep_clone_copies_dates() {
+    let date = DateTimeImmutable::new(
+        "2020-01-02 03:04:05.5",
+        Some(&DateTimeZone::new("UTC").unwrap()),
+    )
+    .unwrap();
+    for value in [Value::new_object(date.clone()), DateTime::object(date)] {
+        let copy = deep_clone(&value).unwrap();
+        let (Value::Object(a), Value::Object(b)) = (&value, &copy) else {
+            panic!()
+        };
+        assert!(!same_object(a, b));
+        assert_eq!(a.class(), b.class());
+        assert_eq!(
+            date_of(&copy).unwrap().format("Y-m-d H:i:s.u e"),
+            "2020-01-02 03:04:05.500000 UTC"
+        );
+    }
 }
