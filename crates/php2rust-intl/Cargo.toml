@@ -2,7 +2,7 @@
 name = "php2rust-intl"
 version = "0.1.0"
 edition = "2024"
-license = "MIT"
+license = "MIT AND Zend-2.0"
 publish = false
 description = "PHP's intl extension: Locale's default and locale_parse()/locale_compose(), Collator, written from PHP's manual and observed behaviour"
 # The integration tests build as one binary (tests/main.rs) instead of one

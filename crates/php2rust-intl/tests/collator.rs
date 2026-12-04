@@ -1,8 +1,6 @@
 //! `Collator::asort()` against PHP 8.4.27 on ICU 78.3: the key order of
 //! each recorded list in each locale.
 
-use std::cmp::Ordering;
-
 use php2rust_intl::{Collator, CollatorError};
 use serde_json::Value;
 
@@ -12,7 +10,7 @@ use crate::data;
 fn asort() {
     let lists = data()["lists"].as_object().expect("lists");
     let mut failures = Vec::new();
-    let (mut compared, mut exact) = (0, 0);
+    let mut compared = 0;
     for case in data()["asort"].as_array().expect("asort") {
         let locale = case["locale"].as_str().expect("locale");
         let collator = Collator::new(locale);
@@ -51,29 +49,24 @@ fn asort() {
                 .collect();
             compared += 1;
             let got: Vec<&str> = entries.iter().map(|(k, _)| *k).collect();
-            if got == expected {
-                exact += 1;
-                continue;
-            }
-            // PHP's sort is not stable: only values the collator calls
-            // equal may come in another order.
-            for (at, ((_, ours), theirs)) in entries.iter().zip(&expected).enumerate() {
-                let theirs = list[theirs.as_str()].as_str().expect("value");
-                if collator.compare_regular(ours, theirs) != Ordering::Equal {
-                    failures.push(format!("{locale} {name} at {at}: {ours:?}, PHP {theirs:?}"));
-                    break;
-                }
+            if got != expected {
+                failures.push(format!("{locale} {name}: {got:?}, PHP {expected:?}"));
             }
         }
     }
+    // Every list, ties included: zend_sort() leaves equal values where
+    // PHP leaves them.
     assert!(
         failures.is_empty(),
-        "{} of {compared} differ:\n{}",
+        "{} of {compared} differ:
+{}",
         failures.len(),
-        failures.join("\n")
+        failures.join(
+            "
+"
+        )
     );
-    // Lists whose equal values PHP happened to leave in another order.
-    assert_eq!(compared - exact, 83, "lists with ties ordered differently");
+    assert_eq!(compared, 343);
 }
 
 #[test]
