@@ -1,0 +1,27 @@
+[package]
+name = "php2rust-intl"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "PHP's intl extension: Locale's default and locale_parse()/locale_compose(), Collator, written from PHP's manual and observed behaviour"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php2rust-value = { path = "../php2rust-value" }
+# ICU4X 2.3 ships CLDR 48.2, the CLDR of ICU 78.3 that the oracle (and
+# symfony/intl's data) use; 2.4 moves to CLDR 49.
+icu_collator = "~2.3"
+icu_locale_core = "~2.3"
+
+[dev-dependencies]
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+
+[lints]
+workspace = true

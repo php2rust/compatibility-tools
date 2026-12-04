@@ -13,6 +13,7 @@
 #   scripts/record.sh value-error-handler crates/php2rust-value/tests/data/error_handler.json
 #   scripts/record.sh value-magic-properties crates/php2rust-value/tests/data/magic_properties.json
 #   scripts/record.sh date         crates/php2rust-date/tests/data/php_date.json, objects.json
+#   scripts/record.sh intl         crates/php2rust-intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
 #   scripts/record.sh dom          crates/php2rust-dom/tests/data/parse.json
 #   scripts/record.sh dom-schema   crates/php2rust-dom/tests/data/schema.json
 #   scripts/record.sh all          all of the above
@@ -27,6 +28,7 @@ cd "$root"
 export MSYS_NO_PATHCONV=1
 
 oracle() { docker compose -f oracle/compose.yaml run --rm -T php "$@"; }
+oracle_icu78() { docker compose -f oracle/compose.yaml run --rm -T php-icu78 "$@"; }
 oracle_symfony() { docker compose -f oracle/compose.yaml run --rm -T php-symfony "$@"; }
 
 # record RUNNER RECORDER OUT CHECK: run RECORDER, check the JSON with the
@@ -114,6 +116,10 @@ value_var_dump() {
     record oracle php_value_var_dump.php "$value_dir/var_dump.json" 'len(d["cases"]), "var_dump() calls"'
 }
 
+intl() {
+    record oracle_icu78 php_intl.php crates/php2rust-intl/tests/data/intl.json 'd["icu"], "ICU,", len(d["parse"]), "locale_parse() cases,", len(d["asort"]), "collators"'
+}
+
 php_date() {
     record oracle php_date.php crates/php2rust-date/tests/data/php_date.json 'len(d["parse"]), "date texts,", len(d["modify"]), "modify() calls"'
     record oracle php_date_objects.php crates/php2rust-date/tests/data/objects.json 'len(d["compare"]), "date comparisons"'
@@ -169,6 +175,7 @@ case "${1:-}" in
     value-lazy-properties) value_lazy_properties ;;
     value-var-dump) value_var_dump ;;
     date) php_date ;;
+    intl) intl ;;
     dom) dom ;;
     dom-schema) dom_schema ;;
     dom-token) dom_token ;;
@@ -177,6 +184,6 @@ case "${1:-}" in
     dom-integer) dom_integer ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; dom; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
-    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|date|dom|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
+    all) value; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; intl; dom; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
+    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|date|intl|dom|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac
