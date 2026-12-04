@@ -289,7 +289,10 @@ impl Parser<'_> {
                     None if is_boolean_attribute(&name) => Some(name.clone()),
                     value => value,
                 };
-                Attribute { name, value }
+                Attribute {
+                    name,
+                    value: value.map(String::into_bytes),
+                }
             })
             .collect();
         let id = self.doc.create(Kind::Element {

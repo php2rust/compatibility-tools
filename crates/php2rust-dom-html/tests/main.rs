@@ -9,4 +9,5 @@
     reason = "test code; a panic is a test failure"
 )]
 
+mod attribute_bytes;
 mod load_html;

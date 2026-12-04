@@ -77,6 +77,14 @@ pub fn load_html(source: &[u8]) -> Result<Document, LoadError> {
 /// `$doc->saveHTML()` with `$doc->formatOutput` (true adds libxml's
 /// newlines between block elements).
 ///
+/// The output goes through libxml's output encoder, as PHP's does: with
+/// no `<meta http-equiv="Content-Type">` (or a `<meta charset>`, which
+/// libxml 2.9.14 does not read) its "HTML" encoder, entities and
+/// character references above U+007F; ISO-8859-1 and US-ASCII as libxml
+/// converts to them. Attribute bytes that are not UTF-8 are decoded as
+/// those encoders decode them, and where an encoder fails libxml stops
+/// writing: the output ends there, as PHP's string does.
+///
 /// # Errors
 ///
 /// [`SaveError`] when the document's `<meta http-equiv="Content-Type">`
@@ -114,16 +122,20 @@ pub type NodeId = usize;
 /// An attribute: libxml keeps an attribute written without a value
 /// (`<p hidden>`) as one with no children, which the serializer writes
 /// as its name alone.
+///
+/// The value is bytes, as libxml keeps it: `DOMElement::setAttribute()`
+/// stores what it is given, UTF-8 or not, and the serializer writes it
+/// as libxml does (see [`save_html`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Attribute {
     pub name: String,
-    pub value: Option<String>,
+    pub value: Option<Vec<u8>>,
 }
 
 impl Attribute {
     /// The attribute's string value (`''` for one without a value).
     #[must_use]
-    pub fn value(&self) -> &str {
+    pub fn value(&self) -> &[u8] {
         self.value.as_deref().unwrap_or_default()
     }
 }
@@ -279,9 +291,16 @@ impl Document {
     }
 
     /// Sets the element's attribute: in place when it has one of that
-    /// name (libxml's `xmlSetProp()`, which `xsl:attribute` and
-    /// `xsl:copy` of an attribute use), else at the end.
-    pub fn set_attribute(&mut self, id: NodeId, attribute: Attribute) {
+    /// name (libxml's `xmlSetProp()`, which `DOMElement::setAttribute()`,
+    /// `xsl:attribute` and `xsl:copy` of an attribute use), else at the
+    /// end. The value ends at its first NUL byte, as libxml's C string
+    /// does (`setAttribute('title', "a\0b")` stores `a`).
+    pub fn set_attribute(&mut self, id: NodeId, mut attribute: Attribute) {
+        if let Some(value) = &mut attribute.value
+            && let Some(nul) = value.iter().position(|&b| b == 0)
+        {
+            value.truncate(nul);
+        }
         if let Kind::Element { attributes, .. } = &mut self.nodes[id].kind {
             if let Some(existing) = attributes.iter_mut().find(|a| a.name == attribute.name) {
                 existing.value = attribute.value;
