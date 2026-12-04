@@ -1,0 +1,23 @@
+[package]
+name = "php2rust-dom-html"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "DOMDocument::loadHTML() and saveHTML() as PHP runs them on libxml2 2.9.14: libxml's HTML 4 parser and serializer"
+# The integration tests build as one binary (tests/main.rs) instead of one
+# per file: one link and one set of build artifacts.
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+
+[dev-dependencies]
+php-value = { package = "php2rust-value", path = "../php2rust-value" }
+serde_json = "1.0.154"
+
+[lints]
+workspace = true

@@ -3,6 +3,7 @@ members = [
     "crates/php2rust-value",
     "crates/php2rust-regex",
     "crates/php2rust-dom",
+    "crates/php2rust-dom-html",
     "crates/php2rust-date",
     "crates/php2rust-intl",
     "crates/php2rust-runtime",
