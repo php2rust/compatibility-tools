@@ -15,7 +15,6 @@
 #   scripts/record.sh date         crates/php2rust-date/tests/data/php_date.json, objects.json
 #   scripts/record.sh dom          crates/php2rust-dom/tests/data/parse.json
 #   scripts/record.sh dom-schema   crates/php2rust-dom/tests/data/schema.json
-#   scripts/record.sh dom-html     crates/php2rust-dom-html/tests/data/load_html.json
 #   scripts/record.sh all          all of the above
 #
 # The dom targets also read Symfony's XML test fixtures and call Symfony's
@@ -152,10 +151,6 @@ dom_nested_choice() {
     record oracle php_dom_schema_nested_choice.php "$dom_dir/schema_nested_choice.json" 'len(d["cases"]), "nested choice cases"'
 }
 
-dom_html() {
-    record oracle php_dom_html.php crates/php2rust-dom-html/tests/data/load_html.json 'len(d["ascii"]), "inputs, libxml", d["libxml"]'
-}
-
 dom_schema() {
     record oracle_symfony php_dom_schema.php "$dom_dir/schema.json" '"DOMDocument::schemaValidateSource() answers"'
 }
@@ -187,7 +182,6 @@ case "${1:-}" in
     dom-integer) dom_integer ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    dom-html) dom_html ;;
-    all) value; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; php_iconv; dom; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice; dom_html ;;
-    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|date|iconv|dom|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|dom-html|all" >&2; exit 2 ;;
+    all) value; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; php_date; php_iconv; dom; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
+    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|date|iconv|dom|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac

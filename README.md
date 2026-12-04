@@ -22,8 +22,7 @@ documented scope.
 Rust libraries that copy PHP's runtime behaviour, for projects that port PHP
 code to Rust (by hand or with a converter). Each rule is written from PHP
 8.4's observed behaviour and its manual, and tests replay answers recorded
-from real PHP 8.4.27. No PHP, PCRE or libxml source code is used, except
-in php2rust-dom-html, derived from libxml2's HTML parser (MIT; AGENTS.md).
+from real PHP 8.4.27. No PHP, PCRE or libxml source code is used.
 
 Part of the php2rust project. php2rust-value, php2rust-regex and
 php2rust-dom came from [symfony-rs](https://github.com/php2rust/symfony-rs)
@@ -38,7 +37,6 @@ history.
 | [php2rust-date](crates/php2rust-date) | The date extension: `DateTimeImmutable`, `DateTimeZone` (IANA zones from jiff's bundled tzdb), the date text parser, `modify()`, `format()`, `createFromFormat()`, the default time zone |
 | [php2rust-iconv](crates/php2rust-iconv) | `iconv()` as glibc converts: UTF-8, UTF-16, UTF-32, UCS-2, ASCII, ISO-8859-1, ISO-8859-15, Windows-1252, ISO-2022-JP; other charsets are refused |
 | [php2rust-dom](crates/php2rust-dom) | A part of the DOM extension (`DOMDocument::loadXML()`, the read API, `schemaValidateSource()`, a `DOMXPath::evaluate()` subset) with libxml's diagnostics |
-| [php2rust-dom-html](crates/php2rust-dom-html) | `DOMDocument::loadHTML()` and `saveHTML()`: libxml2 2.9.14's HTML 4 parser (implied and auto-closed elements, its repairs, entities, the UTF-8 to ISO-8859-1 switch) and serializer |
 | [php2rust-runtime](crates/php2rust-runtime) | The runtime for Rust code that the php2rust converter generates: `Value` with type juggling, copy-on-write `PhpArray`, byte strings, `<=>` and number rules, a per-request `Context`, and string, array and math built-ins |
 | [php2rust-test-support](crates/php2rust-test-support) | Not a PHP runtime crate: test helpers for the ports (recorded vectors, PHPUnit's `assertSame`/`expectException` rules, locks for process-wide state), without a dependency on the other crates |
 
