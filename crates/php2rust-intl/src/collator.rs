@@ -12,6 +12,7 @@ use icu_locale_core::Locale as IcuLocale;
 use php2rust_value::numeric::{Number, numeric_value};
 
 use crate::locale::{Locale, locale_parse};
+use crate::zend_sort::zend_sort;
 
 /// Why `new Collator()` failed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -189,12 +190,12 @@ impl Collator {
     /// `Collator::asort($array)` with `Collator::SORT_REGULAR`: sorts the
     /// values, keeping each key with its value.
     ///
-    /// PHP's sort is not stable, so values the collator calls equal come
-    /// back in an order only PHP's sort algorithm decides; here they keep
-    /// their input order (a documented difference). A list that mixes
-    /// numeric and other strings has no consistent order (numbers compare
-    /// as numbers, the rest by collation), so PHP's answer depends on its
-    /// algorithm alone: it is refused.
+    /// PHP's sort is not stable: values the collator calls equal come back
+    /// in the order PHP's `zend_sort()` leaves them, which
+    /// [`zend_sort`](crate::zend_sort) reproduces. A list that mixes
+    /// numeric and other strings is refused: there ext/intl decides what is
+    /// numeric with its own rules (not `is_numeric()`'s), which this port
+    /// does not have.
     pub fn asort<K>(&self, entries: &mut [(K, String)]) -> Result<(), Unsupported> {
         let numeric = entries
             .iter()
@@ -203,7 +204,7 @@ impl Collator {
         if numeric != 0 && numeric != entries.len() {
             return Err(Unsupported);
         }
-        entries.sort_by(|(_, a), (_, b)| self.compare_regular(a, b));
+        zend_sort(entries, |(_, a), (_, b)| self.compare_regular(a, b));
         Ok(())
     }
 }
@@ -214,7 +215,7 @@ pub struct Unsupported;
 
 impl Display for Unsupported {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        f.write_str("Collator::asort() of numeric strings mixed with other strings is not supported: PHP's order depends on its sort algorithm")
+        f.write_str("Collator::asort() of numeric strings mixed with other strings is not supported: ext/intl's own numeric-string rules are not ported")
     }
 }
 

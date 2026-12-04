@@ -12,7 +12,8 @@
 // - compose: locale_compose() of hand-built subtag arrays;
 // - asort: the key order Collator::asort() leaves, per locale, for region
 //   names in English and in that locale, and for hard cases (case,
-//   accents, punctuation, digits) without and with only numeric strings.
+//   accents, punctuation, digits) without and with only numeric strings,
+//   and for shuffled lists of values the collator calls equal (ties).
 //
 // Exceptions are written as {"class", "message"}; false and null as
 // themselves.
@@ -199,9 +200,26 @@ $asort = [];
 // with the collator, so a list that mixes both has no total order and its
 // result depends on PHP's sort algorithm: the port refuses such lists, and
 // the hard cases are recorded as two lists.
+// Ties: values the collator calls equal, in a shuffled order, so the
+// order they come back in is zend_sort()'s (insertion sort up to 16
+// values, then the quicksort with 3 and, from 1024 values, 5 pivots).
+// The shuffle is a fixed linear congruential sequence.
+$ties = static function (int $count, array $values): array {
+    $list = [];
+    $seed = 12345;
+    for ($i = 0; $i < $count; ++$i) {
+        $seed = ($seed * 1103515245 + 12345) % 2147483648;
+        $list[] = $values[intdiv($seed, 65536) % count($values)];
+    }
+
+    return $list;
+};
 $lists = [
     'hard' => array_values(array_filter($hard, static fn (string $s) => !is_numeric($s))),
     'numeric' => array_values(array_filter($hard, is_numeric(...))),
+    'ties_small' => $ties(12, ['a', 'b']),
+    'ties' => $ties(60, ['a', 'b']),
+    'ties_large' => $ties(1100, ['a', 'b', 'a', 'a'.mb_chr(0x200B)]),
 ];
 foreach ($locales as $locale) {
     $collator = attempt(static fn () => new Collator($locale));
@@ -210,6 +228,9 @@ foreach ($locales as $locale) {
         continue;
     }
     $sorted = ['hard', 'numeric'];
+    if (in_array($locale, ['root', 'en', 'de', 'sv'], true)) {
+        array_push($sorted, 'ties_small', 'ties', 'ties_large');
+    }
     foreach (array_unique(['en', $locale]) as $display) {
         $name = 'regions_'.('' === $display ? 'empty' : $display);
         if (!isset($lists[$name])) {

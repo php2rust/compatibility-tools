@@ -91,6 +91,11 @@ PHP 8.4.27 Docker image (`oracle/`) and writes the crate's
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). Not affiliated with or endorsed by the PHP
+MIT, see [LICENSE](LICENSE), except one module: php2rust-intl's
+`src/zend_sort.rs` is ported from php-src's `Zend/zend_sort.c` (php-8.4.27),
+so that `Collator::asort()` leaves equal values where PHP's unstable sort
+does, and is under the Zend Engine License 2.00
+([LICENSE-Zend](crates/php2rust-intl/src/LICENSE-Zend)). It is the only PHP
+source code in this repository. Not affiliated with or endorsed by the PHP
 Group, Symfony or the Doctrine Project.
 
