@@ -9,6 +9,12 @@ These crates copy PHP's runtime behaviour in Rust. Rules:
   included), and no PCRE or libxml source. PHP's behaviour is learned by
   running it (`oracle/`) and from its documentation, then written
   independently.
+  One exception, by the owner's decision (4 Dec 2026):
+  `crates/php2rust-intl/src/zend_sort.rs` is ported from php-src's
+  `Zend/zend_sort.c` (php-8.4.27), because PHP's sort is not stable and
+  only its algorithm leaves equal values where PHP does. It keeps the Zend
+  Engine License 2.00 (`crates/php2rust-intl/src/LICENSE-Zend`). No other
+  PHP source may be added.
 - Copy behaviour, not style. If PHP's behaviour is surprising, keep it and
   pin it with a test. If it cannot be kept, refuse the input with an error
   rather than approximate it.
