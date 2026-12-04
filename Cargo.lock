@@ -158,14 +158,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "php2rust-dom-html"
-version = "0.1.0"
-dependencies = [
- "php2rust-value",
- "serde_json",
-]
-
-[[package]]
 name = "php2rust-iconv"
 version = "0.1.0"
 dependencies = [
