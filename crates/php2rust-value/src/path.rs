@@ -31,6 +31,13 @@ pub fn to_path(bytes: &[u8]) -> Option<PathBuf> {
 /// The [`OsStr`] for PHP's bytes: a path, a program argument or an
 /// environment value. `None` on systems other than Unix when the bytes
 /// are not UTF-8.
+#[cfg_attr(
+    unix,
+    expect(
+        clippy::unnecessary_wraps,
+        reason = "always `Some` on Unix; other systems return `None` for bytes that are not UTF-8"
+    )
+)]
 pub fn to_os_str(bytes: &[u8]) -> Option<&OsStr> {
     #[cfg(unix)]
     {

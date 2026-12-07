@@ -85,6 +85,9 @@ pub enum RefusalReason {
     /// An instance construct the validator does not model (`xsi:type`,
     /// entity references); `line` is in the document.
     UnsupportedInstance { what: String },
+    /// A document construct `Dom\XMLDocument` support here does not model
+    /// (internal-subset declarations, references to declared entities).
+    UnsupportedDocument { what: String },
 }
 
 impl fmt::Display for LoadError {
@@ -120,6 +123,12 @@ impl fmt::Display for RefusalReason {
                 write!(
                     f,
                     "document construct not supported by schema validation: {what}"
+                )
+            }
+            Self::UnsupportedDocument { what } => {
+                write!(
+                    f,
+                    "document construct not supported by Dom\\XMLDocument: {what}"
                 )
             }
         }

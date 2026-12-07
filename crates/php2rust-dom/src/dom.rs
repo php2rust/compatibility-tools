@@ -7,7 +7,7 @@
 
 /// A node of a [`Document`]. Only valid for the document it came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct NodeId(usize);
+pub struct NodeId(pub(crate) usize);
 
 /// PHP's `XML_*_NODE` constants for the node types a parse produces.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -91,6 +91,9 @@ struct Node {
     parent: Option<NodeId>,
     children: Vec<NodeId>,
     line: u32,
+    /// For a text node: some of its characters came from a character or
+    /// entity reference (libxml never treats those as blank).
+    from_reference: bool,
 }
 
 /// A parsed document (`DOMDocument`).
@@ -110,6 +113,7 @@ impl Document {
                 parent: None,
                 children: Vec::new(),
                 line: 0,
+                from_reference: false,
             }],
             encoding: None,
             version: "1.0".into(),
@@ -135,6 +139,7 @@ impl Document {
             parent: Some(parent),
             children: Vec::new(),
             line,
+            from_reference: false,
         });
         self.nodes[parent.0].children.push(id);
         id
@@ -157,6 +162,24 @@ impl Document {
             return;
         }
         self.append(parent, Kind::Text(text.to_owned()), line);
+    }
+
+    /// The replacement of a character or predefined entity reference:
+    /// [`Self::append_text`], and the text node is marked as not blank.
+    pub(crate) fn append_reference_text(&mut self, parent: NodeId, text: &str, line: u32) {
+        self.append_text(parent, text, line);
+        if let Some(&last) = self.nodes[parent.0].children.last() {
+            self.nodes[last.0].from_reference = true;
+        }
+    }
+
+    pub(crate) fn kind(&self, id: NodeId) -> &Kind {
+        &self.nodes[id.0].kind
+    }
+
+    /// Whether some of a text node's characters came from a reference.
+    pub(crate) fn has_reference_text(&self, id: NodeId) -> bool {
+        self.nodes[id.0].from_reference
     }
 
     /// The document node itself.

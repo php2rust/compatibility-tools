@@ -16,6 +16,7 @@ mod dtd;
 mod encoding;
 pub mod error;
 pub mod libxml;
+pub mod modern;
 mod parser;
 pub mod schema;
 mod uri;

@@ -17,6 +17,7 @@
 #   scripts/record.sh intl         crates/php2rust-intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
 #   scripts/record.sh dom          crates/php2rust-dom/tests/data/parse.json
 #   scripts/record.sh dom-schema   crates/php2rust-dom/tests/data/schema.json
+#   scripts/record.sh dom-modern   crates/php2rust-dom/tests/data/modern.json
 #   scripts/record.sh dom-html     crates/php2rust-dom-html/tests/data/load_html.json
 #   scripts/record.sh dom-html-bytes crates/php2rust-dom-html/tests/data/attribute_bytes.json
 #   scripts/record.sh all          all of the above
@@ -136,6 +137,10 @@ dom() {
     record oracle_symfony php_dom_parse.php "$dom_dir/parse.json" '"DOMDocument::loadXML() answers"'
 }
 
+dom_modern() {
+    record oracle php_dom_modern.php "$dom_dir/modern.json" 'd["php"], "libxml", d["libxml"] + ",", len(d["cases"]), "Dom\\XMLDocument cases"'
+}
+
 dom_html() {
     record oracle php_dom_html.php crates/php2rust-dom-html/tests/data/load_html.json 'len(d["ascii"]), "loadHTML() inputs"'
 }
@@ -193,6 +198,7 @@ case "${1:-}" in
     date) php_date ;;
     intl) intl ;;
     dom) dom ;;
+    dom-modern) dom_modern ;;
     dom-html) dom_html ;;
     dom-html-bytes) dom_html_bytes ;;
     dom-schema) dom_schema ;;
@@ -202,6 +208,6 @@ case "${1:-}" in
     dom-integer) dom_integer ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_deep_clone; php_date; intl; dom; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
-    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-deep-clone|date|intl|dom|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
+    all) value; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_deep_clone; php_date; intl; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
+    *) echo "usage: scripts/record.sh value|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-deep-clone|date|intl|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac
