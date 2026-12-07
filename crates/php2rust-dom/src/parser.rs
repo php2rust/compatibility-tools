@@ -50,6 +50,15 @@ pub struct Loaded {
 
 /// `$dom->loadXML($source)`.
 pub fn load_xml(source: &[u8], options: LoadOptions) -> Result<Loaded, LoadError> {
+    load_xml_declaring(source, options).map(|(loaded, _)| loaded)
+}
+
+/// [`load_xml`], and whether the internal subset declared anything (an
+/// element, attribute list, entity or notation).
+pub(crate) fn load_xml_declaring(
+    source: &[u8],
+    options: LoadOptions,
+) -> Result<(Loaded, bool), LoadError> {
     if source.is_empty() {
         return Err(LoadError::Empty);
     }
@@ -59,10 +68,13 @@ pub fn load_xml(source: &[u8], options: LoadOptions) -> Result<Loaded, LoadError
         return Err(LoadError::Refused(r));
     }
     let document = p.well_formed.then_some(p.doc);
-    Ok(Loaded {
-        document,
-        errors: p.errors,
-    })
+    Ok((
+        Loaded {
+            document,
+            errors: p.errors,
+        },
+        p.dtd_has_decls,
+    ))
 }
 
 pub(crate) struct Input {
@@ -1472,12 +1484,9 @@ impl Parser {
         }
     }
 
+    /// A declaration that repeats a binding already in scope is kept: the
+    /// tree lists it (recorded: `tests/data/modern.json`).
     fn push_ns(&mut self, prefix: Option<String>, url: &str) {
-        if let Some((_, u)) = self.ns.iter().rev().find(|(p, _)| *p == prefix)
-            && u == url
-        {
-            return;
-        }
         self.ns.push((prefix, url.to_owned()));
     }
 
@@ -1865,7 +1874,7 @@ impl Parser {
             {
                 let parent = self.current_parent();
                 self.doc
-                    .append_text(parent, ch.encode_utf8(&mut [0; 4]), line);
+                    .append_reference_text(parent, ch.encode_utf8(&mut [0; 4]), line);
             }
             return;
         }
@@ -1880,7 +1889,7 @@ impl Parser {
                 let parent = self.current_parent();
                 let line = self.input.line;
                 self.doc
-                    .append_text(parent, c.encode_utf8(&mut [0; 4]), line);
+                    .append_reference_text(parent, c.encode_utf8(&mut [0; 4]), line);
             }
             return;
         }

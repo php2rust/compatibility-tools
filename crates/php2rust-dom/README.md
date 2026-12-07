@@ -31,6 +31,7 @@ refused (`LoadError::Refused`, with a line and column).
 | Repeated XML Schema choices containing nested choices | PHP 8.4.27 vectors (tests/schema_nested_choice.rs) |
 | Schema errors libxml reports for a malformed schema (not well-formed, not a schema, duplicate global element, unresolved type or element reference, unknown top-level element) | Recorded |
 | Imports read only through the caller's resolver; patterns matched in linear time | `imports_come_only_from_the_resolver`, `linear_on_nested_quantifiers` |
+| `modern::XmlDocument::create_from_string(bytes, XmlOptions { no_blanks })` = PHP 8.4's `Dom\XMLDocument::createFromString()` (with `LIBXML_NONET \| LIBXML_NOERROR`, and `LIBXML_NOBLANKS` or not): `ValueError` for `''`, `DOMException` "XML fragment is not well-formed" when libxml finds the source not well-formed; the tree (namespace declarations listed first as `xmlns` attributes, repeated declarations kept); the blank text `LIBXML_NOBLANKS` drops (literal blanks only, not when they are an element's only content, when its first or last child so far is text, or under `xml:space="preserve"`). Then `getAttribute()` (`null` when absent), `getElementsByTagName()` by qualified name, `textContent`, `removeChild()`, `removeAttributeNode()`, and `save_html(node)` = `saveHtml()` of the node imported into an empty `Dom\HTMLDocument` (HTML5 serialization: local names for HTML, SVG and MathML elements, `xml:`/`xmlns:`/`xlink:` attribute names, HTML void and raw-text elements, an imported `template` empty, CDATA as text, `<?target data>`) | 86 recorded cases (`scripts/record.sh dom-modern`: 43 documents, with and without `LIBXML_NOBLANKS`), `tests/modern.rs` |
 | `libxml_use_internal_errors($use)`: sets the flag and returns the previous value (`None` reads it); per thread, starting `false`. Nothing here raises warnings or keeps a global error buffer, so the flag is what callers read back (XmlUtils, [m1-c-xml-x3.md](../../docs/milestones/m1-c-xml-x3.md)) | `returns_the_previous_value`; symfony-config's recorded `flags` |
 
 Refused (`LoadError::Refused`), where PHP would read a file or the network
@@ -49,6 +50,11 @@ has them (all recorded): `dateTime` values are not whitespace-collapsed,
 `NMTOKENS` accepts an empty list, `anyURI` accepts spaces, a `fixed` value
 on an attribute reference is not checked, and the "Expected is ( … )"
 lists follow libxml's automaton rather than the set of allowed names.
+
+`modern::XmlDocument` refuses (`RefusalReason::UnsupportedDocument`) a
+document whose internal subset declares anything and a reference to a
+declared entity: declarations change which blanks libxml drops, and
+`Dom\` entity references are not modelled.
 
 Not claimed: validity errors (5xx) and I/O warnings (15xx) for documents
 with a document type; `internalSubset`; DTD-defaulted attributes and
