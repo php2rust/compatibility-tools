@@ -138,13 +138,10 @@ fn deep_clone_matches_php() {
         let serialized = serialize::serialize(&copy);
         assert!(c["same_serialized"].as_bool().unwrap(), "{name}");
         assert_eq!(serialized, serialize::serialize(&value), "{name}");
-        // This crate's serialize() writes a repeated object again instead
-        // of PHP's `r:` back-reference (`still_shared` below checks that the
-        // copy keeps the two references to one object), and writes
-        // ArrayObject and ArrayIterator as their storage instead of their
-        // `__serialize()` array; for those the copy is compared with the
-        // original above.
-        if !["shared", "array_object", "array_iterator"].contains(&name) {
+        // This crate's serialize() writes ArrayObject and ArrayIterator as
+        // their storage instead of their `__serialize()` array; for those
+        // the copy is compared with the original above.
+        if !["array_object", "array_iterator"].contains(&name) {
             assert_eq!(
                 serialized.as_bytes(),
                 c["serialized"].as_str().unwrap().as_bytes(),
