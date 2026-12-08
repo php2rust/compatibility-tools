@@ -1,0 +1,64 @@
+<?php
+// serialize() of values that hold one object more than once, for
+// crates/php2rust-value/tests/data/serialize_refs.json (scripts/record.sh
+// value-serialize-refs): each case by name, and serialize()'s output in
+// base64. The Rust test builds the same values.
+
+ini_set('display_errors', 'stderr');
+
+enum Suit
+{
+    case Hearts;
+    case Spades;
+}
+
+final class Point
+{
+    public function __construct(public mixed $x = null, public mixed $y = null)
+    {
+    }
+}
+
+function obj(array $properties): stdClass
+{
+    return (object) $properties;
+}
+
+$cases = [];
+
+$o = obj(['a' => 1]);
+$cases['list_twice'] = [$o, $o];
+
+$o = obj(['a' => 1]);
+$cases['property_twice'] = obj(['x' => $o, 'y' => $o]);
+
+$o = obj([]);
+$cases['after_scalars_and_arrays'] = [1, [2, [3, 'x']], 'k' => $o, null, ['in' => $o], 2.5, $o];
+
+$cases['distinct_equal_objects'] = [obj(['a' => 1]), obj(['a' => 1])];
+
+$a = ['x' => 1];
+$cases['array_twice'] = [$a, $a, obj([])];
+
+$inner = obj(['v' => 'w']);
+$outer = obj(['inner' => $inner]);
+$cases['nested_object_then_outer'] = [$outer, $inner, $outer];
+
+$cases['enum_twice'] = [Suit::Hearts, Suit::Hearts, Suit::Spades, obj([])];
+
+$p = new Point(obj([]), null);
+$cases['declared_class'] = [$p, $p->x, $p];
+
+$o = obj(['n' => 1]);
+$cases['top_level_object'] = obj(['first' => $o, 'list' => [$o, [$o]]]);
+
+$o = obj(['o' => 1]);
+$p = obj(['p' => 2]);
+$cases['back_reference_takes_a_slot'] = [$o, $o, $p, $p];
+
+$out = [];
+foreach ($cases as $name => $value) {
+    $out[] = ['name' => $name, 'serialized' => base64_encode(serialize($value))];
+}
+
+echo json_encode(['php' => PHP_VERSION, 'cases' => $out], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
