@@ -1,5 +1,9 @@
 //! `serialize()` and `unserialize()`, written from PHP 8.4.27's recorded
-//! behaviour (tests/data/php.json).
+//! behaviour (`tests/data/php.json`, `tests/data/serialize_refs.json`).
+//!
+//! An object written a second time is PHP's back-reference `r:N;`, N the
+//! slot of its first occurrence: each value written takes the next slot.
+//! Objects are the same by identity (the `Arc`), enum cases by name.
 //!
 //! Unserializing is limited to an allow-list, exactly as PHP's
 //! `['allowed_classes' => [...]]` option limits it: an object of a class
@@ -19,7 +23,7 @@ use std::collections::HashMap;
     reason = "a constructor is registered once and shared by every copy of the class table"
 )]
 use std::sync::Arc;
-use std::{fmt, str};
+use std::{fmt, ptr, str};
 
 use crate::array::{Key, PhpArray};
 use crate::constants::Registry;
@@ -107,50 +111,81 @@ fn key(out: &mut Vec<u8>, key: &Key) {
     }
 }
 
-fn pairs(out: &mut Vec<u8>, array: &PhpArray, property_names: bool) {
-    out.extend_from_slice(format!("{}:{{", array.len()).as_bytes());
-    for (k, v) in array.iter() {
-        match k {
-            // Property tables are keyed by strings.
-            Key::Int(i) if property_names => string(out, i.to_string().as_bytes()),
-            k => key(out, k),
-        }
-        write(out, v);
-    }
-    out.push(b'}');
+/// `serialize()`'s state: the output, and the slot number of each object
+/// written so far (by its address; an enum case, a singleton in PHP, by
+/// its name), for the `r:N;` back-reference PHP writes when the same object
+/// comes again. Every value written takes the next slot (from 1),
+/// back-references included; array keys and property names do not.
+#[derive(Default)]
+struct Writer {
+    out: Vec<u8>,
+    slot: usize,
+    objects: HashMap<*const (), usize>,
+    cases: HashMap<String, usize>,
 }
 
-fn write(out: &mut Vec<u8>, value: &Value) {
-    match value {
-        Value::Null => out.extend_from_slice(b"N;"),
-        Value::Bool(b) => out.extend_from_slice(if *b { b"b:1;" } else { b"b:0;" }),
-        Value::Int(i) => out.extend_from_slice(format!("i:{i};").as_bytes()),
-        Value::Float(f) => out.extend_from_slice(format!("d:{};", serialize_float(*f)).as_bytes()),
-        Value::String(s) => string(out, s),
-        // PHP serializes a resource as `i:0;`.
-        Value::Resource(_) => out.extend_from_slice(b"i:0;"),
-        Value::Array(a) => {
-            out.extend_from_slice(b"a:");
-            pairs(out, a, false);
-        }
-        Value::Object(o) => {
-            if let Some(case) = o.downcast_ref::<EnumCase>() {
-                let name = format!("{}:{}", case.class(), case.name());
-                out.extend_from_slice(format!("E:{}:\"{name}\";", name.len()).as_bytes());
-                return;
+impl Writer {
+    fn pairs(&mut self, array: &PhpArray, property_names: bool) {
+        self.out
+            .extend_from_slice(format!("{}:{{", array.len()).as_bytes());
+        for (k, v) in array.iter() {
+            match k {
+                // Property tables are keyed by strings.
+                Key::Int(i) if property_names => string(&mut self.out, i.to_string().as_bytes()),
+                k => key(&mut self.out, k),
             }
-            let class = o.class();
-            out.extend_from_slice(format!("O:{}:\"{class}\":", class.len()).as_bytes());
-            pairs(out, &o.properties(), true);
+            self.write(v);
+        }
+        self.out.push(b'}');
+    }
+
+    fn write(&mut self, value: &Value) {
+        self.slot += 1;
+        let out = &mut self.out;
+        match value {
+            Value::Null => out.extend_from_slice(b"N;"),
+            Value::Bool(b) => out.extend_from_slice(if *b { b"b:1;" } else { b"b:0;" }),
+            Value::Int(i) => out.extend_from_slice(format!("i:{i};").as_bytes()),
+            Value::Float(f) => {
+                out.extend_from_slice(format!("d:{};", serialize_float(*f)).as_bytes());
+            }
+            Value::String(s) => string(out, s),
+            // PHP serializes a resource as `i:0;`.
+            Value::Resource(_) => out.extend_from_slice(b"i:0;"),
+            Value::Array(a) => {
+                out.extend_from_slice(b"a:");
+                self.pairs(a, false);
+            }
+            Value::Object(o) => {
+                if let Some(case) = o.downcast_ref::<EnumCase>() {
+                    let name = format!("{}:{}", case.class(), case.name());
+                    if let Some(slot) = self.cases.get(&name) {
+                        out.extend_from_slice(format!("r:{slot};").as_bytes());
+                    } else {
+                        out.extend_from_slice(format!("E:{}:\"{name}\";", name.len()).as_bytes());
+                        self.cases.insert(name, self.slot);
+                    }
+                    return;
+                }
+                let address = ptr::from_ref::<dyn PhpObject>(&**o).cast::<()>();
+                if let Some(slot) = self.objects.get(&address) {
+                    out.extend_from_slice(format!("r:{slot};").as_bytes());
+                    return;
+                }
+                self.objects.insert(address, self.slot);
+                let class = o.class();
+                out.extend_from_slice(format!("O:{}:\"{class}\":", class.len()).as_bytes());
+                self.pairs(&o.properties(), true);
+            }
         }
     }
 }
 
 /// `serialize($value)`.
 pub fn serialize(value: &Value) -> PhpString {
-    let mut out = Vec::new();
-    write(&mut out, value);
-    PhpString::from(out)
+    let mut writer = Writer::default();
+    writer.write(value);
+    PhpString::from(writer.out)
 }
 
 struct Reader<'a> {

@@ -1,0 +1,109 @@
+//! `serialize()` of values holding one object more than once, against PHP
+//! 8.4.27's output recorded by `oracle/recorders/php_value_serialize_refs.php`
+//! (`scripts/record.sh value-serialize-refs`): the second occurrence is
+//! `r:N;`, N the slot of the first, counting every value written.
+//!
+//! Upstream: none
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+use php2rust_value::object::{EnumCase, GenericObject, StdClass};
+use php2rust_value::serialize::serialize;
+use php2rust_value::{PhpArray, Value, base64, php_array};
+use serde_json::Value as Json;
+
+fn obj(properties: PhpArray) -> Value {
+    StdClass::object(properties)
+}
+
+fn list(values: impl IntoIterator<Item = Value>) -> Value {
+    Value::Array(PhpArray::list(values))
+}
+
+fn case(name: &str) -> Value {
+    Value::new_object(EnumCase::new("Suit", name, None))
+}
+
+/// The values the recorder serializes, by case name.
+fn value(name: &str) -> Value {
+    match name {
+        "list_twice" => {
+            let o = obj(php_array!["a" => 1]);
+            list([o.clone(), o])
+        }
+        "property_twice" => {
+            let o = obj(php_array!["a" => 1]);
+            obj(php_array!["x" => o.clone(), "y" => o])
+        }
+        "after_scalars_and_arrays" => {
+            // [1, [2, [3, 'x']], 'k' => $o, null, ['in' => $o], 2.5, $o]
+            let o = obj(PhpArray::new());
+            let mut array = PhpArray::new();
+            array.insert(0, Value::from(1));
+            array.insert(
+                1,
+                list([Value::from(2), list([Value::from(3), Value::from("x")])]),
+            );
+            array.insert("k", o.clone());
+            array.insert(2, Value::Null);
+            array.insert(3, Value::Array(php_array!["in" => o.clone()]));
+            array.insert(4, Value::from(2.5));
+            array.insert(5, o);
+            Value::Array(array)
+        }
+        "distinct_equal_objects" => list([obj(php_array!["a" => 1]), obj(php_array!["a" => 1])]),
+        "array_twice" => {
+            let a = Value::Array(php_array!["x" => 1]);
+            list([a.clone(), a, obj(PhpArray::new())])
+        }
+        "nested_object_then_outer" => {
+            let inner = obj(php_array!["v" => "w"]);
+            let outer = obj(php_array!["inner" => inner.clone()]);
+            list([outer.clone(), inner, outer])
+        }
+        // Two separate Rust values of one case: a case is one object in PHP.
+        "enum_twice" => list([
+            case("Hearts"),
+            case("Hearts"),
+            case("Spades"),
+            obj(PhpArray::new()),
+        ]),
+        "declared_class" => {
+            let x = obj(PhpArray::new());
+            let p = Value::new_object(GenericObject::new(
+                "Point",
+                php_array!["x" => x.clone(), "y" => Value::Null],
+            ));
+            list([p.clone(), x, p])
+        }
+        "top_level_object" => {
+            let o = obj(php_array!["n" => 1]);
+            obj(php_array![
+                "first" => o.clone(),
+                "list" => list([o.clone(), list([o])]),
+            ])
+        }
+        "back_reference_takes_a_slot" => {
+            let o = obj(php_array!["o" => 1]);
+            let p = obj(php_array!["p" => 2]);
+            list([o.clone(), o, p.clone(), p])
+        }
+        other => panic!("no Rust value for the case {other}"),
+    }
+}
+
+#[test]
+fn serialize_writes_back_references_as_php() {
+    let data: Json = serde_json::from_str(include_str!("data/serialize_refs.json")).unwrap();
+    let cases = data["cases"].as_array().unwrap();
+    assert_eq!(10, cases.len());
+    for case in cases {
+        let name = case["name"].as_str().unwrap();
+        let expected =
+            base64::decode_strict(case["serialized"].as_str().unwrap().as_bytes()).unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&expected),
+            serialize(&value(name)).to_string_lossy(),
+            "{name}"
+        );
+    }
+}
