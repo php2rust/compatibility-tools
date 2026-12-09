@@ -521,6 +521,12 @@ impl PhpObject for DateTimeImmutable {
         Self::CLASS
     }
 
+    fn instance_of(&self, class: &str) -> bool {
+        class
+            .trim_start_matches('\\')
+            .eq_ignore_ascii_case("DateTimeInterface")
+    }
+
     fn properties(&self) -> PhpArray {
         date_properties(self)
     }
@@ -580,6 +586,12 @@ impl DateTime {
 impl PhpObject for DateTime {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class
+            .trim_start_matches('\\')
+            .eq_ignore_ascii_case("DateTimeInterface")
     }
 
     fn properties(&self) -> PhpArray {
