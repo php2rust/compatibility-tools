@@ -386,6 +386,10 @@ pub struct ClassInfo {
     pub interfaces: Vec<String>,
     pub methods: Vec<MethodInfo>,
     pub properties: Vec<PropertyInfo>,
+    /// The parents' private properties, which the class does not list but
+    /// its objects hold (`new ReflectionProperty($parent, $name)` finds
+    /// them).
+    pub parent_private_properties: Vec<PropertyInfo>,
     pub dynamic_properties: DynamicProperties,
     /// `isInternal()`: a class PHP itself defines.
     pub internal: bool,
@@ -400,6 +404,7 @@ impl ClassInfo {
             interfaces: Vec::new(),
             methods: Vec::new(),
             properties: Vec::new(),
+            parent_private_properties: Vec::new(),
             dynamic_properties: DynamicProperties::Deprecated,
             internal: false,
         }
@@ -423,12 +428,14 @@ impl ClassInfo {
             }
         }
         for property in &parent.properties {
-            if property.visibility != Visibility::Private
-                && self.get_property(&property.name).is_none()
-            {
+            if property.visibility == Visibility::Private {
+                self.parent_private_properties.push(property.clone());
+            } else if self.get_property(&property.name).is_none() {
                 self.properties.push(property.clone());
             }
         }
+        self.parent_private_properties
+            .extend(parent.parent_private_properties.iter().cloned());
         if parent.dynamic_properties.allowed() {
             self.dynamic_properties = parent.dynamic_properties;
         }
@@ -503,6 +510,24 @@ impl ClassInfo {
     /// `getProperty($name)`: names match with case.
     pub fn get_property(&self, name: &str) -> Option<&PropertyInfo> {
         self.properties.iter().find(|p| p.name == name)
+    }
+
+    /// `new ReflectionProperty($class, $name)` for `class`, this class or
+    /// one of its parents: the property `class` declares or inherits.
+    pub fn declared_property(&self, class: &str, name: &str) -> Option<&PropertyInfo> {
+        let class = class.trim_start_matches('\\');
+        if self.name.eq_ignore_ascii_case(class) {
+            return self.get_property(name);
+        }
+        self.parent_private_properties
+            .iter()
+            .chain(&self.properties)
+            .find(|p| p.name == name && p.class.eq_ignore_ascii_case(class))
+            .or_else(|| {
+                self.properties
+                    .iter()
+                    .find(|p| p.name == name && p.visibility != Visibility::Private)
+            })
     }
 
     /// `hasProperty($name)` for a declared property.

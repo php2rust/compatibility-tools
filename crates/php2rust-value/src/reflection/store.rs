@@ -21,10 +21,19 @@ pub struct PropertyStore {
 
 impl PropertyStore {
     /// The values a new object of `class` starts with (see
-    /// [`crate::reflection::PropertyInfo::initial_value`]).
+    /// [`crate::reflection::PropertyInfo::initial_value`]), its parents'
+    /// private properties included. One name holds one value: a parent's
+    /// private property that the class declares again is not kept apart.
     pub fn new(class: &ClassInfo) -> Self {
         let mut values = PhpArray::new();
-        for property in &class.properties {
+        for property in class
+            .properties
+            .iter()
+            .chain(&class.parent_private_properties)
+        {
+            if values.contains_key(&property.name.as_str().into()) {
+                continue;
+            }
             if let Some(value) = property.initial_value() {
                 values.insert(property.name.as_str(), value);
             }
