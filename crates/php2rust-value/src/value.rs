@@ -16,6 +16,7 @@ use crate::deep_clone::{DeepCloner, NotInstantiable};
 use crate::iteration::{Foreach, Keys, PhpIterator};
 use crate::numeric::float_to_string;
 use crate::object::EnumCase;
+use crate::reflection::{ClassInfo, PropertyStore};
 use crate::stream::Resource;
 use crate::string;
 use crate::string::PhpString;
@@ -112,6 +113,53 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
     /// (`offsetExists()`); `None` for any other class.
     fn offset_exists(&self, offset: &Value) -> Option<Result<bool, Thrown>> {
         let _ = offset;
+        None
+    }
+
+    /// `$object[$offset] = $value` (`$object[] = $value` when `offset` is
+    /// `None`) for a class implementing `\ArrayAccess` (`offsetSet()`);
+    /// `None` for any other class.
+    fn offset_set(&self, offset: Option<&Value>, value: Value) -> Option<Result<(), Thrown>> {
+        let _ = (offset, value);
+        None
+    }
+
+    /// `unset($object[$offset])` for a class implementing `\ArrayAccess`
+    /// (`offsetUnset()`); `None` for any other class.
+    fn offset_unset(&self, offset: &Value) -> Option<Result<(), Thrown>> {
+        let _ = offset;
+        None
+    }
+
+    /// The class's description ([`crate::reflection`]): its parents,
+    /// methods with their signatures, and properties. `None` for a class
+    /// that does not describe itself; [`crate::reflection::engine`] then
+    /// falls back to [`PhpObject::call_method`], [`PhpObject::property`]
+    /// and [`PhpObject::set_property`].
+    fn class_info(&self) -> Option<&ClassInfo> {
+        None
+    }
+
+    /// The object's property values, for a class that keeps them in a
+    /// [`PropertyStore`]; [`crate::reflection::engine`] reads and writes
+    /// them with PHP's checks.
+    fn property_store(&self) -> Option<&PropertyStore> {
+        None
+    }
+
+    /// `$object->$name = $value` for an object without a
+    /// [`PhpObject::property_store`] (an internal class with its own
+    /// property handlers); `None` when it has no such property handler.
+    fn set_property(&self, name: &[u8], value: Value) -> Option<Result<(), Thrown>> {
+        let _ = (name, value);
+        None
+    }
+
+    /// The `get` hook of the property `name` (PHP 8.4) when `value` is
+    /// `None`, else its `set` hook with `value`; `None` when the
+    /// property has no such hook.
+    fn hook(&self, name: &str, value: Option<Value>) -> Option<Result<Value, Thrown>> {
+        let _ = (name, value);
         None
     }
 

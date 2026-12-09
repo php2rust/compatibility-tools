@@ -10,9 +10,11 @@ use std::fmt;
     reason = "shared enum declarations and closures; see the items that use it"
 )]
 use std::sync::Arc;
+use std::sync::{LazyLock, PoisonError, RwLock, RwLockWriteGuard};
 
 use crate::array::{Key, PhpArray};
 use crate::deep_clone::{DeepCloner, NotInstantiable};
+use crate::reflection::{ClassInfo, DynamicProperties, PropertyStore};
 use crate::string::PhpString;
 use crate::value::{Object, PhpObject, Thrown, Value, new_object};
 
@@ -21,7 +23,7 @@ use crate::value::{Object, PhpObject, Thrown, Value, new_object};
 /// as PHP 7.2+ does.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct StdClass {
-    properties: PhpArray,
+    properties: PropertyStore,
 }
 
 impl StdClass {
@@ -29,7 +31,9 @@ impl StdClass {
 
     /// `(object) $array`.
     pub const fn from_array(properties: PhpArray) -> Self {
-        Self { properties }
+        Self {
+            properties: PropertyStore::from_array(properties),
+        }
     }
 
     /// `(object) $array` as a value.
@@ -40,9 +44,9 @@ impl StdClass {
 
 impl PhpObject for StdClass {
     fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
-        Ok(new_object(Self {
-            properties: cloner.array(&self.properties)?,
-        }))
+        Ok(new_object(Self::from_array(
+            cloner.array(&self.properties.to_array())?,
+        )))
     }
 
     fn class(&self) -> &str {
@@ -50,7 +54,24 @@ impl PhpObject for StdClass {
     }
 
     fn properties(&self) -> PhpArray {
-        self.properties.clone()
+        self.properties.to_array()
+    }
+
+    fn property(&self, name: &[u8]) -> Option<Value> {
+        self.properties.get_bytes(name).filter(|v| !v.is_null())
+    }
+
+    fn property_store(&self) -> Option<&PropertyStore> {
+        Some(&self.properties)
+    }
+
+    fn class_info(&self) -> Option<&ClassInfo> {
+        static INFO: LazyLock<ClassInfo> = LazyLock::new(|| {
+            let mut info = ClassInfo::new(StdClass::CLASS).internal();
+            info.dynamic_properties = DynamicProperties::Internal;
+            info
+        });
+        Some(&INFO)
     }
 }
 
@@ -91,27 +112,27 @@ impl PhpObject for GenericObject {
 /// `ArrayObject`: an object wrapping an array (its storage).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ArrayObject {
-    storage: PhpArray,
+    storage: Storage,
 }
 
 impl ArrayObject {
     pub const CLASS: &'static str = "ArrayObject";
 
     pub const fn new(storage: PhpArray) -> Self {
-        Self { storage }
+        Self {
+            storage: Storage::new(storage),
+        }
     }
 
     /// `getArrayCopy()`, which is also what iterating it gives.
-    pub const fn storage(&self) -> &PhpArray {
-        &self.storage
+    pub fn storage(&self) -> PhpArray {
+        self.storage.get()
     }
 }
 
 impl PhpObject for ArrayObject {
     fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
-        Ok(new_object(Self {
-            storage: cloner.array(&self.storage)?,
-        }))
+        Ok(new_object(Self::new(cloner.array(&self.storage.get())?)))
     }
 
     fn class(&self) -> &str {
@@ -120,7 +141,7 @@ impl PhpObject for ArrayObject {
 
     /// `(array)` of an `ArrayObject` gives its storage.
     fn properties(&self) -> PhpArray {
-        self.storage.clone()
+        self.storage.get()
     }
 
     fn instance_of(&self, class: &str) -> bool {
@@ -161,7 +182,7 @@ impl PhpObject for ArrayObject {
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        array_like_call(&self.storage, name, arguments)
+        array_like_call(&self.storage.get(), name, arguments)
     }
 
     /// Its storage entries are not properties.
@@ -170,46 +191,57 @@ impl PhpObject for ArrayObject {
     }
 
     fn offset_get(&self, offset: &Value) -> Option<Result<Value, Thrown>> {
-        Some(Ok(array_offset(&self.storage, offset)))
+        Some(Ok(array_offset(&self.storage.get(), offset)))
     }
 
     fn offset_exists(&self, offset: &Value) -> Option<Result<bool, Thrown>> {
-        Some(Ok(array_offset_exists(&self.storage, offset)))
+        Some(Ok(array_offset_exists(&self.storage.get(), offset)))
     }
 
     fn php_count(&self) -> Option<Result<i64, Thrown>> {
-        Some(Ok(i64::try_from(self.storage.len()).unwrap_or(i64::MAX)))
+        Some(Ok(
+            i64::try_from(self.storage.get().len()).unwrap_or(i64::MAX)
+        ))
     }
 
     fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
-        Some(Ok(array_pairs(&self.storage)))
+        Some(Ok(array_pairs(&self.storage.get())))
+    }
+
+    fn offset_set(&self, offset: Option<&Value>, value: Value) -> Option<Result<(), Thrown>> {
+        Some(self.storage.offset_set(offset, value))
+    }
+
+    fn offset_unset(&self, offset: &Value) -> Option<Result<(), Thrown>> {
+        self.storage.offset_unset(offset);
+        Some(Ok(()))
     }
 }
 
 /// `ArrayIterator`: an iterator over an array (its storage).
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ArrayIterator {
-    storage: PhpArray,
+    storage: Storage,
 }
 
 impl ArrayIterator {
     pub const CLASS: &'static str = "ArrayIterator";
 
     pub const fn new(storage: PhpArray) -> Self {
-        Self { storage }
+        Self {
+            storage: Storage::new(storage),
+        }
     }
 
     /// `getArrayCopy()`.
-    pub const fn storage(&self) -> &PhpArray {
-        &self.storage
+    pub fn storage(&self) -> PhpArray {
+        self.storage.get()
     }
 }
 
 impl PhpObject for ArrayIterator {
     fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
-        Ok(new_object(Self {
-            storage: cloner.array(&self.storage)?,
-        }))
+        Ok(new_object(Self::new(cloner.array(&self.storage.get())?)))
     }
 
     fn class(&self) -> &str {
@@ -217,7 +249,7 @@ impl PhpObject for ArrayIterator {
     }
 
     fn properties(&self) -> PhpArray {
-        self.storage.clone()
+        self.storage.get()
     }
 
     fn instance_of(&self, class: &str) -> bool {
@@ -260,7 +292,7 @@ impl PhpObject for ArrayIterator {
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        array_like_call(&self.storage, name, arguments)
+        array_like_call(&self.storage.get(), name, arguments)
     }
 
     fn property(&self, _name: &[u8]) -> Option<Value> {
@@ -268,19 +300,30 @@ impl PhpObject for ArrayIterator {
     }
 
     fn offset_get(&self, offset: &Value) -> Option<Result<Value, Thrown>> {
-        Some(Ok(array_offset(&self.storage, offset)))
+        Some(Ok(array_offset(&self.storage.get(), offset)))
     }
 
     fn offset_exists(&self, offset: &Value) -> Option<Result<bool, Thrown>> {
-        Some(Ok(array_offset_exists(&self.storage, offset)))
+        Some(Ok(array_offset_exists(&self.storage.get(), offset)))
     }
 
     fn php_count(&self) -> Option<Result<i64, Thrown>> {
-        Some(Ok(i64::try_from(self.storage.len()).unwrap_or(i64::MAX)))
+        Some(Ok(
+            i64::try_from(self.storage.get().len()).unwrap_or(i64::MAX)
+        ))
     }
 
     fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
-        Some(Ok(array_pairs(&self.storage)))
+        Some(Ok(array_pairs(&self.storage.get())))
+    }
+
+    fn offset_set(&self, offset: Option<&Value>, value: Value) -> Option<Result<(), Thrown>> {
+        Some(self.storage.offset_set(offset, value))
+    }
+
+    fn offset_unset(&self, offset: &Value) -> Option<Result<(), Thrown>> {
+        self.storage.offset_unset(offset);
+        Some(Ok(()))
     }
 }
 
@@ -289,6 +332,73 @@ fn array_like_instance_of(class: &str, iterator: &str) -> bool {
         class.trim_start_matches('\\'),
         "ArrayAccess" | "Countable" | "Traversable" | "Serializable"
     ) || class.trim_start_matches('\\') == iterator
+}
+
+/// The array an `ArrayObject` or `ArrayIterator` wraps, which
+/// `offsetSet()` and `offsetUnset()` change in place.
+#[derive(Debug, Default)]
+struct Storage(RwLock<PhpArray>);
+
+impl Storage {
+    const fn new(array: PhpArray) -> Self {
+        Self(RwLock::new(array))
+    }
+
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "every write replaces one entry whole, so a panic cannot leave the array half-written"
+    )]
+    fn get(&self) -> PhpArray {
+        self.0
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "every write replaces one entry whole, so a panic cannot leave the array half-written"
+    )]
+    fn write(&self) -> RwLockWriteGuard<'_, PhpArray> {
+        self.0.write().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `$storage[$offset] = $value`, or `$storage[] = $value`.
+    fn offset_set(&self, offset: Option<&Value>, value: Value) -> Result<(), Thrown> {
+        let mut array = self.write();
+        match offset.and_then(Key::from_value) {
+            Some(key) => array.insert(key, value),
+            None if offset.is_none_or(Value::is_null) => {
+                if array.push(value).is_err() {
+                    return Err(Thrown::new(
+                        "Error",
+                        "Cannot add element to the array as the next element is already occupied",
+                        0,
+                    ));
+                }
+            }
+            None => return Err(Thrown::new("TypeError", "Illegal offset type", 0)),
+        }
+        Ok(())
+    }
+
+    fn offset_unset(&self, offset: &Value) {
+        if let Some(key) = Key::from_value(offset) {
+            self.write().remove(&key);
+        }
+    }
+}
+
+impl Clone for Storage {
+    fn clone(&self) -> Self {
+        Self::new(self.get())
+    }
+}
+
+impl PartialEq for Storage {
+    fn eq(&self, other: &Self) -> bool {
+        self.get() == other.get()
+    }
 }
 
 fn array_like_call(
@@ -682,4 +792,19 @@ pub fn backed_enum_from(
         );
         Err(EnumFromError::ValueError(PhpString::from(message)))
     })
+}
+
+/// `$object instanceof $class`: the object's own class, a parent or an
+/// interface (names match without case; a leading `\\` is ignored).
+pub fn is_instance(object: &dyn PhpObject, class: &str) -> bool {
+    let class = class.trim_start_matches('\\');
+    if object.class().eq_ignore_ascii_case(class) {
+        return true;
+    }
+    if let Some(info) = object.class_info()
+        && info.is_a(class)
+    {
+        return true;
+    }
+    object.instance_of(class)
 }

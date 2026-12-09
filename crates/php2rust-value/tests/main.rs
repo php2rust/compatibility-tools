@@ -22,6 +22,7 @@ mod ops;
 mod parse_str;
 mod parse_url;
 mod php;
+mod reflection;
 mod serialize_refs;
 mod sprintf_g;
 mod streams;
