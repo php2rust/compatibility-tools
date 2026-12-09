@@ -22,8 +22,7 @@ use std::str;
 use crate::array::{Key, PhpArray};
 use crate::error_handler::{self, ErrorLevel};
 use crate::reflection::class::{
-    ClassInfo, DynamicProperties, MethodInfo, ParameterKind, PropertyInfo, Visibility,
-    display_class_name,
+    ClassInfo, MethodInfo, ParameterKind, PropertyInfo, Visibility, display_class_name,
 };
 use crate::reflection::store::PropertyStore;
 use crate::reflection::types::{self, Mismatch, Scope, Type};
@@ -376,7 +375,7 @@ fn create_dynamic(
     name: &str,
     value: Value,
 ) -> Result<(), Thrown> {
-    if class.dynamic_properties == DynamicProperties::Deprecated {
+    if !class.dynamic_properties.allowed() {
         error_handler::trigger(
             ErrorLevel::Deprecated,
             format!(

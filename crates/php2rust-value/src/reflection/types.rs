@@ -130,9 +130,10 @@ impl Type {
         self.has_builtin("null") || self.has_builtin("mixed")
     }
 
-    /// `ReflectionNamedType::isBuiltin()` for a single named type.
+    /// `ReflectionNamedType::isBuiltin()` for a single named type
+    /// (`static` is not: it names a class).
     pub fn is_builtin(&self) -> bool {
-        matches!(self, Self::Named(name) if BUILTIN_ORDER.contains(&name.as_str()))
+        matches!(self, Self::Named(name) if name != "static" && BUILTIN_ORDER.contains(&name.as_str()))
     }
 
     /// The single named type, without `null`: `Some("int")` for `int` and

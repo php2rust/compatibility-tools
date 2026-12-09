@@ -10,11 +10,11 @@ use std::fmt;
     reason = "shared enum declarations and closures; see the items that use it"
 )]
 use std::sync::Arc;
-use std::sync::{PoisonError, RwLock, RwLockWriteGuard};
+use std::sync::{LazyLock, PoisonError, RwLock, RwLockWriteGuard};
 
 use crate::array::{Key, PhpArray};
 use crate::deep_clone::{DeepCloner, NotInstantiable};
-use crate::reflection::PropertyStore;
+use crate::reflection::{ClassInfo, DynamicProperties, PropertyStore};
 use crate::string::PhpString;
 use crate::value::{Object, PhpObject, Thrown, Value, new_object};
 
@@ -63,6 +63,15 @@ impl PhpObject for StdClass {
 
     fn property_store(&self) -> Option<&PropertyStore> {
         Some(&self.properties)
+    }
+
+    fn class_info(&self) -> Option<&ClassInfo> {
+        static INFO: LazyLock<ClassInfo> = LazyLock::new(|| {
+            let mut info = ClassInfo::new(StdClass::CLASS).internal();
+            info.dynamic_properties = DynamicProperties::Internal;
+            info
+        });
+        Some(&INFO)
     }
 }
 

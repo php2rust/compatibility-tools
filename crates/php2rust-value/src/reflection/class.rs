@@ -358,8 +358,17 @@ pub enum DynamicProperties {
     /// deprecated".
     #[default]
     Deprecated,
-    /// `#[\AllowDynamicProperties]` or a `stdClass` subclass.
-    Allowed,
+    /// `#[\AllowDynamicProperties]` on the class or a user parent class.
+    Attribute,
+    /// An internal class that allows them: `stdClass` and its subclasses.
+    Internal,
+}
+
+impl DynamicProperties {
+    /// Whether a dynamic property is created without a deprecation.
+    pub const fn allowed(self) -> bool {
+        !matches!(self, Self::Deprecated)
+    }
 }
 
 /// A class (`ReflectionClass`): its name, parents, interfaces, and the
@@ -420,8 +429,8 @@ impl ClassInfo {
                 self.properties.push(property.clone());
             }
         }
-        if parent.dynamic_properties == DynamicProperties::Allowed {
-            self.dynamic_properties = DynamicProperties::Allowed;
+        if parent.dynamic_properties.allowed() {
+            self.dynamic_properties = parent.dynamic_properties;
         }
         self
     }
@@ -431,8 +440,10 @@ impl ClassInfo {
     #[must_use]
     pub fn extends_name(mut self, parent: &str) -> Self {
         self.parents.insert(0, parent.to_owned());
-        if parent.eq_ignore_ascii_case("stdClass") {
-            self.dynamic_properties = DynamicProperties::Allowed;
+        if parent.eq_ignore_ascii_case("stdClass")
+            && self.dynamic_properties == DynamicProperties::Deprecated
+        {
+            self.dynamic_properties = DynamicProperties::Internal;
         }
         self
     }
@@ -464,9 +475,10 @@ impl ClassInfo {
         self
     }
 
+    /// `#[\AllowDynamicProperties]`.
     #[must_use]
     pub const fn allow_dynamic_properties(mut self) -> Self {
-        self.dynamic_properties = DynamicProperties::Allowed;
+        self.dynamic_properties = DynamicProperties::Attribute;
         self
     }
 
