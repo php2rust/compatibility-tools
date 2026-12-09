@@ -1,0 +1,352 @@
+{
+    "array": [
+        "array",
+        [
+            [
+                [
+                    "string",
+                    "Zm9v"
+                ],
+                [
+                    "null"
+                ]
+            ],
+            [
+                [
+                    "string",
+                    "YmFy"
+                ],
+                [
+                    "int",
+                    0
+                ]
+            ],
+            [
+                [
+                    "string",
+                    "YmF6"
+                ],
+                [
+                    "string",
+                    ""
+                ]
+            ],
+            [
+                [
+                    "int",
+                    1
+                ],
+                [
+                    "bool",
+                    false
+                ]
+            ],
+            [
+                [
+                    "string",
+                    "eA=="
+                ],
+                [
+                    "string",
+                    "dg=="
+                ]
+            ],
+            [
+                [
+                    "int",
+                    2
+                ],
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "null"
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ],
+    "cases": [
+        {
+            "class": "ArrayObject",
+            "key": [
+                "string",
+                "Zm9v"
+            ],
+            "offsetExists": true,
+            "isset": false,
+            "offsetGet": [
+                "null"
+            ]
+        },
+        {
+            "class": "ArrayObject",
+            "key": [
+                "string",
+                "YmFy"
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "int",
+                0
+            ]
+        },
+        {
+            "class": "ArrayObject",
+            "key": [
+                "string",
+                "YmF6"
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "string",
+                ""
+            ]
+        },
+        {
+            "class": "ArrayObject",
+            "key": [
+                "int",
+                1
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "class": "ArrayObject",
+            "key": [
+                "string",
+                "MQ=="
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "class": "ArrayObject",
+            "key": [
+                "string",
+                "eA=="
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "string",
+                "dg=="
+            ]
+        },
+        {
+            "class": "ArrayObject",
+            "key": [
+                "int",
+                2
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "array",
+                [
+                    [
+                        [
+                            "int",
+                            0
+                        ],
+                        [
+                            "null"
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "class": "ArrayObject",
+            "key": [
+                "string",
+                "bWlzc2luZw=="
+            ],
+            "offsetExists": false,
+            "isset": false,
+            "offsetGet": [
+                "null"
+            ]
+        },
+        {
+            "class": "ArrayObject",
+            "key": [
+                "int",
+                3
+            ],
+            "offsetExists": false,
+            "isset": false,
+            "offsetGet": [
+                "null"
+            ]
+        },
+        {
+            "class": "ArrayObject",
+            "key": [
+                "bool",
+                true
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "class": "ArrayIterator",
+            "key": [
+                "string",
+                "Zm9v"
+            ],
+            "offsetExists": true,
+            "isset": false,
+            "offsetGet": [
+                "null"
+            ]
+        },
+        {
+            "class": "ArrayIterator",
+            "key": [
+                "string",
+                "YmFy"
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "int",
+                0
+            ]
+        },
+        {
+            "class": "ArrayIterator",
+            "key": [
+                "string",
+                "YmF6"
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "string",
+                ""
+            ]
+        },
+        {
+            "class": "ArrayIterator",
+            "key": [
+                "int",
+                1
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "class": "ArrayIterator",
+            "key": [
+                "string",
+                "MQ=="
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "bool",
+                false
+            ]
+        },
+        {
+            "class": "ArrayIterator",
+            "key": [
+                "string",
+                "eA=="
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "string",
+                "dg=="
+            ]
+        },
+        {
+            "class": "ArrayIterator",
+            "key": [
+                "int",
+                2
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "array",
+                [
+                    [
+                        [
+                            "int",
+                            0
+                        ],
+                        [
+                            "null"
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "class": "ArrayIterator",
+            "key": [
+                "string",
+                "bWlzc2luZw=="
+            ],
+            "offsetExists": false,
+            "isset": false,
+            "offsetGet": [
+                "null"
+            ]
+        },
+        {
+            "class": "ArrayIterator",
+            "key": [
+                "int",
+                3
+            ],
+            "offsetExists": false,
+            "isset": false,
+            "offsetGet": [
+                "null"
+            ]
+        },
+        {
+            "class": "ArrayIterator",
+            "key": [
+                "bool",
+                true
+            ],
+            "offsetExists": true,
+            "isset": true,
+            "offsetGet": [
+                "bool",
+                false
+            ]
+        }
+    ]
+}

@@ -411,7 +411,10 @@ fn array_like_call(
         "getarraycopy" => Value::Array(storage.clone()),
         "count" => Value::Int(i64::try_from(storage.len()).unwrap_or(i64::MAX)),
         "offsetget" => array_offset(storage, &first),
-        "offsetexists" => Value::Bool(array_offset_exists(storage, &first)),
+        // The method counts a null entry; `isset()` does not.
+        "offsetexists" => {
+            Value::Bool(Key::from_value(&first).is_some_and(|key| storage.get(&key).is_some()))
+        }
         _ => return None,
     }))
 }
