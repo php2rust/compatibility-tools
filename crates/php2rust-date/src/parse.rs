@@ -5,14 +5,16 @@
 //! `scripts/record.sh clock`).
 //!
 //! Read: `now`, `today`, `midnight`, `noon`, `tomorrow`, `yesterday`;
-//! ISO dates `YYYY-MM-DD` and `YYYY-MM` (day 1); times `H:MM`,
+//! ISO dates `YYYY-MM-DD` and `YYYY-MM` (day 1); slash dates
+//! `YYYY/M[M]/D[D]`; textual dates `Month D[D][,] YYYY` (month names,
+//! their three-letter abbreviations and `Sept`, any case); times `H:MM`,
 //! `HH:MM:SS` and `HH:MM:SS.frac`, also after `T`/`t` or as `tHH`,
 //! `tHHMM` and `tHHMMSS`; relative offsets `[+-]N unit` with `ago`
 //! (units from microseconds to years, weeks and fortnights); `@seconds`
 //! with up to six decimals; the zones `UTC`, `GMT`, `Z`, IANA identifiers
 //! and `+HH:MM`, `+HHMM` or `+HH` after a time.
 //!
-//! PHP reads much more (day and month names, ordinals, `first day of`,
+//! PHP reads much more (day names, other month-name forms, ordinals, `first day of`,
 //! week numbers, two-digit years, US dates, most abbreviations). Such a
 //! text is refused with [`ParseError::Unsupported`], never read another
 //! way. Malformed texts give PHP's message where the vectors pin it: an
@@ -263,6 +265,32 @@ fn unit(word: &[u8]) -> Option<Unit> {
     })
 }
 
+/// The month a month name or its abbreviation (`sept` too) names.
+fn month_number(lower: &[u8]) -> Option<i64> {
+    const NAMES: [&[u8]; 12] = [
+        b"january",
+        b"february",
+        b"march",
+        b"april",
+        b"may",
+        b"june",
+        b"july",
+        b"august",
+        b"september",
+        b"october",
+        b"november",
+        b"december",
+    ];
+    if lower == b"sept" {
+        return Some(9);
+    }
+    NAMES
+        .iter()
+        .zip(1..)
+        .find(|(name, _)| **name == lower || (lower.len() == 3 && name.starts_with(lower)))
+        .map(|(_, month)| month)
+}
+
 const fn is_space(byte: u8) -> bool {
     matches!(byte, b' ' | b'\t')
 }
@@ -399,6 +427,9 @@ impl Parser<'_> {
         if n == 4 && next == Some(b'-') && self.peek(5).is_some_and(|b| b.is_ascii_digit()) {
             return self.date(start);
         }
+        if n == 4 && next == Some(b'/') {
+            return self.slash_date(start);
+        }
         if (1..=2).contains(&n) && next == Some(b':') {
             return self.time(start);
         }
@@ -444,6 +475,108 @@ impl Parser<'_> {
             let at = self.pos;
             return self.t_time(at);
         }
+        self.expect_separator()
+    }
+
+    /// `YYYY/M[M]/D[D]`. PHP reads a month above 12 or a missing day as
+    /// an unexpected `/`, and a day digit that would make the day above 31
+    /// as an unexpected character.
+    fn slash_date(&mut self, start: usize) -> Step {
+        if self.out.have_date {
+            return Err(self.malformed(start, "Double date specification"));
+        }
+        let slash = start + 4;
+        let year = self.digits(4)?;
+        self.pos += 1;
+        let n = self.digit_count();
+        let month_ok = match n {
+            1 => true,
+            2 => {
+                self.s[self.pos] <= b'1'
+                    && (self.s[self.pos] == b'0' || self.s[self.pos + 1] <= b'2')
+            }
+            _ => false,
+        };
+        if n == 0 || !month_ok || self.peek(n) != Some(b'/') {
+            return Err(self.malformed(slash, "Unexpected character"));
+        }
+        let month = self.digits(n)?;
+        self.pos += 1;
+        let day = self.day_of_month()?;
+        if self.peek(0).is_some_and(|b| b.is_ascii_digit()) {
+            return Err(self.malformed(self.pos, "Unexpected character"));
+        }
+        self.out.year = Some(year);
+        self.out.month = Some(month);
+        self.out.day = Some(day);
+        self.out.have_date = true;
+        if matches!(self.peek(0), Some(b'T' | b't'))
+            && self.peek(1).is_some_and(|b| b.is_ascii_digit())
+        {
+            let at = self.pos;
+            return self.t_time(at);
+        }
+        self.expect_separator()
+    }
+
+    /// A day of one or two digits, as PHP reads it: two digits only when
+    /// they make at most 31.
+    fn day_of_month(&mut self) -> Result<i64, ParseError> {
+        let n = self.digit_count();
+        if n == 0 {
+            return Err(ParseError::Unsupported);
+        }
+        let two = n >= 2
+            && match self.s[self.pos] {
+                b'0'..=b'2' => true,
+                b'3' => self.s[self.pos + 1] <= b'1',
+                _ => false,
+            };
+        self.digits(if two { 2 } else { 1 })
+    }
+
+    /// `Month D[D][,] YYYY` after the month name: the month is `month`,
+    /// the day starts at the current position.
+    fn textual_date(&mut self, start: usize, month: i64) -> Step {
+        if self.out.have_date {
+            return Err(self.malformed(start, "Double date specification"));
+        }
+        while matches!(self.peek(0), Some(b' ' | b'\t' | b'.')) {
+            self.pos += 1;
+        }
+        let day_start = self.pos;
+        let n = self.digit_count();
+        let in_range = match n {
+            1 => true,
+            2 => {
+                self.s[self.pos] <= b'2'
+                    || (self.s[self.pos] == b'3' && self.s[self.pos + 1] <= b'1')
+            }
+            _ => false,
+        };
+        if n == 3 || (n == 2 && !in_range) {
+            return Err(self.malformed(day_start, "Unexpected character"));
+        }
+        if !in_range {
+            // `March 2014` (no day) and longer numbers.
+            return Err(ParseError::Unsupported);
+        }
+        let day = self.digits(n)?;
+        while matches!(self.peek(0), Some(b' ' | b'\t' | b',' | b'.')) {
+            self.pos += 1;
+        }
+        let year_start = self.pos;
+        match self.digit_count() {
+            4 => {}
+            n if n > 4 => return Err(self.malformed(year_start + 4, "Unexpected character")),
+            // Two-digit years, `March 10` (no year) and the rest.
+            _ => return Err(ParseError::Unsupported),
+        }
+        let year = self.digits(4)?;
+        self.out.year = Some(year);
+        self.out.month = Some(month);
+        self.out.day = Some(day);
+        self.out.have_date = true;
         self.expect_separator()
     }
 
@@ -640,8 +773,17 @@ impl Parser<'_> {
                 None => Err(self.malformed(start, NOT_FOUND)),
             };
         }
-        self.expect_separator()?;
         let lower = word.to_ascii_lowercase();
+        if let Some(month) = month_number(&lower) {
+            let mut at = self.pos;
+            while matches!(self.s.get(at), Some(b' ' | b'\t' | b'.')) {
+                at += 1;
+            }
+            if self.s.get(at).is_some_and(u8::is_ascii_digit) {
+                return self.textual_date(start, month);
+            }
+        }
+        self.expect_separator()?;
         match lower.as_slice() {
             b"now" => {}
             b"today" | b"midnight" => {
