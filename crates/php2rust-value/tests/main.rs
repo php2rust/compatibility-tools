@@ -2,6 +2,7 @@
 //! file. Each `tests/*.rs` file is a module; the shared helpers are
 //! compiled once here.
 
+mod array_access;
 mod dates;
 mod decoders;
 mod deep_clone;
