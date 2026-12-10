@@ -259,7 +259,8 @@ fn from_format() {
             Err(FormatError::Date(_)) => check.refused.push(context.clone()),
         }
     }
-    check.finish(0);
+    // Zone abbreviations and identifiers: not read by the port.
+    check.finish(8);
 }
 
 #[test]

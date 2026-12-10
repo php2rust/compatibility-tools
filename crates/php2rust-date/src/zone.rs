@@ -215,7 +215,13 @@ impl DateTimeZone {
             Kind::Offset(seconds) => OffsetInfo {
                 offset: *seconds,
                 dst: false,
-                abbreviation: format!("GMT{}", offset_text(*seconds, false)),
+                // timelib writes it into 9 bytes (`GMT+hhmm` and the
+                // NUL), so an offset of 100 hours or more is cut short.
+                abbreviation: {
+                    let mut text = format!("GMT{}", offset_text(*seconds, false));
+                    text.truncate(8);
+                    text
+                },
             },
             Kind::Abbr(abbr) => OffsetInfo {
                 offset: 0,

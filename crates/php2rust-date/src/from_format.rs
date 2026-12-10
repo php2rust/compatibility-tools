@@ -1,8 +1,10 @@
 //! `DateTimeImmutable::createFromFormat()` for formats made of `Y`, `m`,
 //! `n`, `d`, `j`, `H`, `G`, `i`, `s`, `u`, `v`, `U`, the separators
-//! `; : / . , - ( )`, spaces, escaped characters (`\T`) and the resets `!`
-//! and `|`. Other format
-//! characters are refused as unsupported.
+//! `; : / . , - ( )`, spaces, escaped characters (`\T`), the resets `!`
+//! and `|`, and the zone characters `e`, `P`, `p`, `T` and `O` when the
+//! text holds an offset (`+02:00`, `-0530`, `GMT+2`) or `Z`. Other format
+//! characters, and zone abbreviations or identifiers, are refused as
+//! unsupported.
 //!
 //! The rules come from the PHP manual and the answers PHP 8.4.27 gave in
 //! the oracle (tests/data/php.json): a number field that meets other
@@ -66,6 +68,7 @@ struct Values {
     second: Option<i64>,
     microsecond: Option<i64>,
     timestamp: Option<i64>,
+    zone: Option<DateTimeZone>,
     reset: bool,
 }
 
@@ -176,6 +179,13 @@ pub(crate) fn create_from_format(
                     Err(_) => log.error(start, "Number out of range"),
                 }
             }
+            'e' | 'P' | 'p' | 'T' | 'O' => {
+                let start = ptr;
+                match zone(s, &mut ptr).map_err(|()| unsupported())? {
+                    Some(parsed) => v.zone = Some(parsed),
+                    None => log.error(start, "The timezone could not be found in the database"),
+                }
+            }
             c => {
                 let f = field(c).ok_or_else(unsupported)?;
                 let start = ptr;
@@ -228,6 +238,79 @@ pub(crate) fn create_from_format(
     build(&v, timezone, now, s.len(), &mut log).ok_or_else(unsupported)
 }
 
+/// Reads a zone as timelib's `timelib_parse_zone()` does: spaces, tabs
+/// and `(` before it, as many `)` after it as `(` were read. `Ok(None)` is PHP's "could not be
+/// found"; `Err` a zone this port does not read (abbreviations other than
+/// `Z`, identifiers).
+fn zone(s: &[u8], ptr: &mut usize) -> Result<Option<DateTimeZone>, ()> {
+    let mut open = 0;
+    while *ptr < s.len() && matches!(s[*ptr], b' ' | b'\t' | b'(') {
+        if s[*ptr] == b'(' {
+            open += 1;
+        }
+        *ptr += 1;
+    }
+    if s[*ptr..].starts_with(b"GMT") && matches!(s.get(*ptr + 3), Some(b'+' | b'-')) {
+        *ptr += 3;
+    }
+    let found = if let Some(&sign @ (b'+' | b'-')) = s.get(*ptr) {
+        *ptr += 1;
+        let begin = *ptr;
+        while *ptr < s.len() && (s[*ptr].is_ascii_digit() || s[*ptr] == b':') {
+            *ptr += 1;
+        }
+        offset_correction(&s[begin..*ptr]).map(|seconds| {
+            let seconds = if sign == b'-' { -seconds } else { seconds };
+            DateTimeZone::offset(i32::try_from(seconds).unwrap_or(0))
+        })
+    } else {
+        let end = s[*ptr..]
+            .iter()
+            .position(|b| matches!(b, b')' | b' '))
+            .map_or(s.len(), |n| *ptr + n);
+        if !s[*ptr..end].eq_ignore_ascii_case(b"z") {
+            return Err(());
+        }
+        *ptr = end;
+        DateTimeZone::zero_abbreviation("Z")
+    };
+    while open > 0 && *ptr < s.len() && s[*ptr] == b')' {
+        open -= 1;
+        *ptr += 1;
+    }
+    Ok(found)
+}
+
+/// timelib's `timelib_parse_tz_cor()`: the seconds of the digits and
+/// colons after a sign, by their count (`H`, `HH`, `H:M`, `HHMM`,
+/// `HH:MM`, `HHMMSS`, `HH:MM:SS`). Each number is read as `strtol()`
+/// reads it, so `+:30` is 0 and `+100:00` one minute.
+fn offset_correction(text: &[u8]) -> Option<i64> {
+    let strtol = |b: &[u8]| {
+        b.iter()
+            .take_while(|c| c.is_ascii_digit())
+            .fold(0i64, |acc, c| acc * 10 + i64::from(c - b'0'))
+    };
+    let hms = |h: i64, m: i64, sec: i64| h * 3600 + m * 60 + sec;
+    match text.len() {
+        1 | 2 => Some(hms(strtol(text), 0, 0)),
+        3 | 4 if text[1] == b':' => Some(hms(strtol(text), strtol(&text[2..]), 0)),
+        3..=5 if text[2] == b':' => Some(hms(strtol(text), strtol(&text[3..]), 0)),
+        3 | 4 => {
+            let n = strtol(text);
+            Some(hms(n / 100, n % 100, 0))
+        }
+        6 => {
+            let n = strtol(text);
+            Some(hms(n / 10000, n / 100 % 100, n % 100))
+        }
+        8 if text[2] == b':' && text[5] == b':' => {
+            Some(hms(strtol(text), strtol(&text[3..]), strtol(&text[6..])))
+        }
+        _ => None,
+    }
+}
+
 fn build(
     v: &Values,
     timezone: Option<&DateTimeZone>,
@@ -236,7 +319,8 @@ fn build(
     log: &mut LastErrors,
 ) -> Option<DateTimeImmutable> {
     if let Some(seconds) = v.timestamp {
-        if v.year.is_some()
+        if v.zone.is_some()
+            || v.year.is_some()
             || v.month.is_some()
             || v.day.is_some()
             || v.hour.is_some()
@@ -294,5 +378,7 @@ fn build(
     } else if f.hour > 23 || f.minute > 59 || f.second > 59 {
         log.warning(end, "The parsed time was invalid");
     }
-    DateTimeImmutable::from_fields(f, zone, Hint::None)
+    // The fields not in the text come from the current time in the given
+    // zone; a zone in the text then names the zone of the result.
+    DateTimeImmutable::from_fields(f, v.zone.clone().unwrap_or(zone), Hint::None)
 }

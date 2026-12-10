@@ -15,7 +15,7 @@ re-exports it as `symfony_clock::php`.
 | `date_parse()` and `new DateTimeImmutable($text, $zone)`: ISO dates, slash dates (`2000/01/01`), textual dates (`March 10, 2014`, month names and abbreviations), times, zones, `@timestamp`, relative offsets and words in the recorded texts; PHP's "Unexpected character" for a month above 12 or a day above 31 in those dates | oracle `parse` (354 texts x 4 zones, 62 refused) |
 | `modify()`, with PHP's gap and fold rules | oracle `modify` (7,080, 1,240 refused) |
 | `format()`: all format characters | oracle `format` (44 instants, every character) |
-| `createFromFormat()` with `getLastErrors()` warnings and errors, escaped characters | oracle `from_format` (232) |
+| `createFromFormat()` with `getLastErrors()` warnings and errors, escaped characters, zones (`e P p T O`) given as offsets (`+02:00`, `-0530`, `GMT+2`) or `Z` | oracle `from_format` (318, 8 refused: zone abbreviations and identifiers) |
 | `createFromTimestamp()` of ints and floats, `DateRangeError` | oracle `timestamps` (636) |
 | `setTime()`, `setDate()`, `setISODate()`, `setTimestamp()`, `setMicrosecond()`, `setTimezone()` | oracle `setters` (264, 5 refused) |
 | `date_default_timezone_get()` / `date_default_timezone_set()` (a process-wide `RwLock`, UTC by default) | oracle `default_timezone` |
