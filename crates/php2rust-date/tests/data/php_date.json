@@ -54254,6 +54254,706 @@
                     "4": "Not enough data available to satisfy format"
                 }
             }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+02:00",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+02:00",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05-0530",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 -05:30 -05:30 GMT-0530 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05-0530",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 -05:30 -05:30 GMT-0530 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+2",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+2",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+100:00",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +00:01 +00:01 GMT+0001 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+100:00",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +00:01 +00:01 GMT+0001 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+99:59",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +99:59 +99:59 GMT+9959 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+99:59",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +99:59 +99:59 GMT+9959 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+02:00:30",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00:30 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+02:00:30",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00:30 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05 +02:00",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05 +02:00",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05(+02:00)",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05(+02:00)",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+02:00)",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "25": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+02:00)",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "25": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05(+02:00",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05(+02:00",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+020",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +00:20 +00:20 GMT+0020 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+020",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +00:20 +00:20 GMT+0020 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+02:0",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+02:0",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+0200x",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "24": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+0200x",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "24": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "19": "The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "19": "The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+1234567",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "19": "The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+1234567",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "19": "The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+123456",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +12:34 +12:34:56 GMT+1234 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+123456",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +12:34 +12:34:56 GMT+1234 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+999999",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +100:40 +100:40:39 GMT+1004 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+999999",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +100:40 +100:40:39 GMT+1004 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+:30",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +00:00 +00:00 GMT+0000 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+:30",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +00:00 +00:00 GMT+0000 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05-0",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +00:00 +00:00 GMT+0000 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05-0",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +00:00 +00:00 GMT+0000 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+24:00",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +24:00 +24:00 GMT+2400 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+24:00",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +24:00 +24:00 GMT+2400 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05-12:00",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 -12:00 -12:00 GMT-1200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05-12:00",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 -12:00 -12:00 GMT-1200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05Z",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +00:00 Z Z 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05Z",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +00:00 Z Z 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05z",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +00:00 Z Z 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05z",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +00:00 Z Z 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+0a",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "21": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+0a",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "21": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "19": "Not enough data available to satisfy format"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "19": "Not enough data available to satisfy format"
+                }
+            }
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05GMT+2",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05GMT+2",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05GMT-0130",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 -01:30 -01:30 GMT-0130 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05GMT-0130",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 -01:30 -01:30 GMT-0130 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05x",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 -11:00 X X 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05x",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 -11:00 X X 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05EST",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 -05:00 EST EST 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05EST",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 -05:00 EST EST 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05Europe/Paris",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05Europe/Paris",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05UTC",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05UTC",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sO",
+            "string": "2024-01-02T03:04:05+0200",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sO",
+            "string": "2024-01-02T03:04:05+0200",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sp",
+            "string": "2024-01-02T03:04:05Z",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +00:00 Z Z 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sp",
+            "string": "2024-01-02T03:04:05Z",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +00:00 Z Z 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sp",
+            "string": "2024-01-02T03:04:05+00:00",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +00:00 +00:00 GMT+0000 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sp",
+            "string": "2024-01-02T03:04:05+00:00",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +00:00 +00:00 GMT+0000 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:se",
+            "string": "2024-01-02T03:04:05-03:00",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 -03:00 -03:00 GMT-0300 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:se",
+            "string": "2024-01-02T03:04:05-03:00",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 -03:00 -03:00 GMT-0300 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sT",
+            "string": "2024-01-02T03:04:05+0100",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +01:00 +01:00 GMT+0100 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-m-d\\TH:i:sT",
+            "string": "2024-01-02T03:04:05+0100",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +01:00 +01:00 GMT+0100 0",
+            "last_errors": false
+        },
+        {
+            "format": "!P",
+            "string": "+02:00",
+            "zone": "UTC",
+            "result": "1970-01-01 00:00:00.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "!P",
+            "string": "+02:00",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 00:00:00.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-m-d P",
+            "string": "2024-01-02 +02:00",
+            "zone": "UTC",
+            "result": "2024-01-02 00:00:00.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-m-d P",
+            "string": "2024-01-02 +02:00",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 00:00:00.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-m-d H:i P",
+            "string": "2024-07-01 12:00 -04:00",
+            "zone": "UTC",
+            "result": "2024-07-01 12:00:00.000000 -04:00 -04:00 GMT-0400 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-m-d H:i P",
+            "string": "2024-07-01 12:00 -04:00",
+            "zone": "Europe/Paris",
+            "result": "2024-07-01 12:00:00.000000 -04:00 -04:00 GMT-0400 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-m-d H:i:s P",
+            "string": "2024-01-02 24:00:00 +01:00",
+            "zone": "UTC",
+            "result": "2024-01-03 00:00:00.000000 +01:00 +01:00 GMT+0100 0",
+            "last_errors": {
+                "warning_count": 1,
+                "warnings": {
+                    "26": "The parsed time was invalid"
+                },
+                "error_count": 0,
+                "errors": []
+            }
+        },
+        {
+            "format": "!Y-m-d H:i:s P",
+            "string": "2024-01-02 24:00:00 +01:00",
+            "zone": "Europe/Paris",
+            "result": "2024-01-03 00:00:00.000000 +01:00 +01:00 GMT+0100 0",
+            "last_errors": {
+                "warning_count": 1,
+                "warnings": {
+                    "26": "The parsed time was invalid"
+                },
+                "error_count": 0,
+                "errors": []
+            }
+        },
+        {
+            "format": "!P Y",
+            "string": "+02:00 2020",
+            "zone": "UTC",
+            "result": "2020-01-01 00:00:00.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "!P Y",
+            "string": "+02:00 2020",
+            "zone": "Europe/Paris",
+            "result": "2020-01-01 00:00:00.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "!P P",
+            "string": "+02:00 -03:00",
+            "zone": "UTC",
+            "result": "1970-01-01 00:00:00.000000 -03:00 -03:00 GMT-0300 0",
+            "last_errors": false
+        },
+        {
+            "format": "!P P",
+            "string": "+02:00 -03:00",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 00:00:00.000000 -03:00 -03:00 GMT-0300 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+02:00",
+            "zone": "UTC",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-m-d\\TH:i:sP",
+            "string": "2024-01-02T03:04:05+02:00",
+            "zone": "Europe/Paris",
+            "result": "2024-01-02 03:04:05.000000 +02:00 +02:00 GMT+0200 0",
+            "last_errors": false
         }
     ],
     "timestamps": [
