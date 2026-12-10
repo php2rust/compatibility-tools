@@ -71,6 +71,11 @@ impl Locale {
             .unwrap_or_else(|| Self::environment_default(|name| env::var(name).ok()))
     }
 
+    /// `Locale::canonicalize($locale)`: see [`locale_canonicalize`].
+    pub fn canonicalize(locale: &str) -> Result<Option<String>, UnsupportedLocale> {
+        locale_canonicalize(locale)
+    }
+
     /// `Locale::setDefault($locale)`: always `true`. The string is kept as
     /// written; `""` goes back to ICU's default.
     pub fn set_default(locale: &str) -> bool {
@@ -379,6 +384,128 @@ pub fn locale_compose(subtags: &[(&str, Subtag)]) -> Result<Option<String>, Valu
             out.push('_');
             out.push_str(&value);
         }
+    }
+    Ok(Some(out))
+}
+
+/// A locale string `Locale::canonicalize()` is not ported for: ICU reads
+/// it (BCP 47 extensions and private use, grandfathered tags, empty
+/// subtags, keywords without a value, characters other than ASCII letters
+/// and digits, the default locale for `""`), but its answers there were
+/// not all learned, so it is refused.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnsupportedLocale(pub String);
+
+impl Display for UnsupportedLocale {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        write!(f, "Locale::canonicalize({:?}) is not supported", self.0)
+    }
+}
+
+impl Error for UnsupportedLocale {}
+
+/// The `@keywords` part: `key=value` items separated by `;`, keys in
+/// lower case and sorted (the first of the same key wins), values as
+/// written, spaces around both dropped; `None` for a form not read.
+fn canonical_keywords(keywords: &str) -> Option<String> {
+    let mut items: Vec<(String, &str)> = Vec::new();
+    for item in keywords.split(';') {
+        if item.trim().is_empty() {
+            continue;
+        }
+        let (key, value) = item.split_once('=')?;
+        let (key, value) = (key.trim(), value.trim());
+        if key.is_empty()
+            || value.is_empty()
+            || !key.bytes().all(|b| b.is_ascii_alphanumeric())
+            || !value
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        {
+            return None;
+        }
+        let key = key.to_ascii_lowercase();
+        if !items.iter().any(|(k, _)| *k == key) {
+            items.push((key, value));
+        }
+    }
+    if items.is_empty() {
+        return None;
+    }
+    items.sort_by(|a, b| a.0.cmp(&b.0));
+    let joined: Vec<String> = items.iter().map(|(k, v)| format!("{k}={v}")).collect();
+    Some(joined.join(";"))
+}
+
+/// `locale_canonicalize($locale)` (`Locale::canonicalize()`): the subtags as `locale_parse()` reads
+/// them (language in lower case, three-letter ISO codes as two-letter,
+/// `und` dropped; script in title case; region in upper case; variants in
+/// upper case after `__` when there is no region), the `.codeset`
+/// dropped, `@keywords` sorted; `""` for `root`. `Ok(None)` is PHP's
+/// `null`: longer than [`MAX_LOCALE_LEN`] bytes or a language longer than
+/// eleven.
+pub fn locale_canonicalize(locale: &str) -> Result<Option<String>, UnsupportedLocale> {
+    let unsupported = || UnsupportedLocale(locale.to_owned());
+    if locale.len() > MAX_LOCALE_LEN {
+        return Ok(None);
+    }
+    if locale.is_empty() || GRANDFATHERED.iter().any(|g| g.eq_ignore_ascii_case(locale)) {
+        return Err(unsupported());
+    }
+    if locale.eq_ignore_ascii_case("root") {
+        return Ok(Some(String::new()));
+    }
+    let (main, keywords) = match locale.split_once('@') {
+        Some((main, keywords)) => (main, Some(keywords)),
+        None => (locale, None),
+    };
+    let (main, codeset) = match main.split_once('.') {
+        Some((main, codeset)) => (main, Some(codeset)),
+        None => (main, None),
+    };
+    if codeset.is_some_and(|c| {
+        !c.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'.')
+    }) {
+        return Err(unsupported());
+    }
+    if !main
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || is_separator(b))
+    {
+        return Err(unsupported());
+    }
+    let fields: Vec<&str> = main.split(['_', '-']).collect();
+    let last = fields.len() - 1;
+    if fields.iter().any(|f| f.is_empty())
+        || fields
+            .iter()
+            .enumerate()
+            .any(|(n, f)| f.len() == 1 && n < last)
+    {
+        return Err(unsupported());
+    }
+    if fields[0].len() > MAX_LANGUAGE_LEN {
+        return Ok(None);
+    }
+    let subtags = read_subtags(main.as_bytes());
+    let mut out = subtags.language;
+    if !subtags.script.is_empty() {
+        out.push('_');
+        out.push_str(&subtags.script);
+    }
+    if !subtags.region.is_empty() {
+        out.push('_');
+        out.push_str(&subtags.region);
+    }
+    if !subtags.variant.is_empty() {
+        out.push_str(if subtags.region.is_empty() { "__" } else { "_" });
+        out.push_str(&subtags.variant);
+    }
+    if let Some(keywords) = keywords {
+        let keywords = canonical_keywords(keywords).ok_or_else(unsupported)?;
+        out.push('@');
+        out.push_str(&keywords);
     }
     Ok(Some(out))
 }

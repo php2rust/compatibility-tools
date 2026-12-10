@@ -7,6 +7,7 @@ use std::sync::LazyLock;
 
 mod collator;
 mod locale;
+mod timezone_locale;
 
 /// The recorded answers of `oracle/recorders/php_intl.php`.
 pub fn data() -> &'static serde_json::Value {

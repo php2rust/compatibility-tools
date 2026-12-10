@@ -25,10 +25,16 @@ Used by symfony-rs (symfony/intl: `Locale::getFallback()`, the sorted
 | `locale_compose()`: the order PHP writes subtags in, list and numbered keys, `grandfathered`, `false` for an empty array or a non-string subtag, the `ValueError` without `language` | oracle `compose` (28, and the composition of every parsed case) |
 | `new Collator()`: the locale's CLDR collation (`@collation=` keywords as `-u-co-`), `""` as the default locale, `IntlException("Constructor failed")` for a locale ICU cannot read | oracle `asort` (86 locales) |
 | `Collator::compare()` and `asort()` with `SORT_REGULAR` (two numeric strings compare as numbers), ordered by `zend_sort()` (`zend_hash_sort()`'s hybrid insertion sort and quicksort, not stable), so values the collator calls equal come back where PHP leaves them | oracle `asort`: region names in English and in each locale, hard cases (case, accents, punctuation, scripts, digits; numeric strings as their own list), and shuffled lists of equal values (12, 60 and 1,100 entries: insertion sort, 3-pivot and 5-pivot quicksort) in 4 locales: all 343 lists in exactly PHP's order |
+| `IntlTimeZone::createTimeZone()->getID()`: ICU's zone IDs as written, custom `GMT` offsets (any case; `+h`, `+hh`, `+hmm`, `+hhmm`, `+hmmss`, `+hhmmss`, `+h:mm`, `+hh:mm[:ss]`, up to 23:59:59) as `GMT+hh:mm[:ss]` (zero: `GMT`), anything else `Etc/Unknown`; `IntlTimeZone::createEnumeration()`: the ICU 78.3 ID list (`data/icu_timezone_ids.txt`) | oracle `time_zone_ids` (638), `create_time_zone` (2,966 texts, 12 refused) |
+| `Locale::canonicalize()`: language/script/region/variant as `locale_parse()` cases them, `__VARIANT` without a region, `.codeset` dropped, `@keywords` with lower-case keys, sorted, the first duplicate kept; `root`: `""`; `null` above 156 bytes or for a language longer than 11 bytes | oracle `canonicalize` (10,184 texts, 1,737 refused) |
 
 Vectors: `scripts/record.sh intl` runs `oracle/recorders/php_intl.php` in
 the `php-icu78` service (`oracle/icu78.Dockerfile`) and writes
 `tests/data/intl.json`; `tests/locale.rs` and `tests/collator.rs` replay it.
+`scripts/record.sh intl-timezone-locale` runs
+`oracle/recorders/php_intl_timezone_locale.php` the same way, writes
+`tests/data/timezone_locale.json` and `data/icu_timezone_ids.txt`;
+`tests/timezone_locale.rs` replays it.
 
 ## Differences
 
@@ -39,3 +45,10 @@ the `php-icu78` service (`oracle/icu78.Dockerfile`) and writes
   without `LANG`) with `CollatorError::PosixUnsupported`: ICU4X has no
   POSIX collation.
 - The `intl.default_locale` php.ini setting is not read.
+- `Locale::canonicalize()` refuses (`UnsupportedLocale`) what ICU reads
+  as a BCP 47 tag with extensions: one-character subtags before the end
+  (`en-u-US`, `en_1_US`, `en-x-...`), empty fields inside the locale
+  (`en__US`, `en--US`), and grandfathered tags. The test pins
+  the number of refused cases.
+- `IntlTimeZone::createTimeZone()` refuses (`UnsupportedTimeZoneId`)
+  `GMT` offsets written with non-ASCII digits.

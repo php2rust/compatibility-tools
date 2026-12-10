@@ -12,8 +12,13 @@
 mod collator;
 mod iso3;
 mod locale;
+mod time_zone;
 pub mod zend_sort;
 
 pub use collator::{Collator, CollatorError, Unsupported};
-pub use locale::{Locale, MAX_LOCALE_LEN, Subtag, ValueError, locale_compose, locale_parse};
+pub use locale::{
+    Locale, MAX_LOCALE_LEN, Subtag, UnsupportedLocale, ValueError, locale_canonicalize,
+    locale_compose, locale_parse,
+};
+pub use time_zone::{IntlTimeZone, UNKNOWN_ZONE_ID, UnsupportedTimeZoneId};
 pub use zend_sort::zend_sort;
