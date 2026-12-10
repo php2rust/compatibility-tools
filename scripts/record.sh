@@ -17,7 +17,9 @@
 #   scripts/record.sh value-reflection crates/php2rust-value/tests/data/reflection.json
 #   scripts/record.sh value-deep-clone crates/php2rust-value/tests/data/deep_clone.json (the php-symfony service: the demo's vendor/)
 #   scripts/record.sh date         crates/php2rust-date/tests/data/php_date.json, objects.json
+#   scripts/record.sh date-list-identifiers  crates/php2rust-date/tests/data/list_identifiers.json, data/timezonedb.tsv
 #   scripts/record.sh intl         crates/php2rust-intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
+#   scripts/record.sh intl-timezone-locale   crates/php2rust-intl/tests/data/timezone_locale.json, data/icu_timezone_ids.txt (php-icu78)
 #   scripts/record.sh dom          crates/php2rust-dom/tests/data/parse.json
 #   scripts/record.sh dom-schema   crates/php2rust-dom/tests/data/schema.json
 #   scripts/record.sh dom-modern   crates/php2rust-dom/tests/data/modern.json
@@ -148,6 +150,16 @@ php_date() {
     record oracle php_date_objects.php crates/php2rust-date/tests/data/objects.json 'len(d["compare"]), "date comparisons"'
 }
 
+date_list_identifiers() {
+    record oracle php_date_list_identifiers.php crates/php2rust-date/tests/data/list_identifiers.json 'd["version"], len(d["all_with_bc"]), "identifiers,", len(d["countries"]), "countries"'
+    python scripts/timezonedb_tsv.py crates/php2rust-date/tests/data/list_identifiers.json crates/php2rust-date/data/timezonedb.tsv
+}
+
+intl_timezone_locale() {
+    record oracle_icu78 php_intl_timezone_locale.php crates/php2rust-intl/tests/data/timezone_locale.json 'len(d["time_zone_ids"]), "ICU zones,", len(d["create_time_zone"]), "createTimeZone() cases,", len(d["canonicalize"]), "canonicalize() cases"'
+    python scripts/icu_timezone_ids.py crates/php2rust-intl/tests/data/timezone_locale.json crates/php2rust-intl/data/icu_timezone_ids.txt
+}
+
 dom() {
     record oracle_symfony php_dom_parse.php "$dom_dir/parse.json" '"DOMDocument::loadXML() answers"'
 }
@@ -214,6 +226,8 @@ case "${1:-}" in
     value-var-dump) value_var_dump ;;
     value-deep-clone) value_deep_clone ;;
     date) php_date ;;
+    date-list-identifiers) date_list_identifiers ;;
+    intl-timezone-locale) intl_timezone_locale ;;
     intl) intl ;;
     dom) dom ;;
     dom-modern) dom_modern ;;
@@ -226,6 +240,6 @@ case "${1:-}" in
     dom-integer) dom_integer ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_reflection; value_deep_clone; php_date; intl; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
-    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-reflection|value-deep-clone|date|intl|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
+    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_reflection; value_deep_clone; php_date; date_list_identifiers; intl; intl_timezone_locale; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
+    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-reflection|value-deep-clone|date|date-list-identifiers|intl|intl-timezone-locale|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac

@@ -4,5 +4,6 @@
 
 #![allow(clippy::expect_used, reason = "test code; a panic is a test failure")]
 
+mod list_identifiers;
 mod objects;
 mod php_date;

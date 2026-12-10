@@ -20,12 +20,17 @@ re-exports it as `symfony_clock::php`.
 | `setTime()`, `setDate()`, `setISODate()`, `setTimestamp()`, `setMicrosecond()`, `setTimezone()` | oracle `setters` (264, 5 refused) |
 | `date_default_timezone_get()` / `date_default_timezone_set()` (a process-wide `RwLock`, UTC by default) | oracle `default_timezone` |
 | `object`: `DateTimeImmutable`, `DateTime` (a mutable handle) and `DateTimeZone` as php2rust-value objects: class, `instanceof DateTimeInterface`, `(array)` properties, `format()`, `getTimestamp()`, `getMicrosecond()`, `getOffset()`, `getTimezone()`, `getName()`; `setTimezone()` and `modify()` on `DateTimeImmutable` (new object) and on `DateTime` in place (Rust methods); `==`, `<`, `<=>` by instant across classes and zones (`PhpObject::compare_to`); the `TypeError` of a wrong argument. A null string argument (PHP: `""` and a deprecation) is refused | `tests/data/objects.json` (8 dates, 64 comparisons, 8 zones, 9 calls, 4 errors) |
+| `DateTimeZone::listIdentifiers()`: every group mask (canonical IDs whose area bit is set), `ALL_WITH_BC` (all 598 IDs, backward links too), `PER_COUNTRY` with a case-sensitive two-letter code, PHP's `ValueError` for any other code; timezonedb 2026.5 as `data/timezonedb.tsv` | oracle `groups` (32 masks), `countries` (247), `country_codes` (15 edge cases) |
 | Exception classes and messages (`DateMalformedStringException`, `DateInvalidTimeZoneException`, `DateRangeError`, ...) | the oracle answers compare class and message |
 
 Vectors: `scripts/record.sh date` runs `oracle/recorders/php_date.php` and
 writes `tests/data/php_date.json`; `tests/php_date.rs` replays it.
 `oracle/recorders/php_date_objects.php` writes `tests/data/objects.json`
 (`tests/objects.rs`).
+`scripts/record.sh date-list-identifiers` runs
+`oracle/recorders/php_date_list_identifiers.php`, writes
+`tests/data/list_identifiers.json` and `data/timezonedb.tsv`;
+`tests/list_identifiers.rs` replays it.
 
 ## Differences
 

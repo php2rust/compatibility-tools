@@ -1,0 +1,599 @@
+# PHP 2026.5 timezone index (scripts/record.sh date-list-identifiers)
+Africa/Abidjan	1	CI
+Africa/Accra	1	GH
+Africa/Addis_Ababa	1	ET
+Africa/Algiers	1	DZ
+Africa/Asmara	1	ER
+Africa/Asmera	0	
+Africa/Bamako	1	ML
+Africa/Bangui	1	CF
+Africa/Banjul	1	GM
+Africa/Bissau	1	GW
+Africa/Blantyre	1	MW
+Africa/Brazzaville	1	CG
+Africa/Bujumbura	1	BI
+Africa/Cairo	1	EG
+Africa/Casablanca	1	MA
+Africa/Ceuta	1	ES
+Africa/Conakry	1	GN
+Africa/Dakar	1	SN
+Africa/Dar_es_Salaam	1	TZ
+Africa/Djibouti	1	DJ
+Africa/Douala	1	CM
+Africa/El_Aaiun	1	EH
+Africa/Freetown	1	SL
+Africa/Gaborone	1	BW
+Africa/Harare	1	ZW
+Africa/Johannesburg	1	ZA
+Africa/Juba	1	SS
+Africa/Kampala	1	UG
+Africa/Khartoum	1	SD
+Africa/Kigali	1	RW
+Africa/Kinshasa	1	CD
+Africa/Lagos	1	NG
+Africa/Libreville	1	GA
+Africa/Lome	1	TG
+Africa/Luanda	1	AO
+Africa/Lubumbashi	1	CD
+Africa/Lusaka	1	ZM
+Africa/Malabo	1	GQ
+Africa/Maputo	1	MZ
+Africa/Maseru	1	LS
+Africa/Mbabane	1	SZ
+Africa/Mogadishu	1	SO
+Africa/Monrovia	1	LR
+Africa/Nairobi	1	KE
+Africa/Ndjamena	1	TD
+Africa/Niamey	1	NE
+Africa/Nouakchott	1	MR
+Africa/Ouagadougou	1	BF
+Africa/Porto-Novo	1	BJ
+Africa/Sao_Tome	1	ST
+Africa/Timbuktu	0	
+Africa/Tripoli	1	LY
+Africa/Tunis	1	TN
+Africa/Windhoek	1	NA
+America/Adak	1	US
+America/Anchorage	1	US
+America/Anguilla	1	AI
+America/Antigua	1	AG
+America/Araguaina	1	BR
+America/Argentina/Buenos_Aires	1	AR
+America/Argentina/Catamarca	1	AR
+America/Argentina/ComodRivadavia	0	
+America/Argentina/Cordoba	1	AR
+America/Argentina/Jujuy	1	AR
+America/Argentina/La_Rioja	1	AR
+America/Argentina/Mendoza	1	AR
+America/Argentina/Rio_Gallegos	1	AR
+America/Argentina/Salta	1	AR
+America/Argentina/San_Juan	1	AR
+America/Argentina/San_Luis	1	AR
+America/Argentina/Tucuman	1	AR
+America/Argentina/Ushuaia	1	AR
+America/Aruba	1	AW
+America/Asuncion	1	PY
+America/Atikokan	1	CA
+America/Atka	0	
+America/Bahia	1	BR
+America/Bahia_Banderas	1	MX
+America/Barbados	1	BB
+America/Belem	1	BR
+America/Belize	1	BZ
+America/Blanc-Sablon	1	CA
+America/Boa_Vista	1	BR
+America/Bogota	1	CO
+America/Boise	1	US
+America/Buenos_Aires	0	
+America/Cambridge_Bay	1	CA
+America/Campo_Grande	1	BR
+America/Cancun	1	MX
+America/Caracas	1	VE
+America/Catamarca	0	
+America/Cayenne	1	GF
+America/Cayman	1	KY
+America/Chicago	1	US
+America/Chihuahua	1	MX
+America/Ciudad_Juarez	1	MX
+America/Coral_Harbour	0	
+America/Cordoba	0	
+America/Costa_Rica	1	CR
+America/Coyhaique	1	CL
+America/Creston	1	CA
+America/Cuiaba	1	BR
+America/Curacao	1	CW
+America/Danmarkshavn	1	GL
+America/Dawson	1	CA
+America/Dawson_Creek	1	CA
+America/Denver	1	US
+America/Detroit	1	US
+America/Dominica	1	DM
+America/Edmonton	1	CA
+America/Eirunepe	1	BR
+America/El_Salvador	1	SV
+America/Ensenada	0	
+America/Fort_Nelson	1	CA
+America/Fort_Wayne	0	
+America/Fortaleza	1	BR
+America/Glace_Bay	1	CA
+America/Godthab	0	
+America/Goose_Bay	1	CA
+America/Grand_Turk	1	TC
+America/Grenada	1	GD
+America/Guadeloupe	1	GP
+America/Guatemala	1	GT
+America/Guayaquil	1	EC
+America/Guyana	1	GY
+America/Halifax	1	CA
+America/Havana	1	CU
+America/Hermosillo	1	MX
+America/Indiana/Indianapolis	1	US
+America/Indiana/Knox	1	US
+America/Indiana/Marengo	1	US
+America/Indiana/Petersburg	1	US
+America/Indiana/Tell_City	1	US
+America/Indiana/Vevay	1	US
+America/Indiana/Vincennes	1	US
+America/Indiana/Winamac	1	US
+America/Indianapolis	0	
+America/Inuvik	1	CA
+America/Iqaluit	1	CA
+America/Jamaica	1	JM
+America/Jujuy	0	
+America/Juneau	1	US
+America/Kentucky/Louisville	1	US
+America/Kentucky/Monticello	1	US
+America/Knox_IN	0	
+America/Kralendijk	1	BQ
+America/La_Paz	1	BO
+America/Lima	1	PE
+America/Los_Angeles	1	US
+America/Louisville	0	
+America/Lower_Princes	1	SX
+America/Maceio	1	BR
+America/Managua	1	NI
+America/Manaus	1	BR
+America/Marigot	1	MF
+America/Martinique	1	MQ
+America/Matamoros	1	MX
+America/Mazatlan	1	MX
+America/Mendoza	0	
+America/Menominee	1	US
+America/Merida	1	MX
+America/Metlakatla	1	US
+America/Mexico_City	1	MX
+America/Miquelon	1	PM
+America/Moncton	1	CA
+America/Monterrey	1	MX
+America/Montevideo	1	UY
+America/Montreal	0	
+America/Montserrat	1	MS
+America/Nassau	1	BS
+America/New_York	1	US
+America/Nipigon	0	
+America/Nome	1	US
+America/Noronha	1	BR
+America/North_Dakota/Beulah	1	US
+America/North_Dakota/Center	1	US
+America/North_Dakota/New_Salem	1	US
+America/Nuuk	1	GL
+America/Ojinaga	1	MX
+America/Panama	1	PA
+America/Pangnirtung	0	
+America/Paramaribo	1	SR
+America/Phoenix	1	US
+America/Port-au-Prince	1	HT
+America/Port_of_Spain	1	TT
+America/Porto_Acre	0	
+America/Porto_Velho	1	BR
+America/Puerto_Rico	1	PR
+America/Punta_Arenas	1	CL
+America/Rainy_River	0	
+America/Rankin_Inlet	1	CA
+America/Recife	1	BR
+America/Regina	1	CA
+America/Resolute	1	CA
+America/Rio_Branco	1	BR
+America/Rosario	0	
+America/Santa_Isabel	0	
+America/Santarem	1	BR
+America/Santiago	1	CL
+America/Santo_Domingo	1	DO
+America/Sao_Paulo	1	BR
+America/Scoresbysund	1	GL
+America/Shiprock	0	
+America/Sitka	1	US
+America/St_Barthelemy	1	BL
+America/St_Johns	1	CA
+America/St_Kitts	1	KN
+America/St_Lucia	1	LC
+America/St_Thomas	1	VI
+America/St_Vincent	1	VC
+America/Swift_Current	1	CA
+America/Tegucigalpa	1	HN
+America/Thule	1	GL
+America/Thunder_Bay	0	
+America/Tijuana	1	MX
+America/Toronto	1	CA
+America/Tortola	1	VG
+America/Vancouver	1	CA
+America/Virgin	0	
+America/Whitehorse	1	CA
+America/Winnipeg	1	CA
+America/Yakutat	1	US
+America/Yellowknife	0	
+Antarctica/Casey	1	AQ
+Antarctica/Davis	1	AQ
+Antarctica/DumontDUrville	1	AQ
+Antarctica/Macquarie	1	AU
+Antarctica/Mawson	1	AQ
+Antarctica/McMurdo	1	AQ
+Antarctica/Palmer	1	AQ
+Antarctica/Rothera	1	AQ
+Antarctica/South_Pole	0	
+Antarctica/Syowa	1	AQ
+Antarctica/Troll	1	AQ
+Antarctica/Vostok	1	AQ
+Arctic/Longyearbyen	1	SJ
+Asia/Aden	1	YE
+Asia/Almaty	1	KZ
+Asia/Amman	1	JO
+Asia/Anadyr	1	RU
+Asia/Aqtau	1	KZ
+Asia/Aqtobe	1	KZ
+Asia/Ashgabat	1	TM
+Asia/Ashkhabad	0	
+Asia/Atyrau	1	KZ
+Asia/Baghdad	1	IQ
+Asia/Bahrain	1	BH
+Asia/Baku	1	AZ
+Asia/Bangkok	1	TH
+Asia/Barnaul	1	RU
+Asia/Beirut	1	LB
+Asia/Bishkek	1	KG
+Asia/Brunei	1	BN
+Asia/Calcutta	0	
+Asia/Chita	1	RU
+Asia/Choibalsan	0	
+Asia/Chongqing	0	
+Asia/Chungking	0	
+Asia/Colombo	1	LK
+Asia/Dacca	0	
+Asia/Damascus	1	SY
+Asia/Dhaka	1	BD
+Asia/Dili	1	TL
+Asia/Dubai	1	AE
+Asia/Dushanbe	1	TJ
+Asia/Famagusta	1	CY
+Asia/Gaza	1	PS
+Asia/Harbin	0	
+Asia/Hebron	1	PS
+Asia/Ho_Chi_Minh	1	VN
+Asia/Hong_Kong	1	HK
+Asia/Hovd	1	MN
+Asia/Irkutsk	1	RU
+Asia/Istanbul	0	
+Asia/Jakarta	1	ID
+Asia/Jayapura	1	ID
+Asia/Jerusalem	1	IL
+Asia/Kabul	1	AF
+Asia/Kamchatka	1	RU
+Asia/Karachi	1	PK
+Asia/Kashgar	0	
+Asia/Kathmandu	1	NP
+Asia/Katmandu	0	
+Asia/Khandyga	1	RU
+Asia/Kolkata	1	IN
+Asia/Krasnoyarsk	1	RU
+Asia/Kuala_Lumpur	1	MY
+Asia/Kuching	1	MY
+Asia/Kuwait	1	KW
+Asia/Macao	0	
+Asia/Macau	1	MO
+Asia/Magadan	1	RU
+Asia/Makassar	1	ID
+Asia/Manila	1	PH
+Asia/Muscat	1	OM
+Asia/Nicosia	1	CY
+Asia/Novokuznetsk	1	RU
+Asia/Novosibirsk	1	RU
+Asia/Omsk	1	RU
+Asia/Oral	1	KZ
+Asia/Phnom_Penh	1	KH
+Asia/Pontianak	1	ID
+Asia/Pyongyang	1	KP
+Asia/Qatar	1	QA
+Asia/Qostanay	1	KZ
+Asia/Qyzylorda	1	KZ
+Asia/Rangoon	0	
+Asia/Riyadh	1	SA
+Asia/Saigon	0	
+Asia/Sakhalin	1	RU
+Asia/Samarkand	1	UZ
+Asia/Seoul	1	KR
+Asia/Shanghai	1	CN
+Asia/Singapore	1	SG
+Asia/Srednekolymsk	1	RU
+Asia/Taipei	1	TW
+Asia/Tashkent	1	UZ
+Asia/Tbilisi	1	GE
+Asia/Tehran	1	IR
+Asia/Tel_Aviv	0	
+Asia/Thimbu	0	
+Asia/Thimphu	1	BT
+Asia/Tokyo	1	JP
+Asia/Tomsk	1	RU
+Asia/Ujung_Pandang	0	
+Asia/Ulaanbaatar	1	MN
+Asia/Ulan_Bator	0	
+Asia/Urumqi	1	CN
+Asia/Ust-Nera	1	RU
+Asia/Vientiane	1	LA
+Asia/Vladivostok	1	RU
+Asia/Yakutsk	1	RU
+Asia/Yangon	1	MM
+Asia/Yekaterinburg	1	RU
+Asia/Yerevan	1	AM
+Atlantic/Azores	1	PT
+Atlantic/Bermuda	1	BM
+Atlantic/Canary	1	ES
+Atlantic/Cape_Verde	1	CV
+Atlantic/Faeroe	0	
+Atlantic/Faroe	1	FO
+Atlantic/Jan_Mayen	0	
+Atlantic/Madeira	1	PT
+Atlantic/Reykjavik	1	IS
+Atlantic/South_Georgia	1	GS
+Atlantic/St_Helena	1	SH
+Atlantic/Stanley	1	FK
+Australia/ACT	0	
+Australia/Adelaide	1	AU
+Australia/Brisbane	1	AU
+Australia/Broken_Hill	1	AU
+Australia/Canberra	0	
+Australia/Currie	0	
+Australia/Darwin	1	AU
+Australia/Eucla	1	AU
+Australia/Hobart	1	AU
+Australia/LHI	0	
+Australia/Lindeman	1	AU
+Australia/Lord_Howe	1	AU
+Australia/Melbourne	1	AU
+Australia/North	0	
+Australia/NSW	0	
+Australia/Perth	1	AU
+Australia/Queensland	0	
+Australia/South	0	
+Australia/Sydney	1	AU
+Australia/Tasmania	0	
+Australia/Victoria	0	
+Australia/West	0	
+Australia/Yancowinna	0	
+Brazil/Acre	0	
+Brazil/DeNoronha	0	
+Brazil/East	0	
+Brazil/West	0	
+Canada/Atlantic	0	
+Canada/Central	0	
+Canada/Eastern	0	
+Canada/Mountain	0	
+Canada/Newfoundland	0	
+Canada/Pacific	0	
+Canada/Saskatchewan	0	
+Canada/Yukon	0	
+CET	0	
+Chile/Continental	0	
+Chile/EasterIsland	0	
+CST6CDT	0	
+Cuba	0	
+EET	0	
+Egypt	0	
+Eire	0	
+EST	0	
+EST5EDT	0	
+Etc/GMT	0	
+Etc/GMT+0	0	
+Etc/GMT+1	0	
+Etc/GMT+10	0	
+Etc/GMT+11	0	
+Etc/GMT+12	0	
+Etc/GMT+2	0	
+Etc/GMT+3	0	
+Etc/GMT+4	0	
+Etc/GMT+5	0	
+Etc/GMT+6	0	
+Etc/GMT+7	0	
+Etc/GMT+8	0	
+Etc/GMT+9	0	
+Etc/GMT-0	0	
+Etc/GMT-1	0	
+Etc/GMT-10	0	
+Etc/GMT-11	0	
+Etc/GMT-12	0	
+Etc/GMT-13	0	
+Etc/GMT-14	0	
+Etc/GMT-2	0	
+Etc/GMT-3	0	
+Etc/GMT-4	0	
+Etc/GMT-5	0	
+Etc/GMT-6	0	
+Etc/GMT-7	0	
+Etc/GMT-8	0	
+Etc/GMT-9	0	
+Etc/GMT0	0	
+Etc/Greenwich	0	
+Etc/UCT	0	
+Etc/Universal	0	
+Etc/UTC	0	
+Etc/Zulu	0	
+Europe/Amsterdam	1	NL
+Europe/Andorra	1	AD
+Europe/Astrakhan	1	RU
+Europe/Athens	1	GR
+Europe/Belfast	0	
+Europe/Belgrade	1	RS
+Europe/Berlin	1	DE
+Europe/Bratislava	1	SK
+Europe/Brussels	1	BE
+Europe/Bucharest	1	RO
+Europe/Budapest	1	HU
+Europe/Busingen	1	DE
+Europe/Chisinau	1	MD
+Europe/Copenhagen	1	DK
+Europe/Dublin	1	IE
+Europe/Gibraltar	1	GI
+Europe/Guernsey	1	GG
+Europe/Helsinki	1	FI
+Europe/Isle_of_Man	1	IM
+Europe/Istanbul	1	TR
+Europe/Jersey	1	JE
+Europe/Kaliningrad	1	RU
+Europe/Kiev	0	
+Europe/Kirov	1	RU
+Europe/Kyiv	1	UA
+Europe/Lisbon	1	PT
+Europe/Ljubljana	1	SI
+Europe/London	1	GB
+Europe/Luxembourg	1	LU
+Europe/Madrid	1	ES
+Europe/Malta	1	MT
+Europe/Mariehamn	1	AX
+Europe/Minsk	1	BY
+Europe/Monaco	1	MC
+Europe/Moscow	1	RU
+Europe/Nicosia	0	
+Europe/Oslo	1	NO
+Europe/Paris	1	FR
+Europe/Podgorica	1	ME
+Europe/Prague	1	CZ
+Europe/Riga	1	LV
+Europe/Rome	1	IT
+Europe/Samara	1	RU
+Europe/San_Marino	1	SM
+Europe/Sarajevo	1	BA
+Europe/Saratov	1	RU
+Europe/Simferopol	1	UA
+Europe/Skopje	1	MK
+Europe/Sofia	1	BG
+Europe/Stockholm	1	SE
+Europe/Tallinn	1	EE
+Europe/Tirane	1	AL
+Europe/Tiraspol	0	
+Europe/Ulyanovsk	1	RU
+Europe/Uzhgorod	0	
+Europe/Vaduz	1	LI
+Europe/Vatican	1	VA
+Europe/Vienna	1	AT
+Europe/Vilnius	1	LT
+Europe/Volgograd	1	RU
+Europe/Warsaw	1	PL
+Europe/Zagreb	1	HR
+Europe/Zaporozhye	0	
+Europe/Zurich	1	CH
+Factory	0	
+GB	0	
+GB-Eire	0	
+GMT	0	
+GMT+0	0	
+GMT-0	0	
+GMT0	0	
+Greenwich	0	
+Hongkong	0	
+HST	0	
+Iceland	0	
+Indian/Antananarivo	1	MG
+Indian/Chagos	1	IO
+Indian/Christmas	1	CX
+Indian/Cocos	1	CC
+Indian/Comoro	1	KM
+Indian/Kerguelen	1	TF
+Indian/Mahe	1	SC
+Indian/Maldives	1	MV
+Indian/Mauritius	1	MU
+Indian/Mayotte	1	YT
+Indian/Reunion	1	RE
+Iran	0	
+Israel	0	
+Jamaica	0	
+Japan	0	
+Kwajalein	0	
+Libya	0	
+MET	0	
+Mexico/BajaNorte	0	
+Mexico/BajaSur	0	
+Mexico/General	0	
+MST	0	
+MST7MDT	0	
+Navajo	0	
+NZ	0	
+NZ-CHAT	0	
+Pacific/Apia	1	WS
+Pacific/Auckland	1	NZ
+Pacific/Bougainville	1	PG
+Pacific/Chatham	1	NZ
+Pacific/Chuuk	1	FM
+Pacific/Easter	1	CL
+Pacific/Efate	1	VU
+Pacific/Enderbury	0	
+Pacific/Fakaofo	1	TK
+Pacific/Fiji	1	FJ
+Pacific/Funafuti	1	TV
+Pacific/Galapagos	1	EC
+Pacific/Gambier	1	PF
+Pacific/Guadalcanal	1	SB
+Pacific/Guam	1	GU
+Pacific/Honolulu	1	US
+Pacific/Johnston	0	
+Pacific/Kanton	1	KI
+Pacific/Kiritimati	1	KI
+Pacific/Kosrae	1	FM
+Pacific/Kwajalein	1	MH
+Pacific/Majuro	1	MH
+Pacific/Marquesas	1	PF
+Pacific/Midway	1	UM
+Pacific/Nauru	1	NR
+Pacific/Niue	1	NU
+Pacific/Norfolk	1	NF
+Pacific/Noumea	1	NC
+Pacific/Pago_Pago	1	AS
+Pacific/Palau	1	PW
+Pacific/Pitcairn	1	PN
+Pacific/Pohnpei	1	FM
+Pacific/Ponape	0	
+Pacific/Port_Moresby	1	PG
+Pacific/Rarotonga	1	CK
+Pacific/Saipan	1	MP
+Pacific/Samoa	0	
+Pacific/Tahiti	1	PF
+Pacific/Tarawa	1	KI
+Pacific/Tongatapu	1	TO
+Pacific/Truk	0	
+Pacific/Wake	1	UM
+Pacific/Wallis	1	WF
+Pacific/Yap	0	
+Poland	0	
+Portugal	0	
+PRC	0	
+PST8PDT	0	
+ROC	0	
+ROK	0	
+Singapore	0	
+Turkey	0	
+UCT	0	
+Universal	0	
+US/Alaska	0	
+US/Aleutian	0	
+US/Arizona	0	
+US/Central	0	
+US/East-Indiana	0	
+US/Eastern	0	
+US/Hawaii	0	
+US/Indiana-Starke	0	
+US/Michigan	0	
+US/Mountain	0	
+US/Pacific	0	
+US/Samoa	0	
+UTC	1	
+W-SU	0	
+WET	0	
+Zulu	0	
