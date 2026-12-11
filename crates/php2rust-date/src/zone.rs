@@ -275,6 +275,22 @@ impl DateTimeZone {
         matches!(self.ambiguous(local), Some(AmbiguousOffset::Gap { .. }))
     }
 
+    /// Whether a local time occurs twice (a fall-back hour).
+    pub(crate) fn in_fold(&self, local: i64) -> bool {
+        matches!(self.ambiguous(local), Some(AmbiguousOffset::Fold { .. }))
+    }
+
+    /// The offset of a zone that has only one: an offset zone, an
+    /// abbreviation, or the identifier `UTC`. `None` for other identifiers.
+    pub(crate) fn fixed_offset(&self) -> Option<i32> {
+        match &self.kind {
+            Kind::Offset(seconds) => Some(*seconds),
+            Kind::Abbr(_) => Some(0),
+            Kind::Id { name, .. } if name.eq_ignore_ascii_case("UTC") => Some(0),
+            Kind::Id { .. } => None,
+        }
+    }
+
     /// The instant (seconds since the epoch) of a local time, given as
     /// local seconds since 1970-01-01 00:00:00.
     pub(crate) fn to_instant(&self, local: i64, hint: Hint) -> i64 {
