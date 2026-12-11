@@ -9,6 +9,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "__PHP_Incomplete_Class",
@@ -44,6 +45,7 @@
             "max_depth": null,
             "callback": "Callback::throws",
             "autoload_throws": false,
+            "self": null,
             "result": null,
             "warnings": [],
             "exception": [
@@ -65,6 +67,7 @@
             "max_depth": null,
             "callback": "Callback::nothing",
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "__PHP_Incomplete_Class",
@@ -110,6 +113,7 @@
             "max_depth": null,
             "callback": "Callback::throws",
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "__PHP_Incomplete_Class",
@@ -138,6 +142,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "__PHP_Incomplete_Class",
@@ -173,6 +178,7 @@
             "max_depth": null,
             "callback": "Callback::throws",
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "Known",
@@ -206,6 +212,7 @@
             "max_depth": null,
             "callback": "Callback::throws",
             "autoload_throws": true,
+            "self": null,
             "result": null,
             "warnings": [],
             "exception": [
@@ -225,6 +232,7 @@
             "max_depth": null,
             "callback": "Callback::nothing",
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "array",
                 [
@@ -292,6 +300,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "array",
                 [
@@ -340,6 +349,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "__PHP_Incomplete_Class",
@@ -371,6 +381,7 @@
             "max_depth": null,
             "callback": "Callback::throws",
             "autoload_throws": false,
+            "self": null,
             "result": null,
             "warnings": [],
             "exception": [
@@ -392,6 +403,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "Known",
@@ -430,6 +442,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "__PHP_Incomplete_Class",
@@ -463,6 +476,7 @@
             "max_depth": null,
             "callback": "Callback::nothing",
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -494,6 +508,7 @@
             "max_depth": null,
             "callback": "Callback::throws",
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -522,6 +537,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "__PHP_Incomplete_Class",
@@ -548,6 +564,44 @@
             "callback_calls": []
         },
         {
+            "name": "reference_to_the_object_being_read",
+            "data": "Tzo4OiJzdGRDbGFzcyI6Mjp7czoxOiJhIjtpOjE7czo0OiJzZWxmIjtyOjE7fQ==",
+            "nest": null,
+            "allowed": true,
+            "max_depth": null,
+            "callback": null,
+            "autoload_throws": false,
+            "self": "self",
+            "result": [
+                "self",
+                "stdClass",
+                true
+            ],
+            "warnings": [],
+            "exception": null,
+            "autoloaded": [],
+            "callback_calls": []
+        },
+        {
+            "name": "reference_to_the_outer_object",
+            "data": "Tzo1OiJLbm93biI6MTp7czoxOiJhIjthOjE6e2k6MDtSOjE7fX0=",
+            "nest": null,
+            "allowed": true,
+            "max_depth": null,
+            "callback": null,
+            "autoload_throws": false,
+            "self": "a",
+            "result": [
+                "self",
+                "Known",
+                true
+            ],
+            "warnings": [],
+            "exception": null,
+            "autoloaded": [],
+            "callback_calls": []
+        },
+        {
             "name": "typed_property_mismatch",
             "data": "Tzo1OiJUeXBlZCI6MTp7czoxOiJzIjtiOjE7fQ==",
             "nest": null,
@@ -555,6 +609,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": null,
             "warnings": [],
             "exception": [
@@ -572,6 +627,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": null,
             "warnings": [],
             "exception": [
@@ -591,6 +647,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "Typed",
@@ -640,6 +697,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": null,
             "warnings": [],
             "exception": [
@@ -657,6 +715,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "Wakes",
@@ -683,6 +742,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "enum",
                 "Suit",
@@ -701,6 +761,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -727,6 +788,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -755,6 +817,7 @@
             "max_depth": null,
             "callback": "Callback::throws",
             "autoload_throws": true,
+            "self": null,
             "result": null,
             "warnings": [],
             "exception": [
@@ -774,6 +837,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -805,6 +869,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "depth",
                 4095
@@ -827,6 +892,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "depth",
                 4095
@@ -849,6 +915,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "depth",
                 4096
@@ -871,6 +938,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "depth",
                 4096
@@ -893,6 +961,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -924,6 +993,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -955,6 +1025,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -981,6 +1052,7 @@
             "max_depth": 2,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "array",
                 [
@@ -1014,6 +1086,7 @@
             "max_depth": 2,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "array",
                 [
@@ -1047,6 +1120,7 @@
             "max_depth": 2,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1073,6 +1147,7 @@
             "max_depth": 1,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1099,6 +1174,7 @@
             "max_depth": 1,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1125,6 +1201,7 @@
             "max_depth": 1,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "stdClass",
@@ -1151,6 +1228,7 @@
             "max_depth": 1,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1177,6 +1255,7 @@
             "max_depth": 2,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "array",
                 [
@@ -1225,6 +1304,7 @@
             "max_depth": 1,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1258,6 +1338,7 @@
             "max_depth": 0,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "depth",
                 5000
@@ -1275,6 +1356,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1297,6 +1379,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1314,6 +1397,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1336,6 +1420,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1358,6 +1443,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1380,6 +1466,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1406,6 +1493,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1428,6 +1516,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1450,6 +1539,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1472,6 +1562,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1494,6 +1585,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1516,6 +1608,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "array",
                 [
@@ -1546,6 +1639,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "int",
                 5
@@ -1568,6 +1662,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1590,6 +1685,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1612,6 +1708,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1634,6 +1731,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1656,6 +1754,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1678,6 +1777,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1700,6 +1800,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1726,6 +1827,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1748,6 +1850,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1770,6 +1873,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1796,6 +1900,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1818,6 +1923,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1840,6 +1946,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "stdClass",
@@ -1866,6 +1973,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1890,6 +1998,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1912,6 +2021,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1934,6 +2044,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1956,6 +2067,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -1978,6 +2090,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2000,6 +2113,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2022,6 +2136,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2044,6 +2159,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2066,6 +2182,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "array",
                 [
@@ -2098,6 +2215,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2126,6 +2244,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2150,6 +2269,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2176,6 +2296,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2202,6 +2323,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "string",
                 "YWJj"
@@ -2224,6 +2346,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2246,6 +2369,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2268,6 +2392,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2294,6 +2419,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2320,6 +2446,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2346,6 +2473,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2368,6 +2496,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2390,6 +2519,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2412,6 +2542,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2434,6 +2565,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2456,6 +2588,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2478,6 +2611,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2500,6 +2634,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2522,6 +2657,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2544,6 +2680,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2566,6 +2703,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2588,6 +2726,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2616,6 +2755,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "object",
                 "__PHP_Incomplete_Class",
@@ -2649,6 +2789,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "int",
                 9223372036854775807
@@ -2671,6 +2812,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "array",
                 [
@@ -2701,6 +2843,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "int",
                 5
@@ -2718,6 +2861,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "array",
                 [
@@ -2771,6 +2915,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
@@ -2793,6 +2938,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "array",
                 [
@@ -2827,6 +2973,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "null"
             ],
@@ -2848,6 +2995,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "array",
                 [
@@ -2878,6 +3026,7 @@
             "max_depth": null,
             "callback": null,
             "autoload_throws": false,
+            "self": null,
             "result": [
                 "bool",
                 false
