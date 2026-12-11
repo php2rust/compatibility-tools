@@ -111,7 +111,8 @@ const NOT_FOUND: &str = "The timezone could not be found in the database";
 
 /// Words of PHP's date formats this port does not read (from the manual,
 /// the same list as php-value's `dateparse`), plus the day and month
-/// names. A text with one of them is refused.
+/// names. A text with one of them is refused. (`ut` is not one: PHP 8.4
+/// finds no zone `ut`, as recorded.)
 const KEYWORDS: &[&str] = &[
     "now",
     "today",
@@ -174,7 +175,6 @@ const KEYWORDS: &[&str] = &[
     "years",
     "am",
     "pm",
-    "ut",
     "utc",
     "gmt",
     "z",
@@ -263,6 +263,46 @@ fn unit(word: &[u8]) -> Option<Unit> {
         | b"\xC2\xB5secs" => Unit::Microsecond(1),
         _ => return None,
     })
+}
+
+/// The longest unit that starts `word` (shorter than it), and its length.
+/// `None` when no unit starts it, or when one of PHP's other relative
+/// words (a day name or `weekday`) starts it as long: PHP's scanner may
+/// read that one, which this port does not.
+fn longest_unit_prefix(word: &[u8]) -> Option<(usize, Unit)> {
+    const OTHER_WORDS: [&[u8]; 20] = [
+        b"monday",
+        b"mon",
+        b"tuesday",
+        b"tues",
+        b"tue",
+        b"wednesday",
+        b"wednes",
+        b"wed",
+        b"thursday",
+        b"thurs",
+        b"thur",
+        b"thu",
+        b"friday",
+        b"fri",
+        b"saturday",
+        b"sat",
+        b"sunday",
+        b"sun",
+        b"weekday",
+        b"weekdays",
+    ];
+    let lower = word.to_ascii_lowercase();
+    let (length, found) = (1..word.len())
+        .rev()
+        .find_map(|length| unit(&word[..length]).map(|found| (length, found)))?;
+    let other = OTHER_WORDS
+        .iter()
+        .filter(|other| lower.starts_with(other))
+        .map(|other| other.len())
+        .max()
+        .unwrap_or(0);
+    (other < length).then_some((length, found))
 }
 
 /// The month a month name or its abbreviation (`sept` too) names.
@@ -710,10 +750,21 @@ impl Parser<'_> {
         {
             self.pos += 1;
         }
-        let Some(unit) = unit(&self.s[start..self.pos]) else {
-            return Err(ParseError::Unsupported);
+        let word_end = self.pos;
+        let (unit, rest) = if let Some(unit) = unit(&self.s[start..word_end]) {
+            (unit, None)
+        } else {
+            // PHP reads the longest unit that starts the word, then the
+            // rest of the word as a new token (`+1 minut` is `+1 min` and
+            // the zone `ut`).
+            let (length, unit) =
+                longest_unit_prefix(&self.s[start..word_end]).ok_or(ParseError::Unsupported)?;
+            self.pos = start + length;
+            (unit, Some(self.pos))
         };
-        self.expect_separator()?;
+        if rest.is_none() {
+            self.expect_separator()?;
+        }
         let r = &mut self.out.relative;
         let add = |field: &mut i64, by: i64| -> Step {
             *field = by.checked_add(*field).ok_or(ParseError::Unsupported)?;
@@ -730,7 +781,10 @@ impl Parser<'_> {
             Unit::Microsecond(m) => add(&mut r.microsecond, scaled(m)?)?,
         }
         self.out.have_relative = true;
-        Ok(())
+        match rest {
+            Some(rest) => self.word(rest),
+            None => Ok(()),
+        }
     }
 
     const fn reset_time(&mut self, hour: i64) {

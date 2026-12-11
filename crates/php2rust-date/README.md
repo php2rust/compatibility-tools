@@ -2,8 +2,8 @@
 
 PHP's date extension: `DateTimeImmutable`, `DateTimeZone`, the date text
 parser behind the constructor and `modify()`, `format()`,
-`createFromFormat()`, `createFromTimestamp()`, the setters and the default
-time zone. Written from the PHP manual and from answers recorded from PHP
+`createFromFormat()`, `createFromTimestamp()`, the setters, `add()`,
+`sub()`, `diff()` and the default time zone. Written from the PHP manual and from answers recorded from PHP
 8.4.27; no PHP source code is used. MIT.
 
 Moved from symfony-rs's symfony-clock crate (`src/php/`), which now
@@ -12,12 +12,14 @@ re-exports it as `symfony_clock::php`.
 | Contract | Evidence |
 |---|---|
 | `DateTimeZone::new()`: IANA identifiers (any case, name kept as written), offsets, the zero-offset abbreviations `UTC`, `GMT`, `UCT`, `Z`; `getName()`, `timezone_type` | oracle `timezones` (52, 4 refused) |
-| `date_parse()` and `new DateTimeImmutable($text, $zone)`: ISO dates, slash dates (`2000/01/01`), textual dates (`March 10, 2014`, month names and abbreviations), times, zones, `@timestamp`, relative offsets and words in the recorded texts; PHP's "Unexpected character" for a month above 12 or a day above 31 in those dates | oracle `parse` (354 texts x 4 zones, 62 refused) |
+| `date_parse()` and `new DateTimeImmutable($text, $zone)`: ISO dates, slash dates (`2000/01/01`), textual dates (`March 10, 2014`, month names and abbreviations), times, zones, `@timestamp`, relative offsets and words in the recorded texts; a word that a unit only starts (`+1 minut`) is that unit and then a zone word, as PHP's scanner reads it; PHP's "Unexpected character" for a month above 12 or a day above 31 in those dates | oracle `parse` (387 texts x 4 zones, 75 refused) |
 | `modify()`, with PHP's gap and fold rules | oracle `modify` (7,080, 1,240 refused) |
 | `format()`: all format characters | oracle `format` (44 instants, every character) |
 | `createFromFormat()` with `getLastErrors()` warnings and errors, escaped characters, zones (`e P p T O`) given as offsets (`+02:00`, `-0530`, `GMT+2`) or `Z` | oracle `from_format` (318, 8 refused: zone abbreviations and identifiers) |
 | `createFromTimestamp()` of ints and floats, `DateRangeError` | oracle `timestamps` (636) |
 | `setTime()`, `setDate()`, `setISODate()`, `setTimestamp()`, `setMicrosecond()`, `setTimezone()` | oracle `setters` (264, 5 refused) |
+| `add()` and `sub()` of a `DateInterval` (`y m d` on the wall-clock date, `h i s f` as elapsed time, `invert`); refused: microseconds that end in a fold hour | oracle `shift` in `tests/data/intervals.json` (2,208 dates x add and sub, 0 refused) |
+| `diff()`: `y m d h i s f invert days` between dates whose zones have fixed offsets (offset zones, abbreviations, `UTC`; across two offsets the target is read in the first date's offset). Refused: identifier zones other than `UTC`, and two offsets that put the target in another month (PHP's fields are irregular there) | oracle `diff` (1,659, 462 refused) |
 | `date_default_timezone_get()` / `date_default_timezone_set()` (a process-wide `RwLock`, UTC by default) | oracle `default_timezone` |
 | `object`: `DateTimeImmutable`, `DateTime` (a mutable handle) and `DateTimeZone` as php2rust-value objects: class, `instanceof DateTimeInterface`, `(array)` properties, `format()`, `getTimestamp()`, `getMicrosecond()`, `getOffset()`, `getTimezone()`, `getName()`; `setTimezone()` and `modify()` on `DateTimeImmutable` (new object) and on `DateTime` in place (Rust methods); `==`, `<`, `<=>` by instant across classes and zones (`PhpObject::compare_to`); the `TypeError` of a wrong argument. A null string argument (PHP: `""` and a deprecation) is refused | `tests/data/objects.json` (8 dates, 64 comparisons, 8 zones, 9 calls, 4 errors) |
 | `DateTimeZone::listIdentifiers()`: every group mask (canonical IDs whose area bit is set), `ALL_WITH_BC` (all 598 IDs, backward links too), `PER_COUNTRY` with a case-sensitive two-letter code, PHP's `ValueError` for any other code; timezonedb 2026.5 as `data/timezonedb.tsv` | oracle `groups` (32 masks), `countries` (247), `country_codes` (15 edge cases) |
@@ -26,7 +28,8 @@ re-exports it as `symfony_clock::php`.
 Vectors: `scripts/record.sh date` runs `oracle/recorders/php_date.php` and
 writes `tests/data/php_date.json`; `tests/php_date.rs` replays it.
 `oracle/recorders/php_date_objects.php` writes `tests/data/objects.json`
-(`tests/objects.rs`).
+(`tests/objects.rs`), and `oracle/recorders/php_date_intervals.php`
+writes `tests/data/intervals.json` (`tests/intervals.rs`).
 `scripts/record.sh date-list-identifiers` runs
 `oracle/recorders/php_date_list_identifiers.php`, writes
 `tests/data/list_identifiers.json` and `data/timezonedb.tsv`;

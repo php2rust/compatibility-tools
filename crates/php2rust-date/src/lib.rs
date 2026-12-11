@@ -1,6 +1,7 @@
 //! PHP's date extension: `DateTimeImmutable`, `DateTimeZone`, the date
 //! text parser behind the constructor and `modify()`, `format()`,
-//! `createFromFormat()` and the default time zone. Written from the PHP
+//! `createFromFormat()`, `add()`/`sub()`/`diff()` and the default time
+//! zone. Written from the PHP
 //! manual and from the answers PHP 8.4.27 gave in the oracle
 //! (`tests/data/php_date.json`); no PHP source code is used.
 //!
@@ -14,6 +15,7 @@ mod datetime;
 mod error;
 mod format;
 mod from_format;
+mod interval;
 pub mod object;
 mod parse;
 mod zone;
@@ -22,6 +24,7 @@ mod zone_list;
 pub use datetime::{DateTimeImmutable, Timestamp, system_now};
 pub use error::DateError;
 pub use from_format::{FormatError, LastErrors};
+pub use interval::DateDiff;
 pub use zone::{DateTimeZone, date_default_timezone_get, date_default_timezone_set};
 pub use zone_list::ValueError;
 

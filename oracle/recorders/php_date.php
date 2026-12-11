@@ -120,7 +120,13 @@ $texts = ['now', '', ' ', 'today', 'midnight', 'noon', 'tomorrow', 'yesterday', 
     'March 10, 2014 10:00', 'March 10, 2014 UTC', 'March 10, 2014 Europe/Paris', 'March 10, 2014 +1 day', '10:00 March 10, 2014',
     'March 40, 2014', 'March 32, 2014', 'March 50, 2014', 'March 99, 2014', 'March 100, 2014', 'March 10, 14', 'March 10',
     'March 2014', '10 March 2014', 'March 10th, 2014', 'March 10, 2014 March 11, 2014', 'Marchx 10, 2014', 'March10, 2014',
-    'March.10, 2014', 'March-10-2014', 'March 10, 20145'];
+    'March.10, 2014', 'March-10-2014', 'March 10, 20145',
+    // A word that a unit only starts: PHP reads the unit, then the rest
+    // as a new token (symfony/rate-limiter's "1 minut").
+    '+1 minut', '1 minut', '+1 minut ago', '+1 minut UTC', '+5 minutx', '+1 monthz', '+1 mond', '+1 dayz', '+1 daysz',
+    '+1 secx', '+1 secondsfoo', '+1 hourx', '+1 hoursy', '+1 weekdays', '+1 weekx', '+2 yearsx', '+1 msecu', '+1 mss',
+    '+1 fortnightx', '+1 dayutc', '+1 dayUTC', '+1 dayEurope/Paris', '+1 minuteabcdefgh', '+1 sats', '+1 secsat',
+    'ut', 'UT', '10:00 ut', '+1 min ut', '+1 minUT', '+1 dayut', '+1 minutc', '+1 minx'];
 
 $paramZones = ['UTC', 'Europe/Paris', 'America/New_York', '+05:30'];
 foreach ($texts as $text) {

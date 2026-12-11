@@ -12048,6 +12048,1029 @@
                     "message": "Failed to parse time string (March 10, 20145) at position 14 (5): Unexpected character"
                 }
             }
+        },
+        {
+            "text": "+1 minut",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "1 minut",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "+1 minut ago",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "+1 minut UTC",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "+5 minutx",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "+1 monthz",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "Z",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "Z",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "Z",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "Z",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 mond",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "D",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "D",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "D",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "D",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 dayz",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "Z",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "Z",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "Z",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "Z",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 daysz",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "Z",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "Z",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "Z",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "Z",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 secx",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "X",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 secondsfoo",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "+1 hourx",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "X",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 hoursy",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "Y",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "Y",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "Y",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "Y",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 weekdays",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1
+                }
+            }
+        },
+        {
+            "text": "+1 weekx",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "X",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+2 yearsx",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "X",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 msecu",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "U",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "U",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "U",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "U",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 mss",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "S",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "S",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "S",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "S",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 fortnightx",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "X",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 dayutc",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "UTC",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "UTC",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "UTC",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 dayUTC",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3
+                },
+                "Europe/Paris": {
+                    "zone": "UTC",
+                    "type": 3
+                },
+                "America/New_York": {
+                    "zone": "UTC",
+                    "type": 3
+                },
+                "+05:30": {
+                    "zone": "UTC",
+                    "type": 3
+                }
+            }
+        },
+        {
+            "text": "+1 dayEurope/Paris",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "Europe/Paris",
+                    "type": 3
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3
+                },
+                "America/New_York": {
+                    "zone": "Europe/Paris",
+                    "type": 3
+                },
+                "+05:30": {
+                    "zone": "Europe/Paris",
+                    "type": 3
+                }
+            }
+        },
+        {
+            "text": "+1 minuteabcdefgh",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "+1 sats",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "S",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "S",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "S",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "S",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 secsat",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "ut",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "UT",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "10:00 ut",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": 10,
+                "minute": 0,
+                "second": 0,
+                "fraction": 0,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "+1 min ut",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "+1 minUT",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "+1 dayut",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+                }
+            }
+        },
+        {
+            "text": "+1 minutc",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "UTC",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "UTC",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "UTC",
+                    "type": 2
+                }
+            }
+        },
+        {
+            "text": "+1 minx",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "Europe/Paris": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "America/New_York": {
+                    "zone": "X",
+                    "type": 2
+                },
+                "+05:30": {
+                    "zone": "X",
+                    "type": 2
+                }
+            }
         }
     ],
     "bases": [
@@ -14104,6 +15127,213 @@
             }
         },
         {
+            "base": 0,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "+1 monthz",
+            "result": "2010-02-28 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 mond",
+            "result": "2010-02-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 dayz",
+            "result": "2010-01-29 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 daysz",
+            "result": "2010-01-29 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 secx",
+            "result": "2010-01-28 15:00:01.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "+1 hourx",
+            "result": "2010-01-28 16:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 hoursy",
+            "result": "2010-01-28 16:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 weekdays",
+            "result": "2010-01-29 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 weekx",
+            "result": "2010-02-04 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+2 yearsx",
+            "result": "2012-01-28 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 msecu",
+            "result": "2010-01-28 15:00:00.124456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 mss",
+            "result": "2010-01-28 15:00:00.124456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 fortnightx",
+            "result": "2010-02-11 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 dayutc",
+            "result": "2010-01-29 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 dayUTC",
+            "result": "2010-01-29 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 dayEurope/Paris",
+            "result": "2010-01-29 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "+1 sats",
+            "result": "2010-01-30 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 0,
+            "text": "+1 minutc",
+            "result": "2010-01-28 15:01:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "+1 minx",
+            "result": "2010-01-28 15:01:00.123456 +00:00 UTC UTC 0"
+        },
+        {
             "base": 1,
             "text": "now",
             "result": "2016-10-29 02:30:00.000000 +02:00 Europe/Paris CEST 1"
@@ -16052,6 +17282,213 @@
                 "class": "DateMalformedStringException",
                 "message": "DateTimeImmutable::modify(): Failed to parse time string (March 10, 20145) at position 14 (5): Unexpected character"
             }
+        },
+        {
+            "base": 1,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "+1 monthz",
+            "result": "2016-11-29 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "+1 mond",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "+1 dayz",
+            "result": "2016-10-30 02:30:00.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 daysz",
+            "result": "2016-10-30 02:30:00.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 secx",
+            "result": "2016-10-29 02:30:01.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "+1 hourx",
+            "result": "2016-10-29 03:30:00.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 hoursy",
+            "result": "2016-10-29 03:30:00.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 weekdays",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "+1 weekx",
+            "result": "2016-11-05 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "+2 yearsx",
+            "result": "2018-10-29 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "+1 msecu",
+            "result": "2016-10-29 02:30:00.001000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 mss",
+            "result": "2016-10-29 02:30:00.001000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 fortnightx",
+            "result": "2016-11-12 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "+1 dayutc",
+            "result": "2016-10-30 02:30:00.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 dayUTC",
+            "result": "2016-10-30 02:30:00.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 dayEurope/Paris",
+            "result": "2016-10-30 02:30:00.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "+1 sats",
+            "result": "2016-10-29 02:30:00.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 1,
+            "text": "+1 minutc",
+            "result": "2016-10-29 02:31:00.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "+1 minx",
+            "result": "2016-10-29 02:31:00.000000 +02:00 Europe/Paris CEST 1"
         },
         {
             "base": 2,
@@ -18004,6 +19441,213 @@
             }
         },
         {
+            "base": 2,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "+1 monthz",
+            "result": "2016-11-30 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 mond",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 dayz",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 daysz",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 secx",
+            "result": "2016-10-30 02:30:01.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 2,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "+1 hourx",
+            "result": "2016-10-30 03:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 hoursy",
+            "result": "2016-10-30 03:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 weekdays",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 weekx",
+            "result": "2016-11-06 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+2 yearsx",
+            "result": "2018-10-30 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 msecu",
+            "result": "2016-10-30 02:30:00.001000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 2,
+            "text": "+1 mss",
+            "result": "2016-10-30 02:30:00.001000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 2,
+            "text": "+1 fortnightx",
+            "result": "2016-11-13 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 dayutc",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 dayUTC",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 dayEurope/Paris",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "+1 sats",
+            "result": "2016-11-05 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 2,
+            "text": "+1 minutc",
+            "result": "2016-10-30 02:31:00.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 2,
+            "text": "+1 minx",
+            "result": "2016-10-30 02:31:00.000000 +02:00 Europe/Paris CEST 1"
+        },
+        {
             "base": 3,
             "text": "now",
             "result": "2016-10-30 02:30:00.000000 +01:00 Europe/Paris CET 0"
@@ -19952,6 +21596,213 @@
                 "class": "DateMalformedStringException",
                 "message": "DateTimeImmutable::modify(): Failed to parse time string (March 10, 20145) at position 14 (5): Unexpected character"
             }
+        },
+        {
+            "base": 3,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "+1 monthz",
+            "result": "2016-11-30 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 mond",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 dayz",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 daysz",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 secx",
+            "result": "2016-10-30 02:30:01.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "+1 hourx",
+            "result": "2016-10-30 03:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 hoursy",
+            "result": "2016-10-30 03:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 weekdays",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 weekx",
+            "result": "2016-11-06 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+2 yearsx",
+            "result": "2018-10-30 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 msecu",
+            "result": "2016-10-30 02:30:00.001000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 mss",
+            "result": "2016-10-30 02:30:00.001000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 fortnightx",
+            "result": "2016-11-13 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 dayutc",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 dayUTC",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 dayEurope/Paris",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "+1 sats",
+            "result": "2016-11-05 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 3,
+            "text": "+1 minutc",
+            "result": "2016-10-30 02:31:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "+1 minx",
+            "result": "2016-10-30 02:31:00.000000 +01:00 Europe/Paris CET 0"
         },
         {
             "base": 4,
@@ -21904,6 +23755,213 @@
             }
         },
         {
+            "base": 4,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "+1 monthz",
+            "result": "2016-12-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 mond",
+            "result": "2016-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 dayz",
+            "result": "2016-11-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 daysz",
+            "result": "2016-11-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 secx",
+            "result": "2016-10-31 02:30:01.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "+1 hourx",
+            "result": "2016-10-31 03:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 hoursy",
+            "result": "2016-10-31 03:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 weekdays",
+            "result": "2016-11-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 weekx",
+            "result": "2016-11-07 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+2 yearsx",
+            "result": "2018-10-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 msecu",
+            "result": "2016-10-31 02:30:00.001000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 mss",
+            "result": "2016-10-31 02:30:00.001000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 fortnightx",
+            "result": "2016-11-14 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 dayutc",
+            "result": "2016-11-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 dayUTC",
+            "result": "2016-11-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 dayEurope/Paris",
+            "result": "2016-11-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "+1 sats",
+            "result": "2016-11-05 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 4,
+            "text": "+1 minutc",
+            "result": "2016-10-31 02:31:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "+1 minx",
+            "result": "2016-10-31 02:31:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
             "base": 5,
             "text": "now",
             "result": "2016-03-26 02:30:00.500000 +01:00 Europe/Paris CET 0"
@@ -23852,6 +25910,213 @@
                 "class": "DateMalformedStringException",
                 "message": "DateTimeImmutable::modify(): Failed to parse time string (March 10, 20145) at position 14 (5): Unexpected character"
             }
+        },
+        {
+            "base": 5,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "+1 monthz",
+            "result": "2016-04-26 02:30:00.500000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 5,
+            "text": "+1 mond",
+            "result": "2016-03-28 02:30:00.500000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 5,
+            "text": "+1 dayz",
+            "result": "2016-03-27 03:30:00.500000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 5,
+            "text": "+1 daysz",
+            "result": "2016-03-27 03:30:00.500000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 5,
+            "text": "+1 secx",
+            "result": "2016-03-26 02:30:01.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "+1 hourx",
+            "result": "2016-03-26 03:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "+1 hoursy",
+            "result": "2016-03-26 03:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "+1 weekdays",
+            "result": "2016-03-28 02:30:00.500000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 5,
+            "text": "+1 weekx",
+            "result": "2016-04-02 02:30:00.500000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 5,
+            "text": "+2 yearsx",
+            "result": "2018-03-26 02:30:00.500000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 5,
+            "text": "+1 msecu",
+            "result": "2016-03-26 02:30:00.501000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "+1 mss",
+            "result": "2016-03-26 02:30:00.501000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "+1 fortnightx",
+            "result": "2016-04-09 02:30:00.500000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 5,
+            "text": "+1 dayutc",
+            "result": "2016-03-27 03:30:00.500000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 5,
+            "text": "+1 dayUTC",
+            "result": "2016-03-27 03:30:00.500000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 5,
+            "text": "+1 dayEurope/Paris",
+            "result": "2016-03-27 03:30:00.500000 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 5,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "+1 sats",
+            "result": "2016-03-26 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 5,
+            "text": "+1 minutc",
+            "result": "2016-03-26 02:31:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "+1 minx",
+            "result": "2016-03-26 02:31:00.500000 +01:00 Europe/Paris CET 0"
         },
         {
             "base": 6,
@@ -25804,6 +28069,213 @@
             }
         },
         {
+            "base": 6,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "+1 monthz",
+            "result": "2016-04-27 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 mond",
+            "result": "2016-03-28 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 dayz",
+            "result": "2016-03-28 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 daysz",
+            "result": "2016-03-28 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 secx",
+            "result": "2016-03-27 01:30:01.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "+1 hourx",
+            "result": "2016-03-27 03:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 hoursy",
+            "result": "2016-03-27 03:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 weekdays",
+            "result": "2016-03-28 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 weekx",
+            "result": "2016-04-03 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+2 yearsx",
+            "result": "2018-03-27 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 msecu",
+            "result": "2016-03-27 01:30:00.124456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "+1 mss",
+            "result": "2016-03-27 01:30:00.124456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "+1 fortnightx",
+            "result": "2016-04-10 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 dayutc",
+            "result": "2016-03-28 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 dayUTC",
+            "result": "2016-03-28 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 dayEurope/Paris",
+            "result": "2016-03-28 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "+1 sats",
+            "result": "2016-04-02 01:30:00.123456 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 6,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 6,
+            "text": "+1 minutc",
+            "result": "2016-03-27 01:31:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "+1 minx",
+            "result": "2016-03-27 01:31:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
             "base": 7,
             "text": "now",
             "result": "2016-11-06 01:30:00.000000 -04:00 America/New_York EDT 1"
@@ -27752,6 +30224,213 @@
                 "class": "DateMalformedStringException",
                 "message": "DateTimeImmutable::modify(): Failed to parse time string (March 10, 20145) at position 14 (5): Unexpected character"
             }
+        },
+        {
+            "base": 7,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "+1 monthz",
+            "result": "2016-12-06 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 mond",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 dayz",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 daysz",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 secx",
+            "result": "2016-11-06 01:30:01.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 7,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "+1 hourx",
+            "result": "2016-11-06 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 hoursy",
+            "result": "2016-11-06 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 weekdays",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 weekx",
+            "result": "2016-11-13 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+2 yearsx",
+            "result": "2018-11-06 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 msecu",
+            "result": "2016-11-06 01:30:00.001000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 7,
+            "text": "+1 mss",
+            "result": "2016-11-06 01:30:00.001000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 7,
+            "text": "+1 fortnightx",
+            "result": "2016-11-20 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 dayutc",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 dayUTC",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 dayEurope/Paris",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "+1 sats",
+            "result": "2016-11-12 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 7,
+            "text": "+1 minutc",
+            "result": "2016-11-06 01:31:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 7,
+            "text": "+1 minx",
+            "result": "2016-11-06 01:31:00.000000 -04:00 America/New_York EDT 1"
         },
         {
             "base": 8,
@@ -29704,6 +32383,213 @@
             }
         },
         {
+            "base": 8,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "+1 monthz",
+            "result": "2016-12-06 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 mond",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 dayz",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 daysz",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 secx",
+            "result": "2016-11-06 01:30:01.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "+1 hourx",
+            "result": "2016-11-06 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 hoursy",
+            "result": "2016-11-06 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 weekdays",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 weekx",
+            "result": "2016-11-13 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+2 yearsx",
+            "result": "2018-11-06 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 msecu",
+            "result": "2016-11-06 01:30:00.001000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 mss",
+            "result": "2016-11-06 01:30:00.001000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 fortnightx",
+            "result": "2016-11-20 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 dayutc",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 dayUTC",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 dayEurope/Paris",
+            "result": "2016-11-07 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "+1 sats",
+            "result": "2016-11-12 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 8,
+            "text": "+1 minutc",
+            "result": "2016-11-06 01:31:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "+1 minx",
+            "result": "2016-11-06 01:31:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
             "base": 9,
             "text": "now",
             "result": "2016-03-12 02:30:00.000000 -05:00 America/New_York EST 0"
@@ -31652,6 +34538,213 @@
                 "class": "DateMalformedStringException",
                 "message": "DateTimeImmutable::modify(): Failed to parse time string (March 10, 20145) at position 14 (5): Unexpected character"
             }
+        },
+        {
+            "base": 9,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "+1 monthz",
+            "result": "2016-04-12 02:30:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 9,
+            "text": "+1 mond",
+            "result": "2016-03-14 02:30:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 9,
+            "text": "+1 dayz",
+            "result": "2016-03-13 03:30:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 9,
+            "text": "+1 daysz",
+            "result": "2016-03-13 03:30:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 9,
+            "text": "+1 secx",
+            "result": "2016-03-12 02:30:01.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "+1 hourx",
+            "result": "2016-03-12 03:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "+1 hoursy",
+            "result": "2016-03-12 03:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "+1 weekdays",
+            "result": "2016-03-14 02:30:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 9,
+            "text": "+1 weekx",
+            "result": "2016-03-19 02:30:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 9,
+            "text": "+2 yearsx",
+            "result": "2018-03-12 02:30:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 9,
+            "text": "+1 msecu",
+            "result": "2016-03-12 02:30:00.001000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "+1 mss",
+            "result": "2016-03-12 02:30:00.001000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "+1 fortnightx",
+            "result": "2016-03-26 02:30:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 9,
+            "text": "+1 dayutc",
+            "result": "2016-03-13 03:30:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 9,
+            "text": "+1 dayUTC",
+            "result": "2016-03-13 03:30:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 9,
+            "text": "+1 dayEurope/Paris",
+            "result": "2016-03-13 03:30:00.000000 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 9,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "+1 sats",
+            "result": "2016-03-12 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 9,
+            "text": "+1 minutc",
+            "result": "2016-03-12 02:31:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "+1 minx",
+            "result": "2016-03-12 02:31:00.000000 -05:00 America/New_York EST 0"
         },
         {
             "base": 10,
@@ -33604,6 +36697,213 @@
             }
         },
         {
+            "base": 10,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "+1 monthz",
+            "result": "2016-05-03 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 mond",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 dayz",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 daysz",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 secx",
+            "result": "2016-04-03 02:30:01.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "+1 hourx",
+            "result": "2016-04-03 03:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 hoursy",
+            "result": "2016-04-03 03:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 weekdays",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 weekx",
+            "result": "2016-04-10 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+2 yearsx",
+            "result": "2018-04-03 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 msecu",
+            "result": "2016-04-03 02:30:00.001000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "+1 mss",
+            "result": "2016-04-03 02:30:00.001000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "+1 fortnightx",
+            "result": "2016-04-17 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 dayutc",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 dayUTC",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 dayEurope/Paris",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "+1 sats",
+            "result": "2016-04-09 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 10,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 10,
+            "text": "+1 minutc",
+            "result": "2016-04-03 02:31:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "+1 minx",
+            "result": "2016-04-03 02:31:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
             "base": 11,
             "text": "now",
             "result": "2016-04-03 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
@@ -35552,6 +38852,213 @@
                 "class": "DateMalformedStringException",
                 "message": "DateTimeImmutable::modify(): Failed to parse time string (March 10, 20145) at position 14 (5): Unexpected character"
             }
+        },
+        {
+            "base": 11,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "+1 monthz",
+            "result": "2016-05-03 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 mond",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 dayz",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 daysz",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 secx",
+            "result": "2016-04-03 02:30:01.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "+1 hourx",
+            "result": "2016-04-03 03:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 hoursy",
+            "result": "2016-04-03 03:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 weekdays",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 weekx",
+            "result": "2016-04-10 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+2 yearsx",
+            "result": "2018-04-03 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 msecu",
+            "result": "2016-04-03 02:30:00.001000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 mss",
+            "result": "2016-04-03 02:30:00.001000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 fortnightx",
+            "result": "2016-04-17 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 dayutc",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 dayUTC",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 dayEurope/Paris",
+            "result": "2016-04-04 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "+1 sats",
+            "result": "2016-04-09 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 11,
+            "text": "+1 minutc",
+            "result": "2016-04-03 02:31:00.000000 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "+1 minx",
+            "result": "2016-04-03 02:31:00.000000 +10:00 Australia/Sydney AEST 0"
         },
         {
             "base": 12,
@@ -37504,6 +41011,213 @@
             }
         },
         {
+            "base": 12,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "+1 monthz",
+            "result": "2024-02-10 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 mond",
+            "result": "2024-01-15 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 dayz",
+            "result": "2024-01-11 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 daysz",
+            "result": "2024-01-11 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 secx",
+            "result": "2024-01-10 22:20:03.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "+1 hourx",
+            "result": "2024-01-10 23:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 hoursy",
+            "result": "2024-01-10 23:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 weekdays",
+            "result": "2024-01-11 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 weekx",
+            "result": "2024-01-17 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+2 yearsx",
+            "result": "2026-01-10 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 msecu",
+            "result": "2024-01-10 22:20:02.655321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 mss",
+            "result": "2024-01-10 22:20:02.655321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 fortnightx",
+            "result": "2024-01-24 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 dayutc",
+            "result": "2024-01-11 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 dayUTC",
+            "result": "2024-01-11 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 dayEurope/Paris",
+            "result": "2024-01-11 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "+1 sats",
+            "result": "2024-01-13 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 12,
+            "text": "+1 minutc",
+            "result": "2024-01-10 22:21:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "+1 minx",
+            "result": "2024-01-10 22:21:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
             "base": 13,
             "text": "now",
             "result": "2024-02-29 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
@@ -39452,6 +43166,213 @@
                 "class": "DateMalformedStringException",
                 "message": "DateTimeImmutable::modify(): Failed to parse time string (March 10, 20145) at position 14 (5): Unexpected character"
             }
+        },
+        {
+            "base": 13,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "+1 monthz",
+            "result": "2024-03-29 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 mond",
+            "result": "2024-03-04 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 dayz",
+            "result": "2024-03-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 daysz",
+            "result": "2024-03-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 secx",
+            "result": "2024-02-29 12:00:01.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "+1 hourx",
+            "result": "2024-02-29 13:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 hoursy",
+            "result": "2024-02-29 13:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 weekdays",
+            "result": "2024-03-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 weekx",
+            "result": "2024-03-07 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+2 yearsx",
+            "result": "2026-03-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 msecu",
+            "result": "2024-02-29 12:00:00.001000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 mss",
+            "result": "2024-02-29 12:00:00.001000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 fortnightx",
+            "result": "2024-03-14 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 dayutc",
+            "result": "2024-03-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 dayUTC",
+            "result": "2024-03-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 dayEurope/Paris",
+            "result": "2024-03-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "+1 sats",
+            "result": "2024-03-02 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 13,
+            "text": "+1 minutc",
+            "result": "2024-02-29 12:01:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "+1 minx",
+            "result": "2024-02-29 12:01:00.000000 +05:30 +05:30 GMT+0530 0"
         },
         {
             "base": 14,
@@ -41404,6 +45325,213 @@
             }
         },
         {
+            "base": 14,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "+1 monthz",
+            "result": "2112-10-17 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 mond",
+            "result": "2112-09-19 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 dayz",
+            "result": "2112-09-18 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 daysz",
+            "result": "2112-09-18 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 secx",
+            "result": "2112-09-17 23:53:01.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "+1 hourx",
+            "result": "2112-09-18 00:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 hoursy",
+            "result": "2112-09-18 00:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 weekdays",
+            "result": "2112-09-19 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 weekx",
+            "result": "2112-09-24 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+2 yearsx",
+            "result": "2114-09-17 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 msecu",
+            "result": "2112-09-17 23:53:01.000000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 mss",
+            "result": "2112-09-17 23:53:01.000000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 fortnightx",
+            "result": "2112-10-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 dayutc",
+            "result": "2112-09-18 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 dayUTC",
+            "result": "2112-09-18 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 dayEurope/Paris",
+            "result": "2112-09-18 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "+1 sats",
+            "result": "2112-09-17 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 14,
+            "text": "+1 minutc",
+            "result": "2112-09-17 23:54:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "+1 minx",
+            "result": "2112-09-17 23:54:00.999000 +00:00 Z Z 0"
+        },
+        {
             "base": 15,
             "text": "now",
             "result": "1969-12-31 23:59:59.500000 +00:00 UTC UTC 0"
@@ -43352,6 +47480,213 @@
                 "class": "DateMalformedStringException",
                 "message": "DateTimeImmutable::modify(): Failed to parse time string (March 10, 20145) at position 14 (5): Unexpected character"
             }
+        },
+        {
+            "base": 15,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "+1 monthz",
+            "result": "1970-01-31 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 mond",
+            "result": "1970-01-05 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 dayz",
+            "result": "1970-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 daysz",
+            "result": "1970-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 secx",
+            "result": "1970-01-01 00:00:00.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "+1 hourx",
+            "result": "1970-01-01 00:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 hoursy",
+            "result": "1970-01-01 00:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 weekdays",
+            "result": "1970-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 weekx",
+            "result": "1970-01-07 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+2 yearsx",
+            "result": "1971-12-31 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 msecu",
+            "result": "1969-12-31 23:59:59.501000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 mss",
+            "result": "1969-12-31 23:59:59.501000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 fortnightx",
+            "result": "1970-01-14 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 dayutc",
+            "result": "1970-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 dayUTC",
+            "result": "1970-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 dayEurope/Paris",
+            "result": "1970-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "+1 sats",
+            "result": "1970-01-03 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 15,
+            "text": "+1 minutc",
+            "result": "1970-01-01 00:00:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "+1 minx",
+            "result": "1970-01-01 00:00:59.500000 +00:00 UTC UTC 0"
         },
         {
             "base": 16,
@@ -45304,6 +49639,213 @@
             }
         },
         {
+            "base": 16,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "+1 monthz",
+            "result": "3000-02-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 mond",
+            "result": "3000-01-06 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 dayz",
+            "result": "3000-01-02 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 daysz",
+            "result": "3000-01-02 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 secx",
+            "result": "3000-01-01 05:06:08.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "+1 hourx",
+            "result": "3000-01-01 06:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 hoursy",
+            "result": "3000-01-01 06:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 weekdays",
+            "result": "3000-01-02 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 weekx",
+            "result": "3000-01-08 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+2 yearsx",
+            "result": "3002-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 msecu",
+            "result": "3000-01-01 05:06:07.124456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 mss",
+            "result": "3000-01-01 05:06:07.124456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 fortnightx",
+            "result": "3000-01-15 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 dayutc",
+            "result": "3000-01-02 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 dayUTC",
+            "result": "3000-01-02 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 dayEurope/Paris",
+            "result": "3000-01-02 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "+1 sats",
+            "result": "3000-01-04 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 16,
+            "text": "+1 minutc",
+            "result": "3000-01-01 05:07:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "+1 minx",
+            "result": "3000-01-01 05:07:07.123456 +00:00 UTC UTC 0"
+        },
+        {
             "base": 17,
             "text": "now",
             "result": "1800-01-01 05:06:07.123456 +00:09 Europe/Paris LMT 0"
@@ -47252,6 +51794,213 @@
                 "class": "DateMalformedStringException",
                 "message": "DateTimeImmutable::modify(): Failed to parse time string (March 10, 20145) at position 14 (5): Unexpected character"
             }
+        },
+        {
+            "base": 17,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "+1 monthz",
+            "result": "1800-02-01 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 mond",
+            "result": "1800-01-06 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 dayz",
+            "result": "1800-01-02 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 daysz",
+            "result": "1800-01-02 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 secx",
+            "result": "1800-01-01 05:06:08.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "+1 hourx",
+            "result": "1800-01-01 06:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 hoursy",
+            "result": "1800-01-01 06:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 weekdays",
+            "result": "1800-01-02 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 weekx",
+            "result": "1800-01-08 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+2 yearsx",
+            "result": "1802-01-01 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 msecu",
+            "result": "1800-01-01 05:06:07.124456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 mss",
+            "result": "1800-01-01 05:06:07.124456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 fortnightx",
+            "result": "1800-01-15 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 dayutc",
+            "result": "1800-01-02 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 dayUTC",
+            "result": "1800-01-02 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 dayEurope/Paris",
+            "result": "1800-01-02 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "+1 sats",
+            "result": "1800-01-04 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 17,
+            "text": "+1 minutc",
+            "result": "1800-01-01 05:07:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "+1 minx",
+            "result": "1800-01-01 05:07:07.123456 +00:09 Europe/Paris LMT 0"
         },
         {
             "base": 18,
@@ -49204,6 +53953,213 @@
             }
         },
         {
+            "base": 18,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "+1 monthz",
+            "result": "2018-12-03 12:00:00.000000 -02:00 America/Sao_Paulo -02 1"
+        },
+        {
+            "base": 18,
+            "text": "+1 mond",
+            "result": "2018-11-05 12:00:00.000000 -02:00 America/Sao_Paulo -02 1"
+        },
+        {
+            "base": 18,
+            "text": "+1 dayz",
+            "result": "2018-11-04 12:00:00.000000 -02:00 America/Sao_Paulo -02 1"
+        },
+        {
+            "base": 18,
+            "text": "+1 daysz",
+            "result": "2018-11-04 12:00:00.000000 -02:00 America/Sao_Paulo -02 1"
+        },
+        {
+            "base": 18,
+            "text": "+1 secx",
+            "result": "2018-11-03 12:00:01.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "+1 hourx",
+            "result": "2018-11-03 13:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "+1 hoursy",
+            "result": "2018-11-03 13:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "+1 weekdays",
+            "result": "2018-11-05 12:00:00.000000 -02:00 America/Sao_Paulo -02 1"
+        },
+        {
+            "base": 18,
+            "text": "+1 weekx",
+            "result": "2018-11-10 12:00:00.000000 -02:00 America/Sao_Paulo -02 1"
+        },
+        {
+            "base": 18,
+            "text": "+2 yearsx",
+            "result": "2020-11-03 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "+1 msecu",
+            "result": "2018-11-03 12:00:00.001000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "+1 mss",
+            "result": "2018-11-03 12:00:00.001000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "+1 fortnightx",
+            "result": "2018-11-17 12:00:00.000000 -02:00 America/Sao_Paulo -02 1"
+        },
+        {
+            "base": 18,
+            "text": "+1 dayutc",
+            "result": "2018-11-04 12:00:00.000000 -02:00 America/Sao_Paulo -02 1"
+        },
+        {
+            "base": 18,
+            "text": "+1 dayUTC",
+            "result": "2018-11-04 12:00:00.000000 -02:00 America/Sao_Paulo -02 1"
+        },
+        {
+            "base": 18,
+            "text": "+1 dayEurope/Paris",
+            "result": "2018-11-04 12:00:00.000000 -02:00 America/Sao_Paulo -02 1"
+        },
+        {
+            "base": 18,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "+1 sats",
+            "result": "2018-11-03 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 18,
+            "text": "+1 minutc",
+            "result": "2018-11-03 12:01:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "+1 minx",
+            "result": "2018-11-03 12:01:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
             "base": 19,
             "text": "now",
             "result": "2026-10-25 02:59:59.900000 +02:00 Europe/Madrid CEST 1"
@@ -51152,6 +56108,213 @@
                 "class": "DateMalformedStringException",
                 "message": "DateTimeImmutable::modify(): Failed to parse time string (March 10, 20145) at position 14 (5): Unexpected character"
             }
+        },
+        {
+            "base": 19,
+            "text": "+1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "1 minut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (1 minut) at position 5 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "+1 minut ago",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut ago) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "+1 minut UTC",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minut UTC) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "+5 minutx",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+5 minutx) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "+1 monthz",
+            "result": "2026-11-25 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 mond",
+            "result": "2026-10-26 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 dayz",
+            "result": "2026-10-26 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 daysz",
+            "result": "2026-10-26 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 secx",
+            "result": "2026-10-25 03:00:00.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 secondsfoo",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secondsfoo) at position 10 (f): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "+1 hourx",
+            "result": "2026-10-25 03:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 hoursy",
+            "result": "2026-10-25 03:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 weekdays",
+            "result": "2026-10-26 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 weekx",
+            "result": "2026-11-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+2 yearsx",
+            "result": "2028-10-25 02:59:59.900000 +02:00 Europe/Madrid CEST 1"
+        },
+        {
+            "base": 19,
+            "text": "+1 msecu",
+            "result": "2026-10-25 02:59:59.901000 +02:00 Europe/Madrid CEST 1"
+        },
+        {
+            "base": 19,
+            "text": "+1 mss",
+            "result": "2026-10-25 02:59:59.901000 +02:00 Europe/Madrid CEST 1"
+        },
+        {
+            "base": 19,
+            "text": "+1 fortnightx",
+            "result": "2026-11-08 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 dayutc",
+            "result": "2026-10-26 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 dayUTC",
+            "result": "2026-10-26 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 dayEurope/Paris",
+            "result": "2026-10-26 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 minuteabcdefgh",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minuteabcdefgh) at position 9 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "+1 sats",
+            "result": "2026-10-31 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 secsat",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 secsat) at position 7 (a): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (ut) at position 0 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "UT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (UT) at position 0 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "10:00 ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (10:00 ut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "+1 min ut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 min ut) at position 7 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "+1 minUT",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 minUT) at position 6 (U): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "+1 dayut",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (+1 dayut) at position 6 (u): The timezone could not be found in the database"
+            }
+        },
+        {
+            "base": 19,
+            "text": "+1 minutc",
+            "result": "2026-10-25 03:00:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "+1 minx",
+            "result": "2026-10-25 03:00:59.900000 +01:00 Europe/Madrid CET 0"
         }
     ],
     "format": [

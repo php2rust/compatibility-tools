@@ -16,7 +16,7 @@
 #   scripts/record.sh value-serialize-refs crates/php2rust-value/tests/data/serialize_refs.json
 #   scripts/record.sh value-reflection crates/php2rust-value/tests/data/reflection.json
 #   scripts/record.sh value-deep-clone crates/php2rust-value/tests/data/deep_clone.json (the php-symfony service: the demo's vendor/)
-#   scripts/record.sh date         crates/php2rust-date/tests/data/php_date.json, objects.json
+#   scripts/record.sh date         crates/php2rust-date/tests/data/php_date.json, objects.json, intervals.json
 #   scripts/record.sh date-list-identifiers  crates/php2rust-date/tests/data/list_identifiers.json, data/timezonedb.tsv
 #   scripts/record.sh intl         crates/php2rust-intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
 #   scripts/record.sh intl-timezone-locale   crates/php2rust-intl/tests/data/timezone_locale.json, data/icu_timezone_ids.txt (php-icu78)
@@ -148,6 +148,7 @@ intl() {
 php_date() {
     record oracle php_date.php crates/php2rust-date/tests/data/php_date.json 'len(d["parse"]), "date texts,", len(d["modify"]), "modify() calls"'
     record oracle php_date_objects.php crates/php2rust-date/tests/data/objects.json 'len(d["compare"]), "date comparisons"'
+    record oracle php_date_intervals.php crates/php2rust-date/tests/data/intervals.json 'len(d["shift"]), "add()/sub() cases,", len(d["diff"]), "diff() cases"'
 }
 
 date_list_identifiers() {
