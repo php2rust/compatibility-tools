@@ -40,6 +40,10 @@
         {
             "name": "back_reference_takes_a_slot",
             "serialized": "YTo0OntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJvIjtpOjE7fWk6MTtyOjI7aToyO086ODoic3RkQ2xhc3MiOjE6e3M6MToicCI7aToyO31pOjM7cjo1O30="
+        },
+        {
+            "name": "serializable_twice",
+            "serialized": "YTozOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJ2IjtDOjY6IkxlZ2FjeSI6NTp7MTUuOTh9fWk6MTtyOjM7aToyO0M6NjoiTGVnYWN5IjowOnt9fQ=="
         }
     ]
 }

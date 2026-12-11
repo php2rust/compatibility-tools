@@ -19,6 +19,23 @@ final class Point
     }
 }
 
+final class Legacy implements Serializable
+{
+    public function __construct(private string $value = '')
+    {
+    }
+
+    public function serialize(): string
+    {
+        return $this->value;
+    }
+
+    public function unserialize($data): void
+    {
+        $this->value = $data;
+    }
+}
+
 function obj(array $properties): stdClass
 {
     return (object) $properties;
@@ -55,6 +72,9 @@ $cases['top_level_object'] = obj(['first' => $o, 'list' => [$o, [$o]]]);
 $o = obj(['o' => 1]);
 $p = obj(['p' => 2]);
 $cases['back_reference_takes_a_slot'] = [$o, $o, $p, $p];
+
+$l = new Legacy('15.98');
+$cases['serializable_twice'] = [obj(['v' => $l]), $l, new Legacy('')];
 
 $out = [];
 foreach ($cases as $name => $value) {
