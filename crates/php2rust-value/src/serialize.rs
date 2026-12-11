@@ -384,6 +384,37 @@ enum ClassOf {
     Incomplete(Vec<u8>),
 }
 
+impl ClassOf {
+    /// The class of the object, as `get_class()` will give it.
+    fn name(&self) -> String {
+        match self {
+            Self::Defined(canonical, _) => canonical.clone(),
+            Self::StdClass => StdClass::CLASS.to_owned(),
+            Self::Incomplete(_) => "__PHP_Incomplete_Class".to_owned(),
+        }
+    }
+}
+
+/// What an `r:N;` or `R:N;` to an object gives while that object's own
+/// properties are still being read (`O:...:{...r:1;}`): PHP gives the
+/// object itself, a cycle that a value here cannot hold, as the object is
+/// made once its properties are known. This stand-in has the object's
+/// class and no properties, so that the class can still be read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unfinished {
+    class: String,
+}
+
+impl PhpObject for Unfinished {
+    fn class(&self) -> &str {
+        &self.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+}
+
 /// An array or object being read.
 struct Frame {
     /// Its `r:`/`R:` number, less one.
@@ -665,6 +696,11 @@ impl Reader<'_> {
                 let class = self.class_name(b'O', start)?;
                 let count = self.length(b':', self.pos)?;
                 self.expect(b"{", self.pos)?;
+                // A reference to the object while its properties are read
+                // stands for it (see [`Unfinished`]).
+                self.slots[slot] = Value::new_object(Unfinished {
+                    class: class.name(),
+                });
                 self.open(slot, count, true, Some(class))?;
                 return Ok(None);
             }
@@ -803,12 +839,7 @@ impl Reader<'_> {
         }
         self.pos += len;
         self.expect(b"}", self.pos)?;
-        let name = match &class {
-            ClassOf::Defined(canonical, _) => canonical.clone(),
-            ClassOf::StdClass => StdClass::CLASS.to_owned(),
-            ClassOf::Incomplete(_) => "__PHP_Incomplete_Class".to_owned(),
-        };
-        warn_bare(format!("Class {name} has no unserializer"))?;
+        warn_bare(format!("Class {} has no unserializer", class.name()))?;
         Ok(build(class, PhpArray::new())?)
     }
 

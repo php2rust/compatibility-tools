@@ -19,7 +19,7 @@ use php2rust_value::array::Key;
 use php2rust_value::constants::Registry;
 use php2rust_value::error_handler::{self, ErrorLevel};
 use php2rust_value::object::{EnumCase, GenericObject};
-use php2rust_value::serialize::{Classes, Unserializer};
+use php2rust_value::serialize::{Classes, Unfinished, Unserializer};
 use php2rust_value::{PhpArray, PhpObject, Thrown, Value, base64, php_array};
 use serde_json::{Value as Json, json};
 
@@ -144,6 +144,21 @@ fn describe(value: &Value, deep: bool) -> Json {
     }
 }
 
+/// `['self', class, true]` when the property `name` of the object (or the
+/// first element of that array) stands for the object itself.
+fn found_again(value: &Value, name: &str) -> Json {
+    let Value::Object(object) = value else {
+        return json!(["not an object"]);
+    };
+    let inner = match object.properties().get(&name.into()).cloned() {
+        Some(Value::Array(array)) => array.iter().next().map(|(_, v)| v.clone()),
+        other => other,
+    };
+    let same = matches!(&inner, Some(Value::Object(o))
+        if o.downcast_ref::<Unfinished>().is_some() && o.class() == object.class());
+    json!(["self", object.class(), same])
+}
+
 /// The input of a case: recorded, or built from its nesting.
 fn input(case: &Json) -> Vec<u8> {
     if let Some(data) = case["data"].as_str() {
@@ -219,6 +234,10 @@ fn unserialize_matches_php_with_its_options() {
 
         let (result, errors) = error_handler::collect(|| unserializer.unserialize(&data));
         let (result, exception) = match result {
+            Ok(Some(value)) if case["self"].is_string() => (
+                found_again(&value, case["self"].as_str().unwrap()),
+                Json::Null,
+            ),
             Ok(Some(value)) => (describe(&value, case["nest"].is_array()), Json::Null),
             Ok(None) => (json!(["bool", false]), Json::Null),
             Err(thrown) => (

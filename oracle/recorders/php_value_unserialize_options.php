@@ -124,6 +124,10 @@ $case('serializable_unknown_callback_defines_nothing', 'C:7:"Missing":x:{}', ['c
 $case('enum_unknown_class_with_callback', 'E:6:"Nope:A";', ['callback' => 'Callback::throws']);
 $case('std_class_not_allowed', 'O:8:"stdClass":1:{s:1:"a";i:1;}', ['allowed' => []]);
 
+// A reference to an object while its properties are read.
+$case('reference_to_the_object_being_read', 'O:8:"stdClass":2:{s:1:"a";i:1;s:4:"self";r:1;}', ['self' => 'self']);
+$case('reference_to_the_outer_object', 'O:5:"Known":1:{s:1:"a";a:1:{i:0;R:1;}}', ['self' => 'a']);
+
 // Typed properties and __wakeup().
 $case('typed_property_mismatch', 'O:5:"Typed":1:{s:1:"s";b:1;}');
 $case('typed_property_object_mismatch', 'O:5:"Typed":1:{s:5:"known";O:7:"Missing":0:{}}');
@@ -249,7 +253,14 @@ foreach ($cases as $name => [$data, $settings]) {
     $result = null;
     try {
         $value = unserialize($data, $options);
-        $result = ($settings['deep'] ?? false) && false !== $value ? ['depth', depth($value)] : describe($value);
+        if (isset($settings['self'])) {
+            // the object itself, found again in one of its properties
+            $inner = $value->{$settings['self']};
+            $inner = is_array($inner) ? reset($inner) : $inner;
+            $result = ['self', get_class($value), $inner === $value];
+        } else {
+            $result = ($settings['deep'] ?? false) && false !== $value ? ['depth', depth($value)] : describe($value);
+        }
     } catch (Throwable $e) {
         $exception = [get_class($e), $e->getMessage()];
     } finally {
@@ -265,6 +276,7 @@ foreach ($cases as $name => [$data, $settings]) {
         'max_depth' => $settings['max_depth'] ?? null,
         'callback' => $settings['callback'] ?? null,
         'autoload_throws' => $autoloadThrows,
+        'self' => $settings['self'] ?? null,
         'result' => $result,
         'warnings' => $warnings,
         'exception' => $exception,
