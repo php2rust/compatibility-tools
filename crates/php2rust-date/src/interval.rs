@@ -8,16 +8,19 @@
 //!   and the DST flag of the start date picks an occurrence in a fold),
 //!   then the hours, minutes, seconds and microseconds are added to the
 //!   instant as elapsed time. `invert` and `sub()` each flip the sign.
-//! - `diff()`: between two dates whose zones have one fixed offset, the
+//! - `diff()`: between two dates whose zones have fixed offsets (the
+//!   target read in this date's offset when the two differ), the
 //!   fields of the later local time minus those of the earlier one, with
 //!   borrows; a negative day count borrows the length of the month before
 //!   the later date's month (then of the month before that), or, for an
 //!   inverted interval, of the earlier date's month (then of the next).
 //!   `days` is the number of whole days between the two instants.
 //!
-//! Refused ([`DateError::Unsupported`]): `diff()` across zones with other
-//! offsets or within an identifier zone with DST (PHP corrects the fields
-//! for the offset change in ways not recorded), and an `add()`/`sub()`
+//! Refused ([`DateError::Unsupported`]): `diff()` with a date in an
+//! identifier zone other than `UTC` (PHP corrects the fields for DST in
+//! ways not recorded), `diff()` across two offsets when the target falls
+//! in another month in this date's offset (PHP's fields there are
+//! irregular, such as a year of -1), and an `add()`/`sub()`
 //! with microseconds that ends in a repeated (fold) hour, where PHP places
 //! the local time again.
 //!
@@ -109,17 +112,29 @@ impl DateTimeImmutable {
     /// `diff($targetObject)`: from this date to `target`; `invert` is set
     /// when `target` is earlier.
     pub fn diff(&self, target: &Self) -> Result<DateDiff, DateError> {
-        let offset = self.zone().fixed_offset();
-        if offset.is_none() || offset != target.zone().fixed_offset() {
+        let (Some(own), Some(other)) = (self.zone().fixed_offset(), target.zone().fixed_offset())
+        else {
             return Err(DateError::Unsupported(
-                "diff() between dates without one fixed offset".to_owned(),
+                "diff() with a date of an identifier zone".to_owned(),
             ));
-        }
-        let invert = target < self;
-        let (early, late) = if invert {
-            (target, self)
+        };
+        // Across two offsets, the target is read in this date's offset.
+        let target = if own == other {
+            target.clone()
         } else {
-            (self, target)
+            let moved = target.set_timezone(self.zone());
+            if moved.format("Y-m") != target.format("Y-m") {
+                return Err(DateError::Unsupported(
+                    "diff() across offsets that put the target in another month".to_owned(),
+                ));
+            }
+            moved
+        };
+        let invert = target < *self;
+        let (early, late) = if invert {
+            (&target, self)
+        } else {
+            (self, &target)
         };
         let (from, to) = (early.fields(), late.fields());
 

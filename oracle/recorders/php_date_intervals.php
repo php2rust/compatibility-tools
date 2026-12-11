@@ -80,7 +80,7 @@ foreach ($bases as [$ts, $us, $zone]) {
     }
 }
 
-$pairs = [['UTC', 'UTC'], ['+05:30', '+05:30'], ['Z', 'Z'], ['Z', 'UTC'], ['+00:00', 'UTC'], ['+05:30', '-03:00'],
+$pairs = [['UTC', 'UTC'], ['+05:30', '+05:30'], ['Z', 'Z'], ['Z', 'UTC'], ['+00:00', 'UTC'], ['+05:30', '-03:00'], ['-05:00', '-04:00'], ['+14:00', '-12:00'],
     ['UTC', 'Europe/Paris'], ['Europe/Paris', 'Europe/Paris'], ['America/New_York', 'America/New_York']];
 foreach ($pairs as [$zoneA, $zoneB]) {
     for ($k = 0; $k < 150; ++$k) {
@@ -99,6 +99,16 @@ foreach ($pairs as [$zoneA, $zoneB]) {
         ];
     }
 }
+// Two offsets around a DST change, as CalendarAlignedWindow's period
+// strings give them.
+$out['diff'][] = (static function () {
+    $a = new DateTimeImmutable('2026-03-05T00:00:00-05:00');
+    $b = new DateTimeImmutable('2026-04-05T00:00:00-04:00');
+    $d = $a->diff($b);
+
+    return ['a' => [$a->getTimestamp(), 0, '-05:00'], 'b' => [$b->getTimestamp(), 0, '-04:00'],
+        'result' => [$d->y, $d->m, $d->d, $d->h, $d->i, $d->s, (int) round($d->f * 1e6), $d->invert, $d->days]];
+})();
 // Month ends, where the day count borrows the length of a month.
 foreach ([['2023-01-31', '2023-03-01'], ['1992-12-31', '1997-03-01'], ['2024-01-31', '2024-03-01'], ['2023-03-31', '2023-02-28'],
     ['2020-02-29', '2021-02-28'], ['2021-02-28', '2020-02-29'], ['2023-05-31 23:00', '2023-07-01 01:00'], ['2023-07-01 01:00', '2023-05-31 23:00']] as [$x, $y]) {
