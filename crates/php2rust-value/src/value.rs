@@ -31,6 +31,13 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
     /// `get_object_vars()` list them for public properties.
     fn properties(&self) -> PhpArray;
 
+    /// `serialize()` for a class that implements `\Serializable`: the
+    /// payload, which `serialize()` writes as `C:`; `None` for any other
+    /// class.
+    fn serializable(&self) -> Option<PhpString> {
+        None
+    }
+
     /// `(string) $object` for a class that implements `\Stringable`
     /// (`__toString()`); `None` for any other class.
     fn to_php_string(&self) -> Option<PhpString> {

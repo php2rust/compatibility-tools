@@ -27,4 +27,5 @@ mod reflection;
 mod serialize_refs;
 mod sprintf_g;
 mod streams;
+mod unserialize_options;
 mod var_dump;

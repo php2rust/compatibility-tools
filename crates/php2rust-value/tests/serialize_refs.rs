@@ -8,8 +8,27 @@
 
 use php2rust_value::object::{EnumCase, GenericObject, StdClass};
 use php2rust_value::serialize::serialize;
-use php2rust_value::{PhpArray, Value, base64, php_array};
+use php2rust_value::{PhpArray, PhpObject, PhpString, Value, base64, php_array};
 use serde_json::Value as Json;
+
+/// The recorder's `Legacy implements Serializable`: its payload is its
+/// value.
+#[derive(Debug)]
+struct Legacy(&'static str);
+
+impl PhpObject for Legacy {
+    fn class(&self) -> &'static str {
+        "Legacy"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn serializable(&self) -> Option<PhpString> {
+        Some(PhpString::from(self.0))
+    }
+}
 
 fn obj(properties: PhpArray) -> Value {
     StdClass::object(properties)
@@ -87,6 +106,14 @@ fn value(name: &str) -> Value {
             let p = obj(php_array!["p" => 2]);
             list([o.clone(), o, p.clone(), p])
         }
+        "serializable_twice" => {
+            let l = Value::new_object(Legacy("15.98"));
+            list([
+                obj(php_array!["v" => l.clone()]),
+                l,
+                Value::new_object(Legacy("")),
+            ])
+        }
         other => panic!("no Rust value for the case {other}"),
     }
 }
@@ -95,7 +122,7 @@ fn value(name: &str) -> Value {
 fn serialize_writes_back_references_as_php() {
     let data: Json = serde_json::from_str(include_str!("data/serialize_refs.json")).unwrap();
     let cases = data["cases"].as_array().unwrap();
-    assert_eq!(10, cases.len());
+    assert_eq!(11, cases.len());
     for case in cases {
         let name = case["name"].as_str().unwrap();
         let expected =
