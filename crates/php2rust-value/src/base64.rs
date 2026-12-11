@@ -6,9 +6,11 @@
 //! (recorded from PHP 8.4.27: `Zm9v=OmJhcg==` and `Zm9v!!OmJhcg` are
 //! `foo:bar`, `Zg=a` is `f`, `Z` is empty).
 //!
-//! Strict decoding fails on any character outside the alphabet, on `=`
-//! anywhere but at the end, and on more than two `=`; missing padding is
-//! accepted, as PHP accepts it.
+//! Strict decoding skips spaces, tabs, CR and LF anywhere, and fails on
+//! any other character outside the alphabet, on a digit after `=`, on a
+//! lone last digit, and on padding that does not complete the last group
+//! of four (at most two `=`); missing padding is accepted, as PHP accepts
+//! it (`tests/data/base64_strict.json`).
 //!
 //! Upstream: none
 
@@ -63,15 +65,23 @@ pub fn decode(text: &[u8]) -> Vec<u8> {
     reason = "a base64 digit is below 64, and PHP keeps the low byte"
 )]
 pub fn decode_strict(text: &[u8]) -> Option<Vec<u8>> {
-    let data_len = text.iter().rposition(|&c| c != b'=').map_or(0, |p| p + 1);
-    let padding = text.len() - data_len;
-    if padding > 2 {
-        return None;
-    }
-    let mut out = Vec::with_capacity(data_len * 3 / 4);
+    let mut out = Vec::with_capacity(text.len() * 3 / 4);
     let (mut buffer, mut bits) = (0u32, 0);
-    for &c in &text[..data_len] {
+    let (mut digits, mut padding) = (0usize, 0usize);
+    for &c in text {
+        if matches!(c, b' ' | b'\t' | b'\r' | b'\n') {
+            continue;
+        }
+        if c == b'=' {
+            padding += 1;
+            continue;
+        }
+        // a digit after the padding
+        if padding > 0 {
+            return None;
+        }
         let v = ALPHABET.iter().position(|&a| a == c)? as u32;
+        digits += 1;
         buffer = (buffer << 6) | v;
         bits += 6;
         if bits >= 8 {
@@ -80,7 +90,9 @@ pub fn decode_strict(text: &[u8]) -> Option<Vec<u8>> {
             buffer &= (1 << bits) - 1;
         }
     }
-    Some(out)
+    let complete =
+        digits % 4 != 1 && (padding == 0 || (padding <= 2 && (digits + padding) % 4 == 0));
+    complete.then_some(out)
 }
 
 #[cfg(test)]
@@ -99,6 +111,7 @@ mod tests {
         assert_eq!(decode_strict(b"Zm9v===="), None);
         assert_eq!(decode_strict(b"Zm=9v"), None);
         assert_eq!(decode_strict(b"Zm9"), Some(b"fo".to_vec()));
+        assert_eq!(decode_strict(b"Zm9v\nZm9v"), Some(b"foofoo".to_vec()));
     }
 }
 
