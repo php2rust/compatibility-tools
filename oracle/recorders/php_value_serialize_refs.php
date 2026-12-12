@@ -2,7 +2,9 @@
 // serialize() of values that hold one object more than once, for
 // crates/php2rust-value/tests/data/serialize_refs.json (scripts/record.sh
 // value-serialize-refs): each case by name, and serialize()'s output in
-// base64. The Rust test builds the same values.
+// base64. The Rust test builds the same values. "reread" is
+// serialize(unserialize(...)) of that output: an `r:N;` back-reference takes
+// a slot when it is read, as when it is written.
 
 ini_set('display_errors', 'stderr');
 
@@ -78,7 +80,12 @@ $cases['serializable_twice'] = [obj(['v' => $l]), $l, new Legacy('')];
 
 $out = [];
 foreach ($cases as $name => $value) {
-    $out[] = ['name' => $name, 'serialized' => base64_encode(serialize($value))];
+    $serialized = serialize($value);
+    $out[] = [
+        'name' => $name,
+        'serialized' => base64_encode($serialized),
+        'reread' => base64_encode(serialize(unserialize($serialized))),
+    ];
 }
 
 echo json_encode(['php' => PHP_VERSION, 'cases' => $out], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";

@@ -1,13 +1,16 @@
 //! `serialize()` of values holding one object more than once, against PHP
 //! 8.4.27's output recorded by `oracle/recorders/php_value_serialize_refs.php`
 //! (`scripts/record.sh value-serialize-refs`): the second occurrence is
-//! `r:N;`, N the slot of the first, counting every value written.
+//! `r:N;`, N the slot of the first, counting every value written; and
+//! `unserialize()` of that output, written again, gives it back (an `r:N;`
+//! read takes a slot, as one written does).
 //!
 //! Upstream: none
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+use php2rust_value::constants::Registry;
 use php2rust_value::object::{EnumCase, GenericObject, StdClass};
-use php2rust_value::serialize::serialize;
+use php2rust_value::serialize::{Classes, Unserializer, serialize};
 use php2rust_value::{PhpArray, PhpObject, PhpString, Value, base64, php_array};
 use serde_json::Value as Json;
 
@@ -133,4 +136,38 @@ fn serialize_writes_back_references_as_php() {
             "{name}"
         );
     }
+}
+
+#[test]
+fn unserialize_reads_back_references_as_php() {
+    let data: Json = serde_json::from_str(include_str!("data/serialize_refs.json")).unwrap();
+    let mut classes = Classes::new();
+    classes.allow("stdClass").allow("Point");
+    let mut constants = Registry::with_core();
+    constants.define_enum(
+        "Suit",
+        vec![
+            EnumCase::new("Suit", "Hearts", None),
+            EnumCase::new("Suit", "Spades", None),
+        ],
+    );
+    let unserializer = Unserializer::new(&classes, &constants);
+    let mut compared = 0;
+    for case in data["cases"].as_array().unwrap() {
+        let name = case["name"].as_str().unwrap();
+        // No class here reads a `Serializable` payload (see the module)
+        if name == "serializable_twice" {
+            continue;
+        }
+        let decode =
+            |key: &str| base64::decode_strict(case[key].as_str().unwrap().as_bytes()).unwrap();
+        let read = unserializer.unserialize(&decode("serialized")).unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&decode("reread")),
+            serialize(&read.expect(name)).to_string_lossy(),
+            "{name}"
+        );
+        compared += 1;
+    }
+    assert_eq!(10, compared);
 }
