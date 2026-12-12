@@ -22,7 +22,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use super::civil::{Fields, from_iso_week};
 use super::error::DateError;
 use super::format;
-use super::from_format::{self, FormatError};
+use super::from_format::{self, FormatError, LastErrors};
 use super::parse::{ParseError, Parsed, parse};
 use super::zone::{DateTimeZone, Hint, OffsetInfo, date_default_timezone_get};
 
@@ -366,6 +366,18 @@ impl DateTimeImmutable {
         datetime: &str,
         timezone: Option<&DateTimeZone>,
     ) -> Result<Self, FormatError> {
+        from_format::create_from_format(format, datetime, timezone, system_now())
+            .map(|(date, _)| date)
+    }
+
+    /// `createFromFormat($format, $datetime, $timezone)` with what
+    /// `getLastErrors()` holds after a parse that gives a date: its
+    /// warnings (an invalid date or time, trailing data after `+`).
+    pub fn create_from_format_with_errors(
+        format: &str,
+        datetime: &str,
+        timezone: Option<&DateTimeZone>,
+    ) -> Result<(Self, LastErrors), FormatError> {
         from_format::create_from_format(format, datetime, timezone, system_now())
     }
 

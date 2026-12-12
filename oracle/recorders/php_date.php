@@ -256,6 +256,22 @@ array_push($fromFormat, ['Y-m-d\TH:i:sO', '2024-01-02T03:04:05+0200'], ['Y-m-d\T
     ['Y-m-d\TH:i:sT', '2024-01-02T03:04:05+0100'], ['!P', '+02:00'], ['!Y-m-d P', '2024-01-02 +02:00'],
     ['!Y-m-d H:i P', '2024-07-01 12:00 -04:00'], ['!Y-m-d H:i:s P', '2024-01-02 24:00:00 +01:00'],
     ['!P Y', '+02:00 2020'], ['!P P', '+02:00 -03:00'], ['!Y-m-d\TH:i:sP', '2024-01-02T03:04:05+02:00']);
+// Partial times, textual months (`F`, `M`), `+` and zone words (`e`, `T`).
+array_push($fromFormat, ['Y/m/d H:i', '2010/01/01 01:02'], ['Y-m-d H', '2010-01-01 05'], ['Y-m-d i', '2010-01-01 05'],
+    ['Y-m-d H:s', '2010-01-01 05:07'], ['!F d, Y', 'December 31, 1999'], ['!F d, Y', 'dec 31, 1999'],
+    ['!M d, Y', 'December 31, 1999'], ['!M d, Y', 'Dec 31, 1999'], ['!F', 'Decembe'], ['!F', 'xyz'], ['!F', '12'],
+    ['!F d', 'Mayday 1'], ['!F', 'Sept'], ['!F', 'sept'], ['!F', 'III'], ['!F', 'i'], ['!F', 'XII'], ['!F Y', 'may 2010'],
+    ['!F', 'Mai'], ['!F', ''], ['!M-Y', 'feb-2011'],
+    ['!Y-m-d+', '1995-05-10 00:00:00'], ['!Y-m-d+', '1995-05-10'], ['!Y-m-d+ H', '1995-05-10 00:00:00'], ['!Y+', '1995x'],
+    ['!+', 'abc'], ['Y-m-d H:i:s+', '2010-13-01 00:00:00 x'], ['!Y-m-d+', '1995-05'], ['!+Y', '1995 x'],
+    ['!Y-m-d H:i:s e', '1995-03-24 00:00:00 UTC'], ['!Y-m-d e', '2010-01-01 TCU'], ['!Y-m-d e', '2010-01-01 Europe/Paris'],
+    ['!Y-m-d e', '2010-01-01 europe/paris'], ['!Y-m-d e', '2010-01-01 GMT'], ['!Y-m-d e', '2010-01-01 utc'],
+    ['!Y-m-d e', '2010-01-01 Utc'], ['!Y-m-d e', '2010-01-01 Foo/Bar'], ['!Y-m-d e', '2010-01-01 America/Argentina/Buenos_Aires'],
+    ['!Y-m-d e', '2010-01-01 Etc/GMT+5'], ['!Y-m-d e', '2010-01-01 xx1'], ['!Y-m-d e', '2010-01-01 EST'],
+    ['!Y-m-d e', '2010-01-01 X'], ['!Y-m-d T', '2010-01-01 UTC'], ['!Y-m-d e x', '2010-01-01 UTC x'],
+    ['!Y-m-d H:i e', '2016-07-01 12:00 Europe/Paris'],
+    ['Y-m-d H:i:s', '2010-01-01 00:60:00'], ['Y-m-d H:i:s', '2010-01-01 00:00:60'], ['Y-m-d H:i:s', '2010-04-32 00:00:00'],
+    ['!d-m-Y', '10-05-1995'], ['!H:i', '00:00:00'], ['!Y-m-d', '2010-01-01 00:00']);
 foreach ($fromFormat as [$format, $string]) {
     foreach (['UTC', 'Europe/Paris'] as $z) {
         $d = DateTimeImmutable::createFromFormat($format, $string, new DateTimeZone($z));
