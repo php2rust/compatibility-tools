@@ -219,9 +219,38 @@ fn from_format() {
         let string = case["string"].as_str().unwrap();
         let z = zone(case["zone"].as_str().unwrap());
         let context = format!("createFromFormat({format:?}, {string:?}, {})", z.get_name());
-        match DateTimeImmutable::create_from_format(format, string, Some(&z)) {
-            Ok(date) => {
+        match DateTimeImmutable::create_from_format_with_errors(format, string, Some(&z)) {
+            Ok((date, warnings)) => {
                 check.equal(&context, &case["result"], &json!(date.format(F)));
+                // getLastErrors() is false after a parse without warnings
+                let actual = if warnings.warning_count == 0 {
+                    json!(false)
+                } else {
+                    json!({
+                        "count": warnings.warning_count,
+                        "warnings": warnings
+                            .warnings
+                            .iter()
+                            .map(|(k, v)| (k.to_string(), json!(v)))
+                            .collect::<serde_json::Map<_, _>>(),
+                    })
+                };
+                let expected = &case["last_errors"];
+                let expected = if expected == &json!(false) {
+                    json!(false)
+                } else {
+                    let mut warnings = expected["warnings"].clone();
+                    if let Some(list) = warnings.as_array() {
+                        warnings = Value::Object(
+                            list.iter()
+                                .enumerate()
+                                .map(|(i, v)| (i.to_string(), v.clone()))
+                                .collect(),
+                        );
+                    }
+                    json!({"count": expected["warning_count"], "warnings": warnings})
+                };
+                check.equal(&format!("{context} warnings"), &expected, &actual);
             }
             Err(FormatError::Failed(errors)) => {
                 check.equal(&context, &case["result"], &json!(false));
@@ -259,8 +288,9 @@ fn from_format() {
             Err(FormatError::Date(_)) => check.refused.push(context.clone()),
         }
     }
-    // Zone abbreviations and identifiers: not read by the port.
-    check.finish(8);
+    // Zone abbreviations other than UTC, GMT, UCT and Z, military letters
+    // and the format character `x`: not read by the port.
+    check.finish(10);
 }
 
 #[test]

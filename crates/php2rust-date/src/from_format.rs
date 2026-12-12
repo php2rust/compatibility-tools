@@ -1,10 +1,11 @@
 //! `DateTimeImmutable::createFromFormat()` for formats made of `Y`, `m`,
-//! `n`, `d`, `j`, `H`, `G`, `i`, `s`, `u`, `v`, `U`, the separators
-//! `; : / . , - ( )`, spaces, escaped characters (`\T`), the resets `!`
-//! and `|`, and the zone characters `e`, `P`, `p`, `T` and `O` when the
-//! text holds an offset (`+02:00`, `-0530`, `GMT+2`) or `Z`. Other format
-//! characters, and zone abbreviations or identifiers, are refused as
-//! unsupported.
+//! `n`, `d`, `j`, `H`, `G`, `i`, `s`, `u`, `v`, `U`, the textual months
+//! `F` and `M`, the separators `; : / . , - ( )`, spaces, escaped
+//! characters (`\T`), the resets `!` and `|`, `+` (trailing data is a
+//! warning), and the zone characters `e`, `P`, `p`, `T` and `O` when the
+//! text holds an offset (`+02:00`, `-0530`, `GMT+2`), `Z`, `UTC`, `GMT`,
+//! `UCT` or an IANA identifier. Other format characters, and the other
+//! zone abbreviations, are refused as unsupported.
 //!
 //! The rules come from the PHP manual and the answers PHP 8.4.27 gave in
 //! the oracle (tests/data/php.json): a number field that meets other
@@ -16,7 +17,13 @@
 //! left over "Not enough data available to satisfy format". Errors are
 //! keyed by position, a later one replacing an earlier one at the same
 //! position, as `getLastErrors()` shows them. Invalid dates and times
-//! (February 30, hour 24) roll over with a warning, as in PHP.
+//! (February 30, hour 24) roll over with a warning, as in PHP. A time
+//! field the format names sets the others it does not name to 0.
+//!
+//! `F` and `M` read a run of letters and look it up without regard to
+//! case among the month names, their three-letter forms, `sept` and the
+//! Roman numerals `i` to `xii`; a run that is none of them is "A textual
+//! month could not be found".
 //!
 //! Upstream: none
 
@@ -26,7 +33,7 @@ use std::str;
 use super::civil::Fields;
 use super::datetime::DateTimeImmutable;
 use super::error::DateError;
-use super::zone::{DateTimeZone, Hint, date_default_timezone_get};
+use super::zone::{ABBREVIATIONS, DateTimeZone, Hint, date_default_timezone_get};
 
 /// `DateTimeImmutable::getLastErrors()` after a failed or warned parse.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -72,6 +79,31 @@ struct Values {
     reset: bool,
 }
 
+/// The words `F` and `M` take for each month, lowercase.
+const MONTHS: [&[&str]; 12] = [
+    &["january", "jan", "i"],
+    &["february", "feb", "ii"],
+    &["march", "mar", "iii"],
+    &["april", "apr", "iv"],
+    &["may", "v"],
+    &["june", "jun", "vi"],
+    &["july", "jul", "vii"],
+    &["august", "aug", "viii"],
+    &["september", "sep", "sept", "ix"],
+    &["october", "oct", "x"],
+    &["november", "nov", "xi"],
+    &["december", "dec", "xii"],
+];
+
+/// The month of a word, as `F` and `M` read it.
+fn textual_month(word: &[u8]) -> Option<i64> {
+    let word = str::from_utf8(word).ok()?.to_ascii_lowercase();
+    (1..)
+        .zip(MONTHS)
+        .find(|(_, words)| words.contains(&word.as_str()))
+        .map(|(month, _)| month)
+}
+
 struct Field {
     max: usize,
     exact: bool,
@@ -103,15 +135,16 @@ pub(crate) fn create_from_format(
     datetime: &str,
     timezone: Option<&DateTimeZone>,
     now: (i64, u32),
-) -> Result<DateTimeImmutable, FormatError> {
+) -> Result<(DateTimeImmutable, LastErrors), FormatError> {
     let unsupported = || FormatError::Date(DateError::unsupported("date format", format));
     let s = datetime.as_bytes();
     let mut ptr = 0;
     let mut v = Values::default();
     let mut log = LastErrors::default();
+    let mut trailing_is_warning = false;
     let mut chars = format.chars().peekable();
     while let Some(&c) = chars.peek() {
-        if ptr >= s.len() && !matches!(c, '!' | '|') {
+        if ptr >= s.len() && !matches!(c, '!' | '|' | '+') {
             break;
         }
         chars.next();
@@ -123,6 +156,17 @@ pub(crate) fn create_from_format(
                 }
             }
             '|' => v.reset = true,
+            '+' => trailing_is_warning = true,
+            'F' | 'M' => {
+                let start = ptr;
+                while ptr < s.len() && s[ptr].is_ascii_alphabetic() {
+                    ptr += 1;
+                }
+                match textual_month(&s[start..ptr]) {
+                    Some(month) => v.month = Some(month),
+                    None => log.error(start, "A textual month could not be found"),
+                }
+            }
             ' ' => {
                 while ptr < s.len() && matches!(s[ptr], b' ' | b'\t') {
                     ptr += 1;
@@ -228,20 +272,25 @@ pub(crate) fn create_from_format(
         }
     }
     if ptr < s.len() {
-        log.error(ptr, "Trailing data");
-    } else if chars.any(|c| !matches!(c, '!' | '|')) {
+        if trailing_is_warning {
+            log.warning(ptr, "Trailing data");
+        } else {
+            log.error(ptr, "Trailing data");
+        }
+    } else if chars.any(|c| !matches!(c, '!' | '|' | '+')) {
         log.error(ptr, "Not enough data available to satisfy format");
     }
     if log.error_count > 0 {
         return Err(FormatError::Failed(log));
     }
-    build(&v, timezone, now, s.len(), &mut log).ok_or_else(unsupported)
+    let date = build(&v, timezone, now, ptr, &mut log).ok_or_else(unsupported)?;
+    Ok((date, log))
 }
 
 /// Reads a zone as timelib's `timelib_parse_zone()` does: spaces, tabs
-/// and `(` before it, as many `)` after it as `(` were read. `Ok(None)` is PHP's "could not be
-/// found"; `Err` a zone this port does not read (abbreviations other than
-/// `Z`, identifiers).
+/// and `(` before it, as many `)` after it as `(` were read. `Ok(None)` is
+/// PHP's "could not be found"; `Err` a zone this port does not read (the
+/// abbreviations other than `UTC`, `GMT`, `UCT` and `Z`).
 fn zone(s: &[u8], ptr: &mut usize) -> Result<Option<DateTimeZone>, ()> {
     let mut open = 0;
     while *ptr < s.len() && matches!(s[*ptr], b' ' | b'\t' | b'(') {
@@ -268,11 +317,18 @@ fn zone(s: &[u8], ptr: &mut usize) -> Result<Option<DateTimeZone>, ()> {
             .iter()
             .position(|b| matches!(b, b')' | b' '))
             .map_or(s.len(), |n| *ptr + n);
-        if !s[*ptr..end].eq_ignore_ascii_case(b"z") {
+        let word = str::from_utf8(&s[*ptr..end]).map_err(|_| ())?;
+        let found = if word == "UTC" {
+            Some(DateTimeZone::utc())
+        } else if let Some(zero) = DateTimeZone::zero_abbreviation(word) {
+            Some(zero)
+        } else if ABBREVIATIONS.contains(&word.to_ascii_lowercase().as_str()) {
             return Err(());
-        }
+        } else {
+            DateTimeZone::identifier(word)
+        };
         *ptr = end;
-        DateTimeZone::zero_abbreviation("Z")
+        found
     };
     while open > 0 && *ptr < s.len() && s[*ptr] == b')' {
         open -= 1;
@@ -351,9 +407,17 @@ fn build(
         .iter()
         .filter(|x| x.is_some())
         .count();
-    if time_given != 0 && time_given != 3 && !v.reset {
-        return None;
-    }
+    // a time field given sets the others to 0
+    let base = if time_given > 0 {
+        Fields {
+            hour: 0,
+            minute: 0,
+            second: 0,
+            ..base
+        }
+    } else {
+        base
+    };
     let any = v.year.is_some()
         || v.month.is_some()
         || v.day.is_some()
