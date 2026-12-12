@@ -719,8 +719,11 @@ impl Reader<'_> {
                     .ok()
                     .and_then(|text| text.parse::<usize>().ok());
                 self.pos += digits + 1;
-                // The reference itself takes no number.
-                self.slots.pop();
+                // A reference (`R:`) takes no number; a back-reference to
+                // an object (`r:`) takes one, as it does when written.
+                if tag == b'R' {
+                    self.slots.pop();
+                }
                 let target = n
                     .and_then(|n| n.checked_sub(1))
                     .and_then(|i| self.slots.get(i))
@@ -728,6 +731,9 @@ impl Reader<'_> {
                     .ok_or(Failure::At(self.pos))?;
                 if tag == b'r' && !matches!(target, Value::Object(_)) {
                     return Err(Failure::At(self.pos));
+                }
+                if tag == b'r' {
+                    self.slots[slot] = target.clone();
                 }
                 return Ok(Some(target));
             }

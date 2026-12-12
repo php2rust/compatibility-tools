@@ -3,47 +3,58 @@
     "cases": [
         {
             "name": "list_twice",
-            "serialized": "YToyOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJhIjtpOjE7fWk6MTtyOjI7fQ=="
+            "serialized": "YToyOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJhIjtpOjE7fWk6MTtyOjI7fQ==",
+            "reread": "YToyOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJhIjtpOjE7fWk6MTtyOjI7fQ=="
         },
         {
             "name": "property_twice",
-            "serialized": "Tzo4OiJzdGRDbGFzcyI6Mjp7czoxOiJ4IjtPOjg6InN0ZENsYXNzIjoxOntzOjE6ImEiO2k6MTt9czoxOiJ5IjtyOjI7fQ=="
+            "serialized": "Tzo4OiJzdGRDbGFzcyI6Mjp7czoxOiJ4IjtPOjg6InN0ZENsYXNzIjoxOntzOjE6ImEiO2k6MTt9czoxOiJ5IjtyOjI7fQ==",
+            "reread": "Tzo4OiJzdGRDbGFzcyI6Mjp7czoxOiJ4IjtPOjg6InN0ZENsYXNzIjoxOntzOjE6ImEiO2k6MTt9czoxOiJ5IjtyOjI7fQ=="
         },
         {
             "name": "after_scalars_and_arrays",
-            "serialized": "YTo3OntpOjA7aToxO2k6MTthOjI6e2k6MDtpOjI7aToxO2E6Mjp7aTowO2k6MztpOjE7czoxOiJ4Ijt9fXM6MToiayI7Tzo4OiJzdGRDbGFzcyI6MDp7fWk6MjtOO2k6MzthOjE6e3M6MjoiaW4iO3I6ODt9aTo0O2Q6Mi41O2k6NTtyOjg7fQ=="
+            "serialized": "YTo3OntpOjA7aToxO2k6MTthOjI6e2k6MDtpOjI7aToxO2E6Mjp7aTowO2k6MztpOjE7czoxOiJ4Ijt9fXM6MToiayI7Tzo4OiJzdGRDbGFzcyI6MDp7fWk6MjtOO2k6MzthOjE6e3M6MjoiaW4iO3I6ODt9aTo0O2Q6Mi41O2k6NTtyOjg7fQ==",
+            "reread": "YTo3OntpOjA7aToxO2k6MTthOjI6e2k6MDtpOjI7aToxO2E6Mjp7aTowO2k6MztpOjE7czoxOiJ4Ijt9fXM6MToiayI7Tzo4OiJzdGRDbGFzcyI6MDp7fWk6MjtOO2k6MzthOjE6e3M6MjoiaW4iO3I6ODt9aTo0O2Q6Mi41O2k6NTtyOjg7fQ=="
         },
         {
             "name": "distinct_equal_objects",
-            "serialized": "YToyOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJhIjtpOjE7fWk6MTtPOjg6InN0ZENsYXNzIjoxOntzOjE6ImEiO2k6MTt9fQ=="
+            "serialized": "YToyOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJhIjtpOjE7fWk6MTtPOjg6InN0ZENsYXNzIjoxOntzOjE6ImEiO2k6MTt9fQ==",
+            "reread": "YToyOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJhIjtpOjE7fWk6MTtPOjg6InN0ZENsYXNzIjoxOntzOjE6ImEiO2k6MTt9fQ=="
         },
         {
             "name": "array_twice",
-            "serialized": "YTozOntpOjA7YToxOntzOjE6IngiO2k6MTt9aToxO2E6MTp7czoxOiJ4IjtpOjE7fWk6MjtPOjg6InN0ZENsYXNzIjowOnt9fQ=="
+            "serialized": "YTozOntpOjA7YToxOntzOjE6IngiO2k6MTt9aToxO2E6MTp7czoxOiJ4IjtpOjE7fWk6MjtPOjg6InN0ZENsYXNzIjowOnt9fQ==",
+            "reread": "YTozOntpOjA7YToxOntzOjE6IngiO2k6MTt9aToxO2E6MTp7czoxOiJ4IjtpOjE7fWk6MjtPOjg6InN0ZENsYXNzIjowOnt9fQ=="
         },
         {
             "name": "nested_object_then_outer",
-            "serialized": "YTozOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czo1OiJpbm5lciI7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJ2IjtzOjE6InciO319aToxO3I6MztpOjI7cjoyO30="
+            "serialized": "YTozOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czo1OiJpbm5lciI7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJ2IjtzOjE6InciO319aToxO3I6MztpOjI7cjoyO30=",
+            "reread": "YTozOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czo1OiJpbm5lciI7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJ2IjtzOjE6InciO319aToxO3I6MztpOjI7cjoyO30="
         },
         {
             "name": "enum_twice",
-            "serialized": "YTo0OntpOjA7RToxMToiU3VpdDpIZWFydHMiO2k6MTtyOjI7aToyO0U6MTE6IlN1aXQ6U3BhZGVzIjtpOjM7Tzo4OiJzdGRDbGFzcyI6MDp7fX0="
+            "serialized": "YTo0OntpOjA7RToxMToiU3VpdDpIZWFydHMiO2k6MTtyOjI7aToyO0U6MTE6IlN1aXQ6U3BhZGVzIjtpOjM7Tzo4OiJzdGRDbGFzcyI6MDp7fX0=",
+            "reread": "YTo0OntpOjA7RToxMToiU3VpdDpIZWFydHMiO2k6MTtyOjI7aToyO0U6MTE6IlN1aXQ6U3BhZGVzIjtpOjM7Tzo4OiJzdGRDbGFzcyI6MDp7fX0="
         },
         {
             "name": "declared_class",
-            "serialized": "YTozOntpOjA7Tzo1OiJQb2ludCI6Mjp7czoxOiJ4IjtPOjg6InN0ZENsYXNzIjowOnt9czoxOiJ5IjtOO31pOjE7cjozO2k6MjtyOjI7fQ=="
+            "serialized": "YTozOntpOjA7Tzo1OiJQb2ludCI6Mjp7czoxOiJ4IjtPOjg6InN0ZENsYXNzIjowOnt9czoxOiJ5IjtOO31pOjE7cjozO2k6MjtyOjI7fQ==",
+            "reread": "YTozOntpOjA7Tzo1OiJQb2ludCI6Mjp7czoxOiJ4IjtPOjg6InN0ZENsYXNzIjowOnt9czoxOiJ5IjtOO31pOjE7cjozO2k6MjtyOjI7fQ=="
         },
         {
             "name": "top_level_object",
-            "serialized": "Tzo4OiJzdGRDbGFzcyI6Mjp7czo1OiJmaXJzdCI7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJuIjtpOjE7fXM6NDoibGlzdCI7YToyOntpOjA7cjoyO2k6MTthOjE6e2k6MDtyOjI7fX19"
+            "serialized": "Tzo4OiJzdGRDbGFzcyI6Mjp7czo1OiJmaXJzdCI7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJuIjtpOjE7fXM6NDoibGlzdCI7YToyOntpOjA7cjoyO2k6MTthOjE6e2k6MDtyOjI7fX19",
+            "reread": "Tzo4OiJzdGRDbGFzcyI6Mjp7czo1OiJmaXJzdCI7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJuIjtpOjE7fXM6NDoibGlzdCI7YToyOntpOjA7cjoyO2k6MTthOjE6e2k6MDtyOjI7fX19"
         },
         {
             "name": "back_reference_takes_a_slot",
-            "serialized": "YTo0OntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJvIjtpOjE7fWk6MTtyOjI7aToyO086ODoic3RkQ2xhc3MiOjE6e3M6MToicCI7aToyO31pOjM7cjo1O30="
+            "serialized": "YTo0OntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJvIjtpOjE7fWk6MTtyOjI7aToyO086ODoic3RkQ2xhc3MiOjE6e3M6MToicCI7aToyO31pOjM7cjo1O30=",
+            "reread": "YTo0OntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJvIjtpOjE7fWk6MTtyOjI7aToyO086ODoic3RkQ2xhc3MiOjE6e3M6MToicCI7aToyO31pOjM7cjo1O30="
         },
         {
             "name": "serializable_twice",
-            "serialized": "YTozOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJ2IjtDOjY6IkxlZ2FjeSI6NTp7MTUuOTh9fWk6MTtyOjM7aToyO0M6NjoiTGVnYWN5IjowOnt9fQ=="
+            "serialized": "YTozOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJ2IjtDOjY6IkxlZ2FjeSI6NTp7MTUuOTh9fWk6MTtyOjM7aToyO0M6NjoiTGVnYWN5IjowOnt9fQ==",
+            "reread": "YTozOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJ2IjtDOjY6IkxlZ2FjeSI6NTp7MTUuOTh9fWk6MTtyOjM7aToyO0M6NjoiTGVnYWN5IjowOnt9fQ=="
         }
     ]
 }
