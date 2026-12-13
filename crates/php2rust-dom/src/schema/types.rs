@@ -111,6 +111,18 @@ fn cmp_digits(a: &str, b: &str) -> cmp::Ordering {
     a.len().cmp(&b.len()).then_with(|| a.cmp(b))
 }
 
+/// Compares two integers given as sign and canonical digits (as
+/// [`integer`] gives them); `-0` equals `0`.
+fn cmp_integers(a: &(bool, String), b: &(bool, String)) -> cmp::Ordering {
+    let negative = |(neg, digits): &(bool, String)| *neg && digits != "0";
+    match (negative(a), negative(b)) {
+        (false, false) => cmp_digits(&a.1, &b.1),
+        (true, true) => cmp_digits(&b.1, &a.1),
+        (true, false) => cmp::Ordering::Less,
+        (false, true) => cmp::Ordering::Greater,
+    }
+}
+
 fn date_time(s: &str) -> bool {
     let b = s.as_bytes();
     let mut i = usize::from(b.first() == Some(&b'-'));
@@ -334,15 +346,15 @@ impl Schema {
                             return Ok(None);
                         }
                     }
-                    let value = integer(&norm).map_or_default(|(_, d)| d);
+                    let value = integer(&norm).unwrap_or_default();
                     if let Some(min) = &facets.min_inclusive {
-                        let m = integer(min).map_or_default(|(_, d)| d);
-                        if cmp_digits(&value, &m).is_lt() {
+                        let m = integer(min).unwrap_or_default();
+                        if cmp_integers(&value, &m).is_lt() {
                             if let Some(e) = errors {
                                 e.push((
                                     1833,
                                     format!(
-                                        "[facet 'minInclusive'] The value '{norm}' is less than the minimum value allowed ('{min}')."
+                                        "[facet 'minInclusive'] The value '{raw}' is less than the minimum value allowed ('{min}')."
                                     ),
                                 ));
                             }
@@ -350,13 +362,13 @@ impl Schema {
                         }
                     }
                     if let Some(max) = &facets.max_inclusive {
-                        let m = integer(max).map_or_default(|(_, d)| d);
-                        if cmp_digits(&value, &m).is_gt() {
+                        let m = integer(max).unwrap_or_default();
+                        if cmp_integers(&value, &m).is_gt() {
                             if let Some(e) = errors {
                                 e.push((
                                     1834,
                                     format!(
-                                        "[facet 'maxInclusive'] The value '{norm}' is greater than the maximum value allowed ('{max}')."
+                                        "[facet 'maxInclusive'] The value '{raw}' is greater than the maximum value allowed ('{max}')."
                                     ),
                                 ));
                             }
