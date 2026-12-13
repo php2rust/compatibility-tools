@@ -126,7 +126,21 @@ $texts = ['now', '', ' ', 'today', 'midnight', 'noon', 'tomorrow', 'yesterday', 
     '+1 minut', '1 minut', '+1 minut ago', '+1 minut UTC', '+5 minutx', '+1 monthz', '+1 mond', '+1 dayz', '+1 daysz',
     '+1 secx', '+1 secondsfoo', '+1 hourx', '+1 hoursy', '+1 weekdays', '+1 weekx', '+2 yearsx', '+1 msecu', '+1 mss',
     '+1 fortnightx', '+1 dayutc', '+1 dayUTC', '+1 dayEurope/Paris', '+1 minuteabcdefgh', '+1 sats', '+1 secsat',
-    'ut', 'UT', '10:00 ut', '+1 min ut', '+1 minUT', '+1 dayut', '+1 minutc', '+1 minx'];
+    'ut', 'UT', '10:00 ut', '+1 min ut', '+1 minUT', '+1 dayut', '+1 minutc', '+1 minx',
+    // Textual dates without a year, `first`/`last day of` and
+    // `next`/`last`/`previous`/`this` with a unit, as symfony/http-kernel's
+    // DateTimeValueResolverTest writes them.
+    'Sep 8', 'Sep 8 +1 hour', 'midnight Sep 8', 'midnight Sep 8 +1 hour', 'Sep 8 10:00', 'Sep 8, 10:00', 'Feb 29',
+    'February 30', 'December 31', 'Jan 1 UTC', 'Jan 1 Europe/Paris', 'Sep 8 2016-09-08', '2016-09-08 Sep 8', 'Sep 8 Oct 9',
+    'Sep 31', 'Sep 0', 'Sep 8,', 'Sep 8x', 'noon Sep 8', 'Sep 8 noon', 'Sep 8 tomorrow',
+    'first day of next month', 'last day of next month', 'first day of this month', 'last day of previous month',
+    'first day of last month', 'first day of', 'last day of', 'first day of next year', 'first day of +1 month',
+    'first day of next month noon', 'first day of next month midnight', 'midnight first day of next month',
+    '2016-01-31 first day of next month', 'last day of 2016-02-10', 'first day of next', 'first day next month',
+    'first dayof next month', 'first day of next month +1 day', 'last day of +1 month', 'first day of last day of',
+    'first day of Sep 8', 'FIRST DAY OF NEXT MONTH', 'next month', 'last month', 'previous month', 'this month',
+    'next year', 'last year', 'next week', 'last week', 'next day', 'next hour', 'next min', 'next sec', 'next fortnight',
+    'next months', 'next  month', 'next', 'this', 'next month ago', 'next month +1 day', 'Next Month', 'next usec'];
 
 $paramZones = ['UTC', 'Europe/Paris', 'America/New_York', '+05:30'];
 foreach ($texts as $text) {
@@ -272,6 +286,10 @@ array_push($fromFormat, ['Y/m/d H:i', '2010/01/01 01:02'], ['Y-m-d H', '2010-01-
     ['!Y-m-d H:i e', '2016-07-01 12:00 Europe/Paris'],
     ['Y-m-d H:i:s', '2010-01-01 00:60:00'], ['Y-m-d H:i:s', '2010-01-01 00:00:60'], ['Y-m-d H:i:s', '2010-04-32 00:00:00'],
     ['!d-m-Y', '10-05-1995'], ['!H:i', '00:00:00'], ['!Y-m-d', '2010-01-01 00:00']);
+// Two-digit years (`y`).
+array_push($fromFormat, ['m-d-y H:i:s', '09-08-16 12:34:56'], ['!y', '16'], ['!y', '69'], ['!y', '70'], ['!y', '99'],
+    ['!y', '00'], ['!y', '5'], ['!y', '123'], ['!y', 'x'], ['!y', ''], ['!y-m-d', '16-09-08'], ['!y-m-d', '2016-09-08'],
+    ['!d/m/y', '28/01/10'], ['!y m', '7 1']);
 foreach ($fromFormat as [$format, $string]) {
     foreach (['UTC', 'Europe/Paris'] as $z) {
         $d = DateTimeImmutable::createFromFormat($format, $string, new DateTimeZone($z));

@@ -23,7 +23,7 @@ use super::civil::{Fields, from_iso_week};
 use super::error::DateError;
 use super::format;
 use super::from_format::{self, FormatError, LastErrors};
-use super::parse::{ParseError, Parsed, parse};
+use super::parse::{DayOf, ParseError, Parsed, parse};
 use super::zone::{DateTimeZone, Hint, OffsetInfo, date_default_timezone_get};
 
 /// `DateTimeImmutable`. `==` and `<` compare instants, as PHP's do.
@@ -158,8 +158,15 @@ impl DateTimeImmutable {
         let base = Self::from_parts(now.0, now.1, zone.clone());
         let mut f = base.fields();
         let has_date = parsed.year.is_some() || parsed.month.is_some() || parsed.day.is_some();
-        if let (Some(y), Some(m), Some(d)) = (parsed.year, parsed.month, parsed.day) {
-            (f.year, f.month, f.day) = (y, m, d);
+        // A text without a year (`Sep 8`) keeps the base's year.
+        if let Some(y) = parsed.year {
+            f.year = y;
+        }
+        if let Some(m) = parsed.month {
+            f.month = m;
+        }
+        if let Some(d) = parsed.day {
+            f.day = d;
         }
         if let Some(h) = parsed.hour {
             f.hour = h;
@@ -182,6 +189,16 @@ impl DateTimeImmutable {
         f.minute = f.minute.checked_add(r.minute)?;
         f.second = f.second.checked_add(r.second)?;
         f.microsecond = f.microsecond.checked_add(r.microsecond)?;
+        // `first day of` / `last day of`: day 1, or day 0 of the next
+        // month, after the offsets.
+        match r.day_of {
+            DayOf::None => {}
+            DayOf::First => f.day = 1,
+            DayOf::Last => {
+                f.day = 0;
+                f.month = f.month.checked_add(1)?;
+            }
+        }
         Self::from_fields(f, zone, hint)
     }
 
@@ -221,8 +238,15 @@ impl DateTimeImmutable {
         } else {
             self.zone.clone()
         };
-        if let (Some(y), Some(m), Some(d)) = (parsed.year, parsed.month, parsed.day) {
-            (f.year, f.month, f.day) = (y, m, d);
+        // A text without a year (`Sep 8`) keeps the base's year.
+        if let Some(y) = parsed.year {
+            f.year = y;
+        }
+        if let Some(m) = parsed.month {
+            f.month = m;
+        }
+        if let Some(d) = parsed.day {
+            f.day = d;
         }
         if let Some(h) = parsed.hour {
             f.hour = h;
