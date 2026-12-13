@@ -1,5 +1,5 @@
 //! Simple-type validation: whitespace processing, the lexical spaces of
-//! the built-in types the schemas use, the enumeration, pattern and
+//! the built-in types the schemas use, the enumeration, pattern, length and
 //! inclusive-bound facets, lists and unions, with libxml's messages.
 //!
 //! Behaviour pinned by the recording that differs from the XML Schema
@@ -345,6 +345,33 @@ impl Schema {
                             }
                             return Ok(None);
                         }
+                    }
+                    let length = norm.chars().count() as u64;
+                    if let Some(min) = facets.min_length
+                        && length < min
+                    {
+                        if let Some(e) = errors {
+                            e.push((
+                                1831,
+                                format!(
+                                    "[facet 'minLength'] The value has a length of '{length}'; this underruns the allowed minimum length of '{min}'."
+                                ),
+                            ));
+                        }
+                        return Ok(None);
+                    }
+                    if let Some(max) = facets.max_length
+                        && length > max
+                    {
+                        if let Some(e) = errors {
+                            e.push((
+                                1832,
+                                format!(
+                                    "[facet 'maxLength'] The value has a length of '{length}'; this exceeds the allowed maximum length of '{max}'."
+                                ),
+                            ));
+                        }
+                        return Ok(None);
                     }
                     let value = integer(&norm).unwrap_or_default();
                     if let Some(min) = &facets.min_inclusive {

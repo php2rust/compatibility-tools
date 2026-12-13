@@ -201,6 +201,10 @@ dom_integer() {
     record oracle php_dom_schema_integer.php "$dom_dir/schema_integer.json" 'len(d["cases"]), "xs:integer cases"'
 }
 
+dom_length() {
+    record oracle php_dom_schema_length.php "$dom_dir/schema_length.json" 'len(d["cases"]), "minLength/maxLength cases"'
+}
+
 dom_boolean() {
     record oracle php_dom_schema_boolean.php "$dom_dir/schema_boolean.json" 'len(d["cases"]), "xs:boolean cases"'
 }
@@ -249,8 +253,9 @@ case "${1:-}" in
     dom-extension) dom_extension ;;
     dom-namechar) dom_namechar ;;
     dom-integer) dom_integer ;;
+    dom-length) dom_length ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; value_reflection; value_deep_clone; php_date; date_list_identifiers; intl; intl_timezone_locale; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_boolean; dom_nested_choice ;;
-    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|intl|intl-timezone-locale|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
+    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; value_reflection; value_deep_clone; php_date; date_list_identifiers; intl; intl_timezone_locale; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
+    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|intl|intl-timezone-locale|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac
