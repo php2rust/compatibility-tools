@@ -7,14 +7,17 @@
 //! Read: `now`, `today`, `midnight`, `noon`, `tomorrow`, `yesterday`;
 //! ISO dates `YYYY-MM-DD` and `YYYY-MM` (day 1); slash dates
 //! `YYYY/M[M]/D[D]`; textual dates `Month D[D][,] YYYY` (month names,
-//! their three-letter abbreviations and `Sept`, any case); times `H:MM`,
+//! their three-letter abbreviations and `Sept`, any case), also
+//! `Month D[D]` without a year; times `H:MM`,
 //! `HH:MM:SS` and `HH:MM:SS.frac`, also after `T`/`t` or as `tHH`,
 //! `tHHMM` and `tHHMMSS`; relative offsets `[+-]N unit` with `ago`
-//! (units from microseconds to years, weeks and fortnights); `@seconds`
+//! (units from microseconds to years, weeks and fortnights), `next`,
+//! `last`, `previous` and `this` with a unit; `first day of` and
+//! `last day of`; `@seconds`
 //! with up to six decimals; the zones `UTC`, `GMT`, `Z`, IANA identifiers
 //! and `+HH:MM`, `+HHMM` or `+HH` after a time.
 //!
-//! PHP reads much more (day names, other month-name forms, ordinals, `first day of`,
+//! PHP reads much more (day names, other month-name forms, ordinals,
 //! week numbers, two-digit years, US dates, most abbreviations). Such a
 //! text is refused with [`ParseError::Unsupported`], never read another
 //! way. Malformed texts give PHP's message where the vectors pin it: an
@@ -28,9 +31,20 @@ use std::str;
 
 use super::zone::{ABBREVIATIONS, DateTimeZone};
 
+/// `first day of` or `last day of`: the day the relative month gets.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) enum DayOf {
+    #[default]
+    None,
+    First,
+    Last,
+}
+
 /// Relative offsets (`+1 day`), added field by field.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct Relative {
+    /// `first day of` / `last day of`, applied after the offsets.
+    pub day_of: DayOf,
     pub year: i64,
     pub month: i64,
     pub day: i64,
@@ -575,8 +589,8 @@ impl Parser<'_> {
         self.digits(if two { 2 } else { 1 })
     }
 
-    /// `Month D[D][,] YYYY` after the month name: the month is `month`,
-    /// the day starts at the current position.
+    /// `Month D[D][,] YYYY` or `Month D[D]` after the month name: the
+    /// month is `month`, the day starts at the current position.
     fn textual_date(&mut self, start: usize, month: i64) -> Step {
         if self.out.have_date {
             return Err(self.malformed(start, "Double date specification"));
@@ -602,18 +616,33 @@ impl Parser<'_> {
             return Err(ParseError::Unsupported);
         }
         let day = self.digits(n)?;
+        let after_day = self.pos;
         while matches!(self.peek(0), Some(b' ' | b'\t' | b',' | b'.')) {
             self.pos += 1;
         }
         let year_start = self.pos;
         match self.digit_count() {
-            4 => {}
+            4 => {
+                let year = self.digits(4)?;
+                self.out.year = Some(year);
+            }
             n if n > 4 => return Err(self.malformed(year_start + 4, "Unexpected character")),
-            // Two-digit years, `March 10` (no year) and the rest.
+            // `Month D` without a year, before the end or a space and
+            // no digit: the year stays unset.
+            // PHP also reads `s`, `t`, `n`, `d`, `r` and `h` after the
+            // day (`Sep 8 noon` is `Sep 8 n` and the zone `oon`): such a
+            // text is refused.
+            0 if !matches!(
+                self.peek(0).map(|b| b.to_ascii_lowercase()),
+                Some(b's' | b't' | b'n' | b'd' | b'r' | b'h')
+            ) =>
+            {
+                self.pos = after_day;
+                self.expect_separator()?;
+            }
+            // Two-digit years, `Sep 8 10:00` and the rest.
             _ => return Err(ParseError::Unsupported),
         }
-        let year = self.digits(4)?;
-        self.out.year = Some(year);
         self.out.month = Some(month);
         self.out.day = Some(day);
         self.out.have_date = true;
@@ -765,6 +794,15 @@ impl Parser<'_> {
         if rest.is_none() {
             self.expect_separator()?;
         }
+        self.add_unit(unit, value)?;
+        match rest {
+            Some(rest) => self.word(rest),
+            None => Ok(()),
+        }
+    }
+
+    /// Adds `value` units to the relative part.
+    fn add_unit(&mut self, unit: Unit, value: i64) -> Step {
         let r = &mut self.out.relative;
         let add = |field: &mut i64, by: i64| -> Step {
             *field = by.checked_add(*field).ok_or(ParseError::Unsupported)?;
@@ -781,10 +819,49 @@ impl Parser<'_> {
             Unit::Microsecond(m) => add(&mut r.microsecond, scaled(m)?)?,
         }
         self.out.have_relative = true;
-        match rest {
-            Some(rest) => self.word(rest),
-            None => Ok(()),
+        Ok(())
+    }
+
+    /// `next`, `last`, `previous` or `this` (`value`) and a unit word
+    /// after spaces (`next month`). A day name or another word is
+    /// refused.
+    fn relative_text(&mut self, value: i64) -> Step {
+        if !self.peek(0).is_some_and(is_space) {
+            return Err(ParseError::Unsupported);
         }
+        while self.peek(0).is_some_and(is_space) {
+            self.pos += 1;
+        }
+        let start = self.pos;
+        while self.pos < self.s.len()
+            && (self.s[self.pos].is_ascii_alphabetic() || matches!(self.s[self.pos], 0xc2 | 0xb5))
+        {
+            self.pos += 1;
+        }
+        let word = &self.s[start..self.pos];
+        // PHP moves `next week` to a Monday: not read here.
+        if word.to_ascii_lowercase().starts_with(b"week") {
+            return Err(ParseError::Unsupported);
+        }
+        let unit = unit(word).ok_or(ParseError::Unsupported)?;
+        self.expect_separator()?;
+        self.add_unit(unit, value)
+    }
+
+    /// ` day of` after `first` or `last`, then the end or a space.
+    fn day_of(&mut self, day_of: DayOf) -> Step {
+        const REST: &[u8] = b" day of";
+        let rest = self.s.get(self.pos..self.pos + REST.len());
+        if !rest.is_some_and(|rest| rest.eq_ignore_ascii_case(REST))
+            || self.out.relative.day_of != DayOf::None
+        {
+            return Err(ParseError::Unsupported);
+        }
+        self.pos += REST.len();
+        self.expect_separator()?;
+        self.out.relative.day_of = day_of;
+        self.out.have_relative = true;
+        Ok(())
     }
 
     const fn reset_time(&mut self, hour: i64) {
@@ -828,6 +905,18 @@ impl Parser<'_> {
             };
         }
         let lower = word.to_ascii_lowercase();
+        let day_of_follows = self
+            .s
+            .get(self.pos..self.pos + 4)
+            .is_some_and(|rest| rest.eq_ignore_ascii_case(b" day"));
+        match lower.as_slice() {
+            b"first" if day_of_follows => return self.day_of(DayOf::First),
+            b"last" if day_of_follows => return self.day_of(DayOf::Last),
+            b"next" => return self.relative_text(1),
+            b"last" | b"previous" => return self.relative_text(-1),
+            b"this" => return self.relative_text(0),
+            _ => {}
+        }
         if let Some(month) = month_number(&lower) {
             let mut at = self.pos;
             while matches!(self.s.get(at), Some(b' ' | b'\t' | b'.')) {

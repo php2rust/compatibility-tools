@@ -1,4 +1,4 @@
-//! `DateTimeImmutable::createFromFormat()` for formats made of `Y`, `m`,
+//! `DateTimeImmutable::createFromFormat()` for formats made of `Y`, `y`, `m`,
 //! `n`, `d`, `j`, `H`, `G`, `i`, `s`, `u`, `v`, `U`, the textual months
 //! `F` and `M`, the separators `; : / . , - ( )`, spaces, escaped
 //! characters (`\T`), the resets `!` and `|`, `+` (trailing data is a
@@ -113,6 +113,7 @@ struct Field {
 const fn field(c: char) -> Option<Field> {
     let (max, exact, message) = match c {
         'Y' => (4, false, "A four digit year could not be found"),
+        'y' => (2, false, "A two digit year could not be found"),
         'm' | 'n' => (2, false, "A two digit month could not be found"),
         'd' | 'j' => (2, false, "A two digit day could not be found"),
         'H' | 'G' => (2, false, "A two digit hour could not be found"),
@@ -258,6 +259,8 @@ pub(crate) fn create_from_format(
                 }
                 match c {
                     'Y' => v.year = Some(value),
+                    // Two digits: 70 to 99 are 19xx, the rest 20xx.
+                    'y' => v.year = Some(value + if value < 70 { 2000 } else { 1900 }),
                     'm' | 'n' => v.month = Some(value),
                     'd' | 'j' => v.day = Some(value),
                     'H' | 'G' => v.hour = Some(value),
