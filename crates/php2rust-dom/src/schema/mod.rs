@@ -310,6 +310,10 @@ pub(crate) struct Facets {
     pub(crate) patterns: Vec<pattern::Pattern>,
     pub(crate) min_inclusive: Option<String>,
     pub(crate) max_inclusive: Option<String>,
+    /// `minLength`: the fewest characters of the normalized value.
+    pub(crate) min_length: Option<u64>,
+    /// `maxLength`: the most characters of the normalized value.
+    pub(crate) max_length: Option<u64>,
 }
 
 #[derive(Clone, Debug)]

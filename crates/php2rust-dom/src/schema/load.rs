@@ -11,7 +11,8 @@
 //! `attributeGroup`, `group`, `sequence`, `choice`, `any`, `anyAttribute`,
 //! `complexType` (mixed, simpleContent extension, empty complexContent extension), `simpleType`
 //! (`restriction` with `enumeration`, `pattern`, `minInclusive`,
-//! `maxInclusive`; `list`; `union`), and `annotation` (ignored).
+//! `maxInclusive`, and `minLength`/`maxLength` on string types; `list`;
+//! `union`), and `annotation` (ignored).
 //!
 //! Upstream: none
 
@@ -406,6 +407,22 @@ impl B<'_> {
                                 f.min_inclusive = Some(value);
                             } else {
                                 f.max_inclusive = Some(value);
+                            }
+                        }
+                        n @ ("minLength" | "maxLength") => {
+                            if !matches!(
+                                primitive,
+                                Builtin::String | Builtin::Token | Builtin::AnySimpleType
+                            ) {
+                                return Err(self.no(cs, format!("{n} on a non-string type")));
+                            }
+                            let Some(length) = non_negative_integer(&value) else {
+                                return Err(self.no(cs, format!("{n} '{value}'")));
+                            };
+                            if n == "minLength" {
+                                f.min_length = Some(length);
+                            } else {
+                                f.max_length = Some(length);
                             }
                         }
                         other => return Err(self.no(cs, format!("facet '{other}'"))),
@@ -1212,4 +1229,15 @@ impl Schema {
     pub(crate) const fn any_type(&self) -> usize {
         0
     }
+}
+
+/// The value of a `minLength` or `maxLength` facet: an
+/// `xs:nonNegativeInteger` (`+03` is 3).
+fn non_negative_integer(value: &str) -> Option<u64> {
+    let value = value.trim();
+    let digits = value.strip_prefix('+').unwrap_or(value);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    digits.parse().ok()
 }

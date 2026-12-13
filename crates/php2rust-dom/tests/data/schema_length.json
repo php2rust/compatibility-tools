@@ -1,0 +1,574 @@
+{
+    "cases": [
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1831,
+                    "Element 'r': [facet 'minLength'] The value has a length of '0'; this underruns the allowed minimum length of '1'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>ab</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>abc</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>abcd</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> a </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>  </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> a\tb </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a  b</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>é</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>éé</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>éééé</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>😀</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>😀😀😀😀</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"1\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a\nb</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r></r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>ab</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>abc</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>abcd</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '4'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> a </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>  </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> a\tb </r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '5'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a  b</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '4'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>é</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>éé</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>éééé</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '4'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>😀</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>😀😀😀😀</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '4'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a\nb</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1831,
+                    "Element 'r': [facet 'minLength'] The value has a length of '0'; this underruns the allowed minimum length of '2'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1831,
+                    "Element 'r': [facet 'minLength'] The value has a length of '1'; this underruns the allowed minimum length of '2'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>ab</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>abc</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>abcd</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '4'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> a </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>  </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> a\tb </r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '5'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a  b</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '4'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>é</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1831,
+                    "Element 'r': [facet 'minLength'] The value has a length of '1'; this underruns the allowed minimum length of '2'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>éé</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>éééé</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '4'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>😀</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1831,
+                    "Element 'r': [facet 'minLength'] The value has a length of '1'; this underruns the allowed minimum length of '2'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>😀😀😀😀</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '4'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:string\"><xs:minLength value=\"2\"/><xs:maxLength value=\"+03\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a\nb</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r></r>",
+            "valid": false,
+            "errors": [
+                [
+                    1831,
+                    "Element 'r': [facet 'minLength'] The value has a length of '0'; this underruns the allowed minimum length of '2'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1831,
+                    "Element 'r': [facet 'minLength'] The value has a length of '1'; this underruns the allowed minimum length of '2'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>ab</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>abc</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>abcd</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> a </r>",
+            "valid": false,
+            "errors": [
+                [
+                    1831,
+                    "Element 'r': [facet 'minLength'] The value has a length of '1'; this underruns the allowed minimum length of '2'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>  </r>",
+            "valid": false,
+            "errors": [
+                [
+                    1831,
+                    "Element 'r': [facet 'minLength'] The value has a length of '0'; this underruns the allowed minimum length of '2'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> a\tb </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a  b</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>é</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1831,
+                    "Element 'r': [facet 'minLength'] The value has a length of '1'; this underruns the allowed minimum length of '2'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>éé</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>éééé</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>😀</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1831,
+                    "Element 'r': [facet 'minLength'] The value has a length of '1'; this underruns the allowed minimum length of '2'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>😀😀😀😀</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:minLength value=\"2\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a\nb</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r></r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>ab</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>abc</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>abcd</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '4'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> a </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>  </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r> a\tb </r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a  b</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>é</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>éé</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>éééé</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '4'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>😀</r>",
+            "valid": true,
+            "errors": []
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>😀😀😀😀</r>",
+            "valid": false,
+            "errors": [
+                [
+                    1832,
+                    "Element 'r': [facet 'maxLength'] The value has a length of '4'; this exceeds the allowed maximum length of '3'."
+                ]
+            ]
+        },
+        {
+            "schema": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"><xs:element name=\"r\"><xs:simpleType><xs:restriction base=\"xs:token\"><xs:maxLength value=\"3\"/></xs:restriction></xs:simpleType></xs:element></xs:schema>",
+            "xml": "<r>a\nb</r>",
+            "valid": true,
+            "errors": []
+        }
+    ]
+}

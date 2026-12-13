@@ -14,6 +14,7 @@ mod schema;
 mod schema_boolean;
 mod schema_extension;
 mod schema_integer;
+mod schema_length;
 mod schema_namechar;
 mod schema_nested_choice;
 mod schema_token;
