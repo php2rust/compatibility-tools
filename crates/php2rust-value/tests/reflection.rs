@@ -450,3 +450,55 @@ fn engine_checks(recorded: &Json) {
         assert_eq!(actual, recorded_shape(&case["result"]), "{name}");
     }
 }
+
+/// A lazy ghost whose initializer throws (`newLazyGhost()`): PHP runs the
+/// initializer on the first property access, and the access throws what
+/// the initializer threw (symfony/json-streamer
+/// `LazyInstantiatorTest::testInitializerErrorPropagates`).
+#[derive(Debug)]
+struct FailingGhost(Fixture);
+
+impl PhpObject for FailingGhost {
+    fn class(&self) -> &str {
+        self.0.class()
+    }
+
+    fn properties(&self) -> PhpArray {
+        self.0.properties()
+    }
+
+    fn class_info(&self) -> Option<&ClassInfo> {
+        self.0.class_info()
+    }
+
+    fn property_store(&self) -> Option<&PropertyStore> {
+        self.0.property_store()
+    }
+
+    fn initialize_lazy(&self) -> Result<(), Thrown> {
+        Err(Thrown::new("DomainException", "initializer failed", 0))
+    }
+}
+
+#[test]
+fn lazy_initializer_errors_go_to_property_access() {
+    let mut info = ClassInfo::new("App\\Ghost");
+    info.properties.push(
+        PropertyInfo::new("id")
+            .typed("int")
+            .default_value(Value::Int(1)),
+    );
+    let store = PropertyStore::new(&info);
+    let ghost = new_object(FailingGhost(Fixture { info, store }));
+    for result in [
+        engine::read_property(&ghost, "id").map(|_| ()),
+        engine::write_property(&ghost, "id", Value::Int(2)),
+        engine::isset_property(&ghost, "id").map(|_| ()),
+    ] {
+        let thrown = result.unwrap_err();
+        assert_eq!(
+            ("DomainException", "initializer failed"),
+            (thrown.class.as_str(), &*thrown.message.to_string_lossy())
+        );
+    }
+}
