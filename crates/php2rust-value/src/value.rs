@@ -42,7 +42,7 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
     /// keys as they are (an integer key stays `i:N;`, where a property
     /// name is always a string); `None` for a class without the method,
     /// whose [`PhpObject::properties`] are written.
-    fn serialize_data(&self) -> Option<PhpArray> {
+    fn magic_serialize(&self) -> Option<PhpArray> {
         None
     }
 

@@ -53,7 +53,7 @@ impl PhpObject for Magic {
         PhpArray::new()
     }
 
-    fn serialize_data(&self) -> Option<PhpArray> {
+    fn magic_serialize(&self) -> Option<PhpArray> {
         Some(self.0.clone())
     }
 }

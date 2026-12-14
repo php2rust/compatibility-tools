@@ -207,7 +207,7 @@ impl Writer {
                     return;
                 }
                 out.extend_from_slice(format!("O:{}:\"{class}\":", class.len()).as_bytes());
-                match o.serialize_data() {
+                match o.magic_serialize() {
                     Some(data) => self.pairs(&data, false),
                     None => self.pairs(&o.properties(), true),
                 }
