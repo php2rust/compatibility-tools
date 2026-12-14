@@ -210,6 +210,7 @@ fn declared<'a>(class: &'a ClassInfo, name: &str) -> Option<&'a PropertyInfo> {
 
 /// `$object->$name` from global scope.
 pub fn read_property(object: &Object, name: &str) -> Result<Value, Thrown> {
+    object.initialize_lazy()?;
     let store = object.property_store();
     let Some(class) = object.class_info() else {
         if let Some(store) = store {
@@ -275,6 +276,7 @@ fn undefined_property(class: &str, name: &str) -> Result<Value, Thrown> {
 
 /// `$object->$name = $value` from global scope.
 pub fn write_property(object: &Object, name: &str, value: Value) -> Result<(), Thrown> {
+    object.initialize_lazy()?;
     let store = object.property_store();
     let Some(class) = object.class_info() else {
         if let Some(store) = store {
@@ -402,6 +404,7 @@ fn create_dynamic(
 
 /// `isset($object->$name)` from global scope.
 pub fn isset_property(object: &Object, name: &str) -> Result<bool, Thrown> {
+    object.initialize_lazy()?;
     let store = object.property_store();
     let Some(class) = object.class_info() else {
         return Ok(match store {

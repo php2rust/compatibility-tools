@@ -162,6 +162,15 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
         None
     }
 
+    /// Runs a lazy object's initializer (PHP 8.4 `newLazyGhost()`,
+    /// `newLazyProxy()`) before [`crate::reflection::engine`] reads,
+    /// writes or tests one of its properties; what the initializer threw
+    /// goes to the caller, as PHP's property access throws it. `Ok` for
+    /// an object that is not lazy.
+    fn initialize_lazy(&self) -> Result<(), Thrown> {
+        Ok(())
+    }
+
     /// `$object->$name = $value` for an object without a
     /// [`PhpObject::property_store`] (an internal class with its own
     /// property handlers); `None` when it has no such property handler.
