@@ -55,6 +55,11 @@
             "name": "serializable_twice",
             "serialized": "YTozOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJ2IjtDOjY6IkxlZ2FjeSI6NTp7MTUuOTh9fWk6MTtyOjM7aToyO0M6NjoiTGVnYWN5IjowOnt9fQ==",
             "reread": "YTozOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czoxOiJ2IjtDOjY6IkxlZ2FjeSI6NTp7MTUuOTh9fWk6MTtyOjM7aToyO0M6NjoiTGVnYWN5IjowOnt9fQ=="
+        },
+        {
+            "name": "magic_serialize",
+            "serialized": "YTozOntpOjA7Tzo1OiJNYWdpYyI6NDp7aTowO3M6MToieCI7czoxOiJrIjtPOjg6InN0ZENsYXNzIjoxOntzOjE6Im0iO2k6MTt9aTo1O2I6MTtpOjc7YToxOntpOjA7cjo0O319aToxO3I6NDtpOjI7Tzo1OiJNYWdpYyI6MDp7fX0=",
+            "reread": "YTozOntpOjA7Tzo1OiJNYWdpYyI6NDp7aTowO3M6MToieCI7czoxOiJrIjtPOjg6InN0ZENsYXNzIjoxOntzOjE6Im0iO2k6MTt9aTo1O2I6MTtpOjc7YToxOntpOjA7cjo0O319aToxO3I6NDtpOjI7Tzo1OiJNYWdpYyI6MDp7fX0="
         }
     ]
 }

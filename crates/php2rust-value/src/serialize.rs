@@ -207,7 +207,10 @@ impl Writer {
                     return;
                 }
                 out.extend_from_slice(format!("O:{}:\"{class}\":", class.len()).as_bytes());
-                self.pairs(&o.properties(), true);
+                match o.serialize_data() {
+                    Some(data) => self.pairs(&data, false),
+                    None => self.pairs(&o.properties(), true),
+                }
             }
         }
     }

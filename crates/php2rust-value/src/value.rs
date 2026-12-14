@@ -38,6 +38,14 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
         None
     }
 
+    /// `__serialize()`: the array `serialize()` writes for the object, its
+    /// keys as they are (an integer key stays `i:N;`, where a property
+    /// name is always a string); `None` for a class without the method,
+    /// whose [`PhpObject::properties`] are written.
+    fn serialize_data(&self) -> Option<PhpArray> {
+        None
+    }
+
     /// `(string) $object` for a class that implements `\Stringable`
     /// (`__toString()`); `None` for any other class.
     fn to_php_string(&self) -> Option<PhpString> {
