@@ -19,11 +19,11 @@
 use std::cmp::Ordering;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use super::civil::{Fields, from_iso_week};
+use super::civil::{self, Fields, from_iso_week};
 use super::error::DateError;
 use super::format;
 use super::from_format::{self, FormatError, LastErrors};
-use super::parse::{DayOf, ParseError, Parsed, parse};
+use super::parse::{DayOf, ParseError, Parsed, Special, Weekday, parse};
 use super::zone::{DateTimeZone, Hint, OffsetInfo, date_default_timezone_get};
 
 /// `DateTimeImmutable`. `==` and `<` compare instants, as PHP's do.
@@ -146,6 +146,9 @@ impl DateTimeImmutable {
     ) -> Result<Self, DateError> {
         let text = if datetime.is_empty() { "now" } else { datetime };
         let parsed = parse(text).map_err(|e| parse_error(&e, text, ""))?;
+        if parsed.has_day_name() {
+            return Err(unsupported(text));
+        }
         let zone = parsed
             .zone
             .clone()
@@ -180,8 +183,31 @@ impl DateTimeImmutable {
     }
 
     /// Adds the relative part and places the local time in the zone.
-    fn build(mut f: Fields, parsed: &Parsed, zone: DateTimeZone, hint: Hint) -> Option<Self> {
-        let r = parsed.relative;
+    pub(crate) fn build(
+        mut f: Fields,
+        parsed: &Parsed,
+        zone: DateTimeZone,
+        hint: Hint,
+    ) -> Option<Self> {
+        let mut r = parsed.relative;
+        // `first monday of next month`: day 1 of that month (of the month
+        // after for `last friday of`) before the day name is applied.
+        match r.special {
+            Special::None => {}
+            Special::DayOfWeekInMonth => {
+                f.day = 1;
+                f.month = f.month.checked_add(r.month)?;
+                r.month = 0;
+            }
+            Special::LastDayOfWeekInMonth => {
+                f.day = 1;
+                f.month = f.month.checked_add(r.month)?.checked_add(1)?;
+                r.month = 0;
+            }
+        }
+        if let Some(weekday) = r.weekday {
+            f = Self::to_weekday(f, weekday, r.day)?;
+        }
         f.year = f.year.checked_add(r.year)?;
         f.month = f.month.checked_add(r.month)?;
         f.day = f.day.checked_add(r.day)?;
@@ -200,6 +226,46 @@ impl DateTimeImmutable {
             }
         }
         Self::from_fields(f, zone, hint)
+    }
+
+    /// Moves the date of `f` to a day name, as PHP does before it adds
+    /// the relative offsets (`day` is the relative day offset).
+    fn to_weekday(f: Fields, weekday: Weekday, day: i64) -> Option<Fields> {
+        // The day of the week of the date the fields give, rolled over.
+        let (local, _) = Fields {
+            hour: 0,
+            minute: 0,
+            second: 0,
+            microsecond: 0,
+            ..f
+        }
+        .to_local()?;
+        let date = Fields::from_local(local, 0);
+        let current = civil::weekday(local.div_euclid(civil::SECONDS_PER_DAY));
+        let mut target = weekday.day;
+        let mut out = Fields {
+            year: date.year,
+            month: date.month,
+            day: date.day,
+            ..f
+        };
+        if weekday.behavior == 2 {
+            // A Monday-based week: Sunday ends it.
+            if current == 0 && target != 0 {
+                target -= 7;
+            }
+            if target == 0 && current != 0 {
+                target = 7;
+            }
+            out.day = out.day - current + target;
+            return Some(out);
+        }
+        let mut difference = target - current;
+        if (day < 0 && difference < 0) || (day >= 0 && difference <= -i64::from(weekday.behavior)) {
+            difference += 7;
+        }
+        out.day += difference;
+        Some(out)
     }
 
     /// The instant of local fields in a zone.
@@ -231,6 +297,9 @@ impl DateTimeImmutable {
     pub fn modify(&self, modifier: &str) -> Result<Self, DateError> {
         let parsed = parse(modifier)
             .map_err(|e| parse_error(&e, modifier, "DateTimeImmutable::modify(): "))?;
+        if parsed.has_day_name() {
+            return Err(unsupported(modifier));
+        }
         let info = self.zone_info();
         let mut f = Fields::from_local(self.local_seconds(&info), self.us);
         let zone = if parsed.timestamp {

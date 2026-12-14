@@ -15,6 +15,8 @@ re-exports it as `symfony_clock::php`.
 | Zone abbreviations of two letters or more in date texts (`2026-05-14 09:00 EDT`, any case) and in `createFromFormat()`'s `T`; offsets after a time with seconds (`+01:23:45`, `+012345`; `:60` carries into the minutes). Refused: malformed offsets (`+01:23:4`, `+1:23:45`), where PHP throws | `zones.json` `parse` (487, 3 refused), `from_format` (238) |
 | `DateTimeZone::getTransitions($begin, $end)`: `false` for offset and abbreviation zones; the state at `$begin`, then every transition from `$begin` to `$end` (both included). Refused for zones with a negative DST save (Morocco, Ireland, Namibia, Prague, Bratislava), whose DST flags jiff's database gives the other way round | `zones.json` `transitions` (150, 18 refused) |
 | `date_parse()` and `new DateTimeImmutable($text, $zone)`: ISO dates, slash dates (`2000/01/01`), textual dates (`March 10, 2014`, month names and abbreviations; `Sep 8` without a year, refused when `s t n d r h` follow the day), times, zones, `@timestamp`, relative offsets and words in the recorded texts, `next`/`last`/`previous`/`this` with a unit (not `week`, which PHP moves to a Monday), `first day of` and `last day of` (day 1 or the month's last day after the offsets); a word that a unit only starts (`+1 minut`) is that unit and then a zone word, as PHP's scanner reads it; PHP's "Unexpected character" for a month above 12 or a day above 31 in those dates | oracle `parse` (451 texts x 4 zones, 86 refused) |
+| `DateInterval::createFromDateString()` (`RelativeInterval`): offsets (any number of digits before a unit), `ago`, `first day of`/`last day of`, day names and their abbreviations (`monday`, `Tue`, lists with commas), `next`/`last`/`previous`/`this` with a day name or `week`, `first`... `twelfth`/`next`/`last` `<day> of`; the `y m d h i s f` properties; PHP's errors for malformed texts (`1 dya`, `3600.5`, `-3600`) and "contains non-relative elements". The constructor, `modify()` and `date_parse()` refuse texts with a day name | `tests/data/relative.json` `parse` (77 texts, 1 refused: `-2400`) |
+| A `DatePeriod` step (`period_step()` for a text interval, `period_step_iso()` for an ISO 8601 one: every field on the wall-clock date) and `add()` of a text interval (`add_relative()`: drops `first/last day of` without a day name) | `relative.json` `period` (342 runs of 8 dates), `iso_period` (42), `add` (342) |
 | `modify()`, with PHP's gap and fold rules | oracle `modify` (9,020, 1,720 refused) |
 | `format()`: all format characters | oracle `format` (44 instants, every character) |
 | `createFromFormat()` with `getLastErrors()` warnings and errors (also the warnings of a parse that gives a date: `create_from_format_with_errors()`), escaped characters, two-digit years (`y`: 70 to 99 are 19xx, the rest 20xx), textual months (`F`, `M`: names, three-letter forms, `sept`, Roman numerals), `+` (trailing data as a warning), a partial time (the time fields not given are 0), zones (`e P p T O`) given as offsets (`+02:00`, `-0530`, `GMT+2`), `Z`, `UTC`, a zone abbreviation of two letters or more or an IANA identifier | oracle `from_format` (448, 6 refused: military letters, the format character `x`) |
@@ -36,6 +38,9 @@ writes `tests/data/intervals.json` (`tests/intervals.rs`).
 `oracle/recorders/php_date_list_identifiers.php`, writes
 `tests/data/list_identifiers.json` and `data/timezonedb.tsv`;
 `tests/list_identifiers.rs` replays it.
+`scripts/record.sh date-relative` runs
+`oracle/recorders/php_date_relative.php` and writes
+`tests/data/relative.json`; `tests/relative.rs` replays it.
 
 ## Differences
 

@@ -40,11 +40,37 @@ pub(crate) enum DayOf {
     Last,
 }
 
+/// `<ordinal> <day name> of`: the month the date moves to before the day
+/// name is applied.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) enum Special {
+    #[default]
+    None,
+    /// `first monday of` (and `second`... `twelfth`, `next`): day 1 of the
+    /// month the relative months give.
+    DayOfWeekInMonth,
+    /// `last friday of` (and `previous`, `this`): day 1 of the month after.
+    LastDayOfWeekInMonth,
+}
+
+/// A day name in a relative text: the day (0 is Sunday) and how a date
+/// already on that day moves: 0 moves a week (`next monday` on a Monday),
+/// 1 stays (`monday`), 2 is the Monday-based week of `next week`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Weekday {
+    pub day: i64,
+    pub behavior: u8,
+}
+
 /// Relative offsets (`+1 day`), added field by field.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct Relative {
     /// `first day of` / `last day of`, applied after the offsets.
     pub day_of: DayOf,
+    /// A day name (`monday`, `next tuesday`), applied before the offsets.
+    pub weekday: Option<Weekday>,
+    /// `first monday of`, applied first.
+    pub special: Special,
     pub year: i64,
     pub month: i64,
     pub day: i64,
@@ -86,9 +112,18 @@ pub(crate) struct Parsed {
     pub zone: Option<DateTimeZone>,
     /// An `@seconds` text: `modify()` takes its `+00:00` zone too.
     pub timestamp: bool,
-    have_date: bool,
-    have_time: bool,
+    pub(crate) have_date: bool,
+    pub(crate) have_time: bool,
     have_relative: bool,
+}
+
+impl Parsed {
+    /// Whether the text names a day (`monday`, `first monday of`): only
+    /// `DateInterval::createFromDateString()` reads those; the
+    /// constructor and `modify()` refuse them.
+    pub(crate) const fn has_day_name(&self) -> bool {
+        self.relative.weekday.is_some() || !matches!(self.relative.special, Special::None)
+    }
 }
 
 /// Why a text was not read.
@@ -105,6 +140,22 @@ pub(crate) enum ParseError {
 }
 
 impl ParseError {
+    /// `Unknown or bad format (...) at position N (c): message`, the
+    /// message of `DateInterval::createFromDateString()`.
+    pub(crate) fn interval_message(&self, text: &str) -> Option<String> {
+        match self {
+            Self::Malformed {
+                position,
+                character,
+                message,
+            } => Some(format!(
+                "Unknown or bad format ({text}) at position {position} ({}): {message}",
+                char::from(*character)
+            )),
+            Self::Unsupported => None,
+        }
+    }
+
     /// `Failed to parse time string (...) at position N (c): message`.
     pub fn message(&self, text: &str) -> Option<String> {
         match self {
@@ -319,6 +370,67 @@ fn longest_unit_prefix(word: &[u8]) -> Option<(usize, Unit)> {
     (other < length).then_some((length, found))
 }
 
+/// The day (0 is Sunday) a day name or its abbreviation names.
+const fn weekday_number(lower: &[u8]) -> Option<i64> {
+    Some(match lower {
+        b"sunday" | b"sun" => 0,
+        b"monday" | b"mon" => 1,
+        b"tuesday" | b"tue" | b"tues" => 2,
+        b"wednesday" | b"wed" | b"wednes" => 3,
+        b"thursday" | b"thu" | b"thur" | b"thurs" => 4,
+        b"friday" | b"fri" => 5,
+        b"saturday" | b"sat" => 6,
+        _ => return None,
+    })
+}
+
+/// `first` to `twelfth`.
+fn ordinal_number(lower: &[u8]) -> Option<i64> {
+    const ORDINALS: [&[u8]; 12] = [
+        b"first",
+        b"second",
+        b"third",
+        b"fourth",
+        b"fifth",
+        b"sixth",
+        b"seventh",
+        b"eighth",
+        b"ninth",
+        b"tenth",
+        b"eleventh",
+        b"twelfth",
+    ];
+    ORDINALS
+        .iter()
+        .zip(1..)
+        .find(|(name, _)| **name == lower)
+        .map(|(_, n)| n)
+}
+
+/// The length of the longest `[+-]` hour (`[01]?[0-9]` or `2[0-4]`) and
+/// minute (`[0-5]?[0-9]`) PHP's scanner reads as a zone correction from
+/// `digits`.
+fn zone_correction_length(digits: &[u8]) -> usize {
+    let hour_ok = |h: &[u8]| match h {
+        [a] => a.is_ascii_digit(),
+        [a, b] => {
+            (matches!(a, b'0' | b'1') && b.is_ascii_digit())
+                || (*a == b'2' && (b'0'..=b'4').contains(b))
+        }
+        _ => false,
+    };
+    let minute_len = |m: &[u8]| match m {
+        [a, b, ..] if (b'0'..=b'5').contains(a) && b.is_ascii_digit() => 2,
+        [a, ..] if a.is_ascii_digit() => 1,
+        _ => 0,
+    };
+    (1..=2.min(digits.len()))
+        .filter(|&h| hour_ok(&digits[..h]))
+        .map(|h| h + minute_len(&digits[h..]))
+        .max()
+        .unwrap_or(0)
+}
+
 /// The month a month name or its abbreviation (`sept` too) names.
 fn month_number(lower: &[u8]) -> Option<i64> {
     const NAMES: [&[u8]; 12] = [
@@ -377,7 +489,7 @@ pub(crate) fn parse(text: &str) -> Result<Parsed, ParseError> {
         return Ok(p.out);
     }
     loop {
-        while p.pos < s.len() && is_space(s[p.pos]) {
+        while p.pos < s.len() && (is_space(s[p.pos]) || s[p.pos] == b',') {
             p.pos += 1;
         }
         let Some(&c) = s.get(p.pos) else { break };
@@ -487,11 +599,68 @@ impl Parser<'_> {
         if (1..=2).contains(&n) && next == Some(b':') {
             return self.time(start);
         }
-        if n <= 3 {
+        if n <= 13 && self.unit_follows(start + n) {
             let value = self.digits(n)?;
             return self.relative(value);
         }
+        // `3600.5`: PHP reads `3600.` and stops at the next digit.
+        if n == 4 && next == Some(b'.') && self.peek(5).is_some_and(|b| b.is_ascii_digit()) {
+            return Err(self.malformed(start + 5, "Unexpected character"));
+        }
+        if n <= 3 && self.number_stands_alone(start, n) {
+            return Err(self.malformed(start, "Unexpected character"));
+        }
         Err(ParseError::Unsupported)
+    }
+
+    /// Whether a unit word (or a word a unit starts) follows `at` after
+    /// spaces.
+    fn unit_follows(&self, mut at: usize) -> bool {
+        while self.s.get(at).is_some_and(|&b| is_space(b)) {
+            at += 1;
+        }
+        let end = at
+            + self.s[at.min(self.s.len())..]
+                .iter()
+                .take_while(|&&b| b.is_ascii_alphabetic() || matches!(b, 0xc2 | 0xb5))
+                .count();
+        let word = &self.s[at.min(self.s.len())..end.min(self.s.len())];
+        !word.is_empty() && (unit(word).is_some() || longest_unit_prefix(word).is_some())
+    }
+
+    /// A number of one to three digits that PHP reads as nothing: at the
+    /// end, before a `.` that makes no time (`36.5`), or before a word
+    /// that is no keyword (`1 dya`). PHP stops at its first digit.
+    fn number_stands_alone(&self, start: usize, n: usize) -> bool {
+        let after = start + n;
+        match self.s.get(after) {
+            None => true,
+            Some(b'.') => {
+                let value = self.s[start..after]
+                    .iter()
+                    .fold(0, |acc, b| acc * 10 + u32::from(b - b'0'));
+                value > 24
+            }
+            Some(&b) if is_space(b) => {
+                let mut at = after;
+                while self.s.get(at).is_some_and(|&b| is_space(b)) {
+                    at += 1;
+                }
+                let end = at
+                    + self.s[at..]
+                        .iter()
+                        .take_while(|b| b.is_ascii_alphabetic())
+                        .count();
+                let lower = self.s[at..end].to_ascii_lowercase();
+                end > at
+                    && self.s.get(end).is_none_or(|&b| is_space(b))
+                    && !KEYWORDS.iter().any(|k| k.as_bytes() == lower.as_slice())
+                    && !ABBREVIATIONS
+                        .iter()
+                        .any(|a| a.as_bytes() == lower.as_slice())
+            }
+            Some(_) => false,
+        }
     }
 
     /// `YYYY-MM[-DD]`, then `T` and a time, a separator or the end.
@@ -742,6 +911,14 @@ impl Parser<'_> {
             let value = self.digits(n)?;
             return self.relative(sign * value);
         }
+        if adjacent && !self.out.have_time && self.out.zone.is_none() {
+            // PHP reads `-3600` as the zone correction `-36` and stops at
+            // the digit after it.
+            let length = zone_correction_length(&self.s[self.pos..self.pos + n]);
+            if length < n {
+                return Err(self.malformed(self.pos + length, "Unexpected character"));
+            }
+        }
         if !adjacent || !self.out.have_time || self.out.zone.is_some() {
             return Err(ParseError::Unsupported);
         }
@@ -837,8 +1014,8 @@ impl Parser<'_> {
     }
 
     /// `next`, `last`, `previous` or `this` (`value`) and a unit word
-    /// after spaces (`next month`). A day name or another word is
-    /// refused.
+    /// after spaces (`next month`), a day name (`next tuesday`) or `week`
+    /// (`next week`: a Monday-based week). Another word is refused.
     fn relative_text(&mut self, value: i64) -> Step {
         if !self.peek(0).is_some_and(is_space) {
             return Err(ParseError::Unsupported);
@@ -853,13 +1030,119 @@ impl Parser<'_> {
             self.pos += 1;
         }
         let word = &self.s[start..self.pos];
-        // PHP moves `next week` to a Monday: not read here.
-        if word.to_ascii_lowercase().starts_with(b"week") {
+        let lower = word.to_ascii_lowercase();
+        // `this` keeps a date already on the day, the others move it.
+        let behavior = u8::from(value == 0);
+        if let Some(day) = weekday_number(&lower) {
+            self.expect_day_separator()?;
+            let weeks = if value > 0 { value - 1 } else { value };
+            self.add_unit(Unit::Day(7), weeks)?;
+            self.set_weekday(day, behavior);
+            return Ok(());
+        }
+        if lower == b"week" {
+            self.expect_day_separator()?;
+            self.add_unit(Unit::Day(7), value)?;
+            let r = &mut self.out.relative;
+            r.weekday = Some(Weekday {
+                day: r.weekday.map_or(1, |w| w.day),
+                behavior: 2,
+            });
+            return Ok(());
+        }
+        if lower.starts_with(b"week") {
             return Err(ParseError::Unsupported);
         }
         let unit = unit(word).ok_or(ParseError::Unsupported)?;
         self.expect_separator()?;
         self.add_unit(unit, value)
+    }
+
+    /// The end, a space or a comma after a day name.
+    fn expect_day_separator(&self) -> Step {
+        self.s
+            .get(self.pos)
+            .is_none_or(|&b| is_space(b) || b == b',')
+            .ok_or(ParseError::Unsupported)
+    }
+
+    /// A day name: the day, and how a date on that day moves (a
+    /// Monday-based week stays one).
+    const fn set_weekday(&mut self, day: i64, behavior: u8) {
+        let r = &mut self.out.relative;
+        let behavior = match r.weekday {
+            Some(Weekday { behavior: 2, .. }) => 2,
+            _ => behavior,
+        };
+        r.weekday = Some(Weekday { day, behavior });
+        self.out.have_relative = true;
+    }
+
+    /// A day name alone (`monday`) or an ordinal word that starts
+    /// `<ordinal> <day name> of`; `None` for another word.
+    fn day_name_word(&mut self, lower: &[u8]) -> Option<Step> {
+        let ordinal = ordinal_number(lower).or(match lower {
+            b"next" => Some(1),
+            b"last" | b"previous" => Some(-1),
+            b"this" => Some(0),
+            _ => None,
+        });
+        if let Some(amount) = ordinal
+            && let Some(step) = self.weekday_of(amount)
+        {
+            return Some(step);
+        }
+        let day = weekday_number(lower)?;
+        Some(
+            self.expect_day_separator()
+                .map(|()| self.set_weekday(day, 1)),
+        )
+    }
+
+    /// `<ordinal> <day name> of` after the ordinal word (`first`... or
+    /// `next`, `last`, `previous`, `this`: `amount`), when the text has
+    /// that form; `None` otherwise (nothing is read).
+    fn weekday_of(&mut self, amount: i64) -> Option<Step> {
+        let mut at = self.pos;
+        if !self.s.get(at).is_some_and(|&b| is_space(b)) {
+            return None;
+        }
+        while self.s.get(at).is_some_and(|&b| is_space(b)) {
+            at += 1;
+        }
+        let name_end = at
+            + self.s[at..]
+                .iter()
+                .take_while(|b| b.is_ascii_alphabetic())
+                .count();
+        let day = weekday_number(&self.s[at..name_end].to_ascii_lowercase())?;
+        let mut of = name_end;
+        if !self.s.get(of).is_some_and(|&b| is_space(b)) {
+            return None;
+        }
+        while self.s.get(of).is_some_and(|&b| is_space(b)) {
+            of += 1;
+        }
+        let of_word = self.s.get(of..of + 2)?;
+        if !of_word.eq_ignore_ascii_case(b"of") || !self.s.get(of + 2).is_none_or(|&b| is_space(b))
+        {
+            return None;
+        }
+        self.pos = of + 2;
+        Some((|| {
+            if !matches!(self.out.relative.special, Special::None) {
+                return Err(ParseError::Unsupported);
+            }
+            let (special, weeks, behavior) = if amount > 0 {
+                (Special::DayOfWeekInMonth, amount - 1, 1)
+            } else {
+                (Special::LastDayOfWeekInMonth, amount, u8::from(amount == 0))
+            };
+            self.out.relative.special = special;
+            self.add_unit(Unit::Day(7), weeks)?;
+            self.set_weekday(day, behavior);
+            Ok(())
+        })())
     }
 
     /// ` day of` after `first` or `last`, then the end or a space.
@@ -926,6 +1209,12 @@ impl Parser<'_> {
         match lower.as_slice() {
             b"first" if day_of_follows => return self.day_of(DayOf::First),
             b"last" if day_of_follows => return self.day_of(DayOf::Last),
+            _ => {}
+        }
+        if let Some(step) = self.day_name_word(&lower) {
+            return step;
+        }
+        match lower.as_slice() {
             b"next" => return self.relative_text(1),
             b"last" | b"previous" => return self.relative_text(-1),
             b"this" => return self.relative_text(0),
@@ -957,7 +1246,9 @@ impl Parser<'_> {
                 self.reset_time(0);
                 self.out.have_time = false;
             }
-            b"ago" if self.out.have_relative => self.out.relative.negate(),
+            b"ago" if self.out.have_relative && !self.out.has_day_name() => {
+                self.out.relative.negate();
+            }
             b"utc" | b"gmt" | b"z" => {
                 if self.out.zone.is_none() {
                     // `UTC` as written is the identifier, other cases the
