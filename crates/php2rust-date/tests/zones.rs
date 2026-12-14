@@ -93,7 +93,9 @@ fn parse() {
         let actual = DateTimeImmutable::new(text, Some(&DateTimeZone::utc())).map(|d| describe(&d));
         check.compare(text, &case["result"], actual);
     }
-    check.finish(0);
+    // The malformed offsets (`+01:23:4`, `+01:2345`, `+1:23:45`): PHP
+    // throws, the port refuses them.
+    check.finish(3);
 }
 
 #[test]

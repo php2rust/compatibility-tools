@@ -745,25 +745,39 @@ impl Parser<'_> {
         if !adjacent || !self.out.have_time || self.out.zone.is_some() {
             return Err(ParseError::Unsupported);
         }
-        let (h, m) = match (n, self.peek(n)) {
+        let (h, m, s) = match (n, self.peek(n)) {
             (2, Some(b':')) => {
                 let h = self.digits(2)?;
                 self.pos += 1;
                 if self.digit_count() != 2 {
                     return Err(ParseError::Unsupported);
                 }
-                (h, self.digits(2)?)
+                let m = self.digits(2)?;
+                // `+HH:MM:SS`.
+                let s = if self.peek(0) == Some(b':') {
+                    self.pos += 1;
+                    if self.digit_count() != 2 {
+                        return Err(ParseError::Unsupported);
+                    }
+                    self.digits(2)?
+                } else {
+                    0
+                };
+                (h, m, s)
             }
-            (2, _) => (self.digits(2)?, 0),
-            (4, _) => (self.digits(2)?, self.digits(2)?),
+            (2, _) => (self.digits(2)?, 0, 0),
+            (4, _) => (self.digits(2)?, self.digits(2)?, 0),
+            (6, _) => (self.digits(2)?, self.digits(2)?, self.digits(2)?),
             _ => return Err(ParseError::Unsupported),
         };
+        // PHP carries seconds past 59 into the minutes (`:60` is one
+        // minute more); minutes past 59 are not read here.
         if m > 59 {
             return Err(ParseError::Unsupported);
         }
         self.expect_separator()?;
         let seconds =
-            i32::try_from(sign * (h * 3600 + m * 60)).map_err(|_| ParseError::Unsupported)?;
+            i32::try_from(sign * (h * 3600 + m * 60 + s)).map_err(|_| ParseError::Unsupported)?;
         self.out.zone = Some(DateTimeZone::offset(seconds));
         Ok(())
     }
