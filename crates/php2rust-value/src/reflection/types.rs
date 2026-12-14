@@ -337,6 +337,24 @@ pub fn coerce(
     Err(Err(Mismatch))
 }
 
+/// `$value` as the engine passes it through a declaration of type `ty` in
+/// strict mode (`declare(strict_types=1)` in the calling file): the value
+/// itself when its type is allowed, an int widened to float when `float`
+/// is allowed, or [`Mismatch`].
+pub fn check_strict(ty: &Type, value: &Value, scope: Scope<'_>) -> Result<Value, Mismatch> {
+    if accepts_exactly(ty, value, scope) {
+        return Ok(value.clone());
+    }
+    let has_float = ty
+        .members()
+        .iter()
+        .any(|m| matches!(m, Type::Named(n) if n == "float"));
+    match value {
+        Value::Int(i) if has_float => Ok(Value::Float(int_to_float(*i))),
+        _ => Err(Mismatch),
+    }
+}
+
 #[expect(clippy::cast_precision_loss, reason = "PHP's int to float conversion")]
 const fn int_to_float(i: i64) -> f64 {
     i as f64

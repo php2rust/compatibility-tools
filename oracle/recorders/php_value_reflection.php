@@ -6,7 +6,8 @@
 // "types": per declared type, its canonical string ((string) of the
 // ReflectionType) and, per input value, what a parameter, a return value
 // and a typed property make of it: the coerced value or ["throws", class,
-// message], with the deprecations raised. Messages have ", called in FILE
+// message], with the deprecations raised; "property_strict" is the typed
+// property written from code with declare(strict_types=1). Messages have ", called in FILE
 // on line N" and " in FILE on line N" taken out.
 //
 // "cases": fixed checks (argument count, visibility, readonly, asymmetric
@@ -113,6 +114,7 @@ foreach ($types as $n => $type) {
     $propertyType = 'callable' === $type ? null : $returnType;
     if (null !== $propertyType) {
         eval('class Prop'.$n.' { public '.$propertyType.' $p; }');
+        eval('declare(strict_types=1); function strictProp'.$n.'(object $object, mixed $value): mixed { $object->p = $value; return $object->p; }');
     }
     $arg = 'Arg'.$n;
     $ret = 'Ret'.$n;
@@ -134,6 +136,7 @@ foreach ($types as $n => $type) {
 
                 return $object->p;
             }),
+            'property_strict' => null === $propertyType ? null : attempt(static fn () => ('strictProp'.$n)(new $prop(), $value)),
         ];
     }
     $out['types'][] = $entry;

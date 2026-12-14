@@ -276,6 +276,22 @@ fn undefined_property(class: &str, name: &str) -> Result<Value, Thrown> {
 
 /// `$object->$name = $value` from global scope.
 pub fn write_property(object: &Object, name: &str, value: Value) -> Result<(), Thrown> {
+    write_property_in(object, name, value, false)
+}
+
+/// `$object->$name = $value` from global scope, in a file with
+/// `declare(strict_types=1)`: a typed property takes its own type only
+/// (and an int for a float).
+pub fn write_property_strict(object: &Object, name: &str, value: Value) -> Result<(), Thrown> {
+    write_property_in(object, name, value, true)
+}
+
+fn write_property_in(
+    object: &Object,
+    name: &str,
+    value: Value,
+    strict: bool,
+) -> Result<(), Thrown> {
     object.initialize_lazy()?;
     let store = object.property_store();
     let Some(class) = object.class_info() else {
@@ -342,7 +358,11 @@ pub fn write_property(object: &Object, name: &str, value: Value) -> Result<(), T
     }
     let value = match &property.ty {
         None => value,
-        Some(ty) => match check(ty, &value, scope(class, &property.class, object)) {
+        Some(ty) => match if strict {
+            types::check_strict(ty, &value, scope(class, &property.class, object)).map_err(Err)
+        } else {
+            check(ty, &value, scope(class, &property.class, object))
+        } {
             Ok(value) => value,
             Err(Ok(thrown)) => return Err(thrown),
             Err(Err(Mismatch)) => {
