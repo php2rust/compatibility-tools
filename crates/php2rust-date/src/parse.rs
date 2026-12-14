@@ -951,7 +951,7 @@ impl Parser<'_> {
                     self.out.zone = if word == b"UTC" {
                         Some(DateTimeZone::utc())
                     } else {
-                        DateTimeZone::zero_abbreviation(&String::from_utf8_lossy(&lower))
+                        DateTimeZone::abbreviation(&String::from_utf8_lossy(&lower))
                     };
                 }
             }
@@ -966,15 +966,24 @@ impl Parser<'_> {
         let is_keyword = |w: &[u8]| KEYWORDS.iter().any(|k| k.as_bytes() == w);
         let is_abbreviation = |w: &[u8]| ABBREVIATIONS.iter().any(|a| a.as_bytes() == w);
         // A keyword may start a longer word PHP still reads (`mondays`).
-        if is_abbreviation(lower)
-            || KEYWORDS
-                .iter()
-                .any(|k| k.len() >= 3 && lower.starts_with(k.as_bytes()))
+        if KEYWORDS
+            .iter()
+            .any(|k| k.len() >= 3 && lower.starts_with(k.as_bytes()))
             || is_keyword(lower)
+            // A military letter: not read here.
+            || lower.len() < 2
         {
             return Err(ParseError::Unsupported);
         }
         let word = &self.s[start..self.pos];
+        if is_abbreviation(lower) {
+            if self.out.zone.is_none() {
+                self.out.zone = str::from_utf8(lower)
+                    .ok()
+                    .and_then(DateTimeZone::abbreviation);
+            }
+            return Ok(());
+        }
         if word.len() > 6 {
             // PHP reads a zone of at most six letters, unless a longer
             // keyword starts the word.

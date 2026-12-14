@@ -120,7 +120,7 @@ fn timezones() {
             .map(|z| json!({"name": z.get_name(), "type": z.timezone_type()}));
         check.compare(name, &case["result"], actual);
     }
-    check.finish(4);
+    check.finish(1);
 }
 
 #[test]
@@ -164,7 +164,7 @@ fn parse() {
             check.compare(&context, expected, actual);
         }
     }
-    check.finish(440);
+    check.finish(430);
 }
 
 #[test]
@@ -191,7 +191,7 @@ fn modify() {
             actual,
         );
     }
-    check.finish(1760);
+    check.finish(1720);
 }
 
 #[test]
@@ -290,7 +290,7 @@ fn from_format() {
     }
     // Zone abbreviations other than UTC, GMT, UCT and Z, military letters
     // and the format character `x`: not read by the port.
-    check.finish(10);
+    check.finish(6);
 }
 
 #[test]
