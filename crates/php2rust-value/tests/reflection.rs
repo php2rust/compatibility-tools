@@ -1,5 +1,6 @@
 //! `reflection`: declared types (canonical strings, coercive checks of
-//! arguments, return values and typed properties) and the engine's checks
+//! arguments, return values and typed properties, and strict typed
+//! property writes) and the engine's checks
 //! for calls and property access from global scope, recorded from PHP
 //! 8.4.27 (`tests/data/reflection.json`,
 //! `oracle/recorders/php_value_reflection.php`).
@@ -195,6 +196,7 @@ fn canonical_type_strings(recorded: &Json) {
 #[case::argument("argument")]
 #[case::return_value("return")]
 #[case::property("property")]
+#[case::property_strict("property_strict")]
 fn coercion(recorded: &Json, #[case] position: &str) {
     for (n, entry) in recorded["types"].as_array().unwrap().iter().enumerate() {
         let declared = entry["type"].as_str().unwrap();
@@ -232,6 +234,11 @@ fn coercion(recorded: &Json, #[case] position: &str) {
                 "property" => {
                     let object = Fixture::object(object.class_info().unwrap().clone());
                     engine::write_property(&object, "p", value.clone())?;
+                    engine::read_property(&object, "p")
+                }
+                "property_strict" => {
+                    let object = Fixture::object(object.class_info().unwrap().clone());
+                    engine::write_property_strict(&object, "p", value.clone())?;
                     engine::read_property(&object, "p")
                 }
                 _ => engine::call(&object, "m", slice::from_ref(&value)),
