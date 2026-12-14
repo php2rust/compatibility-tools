@@ -27,6 +27,7 @@ mod php;
 mod reflection;
 mod serialize_refs;
 mod sprintf_g;
+mod stream_contexts;
 mod streams;
 mod unserialize_options;
 mod var_dump;

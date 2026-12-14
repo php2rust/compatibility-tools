@@ -2,8 +2,10 @@
 //! URIs (RFC 2397) and files, `tmpfile()`, and the stream functions
 //! `fread()`, `fwrite()`, `fseek()`, `ftell()`, `rewind()`, `feof()`,
 //! `fclose()`, `stream_get_contents()`, `stream_get_meta_data()`,
-//! `is_resource()` and `get_resource_type()`. A stream is a
-//! [`Value::Resource`].
+//! `is_resource()` and `get_resource_type()`, and the options of a
+//! stream's context (`stream_context_set_option()`,
+//! `stream_context_set_options()`, `stream_context_get_options()`). A
+//! stream is a [`Value::Resource`].
 //!
 //! Each function answers what PHP 8.4.27 answers in the oracle
 //! (tests/data/streams.json, `oracle/recorders/php_value_streams.php`),
@@ -15,7 +17,9 @@
 //! Not copied: PHP's read buffer (so `unread_bytes` is always 0, and a
 //! file another process changes is read as it is now), `php://temp`
 //! moving to a file past its memory limit (not visible to these
-//! functions), stream contexts, filters, other wrappers (`php://stdin`,
+//! functions), context resources (`stream_context_create()`, context
+//! parameters and the default context: a stream's context here is only
+//! its options, and no wrapper reads them), filters, other wrappers (`php://stdin`,
 //! `http://` and others are refused with [`Unsupported`]) and resource
 //! ids as PHP numbers them: ids here count up from 4 in each process (PHP
 //! CLI gives 1 to 3 to `STDIN`, `STDOUT` and `STDERR`), and other
@@ -31,7 +35,7 @@ use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::{env, fmt, mem, process};
 
-use crate::array::PhpArray;
+use crate::array::{Key, PhpArray};
 use crate::dateparse::Unsupported;
 use crate::string::PhpString;
 use crate::value::{Thrown, Value};
@@ -133,6 +137,9 @@ struct Stream {
     eof: bool,
     /// The file `tmpfile()` made, removed on close.
     temporary: Option<PathBuf>,
+    /// The options of the stream's context, by wrapper name then option
+    /// name. PHP gives a stream a context when an option is first set.
+    context: PhpArray,
 }
 
 impl Drop for Stream {
@@ -156,6 +163,7 @@ impl Stream {
             position: 0,
             eof: false,
             temporary: None,
+            context: PhpArray::new(),
         }
     }
 
@@ -808,6 +816,159 @@ pub fn stream_get_contents(
 /// `stream_get_meta_data($stream)`.
 pub fn stream_get_meta_data(stream: &Resource) -> Result<PhpArray, Thrown> {
     stream.with("stream_get_meta_data", |s| s.meta_data())
+}
+
+/// The second argument of `stream_context_set_option()`.
+#[derive(Debug, Clone, Copy)]
+pub enum WrapperOrOptions<'a> {
+    /// A wrapper name: the option name and value follow.
+    Wrapper(&'a [u8]),
+    /// `["wrappername"]["optionname"] = $value` (deprecated in this
+    /// form since PHP 8.4).
+    Options(&'a PhpArray),
+}
+
+/// `stream_context_set_option($stream, $wrapper_or_options, $option_name,
+/// $value)` on a stream resource: `option_name` and `value` `None` when
+/// the call leaves them out. With an array PHP raises its deprecation
+/// (in [`take_warnings()`]) and sets each option as
+/// [`stream_context_set_options()`] does.
+///
+/// # Errors
+///
+/// PHP's `ValueError` for arguments that do not go together or options
+/// of the wrong form, its `TypeError` for a closed stream.
+pub fn stream_context_set_option(
+    stream: &Resource,
+    wrapper_or_options: WrapperOrOptions<'_>,
+    option_name: Option<&[u8]>,
+    value: Option<Value>,
+) -> Result<bool, Thrown> {
+    let closed = || {
+        Thrown::new(
+            "TypeError",
+            "stream_context_set_option(): Argument #1 ($context) must be a valid stream/context",
+            0,
+        )
+    };
+    match wrapper_or_options {
+        WrapperOrOptions::Wrapper(wrapper) => {
+            let (Some(option), Some(value)) = (option_name, value) else {
+                // PHP checks the value first, and an option name is
+                // always there with a wrapper name.
+                return Err(Thrown::new(
+                    "ValueError",
+                    "stream_context_set_option(): Argument #4 ($value) must be provided when argument #2 ($wrapper_or_options) is a string",
+                    0,
+                ));
+            };
+            edit_context(stream, closed, |context| {
+                set_context_option(context, wrapper, option, value);
+                Ok(true)
+            })
+        }
+        WrapperOrOptions::Options(options) => {
+            if option_name.is_some() {
+                return Err(Thrown::new(
+                    "ValueError",
+                    "stream_context_set_option(): Argument #3 ($option_name) must be null when argument #2 ($wrapper_or_options) is an array",
+                    0,
+                ));
+            }
+            if value.is_none() {
+                warn("Calling stream_context_set_option() with 2 arguments is deprecated, use stream_context_set_options() instead".to_owned());
+            }
+            edit_context(stream, closed, |context| {
+                set_context_options(context, options).map(|()| true)
+            })
+        }
+    }
+}
+
+/// `stream_context_set_options($stream, $options)` on a stream resource:
+/// each `["wrappername"]["optionname"] = $value`, in order. An option
+/// with an integer name is left out, as PHP leaves it out.
+///
+/// # Errors
+///
+/// PHP's `ValueError` at the first wrapper with an integer name or a
+/// value that is not an array (the options before it stay set), its
+/// `TypeError` for a closed stream.
+pub fn stream_context_set_options(stream: &Resource, options: &PhpArray) -> Result<bool, Thrown> {
+    edit_context(
+        stream,
+        || {
+            Thrown::new(
+                "TypeError",
+                "stream_context_set_options(): Argument #1 ($context) must be a valid stream/context",
+                0,
+            )
+        },
+        |context| set_context_options(context, options).map(|()| true),
+    )
+}
+
+/// Runs `f` on the options of the open stream's context, or gives
+/// `closed()`.
+fn edit_context<T>(
+    stream: &Resource,
+    closed: impl FnOnce() -> Thrown,
+    f: impl FnOnce(&mut PhpArray) -> Result<T, Thrown>,
+) -> Result<T, Thrown> {
+    match stream.lock().as_mut() {
+        Some(s) => f(&mut s.context),
+        None => Err(closed()),
+    }
+}
+
+/// `stream_context_get_options($stream)` on a stream resource: an empty
+/// array until an option is set.
+///
+/// # Errors
+///
+/// PHP's `TypeError` for a closed stream.
+pub fn stream_context_get_options(stream: &Resource) -> Result<PhpArray, Thrown> {
+    match stream.lock().as_ref() {
+        Some(s) => Ok(s.context.clone()),
+        None => Err(Thrown::new(
+            "TypeError",
+            "stream_context_get_options(): Argument #1 ($stream_or_context) must be a valid stream/context",
+            0,
+        )),
+    }
+}
+
+fn set_context_option(context: &mut PhpArray, wrapper: &[u8], option: &[u8], value: Value) {
+    let wrapper = Key::from_bytes(wrapper);
+    if !matches!(context.get(&wrapper), Some(Value::Array(_))) {
+        context.insert(wrapper.clone(), Value::Array(PhpArray::new()));
+    }
+    if let Some(Value::Array(options)) = context.get_mut(&wrapper) {
+        options.insert(Key::from_bytes(option), value);
+    }
+}
+
+fn set_context_options(context: &mut PhpArray, options: &PhpArray) -> Result<(), Thrown> {
+    for (wrapper, wrapper_options) in options.iter() {
+        let (Key::Str(wrapper), Value::Array(wrapper_options)) = (wrapper, wrapper_options) else {
+            return Err(Thrown::new(
+                "ValueError",
+                "Options should have the form [\"wrappername\"][\"optionname\"] = $value",
+                0,
+            ));
+        };
+        for (option, value) in wrapper_options.iter() {
+            if let Key::Str(option) = option {
+                set_context_option(
+                    context,
+                    wrapper.as_bytes(),
+                    option.as_bytes(),
+                    value.clone(),
+                );
+            }
+        }
+    }
+    Ok(())
 }
 
 /// A new `php://temp` stream (`fopen('php://temp', 'rb+')`) holding
