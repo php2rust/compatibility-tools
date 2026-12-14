@@ -18,6 +18,7 @@ mod from_format;
 mod interval;
 pub mod object;
 mod parse;
+mod relative;
 mod zone;
 mod zone_list;
 
@@ -25,6 +26,7 @@ pub use datetime::{DateTimeImmutable, Timestamp, system_now};
 pub use error::DateError;
 pub use from_format::{FormatError, LastErrors};
 pub use interval::DateDiff;
+pub use relative::RelativeInterval;
 pub use zone::{DateTimeZone, Transition, date_default_timezone_get, date_default_timezone_set};
 pub use zone_list::ValueError;
 
@@ -50,6 +52,9 @@ pub fn date_parse(datetime: &str) -> Result<DateParse, DateError> {
         Some(message) => DateError::MalformedString(message),
         None => DateError::unsupported("date text", datetime),
     })?;
+    if p.has_day_name() {
+        return Err(DateError::unsupported("date text", datetime));
+    }
     Ok(DateParse {
         year: p.year,
         month: p.month,

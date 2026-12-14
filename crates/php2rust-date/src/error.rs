@@ -1,5 +1,5 @@
 //! The exceptions of PHP's date extension that Clock throws or lets
-//! through: `DateMalformedStringException`, `DateInvalidTimeZoneException`
+//! through: `DateMalformedStringException`, `DateMalformedIntervalStringException`, `DateInvalidTimeZoneException`
 //! and `DateRangeError`, with PHP's messages. [`DateError::Unsupported`]
 //! is this port's own: a date text or format outside what it reads, which
 //! is refused rather than approximated.
@@ -13,6 +13,8 @@ use std::{error, fmt};
 pub enum DateError {
     /// `\DateMalformedStringException`.
     MalformedString(String),
+    /// `\DateMalformedIntervalStringException`.
+    MalformedIntervalString(String),
     /// `\DateInvalidTimeZoneException`.
     InvalidTimeZone(String),
     /// `\DateRangeError`.
@@ -27,6 +29,7 @@ impl DateError {
     pub const fn class(&self) -> &'static str {
         match self {
             Self::MalformedString(_) => "DateMalformedStringException",
+            Self::MalformedIntervalString(_) => "DateMalformedIntervalStringException",
             Self::InvalidTimeZone(_) => "DateInvalidTimeZoneException",
             Self::Range(_) => "DateRangeError",
             Self::Unsupported(_) => "Unsupported",
@@ -37,6 +40,7 @@ impl DateError {
     pub fn message(&self) -> &str {
         match self {
             Self::MalformedString(m)
+            | Self::MalformedIntervalString(m)
             | Self::InvalidTimeZone(m)
             | Self::Range(m)
             | Self::Unsupported(m) => m,
