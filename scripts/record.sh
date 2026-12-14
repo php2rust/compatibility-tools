@@ -9,6 +9,7 @@
 #   scripts/record.sh value-array-access crates/php2rust-value/tests/data/array_access.json
 #   scripts/record.sh value-named-zones crates/php2rust-value/tests/data/named_zones.json
 #   scripts/record.sh value-streams crates/php2rust-value/tests/data/streams.json
+#   scripts/record.sh value-stream-contexts crates/php2rust-value/tests/data/stream_contexts.json
 #   scripts/record.sh value-args   crates/php2rust-value/tests/data/named_args.json
 #   scripts/record.sh value-enums  crates/php2rust-value/tests/data/enums.json
 #   scripts/record.sh value-error-handler crates/php2rust-value/tests/data/error_handler.json
@@ -91,6 +92,10 @@ value_named_zones() {
 
 value_streams() {
     record oracle php_value_streams.php "$value_dir/streams.json" 'len(d["streams"]), "stream scripts,", len(d["values"]), "resource values"'
+}
+
+value_stream_contexts() {
+    record oracle php_value_stream_contexts.php "$value_dir/stream_contexts.json" 'len(d), "stream context cases"'
 }
 
 value_format_hour() {
@@ -225,6 +230,7 @@ case "${1:-}" in
     value-array-access) value_array_access ;;
     value-named-zones) value_named_zones ;;
     value-streams) value_streams ;;
+    value-stream-contexts) value_stream_contexts ;;
     value-format-hour) value_format_hour ;;
     value-exception-chain) value_exception_chain ;;
     value-iteration) value_iteration ;;
@@ -256,6 +262,6 @@ case "${1:-}" in
     dom-length) dom_length ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; value_reflection; value_deep_clone; php_date; date_list_identifiers; intl; intl_timezone_locale; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
-    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|intl|intl-timezone-locale|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
+    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; value_reflection; value_deep_clone; php_date; date_list_identifiers; intl; intl_timezone_locale; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
+    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-stream-contexts|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|intl|intl-timezone-locale|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac
