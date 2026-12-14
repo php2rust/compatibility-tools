@@ -1,0 +1,146 @@
+{
+    "php": "8.4.27",
+    "cases": [
+        {
+            "name": "closure",
+            "thrown": [
+                "Exception",
+                "Serialization of 'Closure' is not allowed"
+            ]
+        },
+        {
+            "name": "generator",
+            "thrown": [
+                "Exception",
+                "Serialization of 'Generator' is not allowed"
+            ]
+        },
+        {
+            "name": "weak_map",
+            "thrown": [
+                "Exception",
+                "Serialization of 'WeakMap' is not allowed"
+            ]
+        },
+        {
+            "name": "weak_reference",
+            "thrown": [
+                "Exception",
+                "Serialization of 'WeakReference' is not allowed"
+            ]
+        },
+        {
+            "name": "fiber",
+            "thrown": [
+                "Exception",
+                "Serialization of 'Fiber' is not allowed"
+            ]
+        },
+        {
+            "name": "spl_file_info",
+            "thrown": [
+                "Exception",
+                "Serialization of 'SplFileInfo' is not allowed"
+            ]
+        },
+        {
+            "name": "spl_file_info_subclass",
+            "thrown": [
+                "Exception",
+                "Serialization of 'MyFileInfo' is not allowed"
+            ]
+        },
+        {
+            "name": "spl_file_object",
+            "thrown": [
+                "Exception",
+                "Serialization of 'SplFileObject' is not allowed"
+            ]
+        },
+        {
+            "name": "spl_temp_file_object",
+            "thrown": [
+                "Exception",
+                "Serialization of 'SplTempFileObject' is not allowed"
+            ]
+        },
+        {
+            "name": "directory_iterator",
+            "thrown": [
+                "Exception",
+                "Serialization of 'DirectoryIterator' is not allowed"
+            ]
+        },
+        {
+            "name": "reflection_class",
+            "thrown": [
+                "Exception",
+                "Serialization of 'ReflectionClass' is not allowed"
+            ]
+        },
+        {
+            "name": "simple_xml_element",
+            "thrown": [
+                "Exception",
+                "Serialization of 'SimpleXMLElement' is not allowed"
+            ]
+        },
+        {
+            "name": "pdo",
+            "thrown": [
+                "Exception",
+                "Serialization of 'PDO' is not allowed"
+            ]
+        },
+        {
+            "name": "dom_document",
+            "thrown": [
+                "Exception",
+                "Serialization of 'DOMDocument' is not allowed, unless serialization methods are implemented in a subclass"
+            ]
+        },
+        {
+            "name": "dom_subclass",
+            "thrown": [
+                "Exception",
+                "Serialization of 'PlainDocument' is not allowed, unless serialization methods are implemented in a subclass"
+            ]
+        },
+        {
+            "name": "dom_subclass_with_methods",
+            "serialized": "TzoxODoiU2VyaWFsaXplZERvY3VtZW50IjoxOntzOjE6InYiO2k6MTt9"
+        },
+        {
+            "name": "xpath",
+            "thrown": [
+                "Exception",
+                "Serialization of 'DOMXPath' is not allowed"
+            ]
+        },
+        {
+            "name": "in_a_property",
+            "thrown": [
+                "Exception",
+                "Serialization of 'SplFileInfo' is not allowed"
+            ]
+        },
+        {
+            "name": "in_an_array",
+            "thrown": [
+                "Exception",
+                "Serialization of 'SplFileInfo' is not allowed"
+            ]
+        },
+        {
+            "name": "in_magic_serialize",
+            "thrown": [
+                "Exception",
+                "Serialization of 'SplFileInfo' is not allowed"
+            ]
+        },
+        {
+            "name": "serializable",
+            "serialized": "Tzo0OiJVc2VyIjoyOntzOjQ6Im5hbWUiO3M6MToidSI7czo0OiJmaWxlIjtzOjE6ImYiO30="
+        }
+    ]
+}
