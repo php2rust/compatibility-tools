@@ -323,9 +323,9 @@ fn zone(s: &[u8], ptr: &mut usize) -> Result<Option<DateTimeZone>, ()> {
         let word = str::from_utf8(&s[*ptr..end]).map_err(|_| ())?;
         let found = if word == "UTC" {
             Some(DateTimeZone::utc())
-        } else if word.len() > 1 && ABBREVIATIONS.contains(&word.to_ascii_lowercase().as_str()) {
-            DateTimeZone::abbreviation(word)
-        } else if word.len() == 1 && word.eq_ignore_ascii_case("z") {
+        } else if (word.len() > 1 && ABBREVIATIONS.contains(&word.to_ascii_lowercase().as_str()))
+            || (word.len() == 1 && word.eq_ignore_ascii_case("z"))
+        {
             DateTimeZone::abbreviation(word)
         } else if word.len() == 1 && ABBREVIATIONS.contains(&word.to_ascii_lowercase().as_str()) {
             // A military letter: not read here.

@@ -240,9 +240,8 @@ impl DateTimeZone {
     /// `getName()`.
     pub fn get_name(&self) -> String {
         match &self.kind {
-            Kind::Id { name, .. } => name.clone(),
+            Kind::Id { name, .. } | Kind::Abbr { name, .. } => name.clone(),
             Kind::Offset(seconds) => offset_name(*seconds),
-            Kind::Abbr { name, .. } => name.clone(),
         }
     }
 
