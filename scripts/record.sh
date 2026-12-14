@@ -15,6 +15,7 @@
 #   scripts/record.sh value-error-handler crates/php2rust-value/tests/data/error_handler.json
 #   scripts/record.sh value-magic-properties crates/php2rust-value/tests/data/magic_properties.json
 #   scripts/record.sh value-serialize-refs crates/php2rust-value/tests/data/serialize_refs.json
+#   scripts/record.sh value-serialize-refused crates/php2rust-value/tests/data/serialize_refused.json
 #   scripts/record.sh value-reflection crates/php2rust-value/tests/data/reflection.json
 #   scripts/record.sh value-deep-clone crates/php2rust-value/tests/data/deep_clone.json (the php-symfony service: the demo's vendor/)
 #   scripts/record.sh date         crates/php2rust-date/tests/data/php_date.json, objects.json, intervals.json
@@ -142,6 +143,10 @@ value_serialize_refs() {
     record oracle php_value_serialize_refs.php "$value_dir/serialize_refs.json" 'len(d["cases"]), "serialize() cases"'
 }
 
+value_serialize_refused() {
+    record oracle php_value_serialize_refused.php "$value_dir/serialize_refused.json" 'len(d["cases"]), "refused serialize() cases"'
+}
+
 value_base64_strict() {
     record oracle php_value_base64_strict.php "$value_dir/base64_strict.json" 'len(d["cases"]), "base64_decode() strict cases"'
 }
@@ -240,6 +245,7 @@ case "${1:-}" in
     value-args) value_args ;;
     value-enums) value_enums ;;
     value-serialize-refs) value_serialize_refs ;;
+    value-serialize-refused) value_serialize_refused ;;
     value-unserialize-options) value_unserialize_options ;;
     value-base64-strict) value_base64_strict ;;
     value-reflection) value_reflection ;;

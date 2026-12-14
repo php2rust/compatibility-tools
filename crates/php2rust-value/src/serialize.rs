@@ -146,10 +146,82 @@ struct Writer {
     slot: usize,
     objects: HashMap<*const (), usize>,
     cases: HashMap<String, usize>,
+    /// Whether objects of the classes that refuse `serialize()` stop it
+    /// ([`try_serialize`]).
+    check: bool,
+    /// What `serialize()` threw: the writing stops there.
+    thrown: Option<Thrown>,
+}
+
+/// The built-in classes (and their subclasses) whose objects `serialize()`
+/// refuses, with `Serialization of '%s' is not allowed`.
+pub const NOT_SERIALIZABLE: &[&str] = &[
+    "Closure",
+    "Generator",
+    "Fiber",
+    "WeakMap",
+    "WeakReference",
+    "SensitiveParameterValue",
+    "SplFileInfo",
+    "ReflectionClass",
+    "ReflectionClassConstant",
+    "ReflectionAttribute",
+    "ReflectionEnumUnitCase",
+    "ReflectionExtension",
+    "ReflectionFunctionAbstract",
+    "ReflectionParameter",
+    "ReflectionProperty",
+    "ReflectionType",
+    "ReflectionZendExtension",
+    "SimpleXMLElement",
+    "PDO",
+    "PDOStatement",
+    "SQLite3",
+    "SQLite3Stmt",
+    "SQLite3Result",
+    "CURLFile",
+    "CurlHandle",
+    "XMLParser",
+    "DOMXPath",
+    "Dom\\Implementation",
+    "Dom\\NamespaceInfo",
+    "finfo",
+    "PharFileInfo",
+];
+
+/// The DOM classes whose objects `serialize()` refuses, unless a subclass
+/// implements `__serialize()` (or `Serializable`).
+pub const NOT_SERIALIZABLE_UNLESS_METHODS: &[&str] = &["DOMNode", "DOMNameSpaceNode", "Dom\\Node"];
+
+/// What `serialize()` throws for `object` itself (not its properties), if
+/// its class refuses it.
+pub fn refusal(object: &dyn PhpObject) -> Option<Thrown> {
+    let class = object.class();
+    let is = |classes: &[&str]| {
+        classes
+            .iter()
+            .any(|c| class.eq_ignore_ascii_case(c) || object.instance_of(c))
+    };
+    let message = if is(NOT_SERIALIZABLE) {
+        format!("Serialization of '{class}' is not allowed")
+    } else if is(NOT_SERIALIZABLE_UNLESS_METHODS)
+        && object.magic_serialize().is_none()
+        && object.serializable().is_none()
+    {
+        format!(
+            "Serialization of '{class}' is not allowed, unless serialization methods are implemented in a subclass"
+        )
+    } else {
+        return None;
+    };
+    Some(Thrown::new("Exception", message, 0))
 }
 
 impl Writer {
     fn pairs(&mut self, array: &PhpArray, property_names: bool) {
+        if self.thrown.is_some() {
+            return;
+        }
         self.out
             .extend_from_slice(format!("{}:{{", array.len()).as_bytes());
         for (k, v) in array.iter() {
@@ -196,6 +268,12 @@ impl Writer {
                     out.extend_from_slice(format!("r:{slot};").as_bytes());
                     return;
                 }
+                if self.check
+                    && let Some(thrown) = refusal(&**o)
+                {
+                    self.thrown = Some(thrown);
+                    return;
+                }
                 self.objects.insert(address, self.slot);
                 let class = o.class();
                 if let Some(payload) = o.serializable() {
@@ -221,6 +299,26 @@ pub fn serialize(value: &Value) -> PhpString {
     let mut writer = Writer::default();
     writer.write(value);
     PhpString::from(writer.out)
+}
+
+/// `serialize($value)`, with the exception PHP throws for an object of a
+/// class that refuses it ([`NOT_SERIALIZABLE`],
+/// [`NOT_SERIALIZABLE_UNLESS_METHODS`]), wherever it is in the value.
+/// [`serialize`] writes such objects as any other.
+///
+/// # Errors
+///
+/// The `Exception` `Serialization of '%s' is not allowed`.
+pub fn try_serialize(value: &Value) -> Result<PhpString, Thrown> {
+    let mut writer = Writer {
+        check: true,
+        ..Writer::default()
+    };
+    writer.write(value);
+    match writer.thrown {
+        Some(thrown) => Err(thrown),
+        None => Ok(PhpString::from(writer.out)),
+    }
 }
 
 /// A class lookup that `unserialize()` makes: the autoloader, or the
