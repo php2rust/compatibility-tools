@@ -1,7 +1,9 @@
 //! `DateTimeZone`: an IANA identifier (type 3), a fixed UTC offset
-//! (type 1) or one of the zero-offset abbreviations `UTC`, `GMT`, `UCT`
-//! and `Z` (type 2). Identifiers come from the IANA time zone database
-//! that jiff bundles; PHP bundles its own copy of the same database.
+//! (type 1) or an abbreviation (type 2: `EST`, `EDT`, `GMT`, `Z`...; the
+//! offset and DST flag PHP gives each key of `listAbbreviations()` are in
+//! `data/abbreviations.tsv`). Identifiers come from the IANA time zone
+//! database that jiff bundles; PHP bundles its own copy of the same
+//! database. `getTransitions()` reads the same database.
 //!
 //! Names follow PHP: `new DateTimeZone('europe/paris')` finds
 //! `Europe/Paris` but keeps the name as written; `UTC` written exactly so
@@ -10,6 +12,7 @@
 //! Upstream: none
 
 use std::str;
+use std::sync::LazyLock;
 
 use jiff::tz::{AmbiguousOffset, TimeZone as JiffZone};
 use jiff::{civil, tz};
@@ -20,9 +23,7 @@ use super::error::DateError;
 
 /// The time zone abbreviations PHP knows, as
 /// `array_keys(DateTimeZone::listAbbreviations())` lists them in PHP
-/// 8.4.27 (the same list as php-value's `dateparse`). Only `utc`, `gmt`,
-/// `uct` and `z` are read; the others are refused as unsupported, never
-/// looked up as identifiers.
+/// 8.4.27 (the same list as php-value's `dateparse`).
 pub(crate) const ABBREVIATIONS: &[&str] = &[
     "acdt", "acst", "addt", "adt", "aedt", "aest", "ahdt", "ahst", "akdt", "akst", "amt", "apt",
     "ast", "awdt", "awst", "awt", "bdst", "bdt", "bmt", "bst", "cast", "cat", "cddt", "cdt",
@@ -37,8 +38,58 @@ pub(crate) const ABBREVIATIONS: &[&str] = &[
     "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
 ];
 
-/// The abbreviations this port reads: all have offset 0 and no DST.
-const ZERO_ABBREVIATIONS: &[&str] = &["UTC", "GMT", "UCT", "Z"];
+/// One abbreviation: the key (lower case), the name PHP gives it, its UTC
+/// offset in seconds with DST included, and its DST flag.
+#[derive(Debug)]
+struct Abbreviation {
+    key: String,
+    name: String,
+    offset: i32,
+    dst: bool,
+}
+
+/// `data/abbreviations.tsv`, written from the oracle's answers.
+static ABBREVIATION_TABLE: LazyLock<Vec<Abbreviation>> = LazyLock::new(|| {
+    include_str!("../data/abbreviations.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .filter_map(|line| {
+            let mut fields = line.split('\t');
+            Some(Abbreviation {
+                key: fields.next()?.to_owned(),
+                name: fields.next()?.to_owned(),
+                offset: fields.next()?.parse().ok()?,
+                dst: fields.next()? == "1",
+            })
+        })
+        .collect()
+});
+
+/// The zones (and links) whose rules use a negative DST save.
+const NEGATIVE_DST: &[&str] = &[
+    "Africa/Casablanca",
+    "Africa/El_Aaiun",
+    "Africa/Windhoek",
+    "Europe/Dublin",
+    "Eire",
+    "Europe/Prague",
+    "Europe/Bratislava",
+];
+
+/// One entry of `DateTimeZone::getTransitions()`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Transition {
+    /// `ts`: the instant, in seconds since the epoch.
+    pub ts: i64,
+    /// `time`: the instant as `Y-m-d\TH:i:sP` in UTC.
+    pub time: String,
+    /// `offset`: the UTC offset from this instant on, in seconds.
+    pub offset: i32,
+    /// `isdst`.
+    pub isdst: bool,
+    /// `abbr`.
+    pub abbr: String,
+}
 
 /// `DateTimeZone`.
 #[derive(Debug, Clone)]
@@ -52,8 +103,12 @@ enum Kind {
     Id { name: String, tz: JiffZone },
     /// `timezone_type` 1, in seconds east of UTC.
     Offset(i32),
-    /// `timezone_type` 2 (offset 0, no DST).
-    Abbr(&'static str),
+    /// `timezone_type` 2: name, offset in seconds (DST included), DST.
+    Abbr {
+        name: String,
+        offset: i32,
+        dst: bool,
+    },
 }
 
 /// What a zone says about one instant.
@@ -125,17 +180,8 @@ impl DateTimeZone {
             }
             Some(_) => {}
         }
-        let lower = timezone.to_ascii_lowercase();
-        if let Some(abbr) = ZERO_ABBREVIATIONS
-            .iter()
-            .find(|a| a.eq_ignore_ascii_case(timezone))
-        {
-            return Ok(Self {
-                kind: Kind::Abbr(abbr),
-            });
-        }
-        if ABBREVIATIONS.contains(&lower.as_str()) {
-            return Err(DateError::unsupported("time zone abbreviation", timezone));
+        if let Some(zone) = Self::abbreviation(timezone) {
+            return Ok(zone);
         }
         Self::identifier(timezone).ok_or_else(bad)
     }
@@ -176,22 +222,26 @@ impl DateTimeZone {
         }
     }
 
-    /// A type 2 zone of offset 0 (`Z`, `GMT`, `UTC`, `UCT`).
-    pub(crate) fn zero_abbreviation(name: &str) -> Option<Self> {
-        ZERO_ABBREVIATIONS
+    /// The type 2 zone of an abbreviation, in any case (`est`, `EDT`,
+    /// `Z`). `None` when PHP knows no such abbreviation.
+    pub(crate) fn abbreviation(name: &str) -> Option<Self> {
+        ABBREVIATION_TABLE
             .iter()
-            .find(|a| a.eq_ignore_ascii_case(name))
-            .map(|abbr| Self {
-                kind: Kind::Abbr(abbr),
+            .find(|a| a.key.eq_ignore_ascii_case(name))
+            .map(|a| Self {
+                kind: Kind::Abbr {
+                    name: a.name.clone(),
+                    offset: a.offset,
+                    dst: a.dst,
+                },
             })
     }
 
     /// `getName()`.
     pub fn get_name(&self) -> String {
         match &self.kind {
-            Kind::Id { name, .. } => name.clone(),
+            Kind::Id { name, .. } | Kind::Abbr { name, .. } => name.clone(),
             Kind::Offset(seconds) => offset_name(*seconds),
-            Kind::Abbr(abbr) => (*abbr).to_owned(),
         }
     }
 
@@ -200,13 +250,66 @@ impl DateTimeZone {
     pub const fn timezone_type(&self) -> u8 {
         match self.kind {
             Kind::Offset(_) => 1,
-            Kind::Abbr(_) => 2,
+            Kind::Abbr { .. } => 2,
             Kind::Id { .. } => 3,
         }
     }
 
     pub(crate) const fn is_identifier(&self) -> bool {
         matches!(self.kind, Kind::Id { .. })
+    }
+
+    /// `getTransitions($timestampBegin, $timestampEnd)`: `Ok(None)` (PHP's
+    /// `false`) for offset and abbreviation zones. For an identifier, the
+    /// state at `$timestampBegin` first, then each transition from
+    /// `$timestampBegin` to `$timestampEnd`, both included (a transition at
+    /// `$timestampBegin` is listed twice, as PHP does).
+    ///
+    /// Refused for the zones whose rules use a negative DST save (Morocco,
+    /// Ireland, Namibia, Prague in 1946): jiff's database marks the other
+    /// period of the year as DST there, PHP's marks the negative one.
+    pub fn get_transitions(
+        &self,
+        timestamp_begin: i64,
+        timestamp_end: i64,
+    ) -> Result<Option<Vec<Transition>>, DateError> {
+        let Kind::Id { tz, name } = &self.kind else {
+            return Ok(None);
+        };
+        if NEGATIVE_DST.iter().any(|z| z.eq_ignore_ascii_case(name)) {
+            return Err(DateError::unsupported("getTransitions() of the zone", name));
+        }
+        let entry = |ts: i64, info: OffsetInfo| Transition {
+            ts,
+            time: utc_text(ts),
+            offset: info.offset,
+            isdst: info.dst,
+            abbr: info.abbreviation,
+        };
+        let mut transitions = vec![entry(timestamp_begin, self.info(timestamp_begin))];
+        if timestamp_end < timestamp_begin {
+            return Ok(Some(transitions));
+        }
+        let Ok(start) =
+            jiff::Timestamp::new(timestamp_begin.saturating_sub(1).clamp(-LIMIT, LIMIT), 0)
+        else {
+            return Ok(Some(transitions));
+        };
+        for transition in tz.following(start) {
+            let ts = transition.timestamp().as_second();
+            if ts > timestamp_end {
+                break;
+            }
+            transitions.push(entry(
+                ts,
+                OffsetInfo {
+                    offset: transition.offset().seconds(),
+                    dst: transition.dst().is_dst(),
+                    abbreviation: transition.abbreviation().to_owned(),
+                },
+            ));
+        }
+        Ok(Some(transitions))
     }
 
     /// The offset, DST flag and abbreviation in effect at an instant.
@@ -223,10 +326,10 @@ impl DateTimeZone {
                     text
                 },
             },
-            Kind::Abbr(abbr) => OffsetInfo {
-                offset: 0,
-                dst: false,
-                abbreviation: (*abbr).to_owned(),
+            Kind::Abbr { name, offset, dst } => OffsetInfo {
+                offset: *offset,
+                dst: *dst,
+                abbreviation: name.clone(),
             },
             Kind::Id { tz, .. } => {
                 let (shifted, _) = shift(sse);
@@ -285,7 +388,7 @@ impl DateTimeZone {
     pub(crate) fn fixed_offset(&self) -> Option<i32> {
         match &self.kind {
             Kind::Offset(seconds) => Some(*seconds),
-            Kind::Abbr(_) => Some(0),
+            Kind::Abbr { offset, .. } => Some(*offset),
             Kind::Id { name, .. } if name.eq_ignore_ascii_case("UTC") => Some(0),
             Kind::Id { .. } => None,
         }
@@ -296,7 +399,7 @@ impl DateTimeZone {
     pub(crate) fn to_instant(&self, local: i64, hint: Hint) -> i64 {
         match &self.kind {
             Kind::Offset(seconds) => return local - i64::from(*seconds),
-            Kind::Abbr(_) => return local,
+            Kind::Abbr { offset, .. } => return local - i64::from(*offset),
             Kind::Id { .. } => {}
         }
         let instant = |offset: tz::Offset| local - i64::from(offset.seconds());
@@ -342,6 +445,15 @@ pub(crate) fn offset_text(seconds: i32, colon: bool) -> String {
     } else {
         format!("{sign}{h:02}{m:02}")
     }
+}
+
+/// An instant as `Y-m-d\TH:i:s+00:00`.
+fn utc_text(ts: i64) -> String {
+    let f = Fields::from_local(ts, 0);
+    format!(
+        "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}+00:00",
+        f.year, f.month, f.day, f.hour, f.minute, f.second
+    )
 }
 
 fn offset_name(seconds: i32) -> String {

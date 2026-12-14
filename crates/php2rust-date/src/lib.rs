@@ -25,7 +25,7 @@ pub use datetime::{DateTimeImmutable, Timestamp, system_now};
 pub use error::DateError;
 pub use from_format::{FormatError, LastErrors};
 pub use interval::DateDiff;
-pub use zone::{DateTimeZone, date_default_timezone_get, date_default_timezone_set};
+pub use zone::{DateTimeZone, Transition, date_default_timezone_get, date_default_timezone_set};
 pub use zone_list::ValueError;
 
 /// The date and time fields of `date_parse($datetime)`; `None` is PHP's
