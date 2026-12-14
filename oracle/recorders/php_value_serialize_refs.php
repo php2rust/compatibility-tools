@@ -38,6 +38,23 @@ final class Legacy implements Serializable
     }
 }
 
+final class Magic
+{
+    public function __construct(private array $data = [])
+    {
+    }
+
+    public function __serialize(): array
+    {
+        return $this->data;
+    }
+
+    public function __unserialize(array $data): void
+    {
+        $this->data = $data;
+    }
+}
+
 function obj(array $properties): stdClass
 {
     return (object) $properties;
@@ -77,6 +94,11 @@ $cases['back_reference_takes_a_slot'] = [$o, $o, $p, $p];
 
 $l = new Legacy('15.98');
 $cases['serializable_twice'] = [obj(['v' => $l]), $l, new Legacy('')];
+
+// __serialize(): the array is written with its keys as they are (an
+// integer key stays `i:N;`, unlike a property name), objects in it counted
+$o = obj(['m' => 1]);
+$cases['magic_serialize'] = [new Magic(['x', 'k' => $o, 5 => true, '7' => [$o]]), $o, new Magic([])];
 
 $out = [];
 foreach ($cases as $name => $value) {

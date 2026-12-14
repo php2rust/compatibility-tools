@@ -7,11 +7,17 @@
 //!
 //! Upstream: none
 #![allow(clippy::unwrap_used, clippy::expect_used)]
+#![expect(
+    clippy::disallowed_types,
+    reason = "a class constructor for unserialize() is an Arc, as Classes takes it"
+)]
+
+use std::sync::Arc;
 
 use php2rust_value::constants::Registry;
 use php2rust_value::object::{EnumCase, GenericObject, StdClass};
 use php2rust_value::serialize::{Classes, Unserializer, serialize};
-use php2rust_value::{PhpArray, PhpObject, PhpString, Value, base64, php_array};
+use php2rust_value::{Object, PhpArray, PhpObject, PhpString, Value, base64, php_array};
 use serde_json::Value as Json;
 
 /// The recorder's `Legacy implements Serializable`: its payload is its
@@ -30,6 +36,25 @@ impl PhpObject for Legacy {
 
     fn serializable(&self) -> Option<PhpString> {
         Some(PhpString::from(self.0))
+    }
+}
+
+/// The recorder's `Magic`: `__serialize()` gives its array,
+/// `__unserialize()` takes it.
+#[derive(Debug)]
+struct Magic(PhpArray);
+
+impl PhpObject for Magic {
+    fn class(&self) -> &'static str {
+        "Magic"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn magic_serialize(&self) -> Option<PhpArray> {
+        Some(self.0.clone())
     }
 }
 
@@ -117,6 +142,19 @@ fn value(name: &str) -> Value {
                 Value::new_object(Legacy("")),
             ])
         }
+        "magic_serialize" => {
+            let o = obj(php_array!["m" => 1]);
+            let mut data = PhpArray::new();
+            data.insert(0, Value::from("x"));
+            data.insert("k", o.clone());
+            data.insert(5, Value::Bool(true));
+            data.insert(7, list([o.clone()]));
+            list([
+                Value::new_object(Magic(data)),
+                o,
+                Value::new_object(Magic(PhpArray::new())),
+            ])
+        }
         other => panic!("no Rust value for the case {other}"),
     }
 }
@@ -125,7 +163,7 @@ fn value(name: &str) -> Value {
 fn serialize_writes_back_references_as_php() {
     let data: Json = serde_json::from_str(include_str!("data/serialize_refs.json")).unwrap();
     let cases = data["cases"].as_array().unwrap();
-    assert_eq!(11, cases.len());
+    assert_eq!(12, cases.len());
     for case in cases {
         let name = case["name"].as_str().unwrap();
         let expected =
@@ -142,7 +180,10 @@ fn serialize_writes_back_references_as_php() {
 fn unserialize_reads_back_references_as_php() {
     let data: Json = serde_json::from_str(include_str!("data/serialize_refs.json")).unwrap();
     let mut classes = Classes::new();
-    classes.allow("stdClass").allow("Point");
+    classes.allow("stdClass").allow("Point").allow_with(
+        "Magic",
+        Arc::new(|data: PhpArray| -> Object { Arc::new(Magic(data)) }),
+    );
     let mut constants = Registry::with_core();
     constants.define_enum(
         "Suit",
@@ -169,5 +210,5 @@ fn unserialize_reads_back_references_as_php() {
         );
         compared += 1;
     }
-    assert_eq!(10, compared);
+    assert_eq!(11, compared);
 }
