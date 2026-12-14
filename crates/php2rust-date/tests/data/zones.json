@@ -6340,6 +6340,107 @@
     ],
     "parse": [
         {
+            "text": "2026-05-14T09:00:00+01:23:45",
+            "result": {
+                "timestamp": 1778744175,
+                "offset": 5025,
+                "format": "2026-05-14 09:00:00 0 GMT+0123 +01:23:45 +01:23",
+                "name": "+01:23:45",
+                "type": 1
+            }
+        },
+        {
+            "text": "2026-05-14T09:00:00-04:30:15",
+            "result": {
+                "timestamp": 1778765415,
+                "offset": -16215,
+                "format": "2026-05-14 09:00:00 0 GMT-0430 -04:30:15 -04:30",
+                "name": "-04:30:15",
+                "type": 1
+            }
+        },
+        {
+            "text": "2026-05-14T09:00:00+00:00:01",
+            "result": {
+                "timestamp": 1778749199,
+                "offset": 1,
+                "format": "2026-05-14 09:00:00 0 GMT+0000 +00:00:01 +00:00",
+                "name": "+00:00:01",
+                "type": 1
+            }
+        },
+        {
+            "text": "2026-05-14T09:00:00+13:59:59",
+            "result": {
+                "timestamp": 1778698801,
+                "offset": 50399,
+                "format": "2026-05-14 09:00:00 0 GMT+1359 +13:59:59 +13:59",
+                "name": "+13:59:59",
+                "type": 1
+            }
+        },
+        {
+            "text": "2026-05-14T09:00:00+01:23:60",
+            "result": {
+                "timestamp": 1778744160,
+                "offset": 5040,
+                "format": "2026-05-14 09:00:00 0 GMT+0124 +01:24 +01:24",
+                "name": "+01:24",
+                "type": 1
+            }
+        },
+        {
+            "text": "2026-05-14T09:00:00+01:23:4",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "Failed to parse time string (2026-05-14T09:00:00+01:23:4) at position 25 (:): Unexpected character"
+            }
+        },
+        {
+            "text": "2026-05-14T09:00:00+012345",
+            "result": {
+                "timestamp": 1778744175,
+                "offset": 5025,
+                "format": "2026-05-14 09:00:00 0 GMT+0123 +01:23:45 +01:23",
+                "name": "+01:23:45",
+                "type": 1
+            }
+        },
+        {
+            "text": "2026-05-14T09:00:00+01:2345",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "Failed to parse time string (2026-05-14T09:00:00+01:2345) at position 25 (4): Unexpected character"
+            }
+        },
+        {
+            "text": "2026-05-14T09:00:00+1:23:45",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "Failed to parse time string (2026-05-14T09:00:00+1:23:45) at position 24 (:): Unexpected character"
+            }
+        },
+        {
+            "text": "2026-05-14T09:00:00+05:30",
+            "result": {
+                "timestamp": 1778729400,
+                "offset": 19800,
+                "format": "2026-05-14 09:00:00 0 GMT+0530 +05:30 +05:30",
+                "name": "+05:30",
+                "type": 1
+            }
+        },
+        {
+            "text": "2026-05-14T09:00:00-0400",
+            "result": {
+                "timestamp": 1778763600,
+                "offset": -14400,
+                "format": "2026-05-14 09:00:00 0 GMT-0400 -04:00 -04:00",
+                "name": "-04:00",
+                "type": 1
+            }
+        },
+        {
             "text": "2026-05-14 09:00 ACDT",
             "result": {
                 "timestamp": 1778711400,

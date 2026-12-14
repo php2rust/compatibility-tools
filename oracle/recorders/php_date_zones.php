@@ -8,7 +8,8 @@
 //   timezone_type, and a date in it: getOffset(), format('I T e P'));
 // - parse: new DateTimeImmutable('2026-05-14 09:00 '.$abbr) for the
 //   abbreviations of two letters or more, upper and lower case, with
-//   UTC as the default zone;
+//   UTC as the default zone, and some offsets after a time (with
+//   seconds too);
 // - from_format: createFromFormat('Y-m-d H:i T', ...) with the same
 //   abbreviations;
 // - transitions: getTransitions($begin, $end) for some zones and ranges.
@@ -68,6 +69,11 @@ foreach ($keys as $key) {
 }
 
 $parse = [];
+// Offsets after a time, with and without seconds.
+foreach (['+01:23:45', '-04:30:15', '+00:00:01', '+13:59:59', '+01:23:60', '+01:23:4', '+012345', '+01:2345', '+1:23:45', '+05:30', '-0400'] as $offset) {
+    $text = '2026-05-14T09:00:00'.$offset;
+    $parse[] = ['text' => $text, 'result' => attempt(fn () => describe(new DateTimeImmutable($text)))];
+}
 $fromFormat = [];
 foreach ($keys as $key) {
     if (strlen($key) < 2) {
