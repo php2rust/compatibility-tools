@@ -35,6 +35,8 @@
 #   scripts/record.sh dom-modern   crates/php2rust-dom/tests/data/modern.json
 #   scripts/record.sh dom-html     crates/php2rust-dom-html/tests/data/load_html.json
 #   scripts/record.sh dom-html-bytes crates/php2rust-dom-html/tests/data/attribute_bytes.json
+#   scripts/record.sh regex-offset crates/php2rust-regex/tests/data/offset.json
+#   scripts/record.sh regex-match-all crates/php2rust-regex/tests/data/match_all.json
 #   scripts/record.sh all          all of the above
 #
 # The dom targets also read Symfony's XML test fixtures and call Symfony's
@@ -157,6 +159,14 @@ value_serialize_refused() {
 
 value_base64_strict() {
     record oracle php_value_base64_strict.php "$value_dir/base64_strict.json" 'len(d["cases"]), "base64_decode() strict cases"'
+}
+
+regex_offset() {
+    record oracle php_regex_offset.php crates/php2rust-regex/tests/data/offset.json 'len(d["cases"]), "preg_match() offset cases"'
+}
+
+regex_match_all() {
+    record oracle php_regex_match_all.php crates/php2rust-regex/tests/data/match_all.json 'len(d["cases"]), "preg_match_all() cases"'
 }
 
 value_unserialize_options() {
@@ -294,6 +304,8 @@ case "${1:-}" in
     value-serialize-refused) value_serialize_refused ;;
     value-unserialize-options) value_unserialize_options ;;
     value-base64-strict) value_base64_strict ;;
+    regex-offset) regex_offset ;;
+    regex-match-all) regex_match_all ;;
     value-reflection) value_reflection ;;
     value-lazy-properties) value_lazy_properties ;;
     value-var-dump) value_var_dump ;;
@@ -322,6 +334,6 @@ case "${1:-}" in
     dom-length) dom_length ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; intl; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
+    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; regex_offset; regex_match_all; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; intl; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
     *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-stream-contexts|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|date-zones|date-relative|intl|intl-timezone-locale|intl-format-number|intl-format-getters|intl-format-date|intl-format-parse|intl-format-date-parse|intl-format-date-setters|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac
