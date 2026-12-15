@@ -140,7 +140,14 @@ $texts = ['now', '', ' ', 'today', 'midnight', 'noon', 'tomorrow', 'yesterday', 
     'first dayof next month', 'first day of next month +1 day', 'last day of +1 month', 'first day of last day of',
     'first day of Sep 8', 'FIRST DAY OF NEXT MONTH', 'next month', 'last month', 'previous month', 'this month',
     'next year', 'last year', 'next week', 'last week', 'next day', 'next hour', 'next min', 'next sec', 'next fortnight',
-    'next months', 'next  month', 'next', 'this', 'next month ago', 'next month +1 day', 'Next Month', 'next usec'];
+    'next months', 'next  month', 'next', 'this', 'next month ago', 'next month +1 day', 'Next Month', 'next usec',
+    // Pointed dates (D-M-YYYY, D.M.YYYY), as symfony/form's TimeTypeTest
+    // writes them.
+    '01-01-2021', '01-01-2021 12:34:56', '1-1-2021', '31-12-2021', '01.01.2021', '1.1.2021', "01\t01.2021", '01-01.2021',
+    '01.01-2021', "01\t01\t2021", '32-01-2021', '00-01-2021', '01-13-2021', '01-00-2021', '00-00-2021', '30-02-2021',
+    '29-02-2024', '01-01-20211', '01-01-21', '01-01-2021T10:00', '01-01-2021 UTC', '01-01-2021 Europe/Paris',
+    '01-01-2021 01-01-2021', '10:00 01-01-2021', '01-01-2021 +1 day', '001-01-2021', '01-001-2021', '01-1-0000',
+    '09-12-2021 10:00:00.5', '01-01-2021,', '01-01-2021x', '3-31-2021', '1-01-2021 noon'];
 
 $paramZones = ['UTC', 'Europe/Paris', 'America/New_York', '+05:30'];
 foreach ($texts as $text) {

@@ -15095,6 +15095,1129 @@
                     "type": 1
                 }
             }
+        },
+        {
+            "text": "01-01-2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01-01-2021 12:34:56",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": 12,
+                "minute": 34,
+                "second": 56,
+                "fraction": 0,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 12:34:56.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 12:34:56.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 12:34:56.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 12:34:56.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "1-1-2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "31-12-2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 12,
+                "day": 31,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-12-31 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-12-31 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-12-31 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-12-31 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01.01.2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "1.1.2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01\t01.2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01-01.2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01.01-2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01\t01\t2021",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": 20,
+                "minute": 21,
+                "second": 0,
+                "fraction": false,
+                "error_count": 4
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+                }
+            }
+        },
+        {
+            "text": "32-01-2021",
+            "date_parse": {
+                "year": 2032,
+                "month": 1,
+                "day": 20,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 2
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+                }
+            }
+        },
+        {
+            "text": "00-01-2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 0,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2020-12-31 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2020-12-31 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2020-12-31 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2020-12-31 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01-13-2021",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 2
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+                }
+            }
+        },
+        {
+            "text": "01-00-2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 0,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2020-12-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2020-12-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2020-12-01 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2020-12-01 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "00-00-2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 0,
+                "day": 0,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2020-11-30 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2020-11-30 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2020-11-30 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2020-11-30 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "30-02-2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 2,
+                "day": 30,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-03-02 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-03-02 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-03-02 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-03-02 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "29-02-2024",
+            "date_parse": {
+                "year": 2024,
+                "month": 2,
+                "day": 29,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2024-02-29 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2024-02-29 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2024-02-29 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2024-02-29 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01-01-20211",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+                }
+            }
+        },
+        {
+            "text": "01-01-21",
+            "date_parse": {
+                "year": 2001,
+                "month": 1,
+                "day": 21,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2001-01-21 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2001-01-21 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2001-01-21 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2001-01-21 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01-01-2021T10:00",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": 10,
+                "minute": 0,
+                "second": 0,
+                "fraction": 0,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 10:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 10:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 10:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01-01-2021 UTC",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "America/New_York": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "+05:30": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                }
+            }
+        },
+        {
+            "text": "01-01-2021 Europe/Paris",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "+05:30": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                }
+            }
+        },
+        {
+            "text": "01-01-2021 01-01-2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+                }
+            }
+        },
+        {
+            "text": "10:00 01-01-2021",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": 10,
+                "minute": 0,
+                "second": 0,
+                "fraction": 0,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 10:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 10:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 10:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01-01-2021 +1 day",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-02 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-02 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-02 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-02 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "001-01-2021",
+            "date_parse": {
+                "year": 2001,
+                "month": 1,
+                "day": 20,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 2
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+                }
+            }
+        },
+        {
+            "text": "01-001-2021",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 2
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+                }
+            }
+        },
+        {
+            "text": "01-1-0000",
+            "date_parse": {
+                "year": 0,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "0000-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "0000-01-01 00:00:00.000000 +00:09 Europe/Paris LMT 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "0000-01-01 00:00:00.000000 -04:56 America/New_York LMT 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "0000-01-01 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "09-12-2021 10:00:00.5",
+            "date_parse": {
+                "year": 2021,
+                "month": 12,
+                "day": 9,
+                "hour": 10,
+                "minute": 0,
+                "second": 0,
+                "fraction": 500000,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-12-09 10:00:00.500000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-12-09 10:00:00.500000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-12-09 10:00:00.500000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-12-09 10:00:00.500000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01-01-2021,",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 00:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 00:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
+        },
+        {
+            "text": "01-01-2021x",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "X",
+                    "type": 2,
+                    "date": "2021-01-01 00:00:00.000000 -11:00 X X 0"
+                },
+                "Europe/Paris": {
+                    "zone": "X",
+                    "type": 2,
+                    "date": "2021-01-01 00:00:00.000000 -11:00 X X 0"
+                },
+                "America/New_York": {
+                    "zone": "X",
+                    "type": 2,
+                    "date": "2021-01-01 00:00:00.000000 -11:00 X X 0"
+                },
+                "+05:30": {
+                    "zone": "X",
+                    "type": 2,
+                    "date": "2021-01-01 00:00:00.000000 -11:00 X X 0"
+                }
+            }
+        },
+        {
+            "text": "3-31-2021",
+            "date_parse": {
+                "year": false,
+                "month": false,
+                "day": false,
+                "hour": false,
+                "minute": false,
+                "second": false,
+                "fraction": false,
+                "error_count": 1
+            },
+            "ctor": {
+                "UTC": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+                },
+                "Europe/Paris": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+                },
+                "America/New_York": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+                },
+                "+05:30": {
+                    "class": "DateMalformedStringException",
+                    "message": "Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+                }
+            }
+        },
+        {
+            "text": "1-01-2021 noon",
+            "date_parse": {
+                "year": 2021,
+                "month": 1,
+                "day": 1,
+                "hour": 12,
+                "minute": 0,
+                "second": 0,
+                "fraction": 0,
+                "error_count": 0
+            },
+            "ctor": {
+                "UTC": {
+                    "zone": "UTC",
+                    "type": 3,
+                    "date": "2021-01-01 12:00:00.000000 +00:00 UTC UTC 0"
+                },
+                "Europe/Paris": {
+                    "zone": "Europe/Paris",
+                    "type": 3,
+                    "date": "2021-01-01 12:00:00.000000 +01:00 Europe/Paris CET 0"
+                },
+                "America/New_York": {
+                    "zone": "America/New_York",
+                    "type": 3,
+                    "date": "2021-01-01 12:00:00.000000 -05:00 America/New_York EST 0"
+                },
+                "+05:30": {
+                    "zone": "+05:30",
+                    "type": 1,
+                    "date": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+                }
+            }
         }
     ],
     "bases": [
@@ -17705,6 +18828,195 @@
             "result": "2010-01-28 15:00:00.123457 +00:00 UTC UTC 0"
         },
         {
+            "base": 0,
+            "text": "01-01-2021",
+            "result": "2021-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "1-1-2021",
+            "result": "2021-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "31-12-2021",
+            "result": "2021-12-31 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01.01.2021",
+            "result": "2021-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "1.1.2021",
+            "result": "2021-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01-01.2021",
+            "result": "2021-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01.01-2021",
+            "result": "2021-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 0,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 0,
+            "text": "00-01-2021",
+            "result": "2020-12-31 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 0,
+            "text": "01-00-2021",
+            "result": "2020-12-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "00-00-2021",
+            "result": "2020-11-30 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "30-02-2021",
+            "result": "2021-03-02 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "29-02-2024",
+            "result": "2024-02-29 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 0,
+            "text": "01-01-21",
+            "result": "2001-01-21 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 0,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 0,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 0,
+            "text": "01-1-0000",
+            "result": "0000-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 15:00:00.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 0,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 0,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +00:00 UTC UTC 0"
+        },
+        {
             "base": 1,
             "text": "now",
             "result": "2016-10-29 02:30:00.000000 +02:00 Europe/Paris CEST 1"
@@ -20207,6 +21519,195 @@
             "base": 1,
             "text": "next usec",
             "result": "2016-10-29 02:30:00.000001 +02:00 Europe/Paris CEST 1"
+        },
+        {
+            "base": 1,
+            "text": "01-01-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "1-1-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "31-12-2021",
+            "result": "2021-12-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01.01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "1.1.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01-01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01.01-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 1,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 1,
+            "text": "00-01-2021",
+            "result": "2020-12-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 1,
+            "text": "01-00-2021",
+            "result": "2020-12-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "00-00-2021",
+            "result": "2020-11-30 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "30-02-2021",
+            "result": "2021-03-02 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "29-02-2024",
+            "result": "2024-02-29 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 1,
+            "text": "01-01-21",
+            "result": "2001-01-21 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 1,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 1,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 1,
+            "text": "01-1-0000",
+            "result": "0000-01-01 02:30:00.000000 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 1,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 1,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 1,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +01:00 Europe/Paris CET 0"
         },
         {
             "base": 2,
@@ -22713,6 +24214,195 @@
             "result": "2016-10-30 02:30:00.000001 +02:00 Europe/Paris CEST 1"
         },
         {
+            "base": 2,
+            "text": "01-01-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "1-1-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "31-12-2021",
+            "result": "2021-12-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01.01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "1.1.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01-01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01.01-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 2,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 2,
+            "text": "00-01-2021",
+            "result": "2020-12-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 2,
+            "text": "01-00-2021",
+            "result": "2020-12-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "00-00-2021",
+            "result": "2020-11-30 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "30-02-2021",
+            "result": "2021-03-02 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "29-02-2024",
+            "result": "2024-02-29 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 2,
+            "text": "01-01-21",
+            "result": "2001-01-21 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 2,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 2,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 2,
+            "text": "01-1-0000",
+            "result": "0000-01-01 02:30:00.000000 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 2,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 2,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 2,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
             "base": 3,
             "text": "now",
             "result": "2016-10-30 02:30:00.000000 +01:00 Europe/Paris CET 0"
@@ -25215,6 +26905,195 @@
             "base": 3,
             "text": "next usec",
             "result": "2016-10-30 02:30:00.000001 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-01-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "1-1-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "31-12-2021",
+            "result": "2021-12-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01.01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "1.1.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01.01-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 3,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 3,
+            "text": "00-01-2021",
+            "result": "2020-12-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 3,
+            "text": "01-00-2021",
+            "result": "2020-12-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "00-00-2021",
+            "result": "2020-11-30 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "30-02-2021",
+            "result": "2021-03-02 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "29-02-2024",
+            "result": "2024-02-29 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 3,
+            "text": "01-01-21",
+            "result": "2001-01-21 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 3,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 3,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 3,
+            "text": "01-1-0000",
+            "result": "0000-01-01 02:30:00.000000 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 3,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 3,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 3,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +01:00 Europe/Paris CET 0"
         },
         {
             "base": 4,
@@ -27721,6 +29600,195 @@
             "result": "2016-10-31 02:30:00.000001 +01:00 Europe/Paris CET 0"
         },
         {
+            "base": 4,
+            "text": "01-01-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "1-1-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "31-12-2021",
+            "result": "2021-12-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01.01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "1.1.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01-01.2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01.01-2021",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 4,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 4,
+            "text": "00-01-2021",
+            "result": "2020-12-31 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 4,
+            "text": "01-00-2021",
+            "result": "2020-12-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "00-00-2021",
+            "result": "2020-11-30 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "30-02-2021",
+            "result": "2021-03-02 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "29-02-2024",
+            "result": "2024-02-29 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 4,
+            "text": "01-01-21",
+            "result": "2001-01-21 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 4,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 4,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 4,
+            "text": "01-1-0000",
+            "result": "0000-01-01 02:30:00.000000 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 4,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 02:30:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 4,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 4,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
             "base": 5,
             "text": "now",
             "result": "2016-03-26 02:30:00.500000 +01:00 Europe/Paris CET 0"
@@ -30223,6 +32291,195 @@
             "base": 5,
             "text": "next usec",
             "result": "2016-03-26 02:30:00.500001 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-01-2021",
+            "result": "2021-01-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "1-1-2021",
+            "result": "2021-01-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "31-12-2021",
+            "result": "2021-12-31 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01.01.2021",
+            "result": "2021-01-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "1.1.2021",
+            "result": "2021-01-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-01.2021",
+            "result": "2021-01-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01.01-2021",
+            "result": "2021-01-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 5,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 5,
+            "text": "00-01-2021",
+            "result": "2020-12-31 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 5,
+            "text": "01-00-2021",
+            "result": "2020-12-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "00-00-2021",
+            "result": "2020-11-30 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "30-02-2021",
+            "result": "2021-03-02 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "29-02-2024",
+            "result": "2024-02-29 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 5,
+            "text": "01-01-21",
+            "result": "2001-01-21 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 5,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 5,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 5,
+            "text": "01-1-0000",
+            "result": "0000-01-01 02:30:00.500000 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 5,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 02:30:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 5,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 5,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +01:00 Europe/Paris CET 0"
         },
         {
             "base": 6,
@@ -32729,6 +34986,195 @@
             "result": "2016-03-27 01:30:00.123457 +01:00 Europe/Paris CET 0"
         },
         {
+            "base": 6,
+            "text": "01-01-2021",
+            "result": "2021-01-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "1-1-2021",
+            "result": "2021-01-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "31-12-2021",
+            "result": "2021-12-31 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01.01.2021",
+            "result": "2021-01-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "1.1.2021",
+            "result": "2021-01-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01-01.2021",
+            "result": "2021-01-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01.01-2021",
+            "result": "2021-01-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 6,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 6,
+            "text": "00-01-2021",
+            "result": "2020-12-31 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 6,
+            "text": "01-00-2021",
+            "result": "2020-12-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "00-00-2021",
+            "result": "2020-11-30 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "30-02-2021",
+            "result": "2021-03-02 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "29-02-2024",
+            "result": "2024-02-29 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 6,
+            "text": "01-01-21",
+            "result": "2001-01-21 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 6,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 6,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 6,
+            "text": "01-1-0000",
+            "result": "0000-01-01 01:30:00.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 6,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 01:30:00.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 6,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 6,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
             "base": 7,
             "text": "now",
             "result": "2016-11-06 01:30:00.000000 -04:00 America/New_York EDT 1"
@@ -35231,6 +37677,195 @@
             "base": 7,
             "text": "next usec",
             "result": "2016-11-06 01:30:00.000001 -04:00 America/New_York EDT 1"
+        },
+        {
+            "base": 7,
+            "text": "01-01-2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "1-1-2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "31-12-2021",
+            "result": "2021-12-31 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01.01.2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "1.1.2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01-01.2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01.01-2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 7,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 7,
+            "text": "00-01-2021",
+            "result": "2020-12-31 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 7,
+            "text": "01-00-2021",
+            "result": "2020-12-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "00-00-2021",
+            "result": "2020-11-30 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "30-02-2021",
+            "result": "2021-03-02 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "29-02-2024",
+            "result": "2024-02-29 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 7,
+            "text": "01-01-21",
+            "result": "2001-01-21 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 7,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 7,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 7,
+            "text": "01-1-0000",
+            "result": "0000-01-01 01:30:00.000000 -04:56 America/New_York LMT 0"
+        },
+        {
+            "base": 7,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 7,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 7,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 -05:00 America/New_York EST 0"
         },
         {
             "base": 8,
@@ -37737,6 +40372,195 @@
             "result": "2016-11-06 01:30:00.000001 -05:00 America/New_York EST 0"
         },
         {
+            "base": 8,
+            "text": "01-01-2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "1-1-2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "31-12-2021",
+            "result": "2021-12-31 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01.01.2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "1.1.2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01-01.2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01.01-2021",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 8,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 8,
+            "text": "00-01-2021",
+            "result": "2020-12-31 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 8,
+            "text": "01-00-2021",
+            "result": "2020-12-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "00-00-2021",
+            "result": "2020-11-30 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "30-02-2021",
+            "result": "2021-03-02 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "29-02-2024",
+            "result": "2024-02-29 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 8,
+            "text": "01-01-21",
+            "result": "2001-01-21 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 8,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 8,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 8,
+            "text": "01-1-0000",
+            "result": "0000-01-01 01:30:00.000000 -04:56 America/New_York LMT 0"
+        },
+        {
+            "base": 8,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 01:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 8,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 8,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
             "base": 9,
             "text": "now",
             "result": "2016-03-12 02:30:00.000000 -05:00 America/New_York EST 0"
@@ -40239,6 +43063,195 @@
             "base": 9,
             "text": "next usec",
             "result": "2016-03-12 02:30:00.000001 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-01-2021",
+            "result": "2021-01-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "1-1-2021",
+            "result": "2021-01-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "31-12-2021",
+            "result": "2021-12-31 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01.01.2021",
+            "result": "2021-01-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "1.1.2021",
+            "result": "2021-01-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-01.2021",
+            "result": "2021-01-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01.01-2021",
+            "result": "2021-01-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 9,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 9,
+            "text": "00-01-2021",
+            "result": "2020-12-31 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 9,
+            "text": "01-00-2021",
+            "result": "2020-12-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "00-00-2021",
+            "result": "2020-11-30 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "30-02-2021",
+            "result": "2021-03-02 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "29-02-2024",
+            "result": "2024-02-29 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 9,
+            "text": "01-01-21",
+            "result": "2001-01-21 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 9,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 9,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 9,
+            "text": "01-1-0000",
+            "result": "0000-01-01 02:30:00.000000 -04:56 America/New_York LMT 0"
+        },
+        {
+            "base": 9,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 02:30:00.000000 -05:00 America/New_York EST 0"
+        },
+        {
+            "base": 9,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 9,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 -05:00 America/New_York EST 0"
         },
         {
             "base": 10,
@@ -42745,6 +45758,195 @@
             "result": "2016-04-03 02:30:00.000001 +11:00 Australia/Sydney AEDT 1"
         },
         {
+            "base": 10,
+            "text": "01-01-2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "1-1-2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "31-12-2021",
+            "result": "2021-12-31 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01.01.2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "1.1.2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01-01.2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01.01-2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 10,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 10,
+            "text": "00-01-2021",
+            "result": "2020-12-31 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 10,
+            "text": "01-00-2021",
+            "result": "2020-12-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "00-00-2021",
+            "result": "2020-11-30 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "30-02-2021",
+            "result": "2021-03-02 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "29-02-2024",
+            "result": "2024-02-29 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 10,
+            "text": "01-01-21",
+            "result": "2001-01-21 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 10,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 10,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 10,
+            "text": "01-1-0000",
+            "result": "0000-01-01 02:30:00.000000 +10:04 Australia/Sydney LMT 0"
+        },
+        {
+            "base": 10,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 10,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 10,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
             "base": 11,
             "text": "now",
             "result": "2016-04-03 02:30:00.000000 +10:00 Australia/Sydney AEST 0"
@@ -45247,6 +48449,195 @@
             "base": 11,
             "text": "next usec",
             "result": "2016-04-03 02:30:00.000001 +10:00 Australia/Sydney AEST 0"
+        },
+        {
+            "base": 11,
+            "text": "01-01-2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "1-1-2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "31-12-2021",
+            "result": "2021-12-31 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01.01.2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "1.1.2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01-01.2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01.01-2021",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 11,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 11,
+            "text": "00-01-2021",
+            "result": "2020-12-31 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 11,
+            "text": "01-00-2021",
+            "result": "2020-12-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "00-00-2021",
+            "result": "2020-11-30 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "30-02-2021",
+            "result": "2021-03-02 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "29-02-2024",
+            "result": "2024-02-29 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 11,
+            "text": "01-01-21",
+            "result": "2001-01-21 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 11,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 11,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 11,
+            "text": "01-1-0000",
+            "result": "0000-01-01 02:30:00.000000 +10:04 Australia/Sydney LMT 0"
+        },
+        {
+            "base": 11,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 02:30:00.000000 +11:00 Australia/Sydney AEDT 1"
+        },
+        {
+            "base": 11,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 11,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +11:00 Australia/Sydney AEDT 1"
         },
         {
             "base": 12,
@@ -47753,6 +51144,195 @@
             "result": "2024-01-10 22:20:02.654322 +09:00 Asia/Tokyo JST 0"
         },
         {
+            "base": 12,
+            "text": "01-01-2021",
+            "result": "2021-01-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "1-1-2021",
+            "result": "2021-01-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "31-12-2021",
+            "result": "2021-12-31 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01.01.2021",
+            "result": "2021-01-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "1.1.2021",
+            "result": "2021-01-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01-01.2021",
+            "result": "2021-01-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01.01-2021",
+            "result": "2021-01-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 12,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 12,
+            "text": "00-01-2021",
+            "result": "2020-12-31 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 12,
+            "text": "01-00-2021",
+            "result": "2020-12-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "00-00-2021",
+            "result": "2020-11-30 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "30-02-2021",
+            "result": "2021-03-02 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "29-02-2024",
+            "result": "2024-02-29 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 12,
+            "text": "01-01-21",
+            "result": "2001-01-21 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 12,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 12,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 12,
+            "text": "01-1-0000",
+            "result": "0000-01-01 22:20:02.654321 +09:18 Asia/Tokyo LMT 0"
+        },
+        {
+            "base": 12,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 22:20:02.654321 +09:00 Asia/Tokyo JST 0"
+        },
+        {
+            "base": 12,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 12,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +09:00 Asia/Tokyo JST 0"
+        },
+        {
             "base": 13,
             "text": "now",
             "result": "2024-02-29 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
@@ -50255,6 +53835,195 @@
             "base": 13,
             "text": "next usec",
             "result": "2024-02-29 12:00:00.000001 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-01-2021",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "1-1-2021",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "31-12-2021",
+            "result": "2021-12-31 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01.01.2021",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "1.1.2021",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-01.2021",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01.01-2021",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 13,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 13,
+            "text": "00-01-2021",
+            "result": "2020-12-31 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 13,
+            "text": "01-00-2021",
+            "result": "2020-12-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "00-00-2021",
+            "result": "2020-11-30 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "30-02-2021",
+            "result": "2021-03-02 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "29-02-2024",
+            "result": "2024-02-29 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 13,
+            "text": "01-01-21",
+            "result": "2001-01-21 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 13,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 13,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 13,
+            "text": "01-1-0000",
+            "result": "0000-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
+        },
+        {
+            "base": 13,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 13,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +05:30 +05:30 GMT+0530 0"
         },
         {
             "base": 14,
@@ -52761,6 +56530,195 @@
             "result": "2112-09-17 23:53:00.999001 +00:00 Z Z 0"
         },
         {
+            "base": 14,
+            "text": "01-01-2021",
+            "result": "2021-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "1-1-2021",
+            "result": "2021-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "31-12-2021",
+            "result": "2021-12-31 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01.01.2021",
+            "result": "2021-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "1.1.2021",
+            "result": "2021-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01-01.2021",
+            "result": "2021-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01.01-2021",
+            "result": "2021-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 14,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 14,
+            "text": "00-01-2021",
+            "result": "2020-12-31 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 14,
+            "text": "01-00-2021",
+            "result": "2020-12-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "00-00-2021",
+            "result": "2020-11-30 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "30-02-2021",
+            "result": "2021-03-02 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "29-02-2024",
+            "result": "2024-02-29 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 14,
+            "text": "01-01-21",
+            "result": "2001-01-21 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 14,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 14,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 14,
+            "text": "01-1-0000",
+            "result": "0000-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 23:53:00.999000 +00:00 Z Z 0"
+        },
+        {
+            "base": 14,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 14,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +00:00 Z Z 0"
+        },
+        {
             "base": 15,
             "text": "now",
             "result": "1969-12-31 23:59:59.500000 +00:00 UTC UTC 0"
@@ -55263,6 +59221,195 @@
             "base": 15,
             "text": "next usec",
             "result": "1969-12-31 23:59:59.500001 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-01-2021",
+            "result": "2021-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "1-1-2021",
+            "result": "2021-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "31-12-2021",
+            "result": "2021-12-31 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01.01.2021",
+            "result": "2021-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "1.1.2021",
+            "result": "2021-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-01.2021",
+            "result": "2021-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01.01-2021",
+            "result": "2021-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 15,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 15,
+            "text": "00-01-2021",
+            "result": "2020-12-31 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 15,
+            "text": "01-00-2021",
+            "result": "2020-12-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "00-00-2021",
+            "result": "2020-11-30 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "30-02-2021",
+            "result": "2021-03-02 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "29-02-2024",
+            "result": "2024-02-29 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 15,
+            "text": "01-01-21",
+            "result": "2001-01-21 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 15,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 15,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 15,
+            "text": "01-1-0000",
+            "result": "0000-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 23:59:59.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 15,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 15,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +00:00 UTC UTC 0"
         },
         {
             "base": 16,
@@ -57769,6 +61916,195 @@
             "result": "3000-01-01 05:06:07.123457 +00:00 UTC UTC 0"
         },
         {
+            "base": 16,
+            "text": "01-01-2021",
+            "result": "2021-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "1-1-2021",
+            "result": "2021-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "31-12-2021",
+            "result": "2021-12-31 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01.01.2021",
+            "result": "2021-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "1.1.2021",
+            "result": "2021-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01-01.2021",
+            "result": "2021-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01.01-2021",
+            "result": "2021-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 16,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 16,
+            "text": "00-01-2021",
+            "result": "2020-12-31 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 16,
+            "text": "01-00-2021",
+            "result": "2020-12-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "00-00-2021",
+            "result": "2020-11-30 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "30-02-2021",
+            "result": "2021-03-02 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "29-02-2024",
+            "result": "2024-02-29 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 16,
+            "text": "01-01-21",
+            "result": "2001-01-21 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 16,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 16,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 16,
+            "text": "01-1-0000",
+            "result": "0000-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 05:06:07.123456 +00:00 UTC UTC 0"
+        },
+        {
+            "base": 16,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 16,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +00:00 UTC UTC 0"
+        },
+        {
             "base": 17,
             "text": "now",
             "result": "1800-01-01 05:06:07.123456 +00:09 Europe/Paris LMT 0"
@@ -60271,6 +64607,195 @@
             "base": 17,
             "text": "next usec",
             "result": "1800-01-01 05:06:07.123457 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "01-01-2021",
+            "result": "2021-01-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "1-1-2021",
+            "result": "2021-01-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "31-12-2021",
+            "result": "2021-12-31 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01.01.2021",
+            "result": "2021-01-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "1.1.2021",
+            "result": "2021-01-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01-01.2021",
+            "result": "2021-01-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01.01-2021",
+            "result": "2021-01-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 17,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 17,
+            "text": "00-01-2021",
+            "result": "2020-12-31 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 17,
+            "text": "01-00-2021",
+            "result": "2020-12-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "00-00-2021",
+            "result": "2020-11-30 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "30-02-2021",
+            "result": "2021-03-02 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "29-02-2024",
+            "result": "2024-02-29 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 17,
+            "text": "01-01-21",
+            "result": "2001-01-21 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 17,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 17,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 17,
+            "text": "01-1-0000",
+            "result": "0000-01-01 05:06:07.123456 +00:09 Europe/Paris LMT 0"
+        },
+        {
+            "base": 17,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 05:06:07.123456 +01:00 Europe/Paris CET 0"
+        },
+        {
+            "base": 17,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 17,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +01:00 Europe/Paris CET 0"
         },
         {
             "base": 18,
@@ -62777,6 +67302,195 @@
             "result": "2018-11-03 12:00:00.000001 -03:00 America/Sao_Paulo -03 0"
         },
         {
+            "base": 18,
+            "text": "01-01-2021",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "1-1-2021",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "31-12-2021",
+            "result": "2021-12-31 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01.01.2021",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "1.1.2021",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01-01.2021",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01.01-2021",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 18,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 18,
+            "text": "00-01-2021",
+            "result": "2020-12-31 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 18,
+            "text": "01-00-2021",
+            "result": "2020-12-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "00-00-2021",
+            "result": "2020-11-30 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "30-02-2021",
+            "result": "2021-03-02 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "29-02-2024",
+            "result": "2024-02-29 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 18,
+            "text": "01-01-21",
+            "result": "2001-01-21 12:00:00.000000 -02:00 America/Sao_Paulo -02 1"
+        },
+        {
+            "base": 18,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 18,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 18,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 18,
+            "text": "01-1-0000",
+            "result": "0000-01-01 12:00:00.000000 -03:06 America/Sao_Paulo LMT 0"
+        },
+        {
+            "base": 18,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
+            "base": 18,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 18,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 -03:00 America/Sao_Paulo -03 0"
+        },
+        {
             "base": 19,
             "text": "now",
             "result": "2026-10-25 02:59:59.900000 +02:00 Europe/Madrid CEST 1"
@@ -65279,6 +69993,195 @@
             "base": 19,
             "text": "next usec",
             "result": "2026-10-25 02:59:59.900001 +02:00 Europe/Madrid CEST 1"
+        },
+        {
+            "base": 19,
+            "text": "01-01-2021",
+            "result": "2021-01-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01-01-2021 12:34:56",
+            "result": "2021-01-01 12:34:56.000000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "1-1-2021",
+            "result": "2021-01-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "31-12-2021",
+            "result": "2021-12-31 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01.01.2021",
+            "result": "2021-01-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "1.1.2021",
+            "result": "2021-01-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01\t01.2021",
+            "result": "2021-01-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01-01.2021",
+            "result": "2021-01-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01.01-2021",
+            "result": "2021-01-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01\t01\t2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01\t01\t2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 19,
+            "text": "32-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (32-01-2021) at position 8 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 19,
+            "text": "00-01-2021",
+            "result": "2020-12-31 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01-13-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-13-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 19,
+            "text": "01-00-2021",
+            "result": "2020-12-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "00-00-2021",
+            "result": "2020-11-30 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "30-02-2021",
+            "result": "2021-03-02 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "29-02-2024",
+            "result": "2024-02-29 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01-01-20211",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-20211) at position 10 (1): Unexpected character"
+            }
+        },
+        {
+            "base": 19,
+            "text": "01-01-21",
+            "result": "2001-01-21 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01-01-2021T10:00",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01-01-2021 UTC",
+            "result": "2021-01-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01-01-2021 Europe/Paris",
+            "result": "2021-01-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01-01-2021 01-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-01-2021 01-01-2021) at position 11 (0): Double date specification"
+            }
+        },
+        {
+            "base": 19,
+            "text": "10:00 01-01-2021",
+            "result": "2021-01-01 10:00:00.000000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01-01-2021 +1 day",
+            "result": "2021-01-02 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "001-01-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (001-01-2021) at position 9 (2): Unexpected character"
+            }
+        },
+        {
+            "base": 19,
+            "text": "01-001-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (01-001-2021) at position 0 (0): Unexpected character"
+            }
+        },
+        {
+            "base": 19,
+            "text": "01-1-0000",
+            "result": "0000-01-01 02:59:59.900000 -00:14 Europe/Madrid LMT 0"
+        },
+        {
+            "base": 19,
+            "text": "09-12-2021 10:00:00.5",
+            "result": "2021-12-09 10:00:00.500000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01-01-2021,",
+            "result": "2021-01-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "01-01-2021x",
+            "result": "2021-01-01 02:59:59.900000 +01:00 Europe/Madrid CET 0"
+        },
+        {
+            "base": 19,
+            "text": "3-31-2021",
+            "result": {
+                "class": "DateMalformedStringException",
+                "message": "DateTimeImmutable::modify(): Failed to parse time string (3-31-2021) at position 0 (3): Unexpected character"
+            }
+        },
+        {
+            "base": 19,
+            "text": "1-01-2021 noon",
+            "result": "2021-01-01 12:00:00.000000 +01:00 Europe/Madrid CET 0"
         }
     ],
     "format": [
