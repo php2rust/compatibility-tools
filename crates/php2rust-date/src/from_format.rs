@@ -111,6 +111,13 @@ struct Field {
     message: &'static str,
 }
 
+/// A format character that matches itself: ASCII, not a letter (the
+/// letters are format characters or refused), and none of `#`, `?` and
+/// `*`, which match classes of bytes and are refused.
+const fn is_literal(c: char) -> bool {
+    c.is_ascii() && !c.is_ascii_alphabetic() && !matches!(c, '#' | '?' | '*')
+}
+
 const fn field(c: char) -> Option<Field> {
     let (max, exact, message) = match c {
         'Y' => (4, false, "A four digit year could not be found"),
@@ -245,6 +252,14 @@ pub(crate) fn create_from_format(
                     Some(parsed) => v.zone = Some(parsed),
                     None => log.error(start, "The timezone could not be found in the database"),
                 }
+            }
+            // Any other byte that is no format character (a digit, `_`,
+            // `@`...) must be the next one; it is skipped either way.
+            c if field(c).is_none() && is_literal(c) => {
+                if char::from(s[ptr]) != c {
+                    log.error(ptr, "The format separator does not match");
+                }
+                ptr += 1;
             }
             c => {
                 let f = field(c).ok_or_else(unsupported)?;
