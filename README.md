@@ -39,6 +39,7 @@ history.
 | [php2rust-regex](crates/php2rust-regex) | `preg_*` patterns (delimiters, modifiers, PCRE2 syntax), translated to `fancy-regex`; what cannot be translated is refused |
 | [php2rust-date](crates/php2rust-date) | The date extension: `DateTimeImmutable`, `DateTimeZone` (IANA zones from jiff's bundled tzdb), the date text parser, `modify()`, `format()`, `createFromFormat()`, the default time zone |
 | [php2rust-intl](crates/php2rust-intl) | A part of the intl extension: `Locale::getDefault()`/`setDefault()`, `locale_parse()`, `locale_compose()`, `Collator` (`compare()`, `asort()`) on ICU4X's CLDR 48 |
+| [php2rust-intl-format](crates/php2rust-intl-format) | `IntlDateFormatter`, `NumberFormatter` (`format()`, `formatCurrency()`, `parse()`) and `IntlCalendar` as they work on ICU 78.3, on ICU4X; from php2rust/twigphp--Twig-rs's `ext/intl` (BSD-3-Clause) |
 | [php2rust-dom](crates/php2rust-dom) | A part of the DOM extension (`DOMDocument::loadXML()`, the read API, `schemaValidateSource()`, a `DOMXPath::evaluate()` subset) with libxml's diagnostics |
 | [php2rust-dom-html](crates/php2rust-dom-html) | `DOMDocument::loadHTML()` and `saveHTML()` on libxml2 2.9.14: libxml's HTML 4 parser and its tree, the HTML serializer (`saveHTML()`, `saveHTML($node)`); from php2rust/twigphp--Twig-rs's `ext/dom` |
 | [php2rust-runtime](crates/php2rust-runtime) | The runtime for Rust code that the php2rust converter generates: `Value` with type juggling, copy-on-write `PhpArray`, byte strings, `<=>` and number rules, a per-request `Context`, and string, array and math built-ins |
@@ -100,6 +101,8 @@ MIT, see [LICENSE](LICENSE), except one module: php2rust-intl's
 so that `Collator::asort()` leaves equal values where PHP's unstable sort
 does, and is under the Zend Engine License 2.00
 ([LICENSE-Zend](crates/php2rust-intl/src/LICENSE-Zend)). It is the only PHP
-source code in this repository. Not affiliated with or endorsed by the PHP
+source code in this repository. php2rust-intl-format keeps the
+BSD-3-Clause licence it had in php2rust/twigphp--Twig-rs
+([LICENSE](crates/php2rust-intl-format/LICENSE)). Not affiliated with or endorsed by the PHP
 Group, Symfony or the Doctrine Project.
 
