@@ -290,7 +290,7 @@ fn from_format() {
     }
     // Zone abbreviations other than UTC, GMT, UCT and Z, military letters
     // and the format character `x`: not read by the port.
-    check.finish(6);
+    check.finish(12);
 }
 
 #[test]

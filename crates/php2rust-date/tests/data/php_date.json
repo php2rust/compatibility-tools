@@ -75266,6 +75266,654 @@
             "zone": "Europe/Paris",
             "result": "2007-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
             "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-33",
+            "zone": "UTC",
+            "result": "2010-02-03 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-33",
+            "zone": "Europe/Paris",
+            "result": "2010-02-03 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-0",
+            "zone": "UTC",
+            "result": "2010-01-01 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-0",
+            "zone": "Europe/Paris",
+            "result": "2010-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-364",
+            "zone": "UTC",
+            "result": "2010-12-31 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-364",
+            "zone": "Europe/Paris",
+            "result": "2010-12-31 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-365",
+            "zone": "UTC",
+            "result": "2011-01-01 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-365",
+            "zone": "Europe/Paris",
+            "result": "2011-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2012-365",
+            "zone": "UTC",
+            "result": "2012-12-31 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2012-365",
+            "zone": "Europe/Paris",
+            "result": "2012-12-31 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-400",
+            "zone": "UTC",
+            "result": "2011-02-05 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-400",
+            "zone": "Europe/Paris",
+            "result": "2011-02-05 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-x",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 2,
+                "errors": {
+                    "5": "A three digit day-of-year could not be found"
+                }
+            }
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-x",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 2,
+                "errors": {
+                    "5": "A three digit day-of-year could not be found"
+                }
+            }
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-1234",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "8": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "!Y-z",
+            "string": "2010-1234",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "8": "Trailing data"
+                }
+            }
+        },
+        {
+            "format": "!z-Y",
+            "string": "33-2010",
+            "zone": "UTC",
+            "result": "2010-02-03 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!z-Y",
+            "string": "33-2010",
+            "zone": "Europe/Paris",
+            "result": "2010-02-03 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-z|",
+            "string": "2010-33",
+            "zone": "UTC",
+            "result": "2010-02-03 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "Y-z|",
+            "string": "2010-33",
+            "zone": "Europe/Paris",
+            "result": "2010-02-03 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z H:i",
+            "string": "2010-59 10:30",
+            "zone": "UTC",
+            "result": "2010-03-01 10:30:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z H:i",
+            "string": "2010-59 10:30",
+            "zone": "Europe/Paris",
+            "result": "2010-03-01 10:30:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z-m",
+            "string": "2010-33-05",
+            "zone": "UTC",
+            "result": "2010-05-03 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-z-m",
+            "string": "2010-33-05",
+            "zone": "Europe/Paris",
+            "result": "2010-05-03 00:00:00.000000 +02:00 Europe/Paris CEST 1",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i:s a",
+            "string": "4:05:06 pm",
+            "zone": "UTC",
+            "result": "1970-01-01 16:05:06.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i:s a",
+            "string": "4:05:06 pm",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 16:05:06.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h:i:s a",
+            "string": "04:05:06 pm",
+            "zone": "UTC",
+            "result": "1970-01-01 16:05:06.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h:i:s a",
+            "string": "04:05:06 pm",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 16:05:06.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h:i a",
+            "string": "12:00 am",
+            "zone": "UTC",
+            "result": "1970-01-01 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h:i a",
+            "string": "12:00 am",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h:i a",
+            "string": "12:00 pm",
+            "zone": "UTC",
+            "result": "1970-01-01 12:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h:i a",
+            "string": "12:00 pm",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 12:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h:i A",
+            "string": "12:30 AM",
+            "zone": "UTC",
+            "result": "1970-01-01 00:30:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h:i A",
+            "string": "12:30 AM",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 00:30:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g A",
+            "string": "1 PM",
+            "zone": "UTC",
+            "result": "1970-01-01 13:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g A",
+            "string": "1 PM",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 13:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g a",
+            "string": "13 pm",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 1,
+                "warnings": {
+                    "5": "The parsed time was invalid"
+                },
+                "error_count": 1,
+                "errors": [
+                    "Hour cannot be higher than 12"
+                ]
+            }
+        },
+        {
+            "format": "!g a",
+            "string": "13 pm",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 1,
+                "warnings": {
+                    "5": "The parsed time was invalid"
+                },
+                "error_count": 1,
+                "errors": [
+                    "Hour cannot be higher than 12"
+                ]
+            }
+        },
+        {
+            "format": "!h",
+            "string": "00",
+            "zone": "UTC",
+            "result": "1970-01-01 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h",
+            "string": "00",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h",
+            "string": "12",
+            "zone": "UTC",
+            "result": "1970-01-01 12:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h",
+            "string": "12",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 12:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g",
+            "string": "13",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": [
+                    "Hour cannot be higher than 12"
+                ]
+            }
+        },
+        {
+            "format": "!g",
+            "string": "13",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": [
+                    "Hour cannot be higher than 12"
+                ]
+            }
+        },
+        {
+            "format": "!g",
+            "string": "x",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 2,
+                "errors": [
+                    "A two digit hour could not be found"
+                ]
+            }
+        },
+        {
+            "format": "!g",
+            "string": "x",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 2,
+                "errors": [
+                    "A two digit hour could not be found"
+                ]
+            }
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00 p.m.",
+            "zone": "UTC",
+            "result": "1970-01-01 13:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00 p.m.",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 13:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00 a.m.",
+            "zone": "UTC",
+            "result": "1970-01-01 01:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00 a.m.",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 01:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00 xm",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "5": "A meridian could not be found"
+                }
+            }
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00 xm",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "5": "A meridian could not be found"
+                }
+            }
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00",
+            "zone": "UTC",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "4": "Not enough data available to satisfy format"
+                }
+            }
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00",
+            "zone": "Europe/Paris",
+            "result": false,
+            "last_errors": {
+                "warning_count": 0,
+                "warnings": [],
+                "error_count": 1,
+                "errors": {
+                    "4": "Not enough data available to satisfy format"
+                }
+            }
+        },
+        {
+            "format": "!a",
+            "string": "am",
+            "zone": "UTC",
+            "result": "1970-01-01 00:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!a",
+            "string": "am",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 00:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00 PM",
+            "zone": "UTC",
+            "result": "1970-01-01 13:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00 PM",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 13:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00 pM",
+            "zone": "UTC",
+            "result": "1970-01-01 13:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i a",
+            "string": "1:00 pM",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 13:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:ia",
+            "string": "1:00pm",
+            "zone": "UTC",
+            "result": "1970-01-01 13:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:ia",
+            "string": "1:00pm",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 13:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-m-d g a",
+            "string": "2010-01-01 3 am",
+            "zone": "UTC",
+            "result": "2010-01-01 03:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!Y-m-d g a",
+            "string": "2010-01-01 3 am",
+            "zone": "Europe/Paris",
+            "result": "2010-01-01 03:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "g:i:s a|",
+            "string": "4:05:06 pm",
+            "zone": "UTC",
+            "result": "1970-01-01 16:05:06.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "g:i:s a|",
+            "string": "4:05:06 pm",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 16:05:06.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "h:i:s a|",
+            "string": "04:05:06 pm",
+            "zone": "UTC",
+            "result": "1970-01-01 16:05:06.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "h:i:s a|",
+            "string": "04:05:06 pm",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 16:05:06.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!G:i:s",
+            "string": "16:05:06",
+            "zone": "UTC",
+            "result": "1970-01-01 16:05:06.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!G:i:s",
+            "string": "16:05:06",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 16:05:06.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h:i a",
+            "string": "00:15 am",
+            "zone": "UTC",
+            "result": "1970-01-01 00:15:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!h:i a",
+            "string": "00:15 am",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 00:15:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g a",
+            "string": "0 pm",
+            "zone": "UTC",
+            "result": "1970-01-01 12:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g a",
+            "string": "0 pm",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 12:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i a",
+            "string": "11:59 pm",
+            "zone": "UTC",
+            "result": "1970-01-01 23:59:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i a",
+            "string": "11:59 pm",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 23:59:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i A",
+            "string": "1:00 Pm",
+            "zone": "UTC",
+            "result": "1970-01-01 13:00:00.000000 +00:00 UTC UTC 0",
+            "last_errors": false
+        },
+        {
+            "format": "!g:i A",
+            "string": "1:00 Pm",
+            "zone": "Europe/Paris",
+            "result": "1970-01-01 13:00:00.000000 +01:00 Europe/Paris CET 0",
+            "last_errors": false
         }
     ],
     "timestamps": [

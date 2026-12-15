@@ -1,5 +1,6 @@
 //! `DateTimeImmutable::createFromFormat()` for formats made of `Y`, `y`, `m`,
-//! `n`, `d`, `j`, `H`, `G`, `i`, `s`, `u`, `v`, `U`, the textual months
+//! `n`, `d`, `j`, `z` (after the year), `H`, `G`, `h`, `g`, `a` and `A`
+//! (`am`, `pm`, `a.m.`, `p.m.`), `i`, `s`, `u`, `v`, `U`, the textual months
 //! `F` and `M`, the separators `; : / . , - ( )`, spaces, escaped
 //! characters (`\T`), the resets `!` and `|`, `+` (trailing data is a
 //! warning), and the zone characters `e`, `P`, `p`, `T` and `O` when the
@@ -116,7 +117,8 @@ const fn field(c: char) -> Option<Field> {
         'y' => (2, false, "A two digit year could not be found"),
         'm' | 'n' => (2, false, "A two digit month could not be found"),
         'd' | 'j' => (2, false, "A two digit day could not be found"),
-        'H' | 'G' => (2, false, "A two digit hour could not be found"),
+        'H' | 'G' | 'h' | 'g' => (2, false, "A two digit hour could not be found"),
+        'z' => (3, false, "A three digit day-of-year could not be found"),
         'i' => (2, true, "A two digit minute could not be found"),
         's' => (2, true, "A two digit second could not be found"),
         'u' => (6, false, "A six digit microsecond could not be found"),
@@ -224,6 +226,19 @@ pub(crate) fn create_from_format(
                     Err(_) => log.error(start, "Number out of range"),
                 }
             }
+            // The meridian after the hour: `am`, `pm`, `a.m.` or `p.m.`,
+            // any case. Other texts are refused.
+            'a' | 'A' => {
+                let hour = v.hour.ok_or_else(unsupported)?;
+                let len = meridian(&s[ptr..]).ok_or_else(unsupported)?;
+                let pm = s[ptr].eq_ignore_ascii_case(&b'p');
+                ptr += len;
+                v.hour = Some(match (pm, hour) {
+                    (false, 12) => 0,
+                    (true, 12) | (false, _) => hour,
+                    (true, _) => hour + 12,
+                });
+            }
             'e' | 'P' | 'p' | 'T' | 'O' => {
                 let start = ptr;
                 match zone(s, &mut ptr).map_err(|()| unsupported())? {
@@ -264,6 +279,22 @@ pub(crate) fn create_from_format(
                     'm' | 'n' => v.month = Some(value),
                     'd' | 'j' => v.day = Some(value),
                     'H' | 'G' => v.hour = Some(value),
+                    'h' | 'g' => {
+                        if value > 12 {
+                            log.error(start, "Hour cannot be higher than 12");
+                        }
+                        v.hour = Some(value);
+                    }
+                    // Day of the year from 0: January 1 plus that many
+                    // days, in the year read before (a later year moves
+                    // it, as timelib normalizes at once).
+                    'z' => {
+                        let year = v.year.ok_or_else(unsupported)?;
+                        let (year, month, day) = day_of_year(year, value);
+                        v.year = Some(year);
+                        v.month = Some(month);
+                        v.day = Some(day);
+                    }
                     'i' => v.minute = Some(value),
                     's' => v.second = Some(value),
                     // `u` and `v`: the digits are the start of six.
@@ -288,6 +319,37 @@ pub(crate) fn create_from_format(
     }
     let date = build(&v, timezone, now, ptr, &mut log).ok_or_else(unsupported)?;
     Ok((date, log))
+}
+
+/// The length of a meridian at the start of `s`: `am`, `pm`, `a.m.` or
+/// `p.m.`, any case.
+fn meridian(s: &[u8]) -> Option<usize> {
+    let lower = s
+        .iter()
+        .take(4)
+        .map(u8::to_ascii_lowercase)
+        .collect::<Vec<_>>();
+    if lower.starts_with(b"a.m.") || lower.starts_with(b"p.m.") {
+        Some(4)
+    } else if lower.starts_with(b"am") || lower.starts_with(b"pm") {
+        Some(2)
+    } else {
+        None
+    }
+}
+
+/// The date `days` days after January 1 of `year`.
+const fn day_of_year(mut year: i64, days: i64) -> (i64, i64, i64) {
+    let (mut month, mut day) = (1, days + 1);
+    while day > super::civil::days_in_month(year, month) {
+        day -= super::civil::days_in_month(year, month);
+        month += 1;
+        if month > 12 {
+            month = 1;
+            year += 1;
+        }
+    }
+    (year, month, day)
 }
 
 /// Reads a zone as timelib's `timelib_parse_zone()` does: spaces, tabs
