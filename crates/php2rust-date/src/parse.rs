@@ -6,7 +6,8 @@
 //!
 //! Read: `now`, `today`, `midnight`, `noon`, `tomorrow`, `yesterday`;
 //! ISO dates `YYYY-MM-DD` and `YYYY-MM` (day 1); slash dates
-//! `YYYY/M[M]/D[D]`; textual dates `Month D[D][,] YYYY` (month names,
+//! `YYYY/M[M]/D[D]`; pointed dates `D[D]-M[M]-YYYY` (also with `.`,
+//! and a tab after the day); textual dates `Month D[D][,] YYYY` (month names,
 //! their three-letter abbreviations and `Sept`, any case), also
 //! `Month D[D]` without a year; times `H:MM`,
 //! `HH:MM:SS` and `HH:MM:SS.frac`, also after `T`/`t` or as `tHH`,
@@ -596,6 +597,9 @@ impl Parser<'_> {
         if n == 4 && next == Some(b'/') {
             return self.slash_date(start);
         }
+        if let Some(parts) = self.pointed_date_parts(n) {
+            return self.pointed_date(start, parts);
+        }
         if (1..=2).contains(&n) && next == Some(b':') {
             return self.time(start);
         }
@@ -739,6 +743,55 @@ impl Parser<'_> {
             let at = self.pos;
             return self.t_time(at);
         }
+        self.expect_separator()
+    }
+
+    /// The digit counts of day and month when a pointed date
+    /// `D[D][.\t-]M[M][.-]YYYY` starts here (`n` digits): PHP's day is
+    /// `[0-2]?[0-9]` or `3[01]`, its month `0?[0-9]` or `1[0-2]`, and the
+    /// four-digit year must not go on with a digit.
+    fn pointed_date_parts(&self, n: usize) -> Option<(usize, usize)> {
+        let at = |i: usize| self.peek(i).unwrap_or(0);
+        let day_ok = match n {
+            1 => true,
+            2 => at(0) <= b'2' || (at(0) == b'3' && at(1) <= b'1'),
+            _ => false,
+        };
+        if !day_ok || !matches!(at(n), b'.' | b'\t' | b'-') {
+            return None;
+        }
+        let m = self.s[(self.pos + n + 1).min(self.s.len())..]
+            .iter()
+            .take_while(|b| b.is_ascii_digit())
+            .count();
+        let first = at(n + 1);
+        let month_ok = match m {
+            1 => true,
+            2 => first == b'0' || (first == b'1' && at(n + 2) <= b'2'),
+            _ => false,
+        };
+        let year = n + m + 2;
+        let year_ok = matches!(at(year - 1), b'.' | b'-')
+            && (year..year + 4).all(|i| at(i).is_ascii_digit())
+            && !at(year + 4).is_ascii_digit();
+        (month_ok && year_ok).then_some((n, m))
+    }
+
+    /// `D[D][.\t-]M[M][.-]YYYY`, PHP's `pointeddate4`, then a separator
+    /// or the end.
+    fn pointed_date(&mut self, start: usize, (n, m): (usize, usize)) -> Step {
+        if self.out.have_date {
+            return Err(self.malformed(start, "Double date specification"));
+        }
+        let day = self.digits(n)?;
+        self.pos += 1;
+        let month = self.digits(m)?;
+        self.pos += 1;
+        let year = self.digits(4)?;
+        self.out.year = Some(year);
+        self.out.month = Some(month);
+        self.out.day = Some(day);
+        self.out.have_date = true;
         self.expect_separator()
     }
 
