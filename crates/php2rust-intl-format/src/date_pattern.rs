@@ -144,6 +144,10 @@ pub struct Instant {
 /// A pattern made ready to format: its parts, the names they need and the
 /// locale's digits.
 #[derive(Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "two independent facts: the calendar and the pattern"
+)]
 pub struct Compiled {
     parts: Vec<Part>,
     /// zoneStrings gmtFormat and hourFormat, and ICU's `z` for
@@ -156,6 +160,23 @@ pub struct Compiled {
     extra: Vec<&'static str>,
     /// The locale the names are of.
     locale: icu_locale_core::Locale,
+    /// The calendar is ICU's `roc` (Republic of China): the era year
+    /// counts from 1912 (`TaiwanCalendar`).
+    roc: bool,
+    /// The pattern has an era field (`G`), whose names ICU4X has only for
+    /// the Gregorian calendar here.
+    has_era: bool,
+}
+
+/// ICU's `kTaiwanEraStart`: the Gregorian year before the year 1 of the
+/// `roc` calendar.
+pub(crate) const ROC_ERA_START: i64 = 1911;
+
+/// Whether a pattern has an unquoted `G`.
+fn pattern_has_era(pattern: &str) -> bool {
+    tokenize(pattern)
+        .into_iter()
+        .any(|token| matches!(token, Token::Field('G', _)))
 }
 
 fn unsupported(field: char, count: usize) -> Error {
@@ -283,18 +304,41 @@ impl Compiled {
             week,
             extra,
             locale: locale.clone(),
+            roc: false,
+            has_era: pattern_has_era(pattern),
         })
     }
 
     /// Another pattern of the same locale, week rules and names.
     pub(crate) fn sibling(&self, pattern: &str) -> Result<Self, Error> {
-        Self::new(
+        let mut sibling = Self::new(
             pattern,
             &self.locale,
             self.week,
             self.gmt.clone(),
             self.extra.clone(),
-        )
+        )?;
+        sibling.roc = self.roc;
+        Ok(sibling)
+    }
+
+    /// Whether a field counts from the start of the year (`D`, `w`, `Y`).
+    pub(crate) fn counts_from_year_start(&self) -> bool {
+        self.parts.iter().any(|part| {
+            matches!(
+                part,
+                Part::Number(
+                    Numeric::DayOfYear | Numeric::WeekOfYear | Numeric::WeekYear,
+                    _
+                ) | Part::TwoDigit(Numeric::WeekYear)
+            )
+        })
+    }
+
+    /// Formats the era year of the `roc` calendar (or of the Gregorian
+    /// one).
+    pub(crate) const fn set_roc(&mut self, roc: bool) {
+        self.roc = roc;
     }
 
     /// zoneStrings gmtFormat and hourFormat.
@@ -413,11 +457,13 @@ impl Compiled {
         let days = week::days_from_civil(at.year, at.month, at.day);
         match field {
             Numeric::EraYear => {
-                if at.year > 0 {
-                    at.year
+                // TaiwanCalendar::handleComputeFields(): 1911 years less.
+                let year = if self.roc {
+                    at.year - ROC_ERA_START
                 } else {
-                    1 - at.year
-                }
+                    at.year
+                };
+                if year > 0 { year } else { 1 - year }
             }
             Numeric::WeekYear => self.week.week_of_year(at.year, at.month, at.day).1,
             Numeric::ExtendedYear => at.year,
@@ -460,6 +506,11 @@ impl Compiled {
         zone: TimeZone,
         zone_id: &str,
     ) -> Result<String, Error> {
+        if self.roc && self.has_era {
+            return Err(Error::Unsupported(
+                "the era names (G) of the roc calendar".to_owned(),
+            ));
+        }
         let mut out = String::new();
         let needs_names = self.parts.iter().any(|p| {
             matches!(

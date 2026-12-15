@@ -10,6 +10,7 @@ use jiff::Timestamp;
 use jiff::civil::DateTime;
 use jiff::tz::{AmbiguousOffset, TimeZone};
 
+use crate::date_pattern::ROC_ERA_START;
 use crate::week;
 
 /// ICU's calendar fields (`UCalendarDateFields`).
@@ -218,6 +219,8 @@ pub struct ParseCalendar {
     pub zone: Zone,
     is_gregorian: bool,
     invert_gregorian: bool,
+    /// ICU's `TaiwanCalendar` (the `roc` calendar): its own extended year.
+    roc: bool,
 }
 
 /// Why the calendar has no time: a field is out of range (ICU's
@@ -237,7 +240,15 @@ impl ParseCalendar {
             zone,
             is_gregorian: true,
             invert_gregorian: false,
+            roc: false,
         }
+    }
+
+    /// The calendar as ICU's `TaiwanCalendar` (`roc`).
+    #[must_use]
+    pub const fn with_roc(mut self, roc: bool) -> Self {
+        self.roc = roc;
+        self
     }
 
     pub const fn set(&mut self, field: usize, value: i64) {
@@ -400,6 +411,9 @@ impl ParseCalendar {
 
     /// `GregorianCalendar::handleGetExtendedYear()`.
     fn extended_year(&mut self) -> Result<i64, Illegal> {
+        if self.roc {
+            return self.roc_extended_year();
+        }
         let field = self.newer_field(self.newer_field(EXTENDED_YEAR, YEAR), YEAR_WOY);
         match field {
             EXTENDED_YEAR => Ok(self.get_or(EXTENDED_YEAR, 1970)),
@@ -415,6 +429,21 @@ impl ParseCalendar {
                 }
                 Ok(self.extended_year_from_week_fields(year_woy, self.get(WEEK_OF_YEAR)))
             }
+        }
+    }
+
+    /// `TaiwanCalendar::handleGetExtendedYear()`.
+    const fn roc_extended_year(&self) -> Result<i64, Illegal> {
+        const START: i64 = ROC_ERA_START;
+        if self.newer_field(EXTENDED_YEAR, YEAR) == EXTENDED_YEAR
+            && self.newer_field(EXTENDED_YEAR, ERA) == EXTENDED_YEAR
+        {
+            return Ok(self.get_or(EXTENDED_YEAR, 1970));
+        }
+        match self.get_or(ERA, 1) {
+            1 => Ok(self.get_or(YEAR, 1) + START),
+            0 => Ok(1 - self.get_or(YEAR, 1) + START),
+            _ => Err(Illegal),
         }
     }
 
