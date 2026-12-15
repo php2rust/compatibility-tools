@@ -1,0 +1,34 @@
+[package]
+name = "php2rust-intl-format"
+version = "0.1.0"
+edition = "2024"
+license = "BSD-3-Clause"
+publish = false
+description = "PHP's IntlDateFormatter and NumberFormatter on ICU4X (CLDR 48, the CLDR of ICU 78.3), written from PHP's observed behaviour"
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+# ICU4X 2.3 ships CLDR 48.2, the CLDR of ICU 78.3; 2.4 moves to CLDR 49.
+icu_calendar = "~2.3"
+icu_datetime = "~2.3"
+icu_decimal = "~2.3"
+icu_locale = "~2.3"
+icu_locale_core = "~2.3"
+icu_properties = "~2.3"
+icu_time = "~2.3"
+fixed_decimal = "0.7"
+writeable = "0.6"
+# The IANA time zone database, as php-date reads it.
+jiff = { version = "1.0.3", default-features = false, features = ["std", "tzdb-bundle-always"] }
+php-intl = { package = "php2rust-intl", path = "../php2rust-intl" }
+php-date = { package = "php2rust-date", path = "../php2rust-date" }
+
+[dev-dependencies]
+serde_json = "1.0.154"
+
+[lints]
+workspace = true
