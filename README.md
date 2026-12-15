@@ -22,10 +22,12 @@ documented scope.
 Rust libraries that copy PHP's runtime behaviour, for projects that port PHP
 code to Rust (by hand or with a converter). Each rule is written from PHP
 8.4's observed behaviour and its manual, and tests replay answers recorded
-from real PHP 8.4.27. No PHP, PCRE or libxml source code is used, with two
-exceptions by the owner's decision (AGENTS.md): php2rust-intl's `zend_sort.rs`
-(php-src's sort, Zend Engine License) and php2rust-dom-html (derived from
-libxml2 2.9.14's HTML parser and serializer, MIT).
+from real PHP 8.4.27. No PHP, PCRE, libxml or ICU source code is used, with
+three exceptions by the owner's decision (AGENTS.md): php2rust-intl's
+`zend_sort.rs` (php-src's sort, Zend Engine License), php2rust-dom-html
+(derived from libxml2 2.9.14's HTML parser and serializer, MIT) and
+php2rust-intl-format's date parser (ported from ICU 78's, Unicode License
+V3).
 
 Part of the php2rust project. php2rust-value, php2rust-regex and
 php2rust-dom came from [symfony-rs](https://github.com/php2rust/symfony-rs)
@@ -39,7 +41,7 @@ history.
 | [php2rust-regex](crates/php2rust-regex) | `preg_*` patterns (delimiters, modifiers, PCRE2 syntax), translated to `fancy-regex`; what cannot be translated is refused |
 | [php2rust-date](crates/php2rust-date) | The date extension: `DateTimeImmutable`, `DateTimeZone` (IANA zones from jiff's bundled tzdb), the date text parser, `modify()`, `format()`, `createFromFormat()`, the default time zone |
 | [php2rust-intl](crates/php2rust-intl) | A part of the intl extension: `Locale::getDefault()`/`setDefault()`, `locale_parse()`, `locale_compose()`, `Collator` (`compare()`, `asort()`) on ICU4X's CLDR 48 |
-| [php2rust-intl-format](crates/php2rust-intl-format) | `IntlDateFormatter`, `NumberFormatter` (`format()`, `formatCurrency()`, `parse()`) and `IntlCalendar` as they work on ICU 78.3, on ICU4X; from php2rust/twigphp--Twig-rs's `ext/intl` (BSD-3-Clause) |
+| [php2rust-intl-format](crates/php2rust-intl-format) | `IntlDateFormatter` (`format()`, `parse()`), `NumberFormatter` (`format()`, `formatCurrency()`, `parse()`) and `IntlCalendar` as they work on ICU 78.3, on ICU4X; from php2rust/twigphp--Twig-rs's `ext/intl` (BSD-3-Clause) |
 | [php2rust-dom](crates/php2rust-dom) | A part of the DOM extension (`DOMDocument::loadXML()`, the read API, `schemaValidateSource()`, a `DOMXPath::evaluate()` subset) with libxml's diagnostics |
 | [php2rust-dom-html](crates/php2rust-dom-html) | `DOMDocument::loadHTML()` and `saveHTML()` on libxml2 2.9.14: libxml's HTML 4 parser and its tree, the HTML serializer (`saveHTML()`, `saveHTML($node)`); from php2rust/twigphp--Twig-rs's `ext/dom` |
 | [php2rust-runtime](crates/php2rust-runtime) | The runtime for Rust code that the php2rust converter generates: `Value` with type juggling, copy-on-write `PhpArray`, byte strings, `<=>` and number rules, a per-request `Context`, and string, array and math built-ins |
@@ -103,6 +105,9 @@ does, and is under the Zend Engine License 2.00
 ([LICENSE-Zend](crates/php2rust-intl/src/LICENSE-Zend)). It is the only PHP
 source code in this repository. php2rust-intl-format keeps the
 BSD-3-Clause licence it had in php2rust/twigphp--Twig-rs
-([LICENSE](crates/php2rust-intl-format/LICENSE)). Not affiliated with or endorsed by the PHP
+([LICENSE](crates/php2rust-intl-format/LICENSE)); its date parser
+(`date_parse.rs`, `parse_calendar.rs`, `zone_parse.rs`) is ported from ICU
+78 and is under the Unicode License V3
+([LICENSE-ICU](crates/php2rust-intl-format/src/LICENSE-ICU)). Not affiliated with or endorsed by the PHP
 Group, Symfony or the Doctrine Project.
 

@@ -4,14 +4,19 @@
 //!
 //! Upstream: none (PHP's ext/intl)
 
+use std::cell::Cell;
+use std::sync::OnceLock;
+
 use icu_calendar::AnyCalendarKind;
 use icu_calendar::preferences::CalendarPreferences;
 use icu_time::TimeZone;
 use jiff::tz::{Offset, TimeZone as JiffZone};
 
+use crate::date_parse::{Context, Outcome, Symbols};
 use crate::date_pattern::{Compiled, Instant};
 use crate::date_patterns::{self, STYLES};
-use crate::{Error, IntlCalendar, week};
+use crate::zone_parse::{Gmt, Name, TimeType};
+use crate::{Error, IntlCalendar, NumberFormatter, parse_calendar, week};
 
 /// The formatter's time zone.
 #[derive(Debug, Clone)]
@@ -48,7 +53,28 @@ pub struct IntlDateFormatter {
     zone: Zone,
     pattern: String,
     compiled: Compiled,
+    /// `isLenient()`.
+    lenient: bool,
+    /// `getErrorCode()`: 0, or `U_PARSE_ERROR` after a failed parse.
+    error: Cell<i32>,
+    /// ICU's default century start for two-digit years: milliseconds and
+    /// year; `None` for 80 years before now.
+    century: Option<(i64, i64)>,
+    /// What `parse()` reads besides the pattern, made at its first call.
+    parse_data: OnceLock<Result<ParseData, Error>>,
 }
+
+/// The names, numbers and zone formats `parse()` matches.
+#[derive(Debug)]
+struct ParseData {
+    symbols: Symbols,
+    number: NumberFormatter,
+    gmt: Gmt,
+    names: Vec<Name>,
+}
+
+/// ICU's `U_PARSE_ERROR`.
+const U_PARSE_ERROR: i32 = 9;
 
 /// The index of a date or time type in a locale's style patterns.
 const fn style_index(style: i32) -> Option<usize> {
@@ -291,6 +317,10 @@ impl IntlDateFormatter {
             zone,
             pattern,
             compiled,
+            lenient: true,
+            error: Cell::new(0),
+            century: None,
+            parse_data: OnceLock::new(),
         })
     }
 
@@ -346,6 +376,7 @@ impl IntlDateFormatter {
         let icu_locale = self.compiled.locale().clone();
         let (calendar, object) = Self::calendar_of(&self.requested, &icu_locale, calendar)?;
         self.compiled.set_week(object.week());
+        self.parse_data = OnceLock::new();
         self.calendar = calendar;
         self.calendar_object = object;
         Ok(true)
@@ -428,6 +459,11 @@ impl IntlDateFormatter {
     }
 
     fn format_millis(&self, millis: i64) -> Result<String, Error> {
+        self.error.set(0);
+        Self::format_with(&self.compiled, &self.zone, millis)
+    }
+
+    fn format_with(compiled: &Compiled, zone: &Zone, millis: i64) -> Result<String, Error> {
         // The zone's offset from jiff (its rules go on past the end of its
         // range, 9999-12-30 22:00 UTC); the local time from that.
         let clamped = millis.clamp(
@@ -435,7 +471,7 @@ impl IntlDateFormatter {
             jiff::Timestamp::MAX.as_millisecond(),
         );
         let offset = jiff::Timestamp::from_millisecond(clamped)
-            .map_or(0, |ts| self.zone.tz.to_offset(ts).seconds());
+            .map_or(0, |ts| zone.tz.to_offset(ts).seconds());
         let local = millis + i64::from(offset) * 1000;
         let (days, in_day) = (local.div_euclid(86_400_000), local.rem_euclid(86_400_000));
         let (year, month, day) = week::civil_from_days(days);
@@ -459,6 +495,305 @@ impl IntlDateFormatter {
                 "dates before 1582-10-15 (ICU's Julian calendar)".to_owned(),
             ));
         }
-        self.compiled.format(&at, self.zone.icu, &self.zone.id)
+        compiled.format(&at, zone.icu, &zone.id)
+    }
+}
+
+impl IntlDateFormatter {
+    /// `setPattern($pattern)`.
+    ///
+    /// # Errors
+    ///
+    /// `Error::Unsupported` for a pattern field this port does not write.
+    pub fn set_pattern(&mut self, pattern: &str) -> Result<bool, Error> {
+        self.compiled = self.compiled.sibling(pattern)?;
+        pattern.clone_into(&mut self.pattern);
+        self.parse_data = OnceLock::new();
+        Ok(true)
+    }
+
+    /// `setTimeZone($timezone)` with a zone identifier, or `None` for
+    /// `date_default_timezone_get()`.
+    ///
+    /// # Errors
+    ///
+    /// `Error::Unsupported` for a zone ICU does not know.
+    pub fn set_time_zone(&mut self, timezone: Option<&str>) -> Result<bool, Error> {
+        let id = timezone.map_or_else(
+            || php_date::date_default_timezone_get().get_name(),
+            ToOwned::to_owned,
+        );
+        self.zone = zone(&id)
+            .map_err(|_| Error::Unsupported(format!("setTimeZone() with the zone \"{id}\"")))?;
+        self.parse_data = OnceLock::new();
+        Ok(true)
+    }
+
+    /// `setLenient($lenient)`.
+    pub const fn set_lenient(&mut self, lenient: bool) {
+        self.lenient = lenient;
+    }
+
+    /// `isLenient()`.
+    #[must_use]
+    pub const fn is_lenient(&self) -> bool {
+        self.lenient
+    }
+
+    /// `getErrorCode()` (and `intl_get_error_code()` after a call on this
+    /// formatter): 0, or 9 (`U_PARSE_ERROR`) after a failed `parse()`.
+    #[must_use]
+    pub const fn get_error_code(&self) -> i32 {
+        self.error.get()
+    }
+
+    /// `getErrorMessage()`.
+    #[must_use]
+    pub const fn get_error_message(&self) -> &'static str {
+        if self.error.get() == U_PARSE_ERROR {
+            "Date parsing failed: U_PARSE_ERROR"
+        } else {
+            "U_ZERO_ERROR"
+        }
+    }
+
+    /// Where two-digit years start (ICU's `set2DigitYearStart()`, which
+    /// PHP does not offer), in milliseconds since the epoch: ICU's default
+    /// is 80 years before now.
+    pub fn set_two_digit_year_start(&mut self, millis: i64) {
+        let days = millis.div_euclid(86_400_000);
+        self.century = Some((millis, week::civil_from_days(days).0));
+    }
+
+    fn century(&self) -> (i64, i64) {
+        if let Some(c) = self.century {
+            return c;
+        }
+        // ICU: `Calendar::add(UCAL_YEAR, -80)` on the current time (UTC).
+        let now = jiff::Timestamp::now().as_millisecond();
+        let (days, in_day) = (now.div_euclid(86_400_000), now.rem_euclid(86_400_000));
+        let (year, month, day) = week::civil_from_days(days);
+        let year = year - 80;
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        let day = if month == 2 && day == 29 && !leap {
+            28
+        } else {
+            day
+        };
+        (
+            week::days_from_civil(year, month, day) * 86_400_000 + in_day,
+            year,
+        )
+    }
+
+    /// `parse($string, $offset)` of a formatter that is not lenient: the
+    /// seconds since the epoch (the milliseconds parsed, truncated), or
+    /// `None` (PHP's `false`, `getErrorCode()` 9). `offset` is a byte
+    /// offset in `text`, where parsing starts and, after the call, where it
+    /// stopped or failed.
+    ///
+    /// # Errors
+    ///
+    /// `Error::Unsupported` for a lenient formatter (PHP's default:
+    /// `setLenient(false)` first), an offset inside a character, and the
+    /// pattern fields and zone names README.md lists.
+    pub fn parse(&self, text: &str, offset: Option<&mut usize>) -> Result<Option<i64>, Error> {
+        if self.lenient {
+            return Err(Error::Unsupported(
+                "parse() of a lenient formatter (setLenient(false) first)".to_owned(),
+            ));
+        }
+        let start_byte = offset.as_deref().copied().unwrap_or(0);
+        if start_byte > text.len() {
+            self.error.set(0);
+            return Ok(None);
+        }
+        if !text.is_char_boundary(start_byte) {
+            return Err(Error::Unsupported(
+                "parse() from an offset inside a character".to_owned(),
+            ));
+        }
+        let chars: Vec<char> = text.chars().collect();
+        let start = text[..start_byte].chars().count();
+        let data = self
+            .parse_data
+            .get_or_init(|| self.make_parse_data())
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let mut setup = data.number.parse_setup()?;
+        setup.group_sizes = None;
+        setup.integer_only = true;
+        setup.lenient = false;
+        let context = Context {
+            pattern: self.pattern.chars().collect(),
+            symbols: &data.symbols,
+            setup,
+            gmt: &data.gmt,
+            names: &data.names,
+            first_day: i64::from(self.calendar_object.get_first_day_of_week()),
+            min_days: i64::from(self.calendar_object.get_minimal_days_in_first_week()),
+            cutover: self.calendar_object.cutover(),
+            zone: parse_calendar::Zone::Tz(self.zone.tz.clone()),
+            century: self.century(),
+        };
+        let byte_at = |index: usize| {
+            chars[..index.min(chars.len())]
+                .iter()
+                .map(|c| c.len_utf8())
+                .sum()
+        };
+        let (result, index) = match context.parse(&chars, start)? {
+            Outcome::Parsed { millis, index } => {
+                self.error.set(0);
+                (Some(millis / 1000), index)
+            }
+            Outcome::Failed { error_index } => {
+                self.error.set(U_PARSE_ERROR);
+                (None, error_index)
+            }
+        };
+        if let Some(offset) = offset {
+            *offset = byte_at(index);
+        }
+        Ok(result)
+    }
+
+    /// The names of a list of instants (year, month, day, hour) in a
+    /// one-field pattern.
+    fn names_of(
+        &self,
+        pattern: &str,
+        instants: &[(i64, i64, i64, i64)],
+    ) -> Result<Vec<String>, Error> {
+        let compiled = self.compiled.sibling(pattern)?;
+        instants
+            .iter()
+            .map(|&(year, month, day, hour)| {
+                let days = week::days_from_civil(year, month, day);
+                let at = Instant {
+                    year,
+                    month,
+                    day,
+                    hour,
+                    minute: 0,
+                    second: 0,
+                    millis: 0,
+                    offset: 0,
+                    epoch_seconds: days * 86_400 + hour * 3600,
+                };
+                compiled.format(&at, TimeZone::UNKNOWN, "UTC")
+            })
+            .collect()
+    }
+
+    #[expect(
+        clippy::too_many_lines,
+        reason = "the symbols, the GMT format and the zone names, in one place"
+    )]
+    fn make_parse_data(&self) -> Result<ParseData, Error> {
+        let months: Vec<_> = (1..=12).map(|m| (2023, m, 15, 12)).collect();
+        // 2023-01-01 is a Sunday; index 0 is ICU's empty name.
+        let days: Vec<_> = (0..=7).map(|d| (2023, 1, d.max(1), 12)).collect();
+        let quarters = [
+            (2023, 2, 15, 12),
+            (2023, 5, 15, 12),
+            (2023, 8, 15, 12),
+            (2023, 11, 15, 12),
+        ];
+        let eras = [(0, 6, 15, 12), (2000, 6, 15, 12)];
+        let am_pm = [(2023, 6, 15, 9), (2023, 6, 15, 15)];
+        let weekdays = |p: &str| -> Result<Vec<String>, Error> {
+            let mut names = self.names_of(p, &days)?;
+            if let Some(first) = names.first_mut() {
+                first.clear();
+            }
+            Ok(names)
+        };
+        let symbols = Symbols {
+            eras: [
+                self.names_of("G", &eras)?,
+                self.names_of("GGGG", &eras)?,
+                self.names_of("GGGGG", &eras)?,
+            ],
+            months: [
+                self.names_of("MMMM", &months)?,
+                self.names_of("MMM", &months)?,
+                self.names_of("LLLL", &months)?,
+                self.names_of("LLL", &months)?,
+            ],
+            weekdays: [
+                weekdays("EEEE")?,
+                weekdays("EEE")?,
+                weekdays("EEEEEE")?,
+                weekdays("EEEEE")?,
+                weekdays("cccc")?,
+                weekdays("ccc")?,
+                weekdays("cccccc")?,
+            ],
+            am_pm: [
+                self.names_of("a", &am_pm)?,
+                self.names_of("aaaa", &am_pm)?,
+                self.names_of("aaaaa", &am_pm)?,
+            ],
+            quarters: [
+                self.names_of("QQQQ", &quarters)?,
+                self.names_of("QQQ", &quarters)?,
+                self.names_of("QQQQQ", &quarters)?,
+                self.names_of("qqqq", &quarters)?,
+                self.names_of("qqq", &quarters)?,
+                self.names_of("qqqqq", &quarters)?,
+            ],
+        };
+        let number = NumberFormatter::new(Some(&self.requested), NumberFormatter::DECIMAL)?;
+        let (format, hour_format) = self.compiled.gmt_patterns();
+        let gmt = Gmt::new(format, hour_format, &self.compiled.gmt_zero()?);
+        let mut names = Vec::new();
+        for zone_id in [self.zone.id.as_str(), "UTC"] {
+            let Ok(z) = zone(zone_id) else { continue };
+            if z.icu == TimeZone::UNKNOWN {
+                continue;
+            }
+            for long in [false, true] {
+                let compiled = self.compiled.sibling(if long { "zzzz" } else { "z" })?;
+                let now = jiff::Timestamp::now().as_second();
+                let year = week::civil_from_days(now.div_euclid(86_400)).0;
+                for month in [1, 7] {
+                    let seconds = week::days_from_civil(year, month, 15) * 86_400 + 43_200;
+                    let Ok(ts) = jiff::Timestamp::from_second(seconds) else {
+                        continue;
+                    };
+                    let info = z.tz.to_offset_info(ts);
+                    let millis = ts.as_millisecond();
+                    let text = Self::format_with(&compiled, &z, millis)?;
+                    if text == compiled.gmt(info.offset().seconds(), long) {
+                        continue;
+                    }
+                    let time_type = if info.dst().is_dst() {
+                        TimeType::Daylight
+                    } else {
+                        TimeType::Standard
+                    };
+                    let id = if zone_id == "UTC" { "Etc/UTC" } else { zone_id };
+                    let text: Vec<char> = text.chars().collect();
+                    if !names
+                        .iter()
+                        .any(|n: &Name| n.text == text && n.long == long)
+                    {
+                        names.push(Name {
+                            text,
+                            long,
+                            zone: id.to_owned(),
+                            time_type,
+                        });
+                    }
+                }
+            }
+        }
+        Ok(ParseData {
+            symbols,
+            number,
+            gmt,
+            names,
+        })
     }
 }

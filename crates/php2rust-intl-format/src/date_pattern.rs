@@ -286,6 +286,64 @@ impl Compiled {
         })
     }
 
+    /// Another pattern of the same locale, week rules and names.
+    pub(crate) fn sibling(&self, pattern: &str) -> Result<Self, Error> {
+        Self::new(
+            pattern,
+            &self.locale,
+            self.week,
+            self.gmt.clone(),
+            self.extra.clone(),
+        )
+    }
+
+    /// zoneStrings gmtFormat and hourFormat.
+    pub(crate) fn gmt_patterns(&self) -> (&str, &str) {
+        (&self.gmt[0], &self.gmt[1])
+    }
+
+    /// The GMT zero format (CLDR's gmtZeroFormat), as ICU4X writes the
+    /// offset 0. Where ICU4X writes digits (it has no zero format for the
+    /// locale, as for `ar` and `he`), the GMT format without its offset
+    /// and bidi marks, which is what ICU 78 has for these locales.
+    pub(crate) fn gmt_zero(&self) -> Result<String, Error> {
+        let written = self.icu4x_gmt_zero()?;
+        if written.chars().any(char::is_numeric) {
+            let bare = self.gmt[0].replacen("{0}", "", 1);
+            return Ok(bare
+                .trim_matches(|c: char| {
+                    c.is_whitespace() || matches!(c, '\u{200E}' | '\u{200F}' | '\u{061C}')
+                })
+                .to_owned());
+        }
+        Ok(written)
+    }
+
+    fn icu4x_gmt_zero(&self) -> Result<String, Error> {
+        let pattern: DateTimePattern = "O"
+            .parse()
+            .map_err(|_| Error::Unsupported("ICU4X's GMT format".to_owned()))?;
+        let mut names = FixedCalendarDateTimeNames::<Gregorian, CompositeFieldSet>::try_new(
+            (&self.locale).into(),
+        )
+        .map_err(|e| Error::Unsupported(format!("ICU4X's names for this locale ({e})")))?;
+        names
+            .include_for_pattern(&pattern)
+            .map_err(|_| Error::Unsupported("ICU4X's GMT format".to_owned()))?;
+        let date = Date::try_new_gregorian(2000, 1, 1).map_err(|_| out_of_range())?;
+        let time = Time::try_new(0, 0, 0, 0).map_err(|_| out_of_range())?;
+        let zone = TimeZone::UNKNOWN
+            .with_offset(UtcOffset::try_from_seconds(0).ok())
+            .with_zone_name_timestamp(ZoneNameTimestamp::from_epoch_seconds(946_684_800));
+        let input = ZonedDateTime { date, time, zone };
+        names
+            .with_pattern_unchecked(&pattern)
+            .format(&input)
+            .try_write_to_string()
+            .map(std::borrow::Cow::into_owned)
+            .map_err(|_| Error::Unsupported("ICU4X's GMT format".to_owned()))
+    }
+
     /// The locale the names are of.
     pub(crate) const fn locale(&self) -> &icu_locale_core::Locale {
         &self.locale
@@ -310,7 +368,7 @@ impl Compiled {
     /// short form has the hours unpadded and the minutes only when not
     /// zero, and drops text after them unless the offset has seconds.
     /// Seconds are added when the offset has some.
-    fn gmt(&self, offset: i32, long: bool) -> String {
+    pub(crate) fn gmt(&self, offset: i32, long: bool) -> String {
         let [format, hour, _] = &self.gmt;
         let (positive, negative) = hour.split_once(';').unwrap_or((hour, hour));
         let pattern = if offset < 0 { negative } else { positive };
