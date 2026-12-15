@@ -308,6 +308,12 @@ array_push($fromFormat, ['!Y-z', '2010-33'], ['!Y-z', '2010-0'], ['!Y-z', '2010-
     ['!g:i a', '1:00 PM'], ['!g:i a', '1:00 pM'], ['!g:ia', '1:00pm'], ['!Y-m-d g a', '2010-01-01 3 am'],
     ['g:i:s a|', '4:05:06 pm'], ['h:i:s a|', '04:05:06 pm'], ['!G:i:s', '16:05:06'], ['!h:i a', '00:15 am'],
     ['!g a', '0 pm'], ['!g:i a', '11:59 pm'], ['!g:i A', '1:00 Pm']);
+// Literal characters (digits and other bytes that are no format
+// character), as symfony/form's DateTimeToStringTransformer adds them.
+array_push($fromFormat, ['!H:i:00', '16:05:00'], ['!H:i:00', '16:05:01'], ['!H:i:00', '16:05:0'], ['!H:i:00', '16:05'],
+    ['!Y_m', '2010_02'], ['!Y_m', '2010-02'], ['!Y0m', '2010002'], ['!Y@m', '2010@02'], ['!Y=m', '2010x02'],
+    ['Y-m-d H:i:00|', '2010-02-03 16:05:00'], ['!Y-m-d H:00', '2010-02-03 16:00'], ['!Y=m=d', '2010=x=03'],
+    ['!Y%', '2010'], ['!Y%', '2010%x']);
 foreach ($fromFormat as [$format, $string]) {
     foreach (['UTC', 'Europe/Paris'] as $z) {
         $d = DateTimeImmutable::createFromFormat($format, $string, new DateTimeZone($z));
