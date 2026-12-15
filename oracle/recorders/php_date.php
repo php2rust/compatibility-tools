@@ -297,6 +297,17 @@ array_push($fromFormat, ['Y/m/d H:i', '2010/01/01 01:02'], ['Y-m-d H', '2010-01-
 array_push($fromFormat, ['m-d-y H:i:s', '09-08-16 12:34:56'], ['!y', '16'], ['!y', '69'], ['!y', '70'], ['!y', '99'],
     ['!y', '00'], ['!y', '5'], ['!y', '123'], ['!y', 'x'], ['!y', ''], ['!y-m-d', '16-09-08'], ['!y-m-d', '2016-09-08'],
     ['!d/m/y', '28/01/10'], ['!y m', '7 1']);
+// Day of the year (`z`), 12-hour clocks (`g`, `h`) and meridians (`a`,
+// `A`), as symfony/form's DateTimeToStringTransformerTest reads them.
+array_push($fromFormat, ['!Y-z', '2010-33'], ['!Y-z', '2010-0'], ['!Y-z', '2010-364'], ['!Y-z', '2010-365'],
+    ['!Y-z', '2012-365'], ['!Y-z', '2010-400'], ['!Y-z', '2010-x'], ['!Y-z', '2010-1234'], ['!z-Y', '33-2010'],
+    ['Y-z|', '2010-33'], ['!Y-z H:i', '2010-59 10:30'], ['!Y-z-m', '2010-33-05'],
+    ['!g:i:s a', '4:05:06 pm'], ['!h:i:s a', '04:05:06 pm'], ['!h:i a', '12:00 am'], ['!h:i a', '12:00 pm'],
+    ['!h:i A', '12:30 AM'], ['!g A', '1 PM'], ['!g a', '13 pm'], ['!h', '00'], ['!h', '12'], ['!g', '13'], ['!g', 'x'],
+    ['!g:i a', '1:00 p.m.'], ['!g:i a', '1:00 a.m.'], ['!g:i a', '1:00 xm'], ['!g:i a', '1:00'], ['!a', 'am'],
+    ['!g:i a', '1:00 PM'], ['!g:i a', '1:00 pM'], ['!g:ia', '1:00pm'], ['!Y-m-d g a', '2010-01-01 3 am'],
+    ['g:i:s a|', '4:05:06 pm'], ['h:i:s a|', '04:05:06 pm'], ['!G:i:s', '16:05:06'], ['!h:i a', '00:15 am'],
+    ['!g a', '0 pm'], ['!g:i a', '11:59 pm'], ['!g:i A', '1:00 Pm']);
 foreach ($fromFormat as [$format, $string]) {
     foreach (['UTC', 'Europe/Paris'] as $z) {
         $d = DateTimeImmutable::createFromFormat($format, $string, new DateTimeZone($z));
