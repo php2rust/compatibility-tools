@@ -4,6 +4,7 @@
 
 mod date;
 mod date_parse;
+mod date_proleptic;
 mod date_setters;
 mod getters;
 mod number;

@@ -460,10 +460,18 @@ impl IntlDateFormatter {
 
     fn format_millis(&self, millis: i64) -> Result<String, Error> {
         self.error.set(0);
-        Self::format_with(&self.compiled, &self.zone, millis)
+        let proleptic = self.calendar_object.cutover() == parse_calendar::Cutover::PROLEPTIC;
+        Self::format_with(&self.compiled, &self.zone, millis, proleptic)
     }
 
-    fn format_with(compiled: &Compiled, zone: &Zone, millis: i64) -> Result<String, Error> {
+    /// The text of an instant; `proleptic`: the calendar is Gregorian
+    /// before 1582-10-15 too (`setGregorianChange(-PHP_FLOAT_MAX)`).
+    fn format_with(
+        compiled: &Compiled,
+        zone: &Zone,
+        millis: i64,
+        proleptic: bool,
+    ) -> Result<String, Error> {
         // The zone's offset from jiff (its rules go on past the end of its
         // range, 9999-12-30 22:00 UTC); the local time from that.
         let clamped = millis.clamp(
@@ -489,8 +497,9 @@ impl IntlDateFormatter {
         if year > 9999 {
             return Err(Error::Unsupported("dates after the year 9999".to_owned()));
         }
-        // ICU's calendar is Julian before 1582-10-15.
-        if (at.year, at.month, at.day) < (1582, 10, 15) {
+        // ICU's calendar is Julian before 1582-10-15, unless it is
+        // proleptic.
+        if !proleptic && (at.year, at.month, at.day) < (1582, 10, 15) {
             return Err(Error::Unsupported(
                 "dates before 1582-10-15 (ICU's Julian calendar)".to_owned(),
             ));
@@ -764,7 +773,7 @@ impl IntlDateFormatter {
                     };
                     let info = z.tz.to_offset_info(ts);
                     let millis = ts.as_millisecond();
-                    let text = Self::format_with(&compiled, &z, millis)?;
+                    let text = Self::format_with(&compiled, &z, millis, false)?;
                     if text == compiled.gmt(info.offset().seconds(), long) {
                         continue;
                     }

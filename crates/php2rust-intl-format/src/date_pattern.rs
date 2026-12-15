@@ -261,7 +261,7 @@ impl Compiled {
                     }
                     Part::ZoneName { name, offset, long }
                 }
-                ('Z', 1..=3) => names_of("xx".to_owned())?,
+                ('Z', 1..=3) => names_of("xxxx".to_owned())?,
                 ('Z' | 'O', 4) => Part::Gmt { long: true },
                 ('O', 1) => Part::Gmt { long: false },
                 ('Z', 5) => names_of("XXXXX".to_owned())?,
@@ -552,10 +552,13 @@ impl Compiled {
                     let Some(input) = &input else { continue };
                     let text = self.names_text(name, input)?;
                     // ICU's zones have metazones (and so names) from 1970
-                    // to 9999-12-31 23:59 UTC; ICU4X's name, where it has none, is the GMT
+                    // to 9999-12-31 23:59 UTC, but UTC's names are its own,
+                    // at every date; ICU4X's name, where it has none, is the GMT
                     // format with its own zero (`GMT` for `GMT+0`), so a
                     // name at offset 0 is checked against ICU's.
-                    let named = (0..253_402_300_740).contains(&at.epoch_seconds)
+                    let dated = zone.0.as_str() == "utc"
+                        || (0..253_402_300_740).contains(&at.epoch_seconds);
+                    let named = dated
                         && (text != self.names_text(offset, input)?
                             || (!*long && at.offset == 0 && text == self.gmt[2]));
                     if named {
