@@ -10,13 +10,13 @@
 //! newline (`/D` and `/m` as in PCRE); `^` under `/m` does not match
 //! after a final newline; `/x`, `/U` and `/n` are applied here; a `{`
 //! that does not start a quantifier is a literal. What is not translated
-//! (recursion, conditionals, verbs, `\K`, `\X`, `\C`, branch reset,
+//! (recursion, conditionals, verbs, `\X`, `\C`, branch reset,
 //! callouts, `/J`, `/r`, POSIX classes under `/u`) is refused with
 //! [`PcreError::Unsupported`] rather than approximated.
 //!
 //! Upstream: none
 
-use std::sync::LazyLock;
+use std::sync::{LazyLock, OnceLock};
 use std::{error, str};
 mod nesting;
 
@@ -63,6 +63,11 @@ impl error::Error for MatchError {}
 #[derive(Debug, Clone)]
 pub struct Pcre {
     regex: fancy_regex::Regex,
+    /// The pattern anchored at the search offset and refusing an empty
+    /// match (PCRE's `NOTEMPTY_ATSTART | ANCHORED`), built when first
+    /// needed.
+    /// `None` for a pattern that only matches the empty string.
+    not_empty: OnceLock<Result<Option<fancy_regex::Regex>, String>>,
     utf8: bool,
     translated: String,
     /// The named groups: their number and name, in pattern order.
@@ -152,6 +157,7 @@ impl Pcre {
             .map_err(|e| PcreError::Compile(e.to_string()))?;
         Ok(Self {
             regex,
+            not_empty: OnceLock::new(),
             utf8,
             translated,
             names,
@@ -193,16 +199,98 @@ impl Pcre {
         subject: &[u8],
         offset: usize,
     ) -> Result<Option<Groups>, MatchError> {
+        self.captures_with(&self.regex, subject, offset)
+    }
+
+    /// The groups of a non-empty match that starts its search at `offset`
+    /// (PCRE's `NOTEMPTY_ATSTART | ANCHORED`, which `preg_match_all()` and
+    /// `preg_replace()` use after an empty match). With `\K` the reported
+    /// start may lie before `offset`.
+    pub fn captures_not_empty_at(
+        &self,
+        subject: &[u8],
+        offset: usize,
+    ) -> Result<Option<Groups>, MatchError> {
+        let regex = self
+            .not_empty
+            .get_or_init(|| {
+                let mut builder = RegexBuilder::new(&format!(r"\G(?:{})", self.translated));
+                builder.bytes_mode(if self.utf8 {
+                    BytesMode::Unicode
+                } else {
+                    BytesMode::Ascii
+                });
+                builder.backtrack_limit(1_000_000);
+                builder.find_not_empty(true);
+                match builder.build() {
+                    Ok(regex) => Ok(Some(regex)),
+                    Err(fancy_regex::Error::CompileError(e))
+                        if matches!(*e, fancy_regex::CompileError::PatternCanNeverMatch) =>
+                    {
+                        Ok(None)
+                    }
+                    Err(e) => Err(e.to_string()),
+                }
+            })
+            .as_ref()
+            .map_err(|e| MatchError(e.clone()))?;
+        match regex {
+            Some(regex) => self.captures_with(regex, subject, offset),
+            None => Ok(None),
+        }
+    }
+
+    /// Every match, as `preg_match_all()` and `preg_replace()` find them:
+    /// after an empty match the search tries again at the same offset for
+    /// a non-empty match, and only then moves on one character.
+    pub fn captures_all(&self, subject: &[u8]) -> Result<Vec<Groups>, MatchError> {
+        let mut found = Vec::new();
+        let mut pos = 0;
+        let mut not_empty = false;
+        while pos <= subject.len() {
+            let groups = if not_empty {
+                self.captures_not_empty_at(subject, pos)?
+            } else {
+                self.captures_from(subject, pos)?
+            };
+            let Some((start, end)) = groups.as_ref().and_then(|g| g.first().copied().flatten())
+            else {
+                if !not_empty {
+                    break;
+                }
+                // Nothing but the empty match here: move on one character
+                not_empty = false;
+                pos += if self.utf8 {
+                    subject[pos..]
+                        .iter()
+                        .skip(1)
+                        .position(|b| b & 0xc0 != 0x80)
+                        .map_or(subject.len() - pos, |n| n + 1)
+                        .max(1)
+                } else {
+                    1
+                };
+                continue;
+            };
+            not_empty = end == start;
+            pos = end;
+            found.extend(groups);
+        }
+        Ok(found)
+    }
+
+    fn captures_with(
+        &self,
+        regex: &fancy_regex::Regex,
+        subject: &[u8],
+        offset: usize,
+    ) -> Result<Option<Groups>, MatchError> {
         let runtime = |e: fancy_regex::Error| MatchError(e.to_string());
         if self.utf8 {
             let text = str::from_utf8(subject).map_err(|_| {
                 MatchError("Malformed UTF-8 characters, possibly incorrectly encoded".into())
             })?;
-            let Some(caps) = self
-                .regex
-                .captures_from_pos(text, offset)
-                .map_err(runtime)?
-            else {
+            let Some(caps) = regex.captures_from_pos(text, offset).map_err(runtime)? else {
                 return Ok(None);
             };
             Ok(Some(
@@ -211,11 +299,7 @@ impl Pcre {
                     .collect(),
             ))
         } else {
-            let Some(caps) = self
-                .regex
-                .captures_from_pos(subject, offset)
-                .map_err(runtime)?
-            else {
+            let Some(caps) = regex.captures_from_pos(subject, offset).map_err(runtime)? else {
                 return Ok(None);
             };
             Ok(Some(
@@ -234,22 +318,18 @@ impl Pcre {
     ) -> Result<Vec<u8>, MatchError> {
         let mut out = Vec::with_capacity(subject.len());
         let mut last = 0;
-        let mut pos = 0;
-        while pos <= subject.len() {
-            let Some(groups) = self.captures_from(subject, pos)? else {
-                break;
-            };
+        for groups in self.captures_all(subject)? {
             let Some((start, end)) = groups[0] else {
-                break;
+                continue;
             };
             let texts: Vec<Option<&[u8]>> = groups
                 .iter()
                 .map(|g| g.map(|(s, e)| &subject[s..e]))
                 .collect();
-            out.extend_from_slice(&subject[last..start]);
+            // With `\K` a match may start before the previous one ended
+            out.extend_from_slice(subject.get(last..start).unwrap_or_default());
             out.extend(callback(&texts));
             last = end;
-            pos = if end == start { end + 1 } else { end };
         }
         out.extend_from_slice(&subject[last.min(subject.len())..]);
         Ok(out)
@@ -994,7 +1074,13 @@ impl Translator<'_> {
                 let _ = write!(self.out, "\\{}{}", c as char, prop);
                 self.prev = Prev::Atom;
             }
-            b'K' | b'X' | b'C' => return unsupported(&format!("\\{}", c as char)),
+            // fancy-regex's `\K` resets the reported start of the match, as
+            // PCRE's does (also inside a look-behind)
+            b'K' => {
+                self.out.push_str(r"\K");
+                self.prev = Prev::NotRepeatable;
+            }
+            b'X' | b'C' => return unsupported(&format!("\\{}", c as char)),
             _ => match self.escaped_char(c)? {
                 Some(v) => {
                     let l = self.lit(v);
