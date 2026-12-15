@@ -880,8 +880,14 @@ impl Translator<'_> {
                 self.out.push(c as char);
                 self.prev = Prev::NotRepeatable;
             }
-            b'A' | b'G' => {
+            b'A' => {
                 self.out.push_str(r"\A");
+                self.prev = Prev::NotRepeatable;
+            }
+            // fancy-regex's `\G` anchors at the start offset of the search,
+            // as PCRE's does: `\A` would anchor at the subject's start only.
+            b'G' => {
+                self.out.push_str(r"\G");
                 self.prev = Prev::NotRepeatable;
             }
             b'z' => {

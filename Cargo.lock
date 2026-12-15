@@ -328,6 +328,7 @@ name = "php2rust-regex"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "serde_json",
 ]
 
 [[package]]
