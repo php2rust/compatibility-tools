@@ -45,6 +45,8 @@ pub struct Context<'a> {
     pub zone: Zone,
     /// The default century's start: milliseconds and year.
     pub century: (i64, i64),
+    /// The calendar is ICU's `roc` (`TaiwanCalendar`).
+    pub roc: bool,
 }
 
 /// What `udat_parse()` gives: the milliseconds and the index after the
@@ -286,6 +288,11 @@ impl Context<'_> {
         };
         let end = Ok(to_i64(pos));
         match c {
+            'G' | 'Y' if self.roc => {
+                return Err(Error::Unsupported(format!(
+                    "parse() of the field {c} with the roc calendar"
+                )));
+            }
             'G' => {
                 let data = match count {
                     5 => &self.symbols.eras[2],
@@ -591,7 +598,8 @@ impl Context<'_> {
                 self.min_days,
                 self.cutover,
                 self.zone.clone(),
-            ),
+            )
+            .with_roc(self.roc),
             ambiguous_year: false,
             tz_time_type: TimeType::Unknown,
         };

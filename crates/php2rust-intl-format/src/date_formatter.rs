@@ -13,7 +13,7 @@ use icu_time::TimeZone;
 use jiff::tz::{Offset, TimeZone as JiffZone};
 
 use crate::date_parse::{Context, Outcome, Symbols};
-use crate::date_pattern::{Compiled, Instant};
+use crate::date_pattern::{Compiled, Instant, ROC_ERA_START};
 use crate::date_patterns::{self, STYLES};
 use crate::zone_parse::{Gmt, Name, TimeType};
 use crate::{Error, IntlCalendar, NumberFormatter, parse_calendar, week};
@@ -300,13 +300,14 @@ impl IntlDateFormatter {
         debug_assert_eq!(resolved.patterns.len(), STYLES);
         let (calendar, calendar_object) = Self::calendar_of(&locale, &icu_locale, calendar)?;
         let gmt = [0, 1, 2].map(|i| resolved.gmt.get(i).copied().unwrap_or_default().to_owned());
-        let compiled = Compiled::new(
+        let mut compiled = Compiled::new(
             &pattern,
             &icu_locale,
             calendar_object.week(),
             gmt,
             resolved.names,
         )?;
+        compiled.set_roc(calendar_object.get_type() == "roc");
         Ok(Self {
             locale: date_patterns::actual(resolved.id),
             requested: locale,
@@ -325,7 +326,9 @@ impl IntlDateFormatter {
     }
 
     /// The calendar a formatter of a locale formats with: `getCalendar()`
-    /// and its calendar object. Only the Gregorian calendar is written.
+    /// and its calendar object. Only the Gregorian calendar and, as a
+    /// calendar object, ICU's `roc` calendar (the Gregorian one with the
+    /// years of the Republic of China) are written.
     fn calendar_of(
         locale: &str,
         icu_locale: &icu_locale_core::Locale,
@@ -346,7 +349,7 @@ impl IntlDateFormatter {
                 Ok((Some(c), object))
             }
             Calendar::Object(object) => {
-                if object.get_type() != "gregorian" {
+                if !matches!(object.get_type(), "gregorian" | "roc") {
                     return Err(Error::Unsupported(format!(
                         "the {} calendar (an IntlCalendar)",
                         object.get_type()
@@ -376,6 +379,7 @@ impl IntlDateFormatter {
         let icu_locale = self.compiled.locale().clone();
         let (calendar, object) = Self::calendar_of(&self.requested, &icu_locale, calendar)?;
         self.compiled.set_week(object.week());
+        self.compiled.set_roc(object.get_type() == "roc");
         self.parse_data = OnceLock::new();
         self.calendar = calendar;
         self.calendar_object = object;
@@ -504,6 +508,13 @@ impl IntlDateFormatter {
                 "dates before 1582-10-15 (ICU's Julian calendar)".to_owned(),
             ));
         }
+        // In 1582 ICU's year has the ten days fewer the change to the
+        // Gregorian calendar takes away.
+        if !proleptic && at.year == 1582 && compiled.counts_from_year_start() {
+            return Err(Error::Unsupported(
+                "the day of year and week fields in 1582 (ICU's Julian calendar)".to_owned(),
+            ));
+        }
         compiled.format(&at, zone.icu, &zone.id)
     }
 }
@@ -574,7 +585,18 @@ impl IntlDateFormatter {
         self.century = Some((millis, week::civil_from_days(days).0));
     }
 
-    fn century(&self) -> (i64, i64) {
+    /// The default century's start: milliseconds and year, a year of the
+    /// `roc` calendar for `roc`.
+    fn century(&self, roc: bool) -> (i64, i64) {
+        let (millis, year) = self.gregorian_century();
+        if roc {
+            (millis, year - ROC_ERA_START)
+        } else {
+            (millis, year)
+        }
+    }
+
+    fn gregorian_century(&self) -> (i64, i64) {
         if let Some(c) = self.century {
             return c;
         }
@@ -624,6 +646,7 @@ impl IntlDateFormatter {
         }
         let chars: Vec<char> = text.chars().collect();
         let start = text[..start_byte].chars().count();
+        let roc = self.calendar_object.get_type() == "roc";
         let data = self
             .parse_data
             .get_or_init(|| self.make_parse_data())
@@ -643,7 +666,8 @@ impl IntlDateFormatter {
             min_days: i64::from(self.calendar_object.get_minimal_days_in_first_week()),
             cutover: self.calendar_object.cutover(),
             zone: parse_calendar::Zone::Tz(self.zone.tz.clone()),
-            century: self.century(),
+            century: self.century(roc),
+            roc,
         };
         let byte_at = |index: usize| {
             chars[..index.min(chars.len())]
@@ -674,7 +698,10 @@ impl IntlDateFormatter {
         pattern: &str,
         instants: &[(i64, i64, i64, i64)],
     ) -> Result<Vec<String>, Error> {
-        let compiled = self.compiled.sibling(pattern)?;
+        let mut compiled = self.compiled.sibling(pattern)?;
+        // The names parse() reads: the Gregorian ones (parse() refuses the
+        // era of the roc calendar).
+        compiled.set_roc(false);
         instants
             .iter()
             .map(|&(year, month, day, hour)| {
