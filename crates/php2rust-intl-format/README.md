@@ -6,9 +6,12 @@ they format and parse on ICU 78.3: for twig/intl-extra's `format_date`,
 `format_currency` (and the prototype formatters intl-extra reads its
 defaults from), and for symfony/form's number and date types. Written
 from answers recorded from PHP (`oracle/icu78.Dockerfile`, the compose
-service `php-icu78`); no PHP or ICU source code is used. BSD-3-Clause
+service `php-icu78`); no PHP source code is used. BSD-3-Clause
 ([LICENSE](LICENSE)), as it was in php2rust/twigphp--Twig-rs's
-`ext/intl`, where it was written first.
+`ext/intl`, where it was written first, except the date parser
+(`src/date_parse.rs`, `src/parse_calendar.rs`, `src/zone_parse.rs`), which
+is ported from ICU 78's C++ sources under the Unicode License V3
+([src/LICENSE-ICU](src/LICENSE-ICU)) by the owner's decision (AGENTS.md).
 
 How it works:
 
@@ -26,6 +29,10 @@ How it works:
   zone database, the copy php2rust-date reads.
 
 `scripts/record.sh intl-format-date` records `tests/data/date.json`;
+`scripts/record.sh intl-format-date-parse` records
+`tests/data/date_parse.json` (its two-digit years depend on the day it was
+recorded: the test sets that day's start, 1946-12-15T11:01Z) and
+`intl-format-date-setters` `tests/data/date_setters.json`;
 `scripts/intl_format_date_patterns.py` writes the three tables from it.
 `scripts/record.sh intl-format-getters` records `tests/data/getters.json` (the
 getters and setters, `IntlCalendar`); `scripts/intl_format_date_actual.py`
@@ -45,6 +52,8 @@ writes `data/date_actual.tsv` from it, `scripts/intl_format_approximately.py`
 | Every field ICU knows in every width: eras, years (`y`, `Y`, `u`, `r`), quarters, months, weeks, days, weekdays (`E`, `e`, `c`), AM/PM (`a`), noon (`b`), flexible day periods (`B`), hours (`h`, `H`, `k`, `K`), minutes, seconds, fractions, milliseconds in the day (`A`), Julian days (`g`); `j`, `J`, `C` write nothing; quoting | `corpus`: 110 patterns x 30 locales x 7 instants (1653 to 9999), all 22,680 equal; `periods`: 8 patterns x 10 locales x 11 times around noon and midnight, all equal |
 | Time zones: `z`...`zzzz` (with ICU's fallback to the GMT format where a locale has no name, and before 1970), `Z`...`ZZZZZ`, `O`, `OOOO`, `V`, `VV`, `VVV`, `X`...`XXXXX`, `x`...`xxxxx`; IANA zones, their aliases, `GMT+hh:mm` zones | `zones`: 27 fields x 10 locales x 19 zones, winter and summer: all 9,120 of the supported fields equal |
 | `TRADITIONAL` for a locale whose calendar is the Gregorian one | `traditional`: 624 equal |
+| `setPattern()`, `setTimeZone()` (an identifier, or `null` for `date_default_timezone_get()`), `setLenient()`, `isLenient()` | date_setters.json: 8 formatters x 17 steps, all equal |
+| `parse($string, &$offset)` after `setLenient(false)` (ICU 78's `SimpleDateFormat::parse()`, ported): every field this port writes but `U`, `r`, `g`, `A`, `b`, `B`, `v` and `V`...`VVVV` other than `VV`; the result in seconds (truncated), `false` with `U_PARSE_ERROR` and the byte offset where it failed; abutting numeric fields, two-digit years in the 100 years from 80 years before now, ICU's era and white space rules; the calendar checked as ICU's non-lenient calendar; Gregorian change at ICU's default or `-PHP_FLOAT_MAX` (`IntlCalendar::setGregorianChange()`); zones: the localized GMT format and its zero format, ISO 8601 offsets, zone identifiers, and the names of the formatter's zone and UTC | date_parse.json: 1,888 formatters (19 locales, all style pairs, 68 patterns, 5 zones, 2 calendars), 346,707 texts: all 344,312 compared equal, 2,395 refused (names of other zones) |
 
 ## IntlCalendar
 
@@ -90,8 +99,14 @@ These are refused (`Error::Unsupported`), never formatted differently:
   year 9999;
 - `IntlCalendar` objects of another calendar than the Gregorian one
   (Hebrew, Buddhist, Japanese, ...);
-- `setPattern()`, `setTimeZone()`, `parse()` and the other methods: not
-  written yet (intl-extra does not call them).
+- `parse()` of a lenient formatter (PHP's default; ICU's lenient rules are
+  not ported), and from an offset inside a character;
+- in `parse()`: the names of other zones than the formatter's and UTC,
+  and the fields `U`, `r`, `g`, `A`, `b`, `B`, `v`, `V`, `VVV`, `VVVV`;
+- `IntlCalendar::setGregorianChange()` with another date than ICU's
+  default and `-PHP_FLOAT_MAX`;
+- the other methods: not written yet (intl-extra and symfony/form do not
+  call them).
 
 ## NumberFormatter
 

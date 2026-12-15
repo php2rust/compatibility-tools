@@ -581,7 +581,7 @@ impl NumberFormatter {
     }
 
     /// The symbols and settings `parse()` reads.
-    fn parse_setup(&self) -> Result<Setup<'_>, Error> {
+    pub(crate) fn parse_setup(&self) -> Result<Setup<'_>, Error> {
         let pattern = &self.pattern;
         let p = &pattern.properties;
         if self.style != Self::DECIMAL {
@@ -624,6 +624,7 @@ impl NumberFormatter {
             group_sizes: (p.grouping_used && g1 > 0).then_some((g1, g2)),
             integer_only: self.parse_int_only,
             lenient: self.lenient_parse,
+            negative_prefix: true,
         })
     }
 

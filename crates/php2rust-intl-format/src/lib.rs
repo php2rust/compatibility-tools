@@ -16,6 +16,7 @@
 
 mod calendar;
 mod date_formatter;
+mod date_parse;
 mod date_pattern;
 mod date_patterns;
 mod error;
@@ -23,7 +24,9 @@ mod number_data;
 mod number_formatter;
 mod number_parse;
 mod number_pattern;
+mod parse_calendar;
 mod week;
+mod zone_parse;
 
 pub use calendar::{ACTUAL_LOCALE, IntlCalendar, VALID_LOCALE};
 pub use date_formatter::{Calendar, IntlDateFormatter};

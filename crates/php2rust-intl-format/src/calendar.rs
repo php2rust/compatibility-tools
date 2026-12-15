@@ -12,6 +12,7 @@ use icu_calendar::week::WeekInformation;
 use icu_locale::LocaleExpander;
 use icu_locale_core::LanguageIdentifier;
 
+use crate::parse_calendar::Cutover;
 use crate::week::WeekRules;
 use crate::{Error, date_formatter, date_patterns};
 
@@ -33,6 +34,8 @@ pub struct IntlCalendar {
     min_days: i32,
     /// `getTimeZone()->getID()`.
     zone: String,
+    /// Where the Julian calendar ends (`setGregorianChange()`).
+    cutover: Cutover,
 }
 
 /// ICU's names of the calendars ICU4X has, as `@calendar=` takes them.
@@ -154,6 +157,25 @@ impl IntlCalendar {
         Self::of(&locale, None, zone)
     }
 
+    /// `new IntlGregorianCalendar($timezone, $locale)`: as
+    /// [`Self::create_instance`], always the Gregorian calendar.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::create_instance`].
+    pub fn new_gregorian(timezone: Option<&str>, locale: Option<&str>) -> Result<Self, Error> {
+        let locale = match locale {
+            Some(l) if !l.is_empty() => l.to_owned(),
+            _ => php_intl::Locale::get_default(),
+        };
+        let zone = match timezone {
+            Some(z) => z.to_owned(),
+            None => php_date::date_default_timezone_get().get_name(),
+        };
+        date_formatter::check_zone(&zone)?;
+        Self::of(&locale, Some("gregorian"), zone)
+    }
+
     /// The calendar of a locale string; `kind` overrides its type
     /// (`IntlDateFormatter::GREGORIAN`).
     pub(crate) fn of(
@@ -239,6 +261,7 @@ impl IntlCalendar {
             first_day: icu_day(first),
             min_days: WeekRules::min_days_of(region.as_deref()),
             zone,
+            cutover: Cutover::DEFAULT,
         })
     }
 
@@ -312,6 +335,38 @@ impl IntlCalendar {
 
     pub(crate) fn set_time_zone_id(&mut self, zone: &str) {
         zone.clone_into(&mut self.zone);
+    }
+
+    /// `IntlGregorianCalendar::setGregorianChange($timestamp)`
+    /// (milliseconds): ICU's default (1582-10-15) or a date before its
+    /// first day (`-PHP_FLOAT_MAX`: every date is Gregorian).
+    ///
+    /// # Errors
+    ///
+    /// `Error::Unsupported` for another date, or for a calendar that is not
+    /// the Gregorian one.
+    pub fn set_gregorian_change(&mut self, timestamp: f64) -> Result<bool, Error> {
+        if self.kind != "gregorian" {
+            return Err(Error::Unsupported(
+                "setGregorianChange() of a calendar other than the Gregorian one".to_owned(),
+            ));
+        }
+        let days = (timestamp / 86_400_000.0).floor();
+        if days <= f64::from(i32::MIN) {
+            self.cutover = Cutover::PROLEPTIC;
+        } else if days.total_cmp(&-141_427.0).is_eq() {
+            self.cutover = Cutover::DEFAULT;
+        } else {
+            return Err(Error::Unsupported(format!(
+                "setGregorianChange({timestamp}): a change other than ICU's default and none"
+            )));
+        }
+        Ok(true)
+    }
+
+    /// Where the calendar's Julian dates end.
+    pub(crate) const fn cutover(&self) -> Cutover {
+        self.cutover
     }
 
     /// The week rules the week fields (`w`, `W`, `Y`, `e`, `c`) follow.

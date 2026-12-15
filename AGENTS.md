@@ -20,8 +20,15 @@ These crates copy PHP's runtime behaviour in Rust. Rules:
   from libxml2 2.9.14's C sources (`HTMLparser.c`, `HTMLtree.c`, `SAX2.c`,
   `entities.c`; MIT, `crates/php2rust-dom-html/LICENSE-libxml2`), because
   libxml's HTML repairs are too many to learn from the oracle alone; the
-  libxml2 source itself is not committed. No other crate takes code from
-  libxml2 or another C library.
+  libxml2 source itself is not committed.
+  A third exception, by the owner's decision (15 Dec 2026):
+  `crates/php2rust-intl-format`'s date parsing (`src/date_parse.rs`,
+  `src/parse_calendar.rs`, `src/zone_parse.rs`) is ported from ICU 78's C++
+  sources (`smpdtfmt.cpp`, `calendar.cpp`, `gregocal.cpp`, `tzfmt.cpp`;
+  Unicode License V3, `crates/php2rust-intl-format/src/LICENSE-ICU`),
+  because only ICU's exact rules parse every text as PHP does; the ICU
+  source itself is not committed. No other crate takes code from libxml2,
+  ICU or another C library.
 - Copy behaviour, not style. If PHP's behaviour is surprising, keep it and
   pin it with a test. If it cannot be kept, refuse the input with an error
   rather than approximate it.

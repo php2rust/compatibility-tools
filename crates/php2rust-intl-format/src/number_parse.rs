@@ -117,6 +117,10 @@ pub struct Setup<'a> {
     pub group_sizes: Option<(i32, i32)>,
     pub integer_only: bool,
     pub lenient: bool,
+    /// `false`: the negative prefix is a text that never matches (ICU's
+    /// `SimpleDateFormat::parseInt()` without negatives), so only lenient
+    /// mode takes a minus sign.
+    pub negative_prefix: bool,
 }
 
 /// An exact decimal: `digits` x 10^`scale`, `digits` most significant
@@ -270,7 +274,7 @@ fn fold(c: char) -> char {
 }
 
 /// A decimal digit of any script (Unicode's `Nd`) and its value.
-fn digit(c: char) -> Option<u8> {
+pub(crate) fn digit(c: char) -> Option<u8> {
     use icu_properties::CodePointMapData;
     use icu_properties::props::GeneralCategory;
     if CodePointMapData::<GeneralCategory>::new().get(c) != GeneralCategory::DecimalNumber {
@@ -564,7 +568,8 @@ pub fn parse(setup: &Setup<'_>, text: &[char], start: usize) -> Result<(Value, u
             match matcher {
                 // The negative prefix (its minus sign).
                 0 => {
-                    if !result.seen_number()
+                    if setup.negative_prefix
+                        && !result.seen_number()
                         && result.prefix.is_none()
                         && minus(&mut segment, setup.minus)
                     {

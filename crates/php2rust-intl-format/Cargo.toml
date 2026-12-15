@@ -2,7 +2,7 @@
 name = "php2rust-intl-format"
 version = "0.1.0"
 edition = "2024"
-license = "BSD-3-Clause"
+license = "BSD-3-Clause AND Unicode-3.0"
 publish = false
 description = "PHP's IntlDateFormatter and NumberFormatter on ICU4X (CLDR 48, the CLDR of ICU 78.3), written from PHP's observed behaviour"
 autotests = false
