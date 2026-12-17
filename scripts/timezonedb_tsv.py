@@ -1,7 +1,9 @@
 """Writes php2rust-date's data/timezonedb.tsv from the recorded
 listIdentifiers() answers (tests/data/list_identifiers.json): one line per
 identifier of PHP's timezone index, in PHP's order, with "1" when
-listIdentifiers(ALL) lists it and the country PER_COUNTRY lists it under.
+listIdentifiers(ALL) lists it, the country PER_COUNTRY lists it under, and
+what getLocation() answers: country_code, latitude, longitude and comments
+(four empty columns for false).
 
 Usage: python scripts/timezonedb_tsv.py RECORDING OUT
 """
@@ -25,7 +27,14 @@ def main() -> None:
     lines = [f"# PHP {data['version']} timezone index (scripts/record.sh date-list-identifiers)"]
     for identifier in data["all_with_bc"]:
         flag = "1" if identifier in canonical else "0"
-        lines.append(f"{identifier}\t{flag}\t{country.get(identifier, '')}")
+        location = data["locations"][identifier]
+        if location is False:
+            columns = ["", "", "", ""]
+        else:
+            columns = [location["country_code"], repr(float(location["latitude"])), repr(float(location["longitude"])), location["comments"]]
+        if any("\t" in c or "\n" in c for c in columns):
+            raise SystemExit(f"{identifier}: a tab or newline in its location")
+        lines.append("\t".join([identifier, flag, country.get(identifier, ""), *columns]))
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
 

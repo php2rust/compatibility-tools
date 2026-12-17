@@ -1,7 +1,7 @@
 //! PHP's date extension: `DateTimeImmutable`, `DateTimeZone`, the date
 //! text parser behind the constructor and `modify()`, `format()`,
-//! `createFromFormat()`, `add()`/`sub()`/`diff()` and the default time
-//! zone. Written from the PHP
+//! `createFromFormat()`, `add()`/`sub()`/`diff()`, `DatePeriod` and the
+//! default time zone. Written from the PHP
 //! manual and from the answers PHP 8.4.27 gave in the oracle
 //! (`tests/data/php_date.json`); no PHP source code is used.
 //!
@@ -18,6 +18,7 @@ mod from_format;
 mod interval;
 pub mod object;
 mod parse;
+pub mod period;
 mod relative;
 mod zone;
 mod zone_list;
@@ -26,9 +27,10 @@ pub use datetime::{DateTimeImmutable, Timestamp, system_now};
 pub use error::DateError;
 pub use from_format::{FormatError, LastErrors};
 pub use interval::DateDiff;
+pub use period::{DatePeriod, PeriodEnd, PeriodInterval};
 pub use relative::RelativeInterval;
 pub use zone::{DateTimeZone, Transition, date_default_timezone_get, date_default_timezone_set};
-pub use zone_list::ValueError;
+pub use zone_list::{Location, ValueError};
 
 /// The date and time fields of `date_parse($datetime)`; `None` is PHP's
 /// `false`. Microseconds stand for `fraction`.

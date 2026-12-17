@@ -213,6 +213,14 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
         None
     }
 
+    /// For an object of a user class that extends an internal class
+    /// (`class Child extends \DateTime`), the part of it the internal
+    /// class keeps (the date), which that class's functions read; `None`
+    /// for any other object.
+    fn internal_parent(&self) -> Option<&dyn PhpObject> {
+        None
+    }
+
     /// The class's own comparison, for `==`, `<`, `<=>` and the others
     /// against `other` (PHP's dates compare their instants, whatever the
     /// zone or class): `Some(order)`, or `None` to compare as plain objects

@@ -11,7 +11,7 @@
 //! that change the object and return `$this` are Rust methods on
 //! [`DateTime`] ([`DateTime::set_timezone`], [`DateTime::modify`]): a
 //! method call here has no handle to return. `DateTimeZone` has
-//! `getName()`.
+//! `getName()` and `getLocation()`.
 //!
 //! Upstream: none
 
@@ -29,7 +29,8 @@ pub fn thrown(error: &DateError) -> Thrown {
     Thrown::new(error.class(), error.message().as_bytes().to_vec(), 0)
 }
 
-/// The date a value holds, for a `DateTimeImmutable` or `DateTime` object.
+/// The date a value holds, for a `DateTimeImmutable` or `DateTime` object
+/// (or an object of a class that extends one).
 pub fn date_of(value: &Value) -> Option<DateTimeImmutable> {
     match value {
         Value::Object(o) => date_of_object(&**o),
@@ -42,6 +43,7 @@ fn date_of_object(object: &dyn PhpObject) -> Option<DateTimeImmutable> {
         .downcast_ref::<DateTimeImmutable>()
         .cloned()
         .or_else(|| object.downcast_ref::<DateTime>().map(DateTime::get))
+        .or_else(|| object.internal_parent().and_then(date_of_object))
 }
 
 /// The zone a value holds, for a `DateTimeZone` object.
@@ -296,10 +298,22 @@ impl PhpObject for DateTimeZone {
     }
 
     fn methods(&self) -> Vec<String> {
-        vec!["getName".to_owned()]
+        vec!["getName".to_owned(), "getLocation".to_owned()]
     }
 
     fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("getLocation") {
+            return Some(self.get_location().map_err(|e| thrown(&e)).map(|location| {
+                location.map_or(Value::Bool(false), |l| {
+                    let mut array = PhpArray::new();
+                    array.insert("country_code", l.country_code.into());
+                    array.insert("latitude", Value::Float(l.latitude));
+                    array.insert("longitude", Value::Float(l.longitude));
+                    array.insert("comments", l.comments.into());
+                    Value::Array(array)
+                })
+            }));
+        }
         name.eq_ignore_ascii_case("getName")
             .then(|| Ok(self.get_name().into()))
     }

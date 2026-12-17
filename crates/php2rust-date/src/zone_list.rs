@@ -1,11 +1,14 @@
 //! `DateTimeZone::listIdentifiers()` on PHP 8.4.27's own timezone index
 //! (`data/timezonedb.tsv`, written from the oracle's answers by
-//! `scripts/record.sh date-list-identifiers`), and the group constants.
+//! `scripts/record.sh date-list-identifiers`), the group constants and
+//! `getLocation()`.
 
 use std::error::Error;
 use std::fmt::{self, Display};
+use std::str::Split;
 use std::sync::LazyLock;
 
+use crate::DateError;
 use crate::zone::DateTimeZone;
 
 /// One identifier of the index.
@@ -15,6 +18,28 @@ struct Entry {
     canonical: bool,
     /// The country `PER_COUNTRY` lists it under, if any.
     country: Option<&'static str>,
+    /// What `getLocation()` answers (`None` for `false`).
+    location: Option<Location>,
+}
+
+/// What `DateTimeZone::getLocation()` answers for a zone of the index.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Location {
+    /// `country_code`: `??` for a zone of no country (`UTC`).
+    pub country_code: &'static str,
+    pub latitude: f64,
+    pub longitude: f64,
+    pub comments: &'static str,
+}
+
+fn location(mut fields: Split<'static, char>) -> Option<Location> {
+    let country_code = fields.next().filter(|c| !c.is_empty())?;
+    Some(Location {
+        country_code,
+        latitude: fields.next()?.parse().ok()?,
+        longitude: fields.next()?.parse().ok()?,
+        comments: fields.next().unwrap_or(""),
+    })
 }
 
 static INDEX: LazyLock<Vec<Entry>> = LazyLock::new(|| {
@@ -30,6 +55,7 @@ static INDEX: LazyLock<Vec<Entry>> = LazyLock::new(|| {
                 id,
                 canonical,
                 country,
+                location: location(fields),
             })
         })
         .collect()
@@ -139,5 +165,23 @@ impl DateTimeZone {
             .filter(|entry| entry.canonical && group_of(entry.id) & timezone_group != 0)
             .map(|entry| entry.id.to_owned())
             .collect())
+    }
+
+    /// `getLocation()`: `None` (PHP's `false`) for an offset or an
+    /// abbreviation, or for an identifier PHP's index has no location
+    /// for (`CET`, `EST`...). An identifier outside PHP's index is
+    /// refused.
+    pub fn get_location(&self) -> Result<Option<Location>, DateError> {
+        if !self.is_identifier() {
+            return Ok(None);
+        }
+        let name = self.get_name();
+        INDEX
+            .iter()
+            .find(|entry| entry.id == name)
+            .map(|entry| entry.location.clone())
+            .ok_or_else(|| {
+                DateError::unsupported("getLocation() of a zone outside PHP's index", &name)
+            })
     }
 }

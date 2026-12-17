@@ -22,6 +22,7 @@
 #   scripts/record.sh date-list-identifiers  crates/php2rust-date/tests/data/list_identifiers.json, data/timezonedb.tsv
 #   scripts/record.sh date-zones   crates/php2rust-date/tests/data/zones.json, data/abbreviations.tsv
 #   scripts/record.sh date-relative crates/php2rust-date/tests/data/relative.json
+#   scripts/record.sh date-period  crates/php2rust-date/tests/data/period.json
 #   scripts/record.sh intl         crates/php2rust-intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
 #   scripts/record.sh intl-timezone-locale   crates/php2rust-intl/tests/data/timezone_locale.json, data/icu_timezone_ids.txt (php-icu78)
 #   scripts/record.sh intl-format-number   crates/php2rust-intl-format/tests/data/number.json, data/number_*.tsv, data/currency_*.tsv (php-icu78)
@@ -203,6 +204,10 @@ date_relative() {
     record oracle php_date_relative.php crates/php2rust-date/tests/data/relative.json 'len(d["parse"]), "createFromDateString() texts,", len(d["period"]), "DatePeriod runs,", len(d["iso_period"]), "ISO DatePeriod runs"'
 }
 
+date_period() {
+    record oracle php_date_period.php crates/php2rust-date/tests/data/period.json 'len(d["construct"]), "DatePeriod constructions"'
+}
+
 intl_timezone_locale() {
     record oracle_icu78 php_intl_timezone_locale.php crates/php2rust-intl/tests/data/timezone_locale.json 'len(d["time_zone_ids"]), "ICU zones,", len(d["create_time_zone"]), "createTimeZone() cases,", len(d["canonicalize"]), "canonicalize() cases"'
     python scripts/icu_timezone_ids.py crates/php2rust-intl/tests/data/timezone_locale.json crates/php2rust-intl/data/icu_timezone_ids.txt
@@ -324,6 +329,7 @@ case "${1:-}" in
     date-list-identifiers) date_list_identifiers ;;
     date-zones) date_zones ;;
     date-relative) date_relative ;;
+    date-period) date_period ;;
     intl-timezone-locale) intl_timezone_locale ;;
     intl) intl ;;
     intl-format-number) intl_format_number ;;
@@ -347,5 +353,5 @@ case "${1:-}" in
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
     all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_format_hour; value_exception_chain; value_iteration; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; regex_offset; regex_match_all; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; intl; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; intl_format_date_proleptic; intl_format_date_roc; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
-    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-stream-contexts|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|date-zones|date-relative|intl|intl-timezone-locale|intl-format-number|intl-format-getters|intl-format-date|intl-format-parse|intl-format-date-parse|intl-format-date-setters|intl-format-date-proleptic|intl-format-date-roc|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
+    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-stream-contexts|value-format-hour|value-exception-chain|value-iteration|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|date-zones|date-relative|date-period|intl|intl-timezone-locale|intl-format-number|intl-format-getters|intl-format-date|intl-format-parse|intl-format-date-parse|intl-format-date-setters|intl-format-date-proleptic|intl-format-date-roc|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac
