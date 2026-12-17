@@ -8,6 +8,7 @@
 //! Upstream: none
 
 use std::collections::BTreeSet;
+use std::str;
 use std::sync::{PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use crate::array::{Key, PhpArray};
@@ -100,7 +101,7 @@ impl PropertyStore {
 
     /// Sets the property whose name is the bytes `name`.
     pub fn set_bytes(&self, name: &[u8], value: Value) {
-        if let Ok(text) = std::str::from_utf8(name) {
+        if let Ok(text) = str::from_utf8(name) {
             self.unset_names().remove(text);
         }
         self.write().insert(Key::from_bytes(name), value);
