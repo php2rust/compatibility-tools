@@ -13,6 +13,7 @@ use std::cell::Cell;
 use std::iter;
 
 use fixed_decimal::{RoundingIncrement, UnsignedDecimal, UnsignedRoundingMode};
+use icu_plurals::PluralOperands;
 use icu_properties::CodePointMapData;
 use icu_properties::props::GeneralCategory;
 
@@ -51,6 +52,23 @@ pub struct NumberFormatter {
     /// What the last `format()`, `formatCurrency()` or `parse()` call set
     /// (`getErrorCode()`).
     error: Cell<Status>,
+}
+
+/// A number scaled and rounded as a formatter shows it.
+enum Rounded {
+    NaN,
+    Infinite {
+        negative: bool,
+    },
+    Finite {
+        negative: bool,
+        value: UnsignedDecimal,
+        /// The integer digits shown at least and at most (-1: no limit).
+        min_int: i32,
+        max_int: i32,
+        /// The fraction digits shown at least.
+        min_frac: i32,
+    },
 }
 
 /// An ICU error code `getErrorCode()` reports, with its message.
@@ -273,6 +291,16 @@ impl NumberFormatter {
             lenient_parse: false,
             error: Cell::new(Status::Zero),
         })
+    }
+
+    /// A `DECIMAL` formatter whose pattern is `pattern` (ICU's
+    /// `DecimalFormat::applyPattern()`: the locale's symbols stay), as
+    /// `MessageFormatter` makes for `{0,number,#,##0.00}`.
+    pub(crate) fn with_pattern(locale: Option<&str>, pattern: &str) -> Result<Self, Error> {
+        let mut formatter = Self::new(locale, Self::DECIMAL)?;
+        formatter.pattern = number_pattern::parse(pattern)?;
+        formatter.pattern_text = None;
+        Ok(formatter)
     }
 
     /// `getLocale()`: the ICU locale.
@@ -907,18 +935,68 @@ impl NumberFormatter {
         currency: &Currency<'_>,
         amount: bool,
     ) -> Result<String, Error> {
-        let p = &self.pattern.properties;
+        let (negative, value, min_int_shown, max_int, min_frac_shown) = match self
+            .rounded(number, currency)?
+        {
+            Rounded::NaN => {
+                return self.decorate(false, self.symbol(symbol::NAN).to_owned(), currency);
+            }
+            // ICU's multiplier leaves an infinity's sign.
+            Rounded::Infinite { negative } => {
+                return self.decorate(negative, self.symbol(symbol::INFINITY).to_owned(), currency);
+            }
+            Rounded::Finite {
+                negative,
+                value,
+                min_int,
+                max_int,
+                min_frac,
+            } => (negative, value, min_int, max_int, min_frac),
+        };
         // A currency set as text makes it an amount of money too
         // (`NumberPropertyMapper`'s `useCurrency`).
         let use_currency = self.has_currency() || self.currency.is_some();
-        let (negative, digits) = match number {
-            Number::Float(f) if f.is_nan() => {
-                return self.decorate(false, self.symbol(symbol::NAN).to_owned(), currency);
+        let separators = (use_currency || amount).then(|| {
+            currency.separators.unwrap_or_else(|| {
+                (
+                    self.symbol(symbol::MONETARY_SEPARATOR),
+                    self.symbol(symbol::MONETARY_GROUPING_SEPARATOR),
+                )
+            })
+        });
+        let text = self.digits(&value, min_int_shown, max_int, min_frac_shown, separators);
+        self.decorate(negative, text, currency)
+    }
+
+    /// The plural operands of a number as this formatter shows it: scaled
+    /// and rounded, with the fraction digits it shows (ICU's
+    /// `DecimalFormat::formatToDecimalQuantity()`, which `MessageFormat`
+    /// selects plural forms with). `None` for NaN and the infinities,
+    /// which are always `other`.
+    pub(crate) fn plural_operands(&self, number: Number) -> Result<Option<PluralOperands>, Error> {
+        let currency = self.currency_of(self.currency_code());
+        Ok(match self.rounded(number, &currency)? {
+            Rounded::NaN | Rounded::Infinite { .. } => None,
+            Rounded::Finite {
+                mut value,
+                min_frac,
+                ..
+            } => {
+                value.trim_end();
+                value.pad_end(position(-min_frac));
+                Some(PluralOperands::from(&value))
             }
+        })
+    }
+
+    /// The number scaled and rounded, with the integer and fraction
+    /// digits to show.
+    fn rounded(&self, number: Number, currency: &Currency<'_>) -> Result<Rounded, Error> {
+        let p = &self.pattern.properties;
+        let (negative, digits) = match number {
+            Number::Float(f) if f.is_nan() => return Ok(Rounded::NaN),
             Number::Float(f) if f.is_infinite() => {
-                // ICU's multiplier leaves an infinity's sign.
-                let negative = f < 0.0;
-                return self.decorate(negative, self.symbol(symbol::INFINITY).to_owned(), currency);
+                return Ok(Rounded::Infinite { negative: f < 0.0 });
             }
             Number::Float(f) => {
                 let digits = format!("{}", f.abs());
@@ -973,16 +1051,13 @@ impl NumberFormatter {
                 min_frac_shown = min_frac;
             }
         }
-        let separators = (use_currency || amount).then(|| {
-            currency.separators.unwrap_or_else(|| {
-                (
-                    self.symbol(symbol::MONETARY_SEPARATOR),
-                    self.symbol(symbol::MONETARY_GROUPING_SEPARATOR),
-                )
-            })
-        });
-        let text = self.digits(&value, min_int_shown, max_int, min_frac_shown, separators);
-        self.decorate(negative, text, currency)
+        Ok(Rounded::Finite {
+            negative,
+            value,
+            min_int: min_int_shown,
+            max_int,
+            min_frac: min_frac_shown,
+        })
     }
 
     /// The digits of a rounded number, grouped, with the decimal

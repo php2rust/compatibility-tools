@@ -18,6 +18,7 @@ icu_datetime = "~2.3"
 icu_decimal = "~2.3"
 icu_locale = "~2.3"
 icu_locale_core = "~2.3"
+icu_plurals = "~2.3"
 icu_properties = "~2.3"
 icu_time = "~2.3"
 fixed_decimal = "0.7"
@@ -26,6 +27,7 @@ writeable = "0.6"
 jiff = { version = "1.0.3", default-features = false, features = ["std", "tzdb-bundle-always"] }
 php-intl = { package = "php2rust-intl", path = "../php2rust-intl" }
 php-date = { package = "php2rust-date", path = "../php2rust-date" }
+php-value = { package = "php2rust-value", path = "../php2rust-value" }
 
 [dev-dependencies]
 serde_json = "1.0.154"
