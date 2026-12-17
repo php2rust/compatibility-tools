@@ -13,7 +13,7 @@
 //!   $min]` and adds `$min`) is the 32-bit word masked when `max + 1` is a
 //!   power of two, else the word modulo `max + 1`, drawing again while the
 //!   word lies in the uneven tail above the last whole multiple; a range
-//!   wider than 32 bits takes two words (the first one high).
+//!   wider than 32 bits takes two words (the first one low).
 //! - `shuffle()` walks the list from the end: for each position `n` from
 //!   the last down to 1 it swaps `n` with a draw in `[0, n]`.
 //! - Without a seed, the engine seeds itself at random.
@@ -95,10 +95,10 @@ impl Mt {
         result % size
     }
 
-    /// Two words, the first one high.
+    /// Two words, the first one low.
     fn generate64(&mut self) -> u64 {
-        let high = u64::from(self.generate());
-        (high << 32) | u64::from(self.generate())
+        let low = u64::from(self.generate());
+        (u64::from(self.generate()) << 32) | low
     }
 
     /// A draw in `[0, max]` for a range wider than 32 bits.
