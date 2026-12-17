@@ -10,7 +10,9 @@
 //   that mix bits (with ALL_WITH_BC's and PER_COUNTRY's bits too);
 // - countries: listIdentifiers(PER_COUNTRY, $code) for every two-letter
 //   upper-case code that has zones;
-// - country_codes: answers (or the ValueError) for other codes.
+// - country_codes: answers (or the ValueError) for other codes;
+// - locations: (new DateTimeZone($id))->getLocation() for every identifier
+//   of all_with_bc (country_code, latitude, longitude, comments).
 //
 // Exceptions are written as {"class", "message"}.
 
@@ -51,10 +53,16 @@ foreach ([null, '', 'F', 'fr', 'Fr', 'FRA', 'ZZ', 'AA', 'F1', '12', ' F', "F\0",
 // A country code with another group is not used.
 $codes[] = ['code' => 'FR', 'group' => DateTimeZone::EUROPE, 'ids' => DateTimeZone::listIdentifiers(DateTimeZone::EUROPE, 'FR')];
 
+$locations = [];
+foreach (DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC) as $id) {
+    $locations[$id] = (new DateTimeZone($id))->getLocation();
+}
+
 echo json_encode([
     'version' => timezone_version_get(),
     'all_with_bc' => DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC),
     'groups' => $groups,
     'countries' => $countries,
     'country_codes' => $codes,
+    'locations' => $locations,
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), "\n";

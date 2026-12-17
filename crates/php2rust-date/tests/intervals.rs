@@ -116,8 +116,8 @@ fn diff() {
         });
         check.compare(&format!("{a} -> {b}"), &case["result"], actual);
     }
-    // The 3 x 150 pairs with an identifier zone (UTC and Europe/Paris,
-    // Europe/Paris twice, America/New_York twice), and 12 pairs of two
+    // The 2 x 150 pairs from an identifier zone other than UTC
+    // (Europe/Paris twice, America/New_York twice), and 21 pairs of two
     // offsets where the target falls in another month.
-    check.finish(462);
+    check.finish(321);
 }

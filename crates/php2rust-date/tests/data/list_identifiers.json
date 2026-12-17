@@ -6619,5 +6619,3540 @@
                 "Europe/Zurich"
             ]
         }
-    ]
+    ],
+    "locations": {
+        "Africa/Abidjan": {
+            "country_code": "CI",
+            "latitude": 5.316659999999999,
+            "longitude": -4.03334000000001,
+            "comments": ""
+        },
+        "Africa/Accra": {
+            "country_code": "GH",
+            "latitude": 5.549999999999997,
+            "longitude": -0.21666999999999348,
+            "comments": ""
+        },
+        "Africa/Addis_Ababa": {
+            "country_code": "ET",
+            "latitude": 9.033330000000007,
+            "longitude": 38.69999999999999,
+            "comments": ""
+        },
+        "Africa/Algiers": {
+            "country_code": "DZ",
+            "latitude": 36.78333000000001,
+            "longitude": 3.0500000000000114,
+            "comments": ""
+        },
+        "Africa/Asmara": {
+            "country_code": "ER",
+            "latitude": 15.333330000000004,
+            "longitude": 38.88333,
+            "comments": ""
+        },
+        "Africa/Asmera": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Africa/Bamako": {
+            "country_code": "ML",
+            "latitude": 12.650000000000006,
+            "longitude": -8,
+            "comments": ""
+        },
+        "Africa/Bangui": {
+            "country_code": "CF",
+            "latitude": 4.366659999999996,
+            "longitude": 18.58332999999999,
+            "comments": ""
+        },
+        "Africa/Banjul": {
+            "country_code": "GM",
+            "latitude": 13.466660000000005,
+            "longitude": -16.650000000000006,
+            "comments": ""
+        },
+        "Africa/Bissau": {
+            "country_code": "GW",
+            "latitude": 11.849999999999994,
+            "longitude": -15.583339999999993,
+            "comments": ""
+        },
+        "Africa/Blantyre": {
+            "country_code": "MW",
+            "latitude": -15.783339999999995,
+            "longitude": 35,
+            "comments": ""
+        },
+        "Africa/Brazzaville": {
+            "country_code": "CG",
+            "latitude": -4.266670000000005,
+            "longitude": 15.283330000000007,
+            "comments": ""
+        },
+        "Africa/Bujumbura": {
+            "country_code": "BI",
+            "latitude": -3.383340000000004,
+            "longitude": 29.366659999999996,
+            "comments": ""
+        },
+        "Africa/Cairo": {
+            "country_code": "EG",
+            "latitude": 30.049999999999997,
+            "longitude": 31.25,
+            "comments": ""
+        },
+        "Africa/Casablanca": {
+            "country_code": "MA",
+            "latitude": 33.650000000000006,
+            "longitude": -7.583339999999993,
+            "comments": ""
+        },
+        "Africa/Ceuta": {
+            "country_code": "ES",
+            "latitude": 35.88333,
+            "longitude": -5.316669999999988,
+            "comments": "Ceuta, Melilla"
+        },
+        "Africa/Conakry": {
+            "country_code": "GN",
+            "latitude": 9.516660000000002,
+            "longitude": -13.716669999999993,
+            "comments": ""
+        },
+        "Africa/Dakar": {
+            "country_code": "SN",
+            "latitude": 14.666659999999993,
+            "longitude": -17.433339999999987,
+            "comments": ""
+        },
+        "Africa/Dar_es_Salaam": {
+            "country_code": "TZ",
+            "latitude": -6.799999999999997,
+            "longitude": 39.28333000000001,
+            "comments": ""
+        },
+        "Africa/Djibouti": {
+            "country_code": "DJ",
+            "latitude": 11.599999999999994,
+            "longitude": 43.150000000000006,
+            "comments": ""
+        },
+        "Africa/Douala": {
+            "country_code": "CM",
+            "latitude": 4.049999999999997,
+            "longitude": 9.699999999999989,
+            "comments": ""
+        },
+        "Africa/El_Aaiun": {
+            "country_code": "EH",
+            "latitude": 27.150000000000006,
+            "longitude": -13.199999999999989,
+            "comments": ""
+        },
+        "Africa/Freetown": {
+            "country_code": "SL",
+            "latitude": 8.5,
+            "longitude": -13.25,
+            "comments": ""
+        },
+        "Africa/Gaborone": {
+            "country_code": "BW",
+            "latitude": -24.650009999999995,
+            "longitude": 25.916660000000007,
+            "comments": ""
+        },
+        "Africa/Harare": {
+            "country_code": "ZW",
+            "latitude": -17.833340000000007,
+            "longitude": 31.05000000000001,
+            "comments": ""
+        },
+        "Africa/Johannesburg": {
+            "country_code": "ZA",
+            "latitude": -26.25,
+            "longitude": 28,
+            "comments": ""
+        },
+        "Africa/Juba": {
+            "country_code": "SS",
+            "latitude": 4.849999999999994,
+            "longitude": 31.616659999999996,
+            "comments": ""
+        },
+        "Africa/Kampala": {
+            "country_code": "UG",
+            "latitude": 0.31665999999999883,
+            "longitude": 32.41666000000001,
+            "comments": ""
+        },
+        "Africa/Khartoum": {
+            "country_code": "SD",
+            "latitude": 15.599999999999994,
+            "longitude": 32.53333000000001,
+            "comments": ""
+        },
+        "Africa/Kigali": {
+            "country_code": "RW",
+            "latitude": -1.9500000000000028,
+            "longitude": 30.066660000000013,
+            "comments": ""
+        },
+        "Africa/Kinshasa": {
+            "country_code": "CD",
+            "latitude": -4.299999999999997,
+            "longitude": 15.300000000000011,
+            "comments": "Dem. Rep. of Congo (west)"
+        },
+        "Africa/Lagos": {
+            "country_code": "NG",
+            "latitude": 6.450000000000003,
+            "longitude": 3.4000000000000057,
+            "comments": ""
+        },
+        "Africa/Libreville": {
+            "country_code": "GA",
+            "latitude": 0.38333000000000084,
+            "longitude": 9.449999999999989,
+            "comments": ""
+        },
+        "Africa/Lome": {
+            "country_code": "TG",
+            "latitude": 6.133330000000001,
+            "longitude": 1.2166599999999903,
+            "comments": ""
+        },
+        "Africa/Luanda": {
+            "country_code": "AO",
+            "latitude": -8.799999999999997,
+            "longitude": 13.233329999999995,
+            "comments": ""
+        },
+        "Africa/Lubumbashi": {
+            "country_code": "CD",
+            "latitude": -11.666669999999996,
+            "longitude": 27.46665999999999,
+            "comments": "Dem. Rep. of Congo (east)"
+        },
+        "Africa/Lusaka": {
+            "country_code": "ZM",
+            "latitude": -15.416669999999996,
+            "longitude": 28.283330000000007,
+            "comments": ""
+        },
+        "Africa/Malabo": {
+            "country_code": "GQ",
+            "latitude": 3.75,
+            "longitude": 8.783330000000007,
+            "comments": ""
+        },
+        "Africa/Maputo": {
+            "country_code": "MZ",
+            "latitude": -25.966669999999993,
+            "longitude": 32.58332999999999,
+            "comments": ""
+        },
+        "Africa/Maseru": {
+            "country_code": "LS",
+            "latitude": -29.46667,
+            "longitude": 27.5,
+            "comments": ""
+        },
+        "Africa/Mbabane": {
+            "country_code": "SZ",
+            "latitude": -26.299999999999997,
+            "longitude": 31.099999999999994,
+            "comments": ""
+        },
+        "Africa/Mogadishu": {
+            "country_code": "SO",
+            "latitude": 2.066659999999999,
+            "longitude": 45.366659999999996,
+            "comments": ""
+        },
+        "Africa/Monrovia": {
+            "country_code": "LR",
+            "latitude": 6.299999999999997,
+            "longitude": -10.78334000000001,
+            "comments": ""
+        },
+        "Africa/Nairobi": {
+            "country_code": "KE",
+            "latitude": -1.2833399999999955,
+            "longitude": 36.81666000000001,
+            "comments": ""
+        },
+        "Africa/Ndjamena": {
+            "country_code": "TD",
+            "latitude": 12.116659999999996,
+            "longitude": 15.050000000000011,
+            "comments": ""
+        },
+        "Africa/Niamey": {
+            "country_code": "NE",
+            "latitude": 13.516660000000002,
+            "longitude": 2.116659999999996,
+            "comments": ""
+        },
+        "Africa/Nouakchott": {
+            "country_code": "MR",
+            "latitude": 18.099999999999994,
+            "longitude": -15.949999999999989,
+            "comments": ""
+        },
+        "Africa/Ouagadougou": {
+            "country_code": "BF",
+            "latitude": 12.366659999999996,
+            "longitude": -1.5166700000000048,
+            "comments": ""
+        },
+        "Africa/Porto-Novo": {
+            "country_code": "BJ",
+            "latitude": 6.483329999999995,
+            "longitude": 2.616659999999996,
+            "comments": ""
+        },
+        "Africa/Sao_Tome": {
+            "country_code": "ST",
+            "latitude": 0.3333300000000037,
+            "longitude": 6.733329999999995,
+            "comments": ""
+        },
+        "Africa/Timbuktu": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Africa/Tripoli": {
+            "country_code": "LY",
+            "latitude": 32.900000000000006,
+            "longitude": 13.183330000000012,
+            "comments": ""
+        },
+        "Africa/Tunis": {
+            "country_code": "TN",
+            "latitude": 36.8,
+            "longitude": 10.183330000000012,
+            "comments": ""
+        },
+        "Africa/Windhoek": {
+            "country_code": "NA",
+            "latitude": -22.566670000000002,
+            "longitude": 17.099999999999994,
+            "comments": ""
+        },
+        "America/Adak": {
+            "country_code": "US",
+            "latitude": 51.879999999999995,
+            "longitude": -176.65806,
+            "comments": "Alaska - western Aleutians"
+        },
+        "America/Anchorage": {
+            "country_code": "US",
+            "latitude": 61.218050000000005,
+            "longitude": -149.90028,
+            "comments": "Alaska (most areas)"
+        },
+        "America/Anguilla": {
+            "country_code": "AI",
+            "latitude": 18.200000000000003,
+            "longitude": -63.06667,
+            "comments": ""
+        },
+        "America/Antigua": {
+            "country_code": "AG",
+            "latitude": 17.049999999999997,
+            "longitude": -61.8,
+            "comments": ""
+        },
+        "America/Araguaina": {
+            "country_code": "BR",
+            "latitude": -7.200000000000003,
+            "longitude": -48.19999999999999,
+            "comments": "Tocantins"
+        },
+        "America/Argentina/Buenos_Aires": {
+            "country_code": "AR",
+            "latitude": -34.6,
+            "longitude": -58.45,
+            "comments": "Buenos Aires (BA, CF)"
+        },
+        "America/Argentina/Catamarca": {
+            "country_code": "AR",
+            "latitude": -28.46667,
+            "longitude": -65.78334,
+            "comments": "Catamarca (CT), Chubut (CH)"
+        },
+        "America/Argentina/ComodRivadavia": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Argentina/Cordoba": {
+            "country_code": "AR",
+            "latitude": -31.4,
+            "longitude": -64.18334,
+            "comments": "Argentina (most areas: CB, CC, CN, ER, FM, MN, SE, SF)"
+        },
+        "America/Argentina/Jujuy": {
+            "country_code": "AR",
+            "latitude": -24.18334,
+            "longitude": -65.3,
+            "comments": "Jujuy (JY)"
+        },
+        "America/Argentina/La_Rioja": {
+            "country_code": "AR",
+            "latitude": -29.43334,
+            "longitude": -66.85,
+            "comments": "La Rioja (LR)"
+        },
+        "America/Argentina/Mendoza": {
+            "country_code": "AR",
+            "latitude": -32.88334,
+            "longitude": -68.81667,
+            "comments": "Mendoza (MZ)"
+        },
+        "America/Argentina/Rio_Gallegos": {
+            "country_code": "AR",
+            "latitude": -51.63334,
+            "longitude": -69.21667,
+            "comments": "Santa Cruz (SC)"
+        },
+        "America/Argentina/Salta": {
+            "country_code": "AR",
+            "latitude": -24.783339999999995,
+            "longitude": -65.41667,
+            "comments": "Salta (SA, LP, NQ, RN)"
+        },
+        "America/Argentina/San_Juan": {
+            "country_code": "AR",
+            "latitude": -31.533340000000003,
+            "longitude": -68.51667,
+            "comments": "San Juan (SJ)"
+        },
+        "America/Argentina/San_Luis": {
+            "country_code": "AR",
+            "latitude": -33.31667,
+            "longitude": -66.35,
+            "comments": "San Luis (SL)"
+        },
+        "America/Argentina/Tucuman": {
+            "country_code": "AR",
+            "latitude": -26.816670000000002,
+            "longitude": -65.21667,
+            "comments": "Tucuman (TM)"
+        },
+        "America/Argentina/Ushuaia": {
+            "country_code": "AR",
+            "latitude": -54.8,
+            "longitude": -68.3,
+            "comments": "Tierra del Fuego (TF)"
+        },
+        "America/Aruba": {
+            "country_code": "AW",
+            "latitude": 12.5,
+            "longitude": -69.96667,
+            "comments": ""
+        },
+        "America/Asuncion": {
+            "country_code": "PY",
+            "latitude": -25.266670000000005,
+            "longitude": -57.666669999999996,
+            "comments": ""
+        },
+        "America/Atikokan": {
+            "country_code": "CA",
+            "latitude": 48.758610000000004,
+            "longitude": -91.62167,
+            "comments": "EST - ON (Atikokan), NU (Coral H)"
+        },
+        "America/Atka": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Bahia": {
+            "country_code": "BR",
+            "latitude": -12.983339999999998,
+            "longitude": -38.516670000000005,
+            "comments": "Bahia"
+        },
+        "America/Bahia_Banderas": {
+            "country_code": "MX",
+            "latitude": 20.799999999999997,
+            "longitude": -105.25,
+            "comments": "Bahia de Banderas"
+        },
+        "America/Barbados": {
+            "country_code": "BB",
+            "latitude": 13.099999999999994,
+            "longitude": -59.61667,
+            "comments": ""
+        },
+        "America/Belem": {
+            "country_code": "BR",
+            "latitude": -1.4500000000000028,
+            "longitude": -48.48334,
+            "comments": "Para (east), Amapa"
+        },
+        "America/Belize": {
+            "country_code": "BZ",
+            "latitude": 17.5,
+            "longitude": -88.2,
+            "comments": ""
+        },
+        "America/Blanc-Sablon": {
+            "country_code": "CA",
+            "latitude": 51.41666000000001,
+            "longitude": -57.11667,
+            "comments": "AST - QC (Lower North Shore)"
+        },
+        "America/Boa_Vista": {
+            "country_code": "BR",
+            "latitude": 2.816659999999999,
+            "longitude": -60.666669999999996,
+            "comments": "Roraima"
+        },
+        "America/Bogota": {
+            "country_code": "CO",
+            "latitude": 4.599999999999994,
+            "longitude": -74.08334,
+            "comments": ""
+        },
+        "America/Boise": {
+            "country_code": "US",
+            "latitude": 43.613609999999994,
+            "longitude": -116.2025,
+            "comments": "Mountain - ID (south), OR (east)"
+        },
+        "America/Buenos_Aires": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Cambridge_Bay": {
+            "country_code": "CA",
+            "latitude": 69.11388,
+            "longitude": -105.05278,
+            "comments": "Mountain - NU (west)"
+        },
+        "America/Campo_Grande": {
+            "country_code": "BR",
+            "latitude": -20.450000000000003,
+            "longitude": -54.61667,
+            "comments": "Mato Grosso do Sul"
+        },
+        "America/Cancun": {
+            "country_code": "MX",
+            "latitude": 21.083330000000004,
+            "longitude": -86.76667,
+            "comments": "Quintana Roo"
+        },
+        "America/Caracas": {
+            "country_code": "VE",
+            "latitude": 10.5,
+            "longitude": -66.93334,
+            "comments": ""
+        },
+        "America/Catamarca": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Cayenne": {
+            "country_code": "GF",
+            "latitude": 4.933329999999998,
+            "longitude": -52.33334000000001,
+            "comments": ""
+        },
+        "America/Cayman": {
+            "country_code": "KY",
+            "latitude": 19.299999999999997,
+            "longitude": -81.38334,
+            "comments": ""
+        },
+        "America/Chicago": {
+            "country_code": "US",
+            "latitude": 41.849999999999994,
+            "longitude": -87.65,
+            "comments": "Central (most areas)"
+        },
+        "America/Chihuahua": {
+            "country_code": "MX",
+            "latitude": 28.63333,
+            "longitude": -106.08334,
+            "comments": "Chihuahua (most areas)"
+        },
+        "America/Ciudad_Juarez": {
+            "country_code": "MX",
+            "latitude": 31.733329999999995,
+            "longitude": -106.48334,
+            "comments": "Chihuahua (US border - west)"
+        },
+        "America/Coral_Harbour": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Cordoba": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Costa_Rica": {
+            "country_code": "CR",
+            "latitude": 9.933329999999998,
+            "longitude": -84.08334,
+            "comments": ""
+        },
+        "America/Coyhaique": {
+            "country_code": "CL",
+            "latitude": -45.56667,
+            "longitude": -72.06667,
+            "comments": "Aysen Region"
+        },
+        "America/Creston": {
+            "country_code": "CA",
+            "latitude": 49.099999999999994,
+            "longitude": -116.51667,
+            "comments": "MST - BC (Creston)"
+        },
+        "America/Cuiaba": {
+            "country_code": "BR",
+            "latitude": -15.583340000000007,
+            "longitude": -56.08334000000001,
+            "comments": "Mato Grosso"
+        },
+        "America/Curacao": {
+            "country_code": "CW",
+            "latitude": 12.183329999999998,
+            "longitude": -69,
+            "comments": ""
+        },
+        "America/Danmarkshavn": {
+            "country_code": "GL",
+            "latitude": 76.76666,
+            "longitude": -18.66667000000001,
+            "comments": "National Park (east coast)"
+        },
+        "America/Dawson": {
+            "country_code": "CA",
+            "latitude": 64.06666000000001,
+            "longitude": -139.41667,
+            "comments": "MST - Yukon (west)"
+        },
+        "America/Dawson_Creek": {
+            "country_code": "CA",
+            "latitude": 55.76666,
+            "longitude": -120.23334,
+            "comments": "MST - BC (Dawson Cr, Ft St John)"
+        },
+        "America/Denver": {
+            "country_code": "US",
+            "latitude": 39.73916,
+            "longitude": -104.98417,
+            "comments": "Mountain (most areas)"
+        },
+        "America/Detroit": {
+            "country_code": "US",
+            "latitude": 42.331379999999996,
+            "longitude": -83.04584,
+            "comments": "Eastern - MI (most areas)"
+        },
+        "America/Dominica": {
+            "country_code": "DM",
+            "latitude": 15.299999999999997,
+            "longitude": -61.400000000000006,
+            "comments": ""
+        },
+        "America/Edmonton": {
+            "country_code": "CA",
+            "latitude": 53.55000000000001,
+            "longitude": -113.46667,
+            "comments": "CST - AB, BC(E), NT(E), SK(W)"
+        },
+        "America/Eirunepe": {
+            "country_code": "BR",
+            "latitude": -6.666669999999996,
+            "longitude": -69.86667,
+            "comments": "Amazonas (west)"
+        },
+        "America/El_Salvador": {
+            "country_code": "SV",
+            "latitude": 13.700000000000003,
+            "longitude": -89.2,
+            "comments": ""
+        },
+        "America/Ensenada": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Fort_Nelson": {
+            "country_code": "CA",
+            "latitude": 58.80000000000001,
+            "longitude": -122.7,
+            "comments": "MST - BC (Ft Nelson)"
+        },
+        "America/Fort_Wayne": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Fortaleza": {
+            "country_code": "BR",
+            "latitude": -3.7166699999999935,
+            "longitude": -38.5,
+            "comments": "Brazil (northeast: MA, PI, CE, RN, PB)"
+        },
+        "America/Glace_Bay": {
+            "country_code": "CA",
+            "latitude": 46.199990000000014,
+            "longitude": -59.95,
+            "comments": "Atlantic - NS (Cape Breton)"
+        },
+        "America/Godthab": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Goose_Bay": {
+            "country_code": "CA",
+            "latitude": 53.33332999999999,
+            "longitude": -60.416669999999996,
+            "comments": "Atlantic - Labrador (most areas)"
+        },
+        "America/Grand_Turk": {
+            "country_code": "TC",
+            "latitude": 21.466660000000005,
+            "longitude": -71.13334,
+            "comments": ""
+        },
+        "America/Grenada": {
+            "country_code": "GD",
+            "latitude": 12.049999999999997,
+            "longitude": -61.75,
+            "comments": ""
+        },
+        "America/Guadeloupe": {
+            "country_code": "GP",
+            "latitude": 16.233329999999995,
+            "longitude": -61.533339999999995,
+            "comments": ""
+        },
+        "America/Guatemala": {
+            "country_code": "GT",
+            "latitude": 14.63333,
+            "longitude": -90.51667,
+            "comments": ""
+        },
+        "America/Guayaquil": {
+            "country_code": "EC",
+            "latitude": -2.1666699999999963,
+            "longitude": -79.83334,
+            "comments": "Ecuador (mainland)"
+        },
+        "America/Guyana": {
+            "country_code": "GY",
+            "latitude": 6.799999999999997,
+            "longitude": -58.166669999999996,
+            "comments": ""
+        },
+        "America/Halifax": {
+            "country_code": "CA",
+            "latitude": 44.650000000000006,
+            "longitude": -63.599999999999994,
+            "comments": "Atlantic - NS (most areas), PE"
+        },
+        "America/Havana": {
+            "country_code": "CU",
+            "latitude": 23.13333,
+            "longitude": -82.36667,
+            "comments": ""
+        },
+        "America/Hermosillo": {
+            "country_code": "MX",
+            "latitude": 29.06666,
+            "longitude": -110.96667,
+            "comments": "Sonora"
+        },
+        "America/Indiana/Indianapolis": {
+            "country_code": "US",
+            "latitude": 39.76832999999999,
+            "longitude": -86.15806,
+            "comments": "Eastern - IN (most areas)"
+        },
+        "America/Indiana/Knox": {
+            "country_code": "US",
+            "latitude": 41.295829999999995,
+            "longitude": -86.625,
+            "comments": "Central - IN (Starke)"
+        },
+        "America/Indiana/Marengo": {
+            "country_code": "US",
+            "latitude": 38.375550000000004,
+            "longitude": -86.34473,
+            "comments": "Eastern - IN (Crawford)"
+        },
+        "America/Indiana/Petersburg": {
+            "country_code": "US",
+            "latitude": 38.49194,
+            "longitude": -87.27862,
+            "comments": "Eastern - IN (Pike)"
+        },
+        "America/Indiana/Tell_City": {
+            "country_code": "US",
+            "latitude": 37.953050000000005,
+            "longitude": -86.76139,
+            "comments": "Central - IN (Perry)"
+        },
+        "America/Indiana/Vevay": {
+            "country_code": "US",
+            "latitude": 38.74777,
+            "longitude": -85.06723,
+            "comments": "Eastern - IN (Switzerland)"
+        },
+        "America/Indiana/Vincennes": {
+            "country_code": "US",
+            "latitude": 38.677220000000005,
+            "longitude": -87.52862,
+            "comments": "Eastern - IN (Da, Du, K, Mn)"
+        },
+        "America/Indiana/Winamac": {
+            "country_code": "US",
+            "latitude": 41.051379999999995,
+            "longitude": -86.60306,
+            "comments": "Eastern - IN (Pulaski)"
+        },
+        "America/Indianapolis": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Inuvik": {
+            "country_code": "CA",
+            "latitude": 68.34971999999999,
+            "longitude": -133.71667,
+            "comments": "CST - NT (west)"
+        },
+        "America/Iqaluit": {
+            "country_code": "CA",
+            "latitude": 63.733329999999995,
+            "longitude": -68.46667,
+            "comments": "Eastern - NU (most areas)"
+        },
+        "America/Jamaica": {
+            "country_code": "JM",
+            "latitude": 17.968050000000005,
+            "longitude": -76.79334,
+            "comments": ""
+        },
+        "America/Jujuy": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Juneau": {
+            "country_code": "US",
+            "latitude": 58.30194,
+            "longitude": -134.41973000000002,
+            "comments": "Alaska - Juneau area"
+        },
+        "America/Kentucky/Louisville": {
+            "country_code": "US",
+            "latitude": 38.25416000000001,
+            "longitude": -85.75945,
+            "comments": "Eastern - KY (Louisville area)"
+        },
+        "America/Kentucky/Monticello": {
+            "country_code": "US",
+            "latitude": 36.829719999999995,
+            "longitude": -84.84917,
+            "comments": "Eastern - KY (Wayne)"
+        },
+        "America/Knox_IN": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Kralendijk": {
+            "country_code": "BQ",
+            "latitude": 12.15083,
+            "longitude": -68.27667,
+            "comments": ""
+        },
+        "America/La_Paz": {
+            "country_code": "BO",
+            "latitude": -16.5,
+            "longitude": -68.15,
+            "comments": ""
+        },
+        "America/Lima": {
+            "country_code": "PE",
+            "latitude": -12.049999999999997,
+            "longitude": -77.05,
+            "comments": ""
+        },
+        "America/Los_Angeles": {
+            "country_code": "US",
+            "latitude": 34.052220000000005,
+            "longitude": -118.24278000000001,
+            "comments": "Pacific"
+        },
+        "America/Louisville": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Lower_Princes": {
+            "country_code": "SX",
+            "latitude": 18.051379999999995,
+            "longitude": -63.04723,
+            "comments": ""
+        },
+        "America/Maceio": {
+            "country_code": "BR",
+            "latitude": -9.666669999999996,
+            "longitude": -35.71666999999999,
+            "comments": "Alagoas, Sergipe"
+        },
+        "America/Managua": {
+            "country_code": "NI",
+            "latitude": 12.150000000000006,
+            "longitude": -86.28334,
+            "comments": ""
+        },
+        "America/Manaus": {
+            "country_code": "BR",
+            "latitude": -3.133340000000004,
+            "longitude": -60.016670000000005,
+            "comments": "Amazonas (east)"
+        },
+        "America/Marigot": {
+            "country_code": "MF",
+            "latitude": 18.06666,
+            "longitude": -63.08334000000001,
+            "comments": ""
+        },
+        "America/Martinique": {
+            "country_code": "MQ",
+            "latitude": 14.599999999999994,
+            "longitude": -61.08334000000001,
+            "comments": ""
+        },
+        "America/Matamoros": {
+            "country_code": "MX",
+            "latitude": 25.833330000000004,
+            "longitude": -97.5,
+            "comments": "Coahuila, Nuevo Leon, Tamaulipas (US border)"
+        },
+        "America/Mazatlan": {
+            "country_code": "MX",
+            "latitude": 23.216660000000005,
+            "longitude": -106.41667,
+            "comments": "Baja California Sur, Nayarit (most areas), Sinaloa"
+        },
+        "America/Mendoza": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Menominee": {
+            "country_code": "US",
+            "latitude": 45.10776999999999,
+            "longitude": -87.61417,
+            "comments": "Central - MI (Wisconsin border)"
+        },
+        "America/Merida": {
+            "country_code": "MX",
+            "latitude": 20.966660000000005,
+            "longitude": -89.61667,
+            "comments": "Campeche, Yucatan"
+        },
+        "America/Metlakatla": {
+            "country_code": "US",
+            "latitude": 55.12693999999999,
+            "longitude": -131.57639,
+            "comments": "Alaska - Annette Island"
+        },
+        "America/Mexico_City": {
+            "country_code": "MX",
+            "latitude": 19.400000000000006,
+            "longitude": -99.15001,
+            "comments": "Central Mexico"
+        },
+        "America/Miquelon": {
+            "country_code": "PM",
+            "latitude": 47.05000000000001,
+            "longitude": -56.33334000000001,
+            "comments": ""
+        },
+        "America/Moncton": {
+            "country_code": "CA",
+            "latitude": 46.099999999999994,
+            "longitude": -64.78334,
+            "comments": "Atlantic - New Brunswick"
+        },
+        "America/Monterrey": {
+            "country_code": "MX",
+            "latitude": 25.666659999999993,
+            "longitude": -100.31667,
+            "comments": "Durango; Coahuila, Nuevo Leon, Tamaulipas (most areas)"
+        },
+        "America/Montevideo": {
+            "country_code": "UY",
+            "latitude": -34.90917,
+            "longitude": -56.212500000000006,
+            "comments": ""
+        },
+        "America/Montreal": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Montserrat": {
+            "country_code": "MS",
+            "latitude": 16.716660000000005,
+            "longitude": -62.21666999999999,
+            "comments": ""
+        },
+        "America/Nassau": {
+            "country_code": "BS",
+            "latitude": 25.083330000000004,
+            "longitude": -77.35,
+            "comments": ""
+        },
+        "America/New_York": {
+            "country_code": "US",
+            "latitude": 40.71415999999999,
+            "longitude": -74.00639,
+            "comments": "Eastern (most areas)"
+        },
+        "America/Nipigon": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Nome": {
+            "country_code": "US",
+            "latitude": 64.50111000000001,
+            "longitude": -165.40639,
+            "comments": "Alaska (west)"
+        },
+        "America/Noronha": {
+            "country_code": "BR",
+            "latitude": -3.8499999999999943,
+            "longitude": -32.41667000000001,
+            "comments": "Atlantic islands"
+        },
+        "America/North_Dakota/Beulah": {
+            "country_code": "US",
+            "latitude": 47.264160000000004,
+            "longitude": -101.77778,
+            "comments": "Central - ND (Mercer)"
+        },
+        "America/North_Dakota/Center": {
+            "country_code": "US",
+            "latitude": 47.11637999999999,
+            "longitude": -101.29917,
+            "comments": "Central - ND (Oliver)"
+        },
+        "America/North_Dakota/New_Salem": {
+            "country_code": "US",
+            "latitude": 46.845,
+            "longitude": -101.41084,
+            "comments": "Central - ND (Morton rural)"
+        },
+        "America/Nuuk": {
+            "country_code": "GL",
+            "latitude": 64.18333000000001,
+            "longitude": -51.73334,
+            "comments": "most of Greenland"
+        },
+        "America/Ojinaga": {
+            "country_code": "MX",
+            "latitude": 29.56666,
+            "longitude": -104.41667,
+            "comments": "Chihuahua (US border - east)"
+        },
+        "America/Panama": {
+            "country_code": "PA",
+            "latitude": 8.966660000000005,
+            "longitude": -79.53334,
+            "comments": ""
+        },
+        "America/Pangnirtung": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Paramaribo": {
+            "country_code": "SR",
+            "latitude": 5.833330000000004,
+            "longitude": -55.166669999999996,
+            "comments": ""
+        },
+        "America/Phoenix": {
+            "country_code": "US",
+            "latitude": 33.44833,
+            "longitude": -112.07334,
+            "comments": "MST - AZ (except Navajo)"
+        },
+        "America/Port-au-Prince": {
+            "country_code": "HT",
+            "latitude": 18.533330000000007,
+            "longitude": -72.33334,
+            "comments": ""
+        },
+        "America/Port_of_Spain": {
+            "country_code": "TT",
+            "latitude": 10.650000000000006,
+            "longitude": -61.516670000000005,
+            "comments": ""
+        },
+        "America/Porto_Acre": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Porto_Velho": {
+            "country_code": "BR",
+            "latitude": -8.766670000000005,
+            "longitude": -63.900000000000006,
+            "comments": "Rondonia"
+        },
+        "America/Puerto_Rico": {
+            "country_code": "PR",
+            "latitude": 18.468329999999995,
+            "longitude": -66.10612,
+            "comments": ""
+        },
+        "America/Punta_Arenas": {
+            "country_code": "CL",
+            "latitude": -53.15,
+            "longitude": -70.91667,
+            "comments": "Magallanes Region"
+        },
+        "America/Rainy_River": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Rankin_Inlet": {
+            "country_code": "CA",
+            "latitude": 62.81666000000001,
+            "longitude": -92.08306,
+            "comments": "Central - NU (central)"
+        },
+        "America/Recife": {
+            "country_code": "BR",
+            "latitude": -8.049999999999997,
+            "longitude": -34.900000000000006,
+            "comments": "Pernambuco"
+        },
+        "America/Regina": {
+            "country_code": "CA",
+            "latitude": 50.400000000000006,
+            "longitude": -104.65001,
+            "comments": "CST - SK (most areas)"
+        },
+        "America/Resolute": {
+            "country_code": "CA",
+            "latitude": 74.69555,
+            "longitude": -94.82917,
+            "comments": "Central - NU (Resolute)"
+        },
+        "America/Rio_Branco": {
+            "country_code": "BR",
+            "latitude": -9.966669999999993,
+            "longitude": -67.8,
+            "comments": "Acre"
+        },
+        "America/Rosario": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Santa_Isabel": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Santarem": {
+            "country_code": "BR",
+            "latitude": -2.433340000000001,
+            "longitude": -54.86667,
+            "comments": "Para (west)"
+        },
+        "America/Santiago": {
+            "country_code": "CL",
+            "latitude": -33.45,
+            "longitude": -70.66667,
+            "comments": "most of Chile"
+        },
+        "America/Santo_Domingo": {
+            "country_code": "DO",
+            "latitude": 18.466660000000005,
+            "longitude": -69.9,
+            "comments": ""
+        },
+        "America/Sao_Paulo": {
+            "country_code": "BR",
+            "latitude": -23.533339999999995,
+            "longitude": -46.61667,
+            "comments": "Brazil (southeast: GO, DF, MG, ES, RJ, SP, PR, SC, RS)"
+        },
+        "America/Scoresbysund": {
+            "country_code": "GL",
+            "latitude": 70.48333,
+            "longitude": -21.966669999999993,
+            "comments": "Scoresbysund/Ittoqqortoormiit"
+        },
+        "America/Shiprock": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Sitka": {
+            "country_code": "US",
+            "latitude": 57.176379999999995,
+            "longitude": -135.30195,
+            "comments": "Alaska - Sitka area"
+        },
+        "America/St_Barthelemy": {
+            "country_code": "BL",
+            "latitude": 17.88333,
+            "longitude": -62.849999999999994,
+            "comments": ""
+        },
+        "America/St_Johns": {
+            "country_code": "CA",
+            "latitude": 47.56666000000001,
+            "longitude": -52.71666999999999,
+            "comments": "Newfoundland, Labrador (SE)"
+        },
+        "America/St_Kitts": {
+            "country_code": "KN",
+            "latitude": 17.299999999999997,
+            "longitude": -62.71666999999999,
+            "comments": ""
+        },
+        "America/St_Lucia": {
+            "country_code": "LC",
+            "latitude": 14.016660000000002,
+            "longitude": -61,
+            "comments": ""
+        },
+        "America/St_Thomas": {
+            "country_code": "VI",
+            "latitude": 18.349999999999994,
+            "longitude": -64.93334,
+            "comments": ""
+        },
+        "America/St_Vincent": {
+            "country_code": "VC",
+            "latitude": 13.150000000000006,
+            "longitude": -61.23334,
+            "comments": ""
+        },
+        "America/Swift_Current": {
+            "country_code": "CA",
+            "latitude": 50.28333000000001,
+            "longitude": -107.83334,
+            "comments": "CST - SK (midwest)"
+        },
+        "America/Tegucigalpa": {
+            "country_code": "HN",
+            "latitude": 14.099999999999994,
+            "longitude": -87.21667,
+            "comments": ""
+        },
+        "America/Thule": {
+            "country_code": "GL",
+            "latitude": 76.56666000000001,
+            "longitude": -68.78334,
+            "comments": "Thule/Pituffik"
+        },
+        "America/Thunder_Bay": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Tijuana": {
+            "country_code": "MX",
+            "latitude": 32.53333000000001,
+            "longitude": -117.01667,
+            "comments": "Baja California"
+        },
+        "America/Toronto": {
+            "country_code": "CA",
+            "latitude": 43.650000000000006,
+            "longitude": -79.38334,
+            "comments": "Eastern - ON & QC (most areas)"
+        },
+        "America/Tortola": {
+            "country_code": "VG",
+            "latitude": 18.450000000000003,
+            "longitude": -64.61667,
+            "comments": ""
+        },
+        "America/Vancouver": {
+            "country_code": "CA",
+            "latitude": 49.26666,
+            "longitude": -123.11667,
+            "comments": "MST - BC (most areas)"
+        },
+        "America/Virgin": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "America/Whitehorse": {
+            "country_code": "CA",
+            "latitude": 60.71665999999999,
+            "longitude": -135.05001,
+            "comments": "MST - Yukon (east)"
+        },
+        "America/Winnipeg": {
+            "country_code": "CA",
+            "latitude": 49.88333,
+            "longitude": -97.15001,
+            "comments": "EST - Manitoba, ON (northwest)"
+        },
+        "America/Yakutat": {
+            "country_code": "US",
+            "latitude": 59.546940000000006,
+            "longitude": -139.72723,
+            "comments": "Alaska - Yakutat"
+        },
+        "America/Yellowknife": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Antarctica/Casey": {
+            "country_code": "AQ",
+            "latitude": -66.28334,
+            "longitude": 110.51666,
+            "comments": "Casey"
+        },
+        "Antarctica/Davis": {
+            "country_code": "AQ",
+            "latitude": -68.58333999999999,
+            "longitude": 77.96665999999999,
+            "comments": "Davis"
+        },
+        "Antarctica/DumontDUrville": {
+            "country_code": "AQ",
+            "latitude": -66.66667,
+            "longitude": 140.01666,
+            "comments": "Dumont-d'Urville"
+        },
+        "Antarctica/Macquarie": {
+            "country_code": "AU",
+            "latitude": -54.5,
+            "longitude": 158.95,
+            "comments": "Macquarie Island"
+        },
+        "Antarctica/Mawson": {
+            "country_code": "AQ",
+            "latitude": -67.6,
+            "longitude": 62.88333,
+            "comments": "Mawson"
+        },
+        "Antarctica/McMurdo": {
+            "country_code": "AQ",
+            "latitude": -77.83333999999999,
+            "longitude": 166.60000000000002,
+            "comments": "New Zealand time - McMurdo, South Pole"
+        },
+        "Antarctica/Palmer": {
+            "country_code": "AQ",
+            "latitude": -64.8,
+            "longitude": -64.1,
+            "comments": "Palmer"
+        },
+        "Antarctica/Rothera": {
+            "country_code": "AQ",
+            "latitude": -67.56667,
+            "longitude": -68.13334,
+            "comments": "Rothera"
+        },
+        "Antarctica/South_Pole": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Antarctica/Syowa": {
+            "country_code": "AQ",
+            "latitude": -69.00612,
+            "longitude": 39.59,
+            "comments": "Syowa"
+        },
+        "Antarctica/Troll": {
+            "country_code": "AQ",
+            "latitude": -72.01139,
+            "longitude": 2.5349999999999966,
+            "comments": "Troll"
+        },
+        "Antarctica/Vostok": {
+            "country_code": "AQ",
+            "latitude": -78.40001,
+            "longitude": 106.89999,
+            "comments": "Vostok"
+        },
+        "Arctic/Longyearbyen": {
+            "country_code": "SJ",
+            "latitude": 78,
+            "longitude": 16,
+            "comments": ""
+        },
+        "Asia/Aden": {
+            "country_code": "YE",
+            "latitude": 12.75,
+            "longitude": 45.19999999999999,
+            "comments": ""
+        },
+        "Asia/Almaty": {
+            "country_code": "KZ",
+            "latitude": 43.25,
+            "longitude": 76.94999999999999,
+            "comments": "most of Kazakhstan"
+        },
+        "Asia/Amman": {
+            "country_code": "JO",
+            "latitude": 31.950000000000003,
+            "longitude": 35.93333000000001,
+            "comments": ""
+        },
+        "Asia/Anadyr": {
+            "country_code": "RU",
+            "latitude": 64.75,
+            "longitude": 177.48333000000002,
+            "comments": "MSK+09 - Bering Sea"
+        },
+        "Asia/Aqtau": {
+            "country_code": "KZ",
+            "latitude": 44.51666,
+            "longitude": 50.26666,
+            "comments": "Mangghystau/Mankistau"
+        },
+        "Asia/Aqtobe": {
+            "country_code": "KZ",
+            "latitude": 50.28333000000001,
+            "longitude": 57.16666000000001,
+            "comments": "Aqtobe/Aktobe"
+        },
+        "Asia/Ashgabat": {
+            "country_code": "TM",
+            "latitude": 37.95,
+            "longitude": 58.38333,
+            "comments": ""
+        },
+        "Asia/Ashkhabad": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Atyrau": {
+            "country_code": "KZ",
+            "latitude": 47.116659999999996,
+            "longitude": 51.93333000000001,
+            "comments": "Atyrau/Atirau/Gur'yev"
+        },
+        "Asia/Baghdad": {
+            "country_code": "IQ",
+            "latitude": 33.349999999999994,
+            "longitude": 44.41666000000001,
+            "comments": ""
+        },
+        "Asia/Bahrain": {
+            "country_code": "BH",
+            "latitude": 26.38333,
+            "longitude": 50.58332999999999,
+            "comments": ""
+        },
+        "Asia/Baku": {
+            "country_code": "AZ",
+            "latitude": 40.38333,
+            "longitude": 49.849999999999994,
+            "comments": ""
+        },
+        "Asia/Bangkok": {
+            "country_code": "TH",
+            "latitude": 13.75,
+            "longitude": 100.51666,
+            "comments": ""
+        },
+        "Asia/Barnaul": {
+            "country_code": "RU",
+            "latitude": 53.366659999999996,
+            "longitude": 83.75,
+            "comments": "MSK+04 - Altai"
+        },
+        "Asia/Beirut": {
+            "country_code": "LB",
+            "latitude": 33.88333,
+            "longitude": 35.5,
+            "comments": ""
+        },
+        "Asia/Bishkek": {
+            "country_code": "KG",
+            "latitude": 42.900000000000006,
+            "longitude": 74.6,
+            "comments": ""
+        },
+        "Asia/Brunei": {
+            "country_code": "BN",
+            "latitude": 4.933329999999998,
+            "longitude": 114.91665999999998,
+            "comments": ""
+        },
+        "Asia/Calcutta": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Chita": {
+            "country_code": "RU",
+            "latitude": 52.05000000000001,
+            "longitude": 113.46665999999999,
+            "comments": "MSK+06 - Zabaykalsky"
+        },
+        "Asia/Choibalsan": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Chongqing": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Chungking": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Colombo": {
+            "country_code": "LK",
+            "latitude": 6.933329999999998,
+            "longitude": 79.85000000000002,
+            "comments": ""
+        },
+        "Asia/Dacca": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Damascus": {
+            "country_code": "SY",
+            "latitude": 33.5,
+            "longitude": 36.30000000000001,
+            "comments": ""
+        },
+        "Asia/Dhaka": {
+            "country_code": "BD",
+            "latitude": 23.716660000000005,
+            "longitude": 90.41665999999998,
+            "comments": ""
+        },
+        "Asia/Dili": {
+            "country_code": "TL",
+            "latitude": -8.549999999999997,
+            "longitude": 125.58332999999999,
+            "comments": ""
+        },
+        "Asia/Dubai": {
+            "country_code": "AE",
+            "latitude": 25.299999999999997,
+            "longitude": 55.30000000000001,
+            "comments": ""
+        },
+        "Asia/Dushanbe": {
+            "country_code": "TJ",
+            "latitude": 38.58332999999999,
+            "longitude": 68.80000000000001,
+            "comments": ""
+        },
+        "Asia/Famagusta": {
+            "country_code": "CY",
+            "latitude": 35.116659999999996,
+            "longitude": 33.94999999999999,
+            "comments": "Northern Cyprus"
+        },
+        "Asia/Gaza": {
+            "country_code": "PS",
+            "latitude": 31.5,
+            "longitude": 34.46665999999999,
+            "comments": "Gaza Strip"
+        },
+        "Asia/Harbin": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Hebron": {
+            "country_code": "PS",
+            "latitude": 31.533330000000007,
+            "longitude": 35.095,
+            "comments": "West Bank"
+        },
+        "Asia/Ho_Chi_Minh": {
+            "country_code": "VN",
+            "latitude": 10.75,
+            "longitude": 106.66665999999998,
+            "comments": ""
+        },
+        "Asia/Hong_Kong": {
+            "country_code": "HK",
+            "latitude": 22.283330000000007,
+            "longitude": 114.14999,
+            "comments": ""
+        },
+        "Asia/Hovd": {
+            "country_code": "MN",
+            "latitude": 48.01666,
+            "longitude": 91.64999,
+            "comments": "Bayan-Olgii, Hovd, Uvs"
+        },
+        "Asia/Irkutsk": {
+            "country_code": "RU",
+            "latitude": 52.26666,
+            "longitude": 104.33332999999999,
+            "comments": "MSK+05 - Irkutsk, Buryatia"
+        },
+        "Asia/Istanbul": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Jakarta": {
+            "country_code": "ID",
+            "latitude": -6.166669999999996,
+            "longitude": 106.80000000000001,
+            "comments": "Java, Sumatra"
+        },
+        "Asia/Jayapura": {
+            "country_code": "ID",
+            "latitude": -2.5333399999999955,
+            "longitude": 140.7,
+            "comments": "New Guinea (West Papua / Irian Jaya), Malukus/Moluccas"
+        },
+        "Asia/Jerusalem": {
+            "country_code": "IL",
+            "latitude": 31.780550000000005,
+            "longitude": 35.22388000000001,
+            "comments": ""
+        },
+        "Asia/Kabul": {
+            "country_code": "AF",
+            "latitude": 34.51666,
+            "longitude": 69.19999999999999,
+            "comments": ""
+        },
+        "Asia/Kamchatka": {
+            "country_code": "RU",
+            "latitude": 53.01666,
+            "longitude": 158.64999999999998,
+            "comments": "MSK+09 - Kamchatka"
+        },
+        "Asia/Karachi": {
+            "country_code": "PK",
+            "latitude": 24.866659999999996,
+            "longitude": 67.05000000000001,
+            "comments": ""
+        },
+        "Asia/Kashgar": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Kathmandu": {
+            "country_code": "NP",
+            "latitude": 27.716660000000005,
+            "longitude": 85.31666000000001,
+            "comments": ""
+        },
+        "Asia/Katmandu": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Khandyga": {
+            "country_code": "RU",
+            "latitude": 62.65638000000001,
+            "longitude": 135.55388,
+            "comments": "MSK+06 - Tomponsky, Ust-Maysky"
+        },
+        "Asia/Kolkata": {
+            "country_code": "IN",
+            "latitude": 22.533330000000007,
+            "longitude": 88.36666000000002,
+            "comments": ""
+        },
+        "Asia/Krasnoyarsk": {
+            "country_code": "RU",
+            "latitude": 56.01666,
+            "longitude": 92.83332999999999,
+            "comments": "MSK+04 - Krasnoyarsk area"
+        },
+        "Asia/Kuala_Lumpur": {
+            "country_code": "MY",
+            "latitude": 3.166659999999993,
+            "longitude": 101.69999999999999,
+            "comments": "Malaysia (peninsula)"
+        },
+        "Asia/Kuching": {
+            "country_code": "MY",
+            "latitude": 1.5499999999999972,
+            "longitude": 110.33332999999999,
+            "comments": "Sabah, Sarawak"
+        },
+        "Asia/Kuwait": {
+            "country_code": "KW",
+            "latitude": 29.333330000000004,
+            "longitude": 47.983329999999995,
+            "comments": ""
+        },
+        "Asia/Macao": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Macau": {
+            "country_code": "MO",
+            "latitude": 22.19722,
+            "longitude": 113.54165999999998,
+            "comments": ""
+        },
+        "Asia/Magadan": {
+            "country_code": "RU",
+            "latitude": 59.56666000000001,
+            "longitude": 150.8,
+            "comments": "MSK+08 - Magadan"
+        },
+        "Asia/Makassar": {
+            "country_code": "ID",
+            "latitude": -5.116669999999999,
+            "longitude": 119.39999,
+            "comments": "Borneo (east, south), Sulawesi/Celebes, Bali, Nusa Tengarra, Timor (west)"
+        },
+        "Asia/Manila": {
+            "country_code": "PH",
+            "latitude": 14.586659999999995,
+            "longitude": 120.96776999999997,
+            "comments": ""
+        },
+        "Asia/Muscat": {
+            "country_code": "OM",
+            "latitude": 23.599999999999994,
+            "longitude": 58.58332999999999,
+            "comments": ""
+        },
+        "Asia/Nicosia": {
+            "country_code": "CY",
+            "latitude": 35.16665999999999,
+            "longitude": 33.366659999999996,
+            "comments": "most of Cyprus"
+        },
+        "Asia/Novokuznetsk": {
+            "country_code": "RU",
+            "latitude": 53.75,
+            "longitude": 87.11666000000002,
+            "comments": "MSK+04 - Kemerovo"
+        },
+        "Asia/Novosibirsk": {
+            "country_code": "RU",
+            "latitude": 55.03333000000001,
+            "longitude": 82.91665999999998,
+            "comments": "MSK+04 - Novosibirsk"
+        },
+        "Asia/Omsk": {
+            "country_code": "RU",
+            "latitude": 55,
+            "longitude": 73.4,
+            "comments": "MSK+03 - Omsk"
+        },
+        "Asia/Oral": {
+            "country_code": "KZ",
+            "latitude": 51.21665999999999,
+            "longitude": 51.349999999999994,
+            "comments": "West Kazakhstan"
+        },
+        "Asia/Phnom_Penh": {
+            "country_code": "KH",
+            "latitude": 11.549999999999997,
+            "longitude": 104.91665999999998,
+            "comments": ""
+        },
+        "Asia/Pontianak": {
+            "country_code": "ID",
+            "latitude": -0.033339999999995484,
+            "longitude": 109.33332999999999,
+            "comments": "Borneo (west, central)"
+        },
+        "Asia/Pyongyang": {
+            "country_code": "KP",
+            "latitude": 39.01666,
+            "longitude": 125.75,
+            "comments": ""
+        },
+        "Asia/Qatar": {
+            "country_code": "QA",
+            "latitude": 25.283330000000007,
+            "longitude": 51.53333000000001,
+            "comments": ""
+        },
+        "Asia/Qostanay": {
+            "country_code": "KZ",
+            "latitude": 53.199990000000014,
+            "longitude": 63.616659999999996,
+            "comments": "Qostanay/Kostanay/Kustanay"
+        },
+        "Asia/Qyzylorda": {
+            "country_code": "KZ",
+            "latitude": 44.80000000000001,
+            "longitude": 65.46665999999999,
+            "comments": "Qyzylorda/Kyzylorda/Kzyl-Orda"
+        },
+        "Asia/Rangoon": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Riyadh": {
+            "country_code": "SA",
+            "latitude": 24.63333,
+            "longitude": 46.71665999999999,
+            "comments": ""
+        },
+        "Asia/Saigon": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Sakhalin": {
+            "country_code": "RU",
+            "latitude": 46.96665999999999,
+            "longitude": 142.7,
+            "comments": "MSK+08 - Sakhalin Island"
+        },
+        "Asia/Samarkand": {
+            "country_code": "UZ",
+            "latitude": 39.66666000000001,
+            "longitude": 66.80000000000001,
+            "comments": "Uzbekistan (west)"
+        },
+        "Asia/Seoul": {
+            "country_code": "KR",
+            "latitude": 37.55,
+            "longitude": 126.96665999999999,
+            "comments": ""
+        },
+        "Asia/Shanghai": {
+            "country_code": "CN",
+            "latitude": 31.233329999999995,
+            "longitude": 121.46665999999999,
+            "comments": "Beijing Time"
+        },
+        "Asia/Singapore": {
+            "country_code": "SG",
+            "latitude": 1.2833300000000065,
+            "longitude": 103.85000000000002,
+            "comments": ""
+        },
+        "Asia/Srednekolymsk": {
+            "country_code": "RU",
+            "latitude": 67.46665999999999,
+            "longitude": 153.71666,
+            "comments": "MSK+08 - Sakha (E), N Kuril Is"
+        },
+        "Asia/Taipei": {
+            "country_code": "TW",
+            "latitude": 25.049999999999997,
+            "longitude": 121.5,
+            "comments": ""
+        },
+        "Asia/Tashkent": {
+            "country_code": "UZ",
+            "latitude": 41.33332999999999,
+            "longitude": 69.30000000000001,
+            "comments": "Uzbekistan (east)"
+        },
+        "Asia/Tbilisi": {
+            "country_code": "GE",
+            "latitude": 41.71665999999999,
+            "longitude": 44.81666000000001,
+            "comments": ""
+        },
+        "Asia/Tehran": {
+            "country_code": "IR",
+            "latitude": 35.66665999999999,
+            "longitude": 51.43333000000001,
+            "comments": ""
+        },
+        "Asia/Tel_Aviv": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Thimbu": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Thimphu": {
+            "country_code": "BT",
+            "latitude": 27.466660000000005,
+            "longitude": 89.64999,
+            "comments": ""
+        },
+        "Asia/Tokyo": {
+            "country_code": "JP",
+            "latitude": 35.654439999999994,
+            "longitude": 139.74471999999997,
+            "comments": ""
+        },
+        "Asia/Tomsk": {
+            "country_code": "RU",
+            "latitude": 56.5,
+            "longitude": 84.96665999999999,
+            "comments": "MSK+04 - Tomsk"
+        },
+        "Asia/Ujung_Pandang": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Ulaanbaatar": {
+            "country_code": "MN",
+            "latitude": 47.91666000000001,
+            "longitude": 106.88333,
+            "comments": "most of Mongolia"
+        },
+        "Asia/Ulan_Bator": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Asia/Urumqi": {
+            "country_code": "CN",
+            "latitude": 43.80000000000001,
+            "longitude": 87.58332999999999,
+            "comments": "Xinjiang Time"
+        },
+        "Asia/Ust-Nera": {
+            "country_code": "RU",
+            "latitude": 64.56027,
+            "longitude": 143.22665999999998,
+            "comments": "MSK+07 - Oymyakonsky"
+        },
+        "Asia/Vientiane": {
+            "country_code": "LA",
+            "latitude": 17.966660000000005,
+            "longitude": 102.60000000000002,
+            "comments": ""
+        },
+        "Asia/Vladivostok": {
+            "country_code": "RU",
+            "latitude": 43.16666000000001,
+            "longitude": 131.93333,
+            "comments": "MSK+07 - Amur River"
+        },
+        "Asia/Yakutsk": {
+            "country_code": "RU",
+            "latitude": 62,
+            "longitude": 129.66665999999998,
+            "comments": "MSK+06 - Lena River"
+        },
+        "Asia/Yangon": {
+            "country_code": "MM",
+            "latitude": 16.783330000000007,
+            "longitude": 96.16665999999998,
+            "comments": ""
+        },
+        "Asia/Yekaterinburg": {
+            "country_code": "RU",
+            "latitude": 56.849999999999994,
+            "longitude": 60.599999999999994,
+            "comments": "MSK+02 - Urals"
+        },
+        "Asia/Yerevan": {
+            "country_code": "AM",
+            "latitude": 40.18333000000001,
+            "longitude": 44.5,
+            "comments": ""
+        },
+        "Atlantic/Azores": {
+            "country_code": "PT",
+            "latitude": 37.733329999999995,
+            "longitude": -25.66667000000001,
+            "comments": "Azores"
+        },
+        "Atlantic/Bermuda": {
+            "country_code": "BM",
+            "latitude": 32.28333000000001,
+            "longitude": -64.76667,
+            "comments": ""
+        },
+        "Atlantic/Canary": {
+            "country_code": "ES",
+            "latitude": 28.099999999999994,
+            "longitude": -15.400000000000006,
+            "comments": "Canary Islands"
+        },
+        "Atlantic/Cape_Verde": {
+            "country_code": "CV",
+            "latitude": 14.916659999999993,
+            "longitude": -23.516670000000005,
+            "comments": ""
+        },
+        "Atlantic/Faeroe": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Atlantic/Faroe": {
+            "country_code": "FO",
+            "latitude": 62.01666,
+            "longitude": -6.766670000000005,
+            "comments": ""
+        },
+        "Atlantic/Jan_Mayen": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Atlantic/Madeira": {
+            "country_code": "PT",
+            "latitude": 32.63333,
+            "longitude": -16.900000000000006,
+            "comments": "Madeira Islands"
+        },
+        "Atlantic/Reykjavik": {
+            "country_code": "IS",
+            "latitude": 64.15,
+            "longitude": -21.849999999999994,
+            "comments": ""
+        },
+        "Atlantic/South_Georgia": {
+            "country_code": "GS",
+            "latitude": -54.26667,
+            "longitude": -36.53334000000001,
+            "comments": ""
+        },
+        "Atlantic/St_Helena": {
+            "country_code": "SH",
+            "latitude": -15.916669999999996,
+            "longitude": -5.699999999999989,
+            "comments": ""
+        },
+        "Atlantic/Stanley": {
+            "country_code": "FK",
+            "latitude": -51.70001,
+            "longitude": -57.849999999999994,
+            "comments": ""
+        },
+        "Australia/ACT": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Australia/Adelaide": {
+            "country_code": "AU",
+            "latitude": -34.91667,
+            "longitude": 138.58333,
+            "comments": "South Australia"
+        },
+        "Australia/Brisbane": {
+            "country_code": "AU",
+            "latitude": -27.46667,
+            "longitude": 153.03332999999998,
+            "comments": "Queensland (most areas)"
+        },
+        "Australia/Broken_Hill": {
+            "country_code": "AU",
+            "latitude": -31.950000000000003,
+            "longitude": 141.45,
+            "comments": "New South Wales (Yancowinna)"
+        },
+        "Australia/Canberra": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Australia/Currie": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Australia/Darwin": {
+            "country_code": "AU",
+            "latitude": -12.466669999999993,
+            "longitude": 130.83333,
+            "comments": "Northern Territory"
+        },
+        "Australia/Eucla": {
+            "country_code": "AU",
+            "latitude": -31.71667,
+            "longitude": 128.86666000000002,
+            "comments": "Western Australia (Eucla)"
+        },
+        "Australia/Hobart": {
+            "country_code": "AU",
+            "latitude": -42.88334,
+            "longitude": 147.31666,
+            "comments": "Tasmania"
+        },
+        "Australia/LHI": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Australia/Lindeman": {
+            "country_code": "AU",
+            "latitude": -20.266670000000005,
+            "longitude": 149,
+            "comments": "Queensland (Whitsunday Islands)"
+        },
+        "Australia/Lord_Howe": {
+            "country_code": "AU",
+            "latitude": -31.549999999999997,
+            "longitude": 159.08333,
+            "comments": "Lord Howe Island"
+        },
+        "Australia/Melbourne": {
+            "country_code": "AU",
+            "latitude": -37.81667,
+            "longitude": 144.96666,
+            "comments": "Victoria"
+        },
+        "Australia/North": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Australia/NSW": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Australia/Perth": {
+            "country_code": "AU",
+            "latitude": -31.950000000000003,
+            "longitude": 115.85000000000002,
+            "comments": "Western Australia (most areas)"
+        },
+        "Australia/Queensland": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Australia/South": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Australia/Sydney": {
+            "country_code": "AU",
+            "latitude": -33.86667,
+            "longitude": 151.21666,
+            "comments": "New South Wales (most areas)"
+        },
+        "Australia/Tasmania": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Australia/Victoria": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Australia/West": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Australia/Yancowinna": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Brazil/Acre": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Brazil/DeNoronha": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Brazil/East": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Brazil/West": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Canada/Atlantic": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Canada/Central": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Canada/Eastern": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Canada/Mountain": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Canada/Newfoundland": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Canada/Pacific": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Canada/Saskatchewan": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Canada/Yukon": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "CET": false,
+        "Chile/Continental": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Chile/EasterIsland": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "CST6CDT": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Cuba": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "EET": false,
+        "Egypt": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Eire": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "EST": false,
+        "EST5EDT": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+0": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+1": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+10": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+11": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+12": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+2": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+3": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+4": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+5": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+6": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+7": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+8": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT+9": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-0": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-1": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-10": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-11": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-12": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-13": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-14": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-2": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-3": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-4": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-5": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-6": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-7": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-8": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT-9": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/GMT0": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/Greenwich": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/UCT": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/Universal": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/UTC": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Etc/Zulu": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Europe/Amsterdam": {
+            "country_code": "NL",
+            "latitude": 52.366659999999996,
+            "longitude": 4.900000000000006,
+            "comments": ""
+        },
+        "Europe/Andorra": {
+            "country_code": "AD",
+            "latitude": 42.5,
+            "longitude": 1.5166600000000017,
+            "comments": ""
+        },
+        "Europe/Astrakhan": {
+            "country_code": "RU",
+            "latitude": 46.349999999999994,
+            "longitude": 48.05000000000001,
+            "comments": "MSK+01 - Astrakhan"
+        },
+        "Europe/Athens": {
+            "country_code": "GR",
+            "latitude": 37.966660000000005,
+            "longitude": 23.71665999999999,
+            "comments": ""
+        },
+        "Europe/Belfast": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Europe/Belgrade": {
+            "country_code": "RS",
+            "latitude": 44.83332999999999,
+            "longitude": 20.5,
+            "comments": ""
+        },
+        "Europe/Berlin": {
+            "country_code": "DE",
+            "latitude": 52.5,
+            "longitude": 13.366659999999996,
+            "comments": "most of Germany"
+        },
+        "Europe/Bratislava": {
+            "country_code": "SK",
+            "latitude": 48.150000000000006,
+            "longitude": 17.116659999999996,
+            "comments": ""
+        },
+        "Europe/Brussels": {
+            "country_code": "BE",
+            "latitude": 50.83332999999999,
+            "longitude": 4.3333299999999895,
+            "comments": ""
+        },
+        "Europe/Bucharest": {
+            "country_code": "RO",
+            "latitude": 44.43333000000001,
+            "longitude": 26.099999999999994,
+            "comments": ""
+        },
+        "Europe/Budapest": {
+            "country_code": "HU",
+            "latitude": 47.5,
+            "longitude": 19.08332999999999,
+            "comments": ""
+        },
+        "Europe/Busingen": {
+            "country_code": "DE",
+            "latitude": 47.699990000000014,
+            "longitude": 8.683330000000012,
+            "comments": "Busingen"
+        },
+        "Europe/Chisinau": {
+            "country_code": "MD",
+            "latitude": 47,
+            "longitude": 28.83332999999999,
+            "comments": ""
+        },
+        "Europe/Copenhagen": {
+            "country_code": "DK",
+            "latitude": 55.66666000000001,
+            "longitude": 12.58332999999999,
+            "comments": ""
+        },
+        "Europe/Dublin": {
+            "country_code": "IE",
+            "latitude": 53.33332999999999,
+            "longitude": -6.25,
+            "comments": ""
+        },
+        "Europe/Gibraltar": {
+            "country_code": "GI",
+            "latitude": 36.13333,
+            "longitude": -5.349999999999994,
+            "comments": ""
+        },
+        "Europe/Guernsey": {
+            "country_code": "GG",
+            "latitude": 49.45472000000001,
+            "longitude": -2.536120000000011,
+            "comments": ""
+        },
+        "Europe/Helsinki": {
+            "country_code": "FI",
+            "latitude": 60.16666000000001,
+            "longitude": 24.96665999999999,
+            "comments": ""
+        },
+        "Europe/Isle_of_Man": {
+            "country_code": "IM",
+            "latitude": 54.150000000000006,
+            "longitude": -4.4666699999999935,
+            "comments": ""
+        },
+        "Europe/Istanbul": {
+            "country_code": "TR",
+            "latitude": 41.01666,
+            "longitude": 28.96665999999999,
+            "comments": ""
+        },
+        "Europe/Jersey": {
+            "country_code": "JE",
+            "latitude": 49.18360999999999,
+            "longitude": -2.1066700000000083,
+            "comments": ""
+        },
+        "Europe/Kaliningrad": {
+            "country_code": "RU",
+            "latitude": 54.71665999999999,
+            "longitude": 20.5,
+            "comments": "MSK-01 - Kaliningrad"
+        },
+        "Europe/Kiev": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Europe/Kirov": {
+            "country_code": "RU",
+            "latitude": 58.599999999999994,
+            "longitude": 49.650000000000006,
+            "comments": "MSK+00 - Kirov"
+        },
+        "Europe/Kyiv": {
+            "country_code": "UA",
+            "latitude": 50.43333000000001,
+            "longitude": 30.51666,
+            "comments": "most of Ukraine"
+        },
+        "Europe/Lisbon": {
+            "country_code": "PT",
+            "latitude": 38.71665999999999,
+            "longitude": -9.133340000000004,
+            "comments": "Portugal (mainland)"
+        },
+        "Europe/Ljubljana": {
+            "country_code": "SI",
+            "latitude": 46.05000000000001,
+            "longitude": 14.516660000000002,
+            "comments": ""
+        },
+        "Europe/London": {
+            "country_code": "GB",
+            "latitude": 51.50833,
+            "longitude": -0.1252800000000036,
+            "comments": ""
+        },
+        "Europe/Luxembourg": {
+            "country_code": "LU",
+            "latitude": 49.599999999999994,
+            "longitude": 6.150000000000006,
+            "comments": ""
+        },
+        "Europe/Madrid": {
+            "country_code": "ES",
+            "latitude": 40.400000000000006,
+            "longitude": -3.683339999999987,
+            "comments": "Spain (mainland)"
+        },
+        "Europe/Malta": {
+            "country_code": "MT",
+            "latitude": 35.900000000000006,
+            "longitude": 14.516660000000002,
+            "comments": ""
+        },
+        "Europe/Mariehamn": {
+            "country_code": "AX",
+            "latitude": 60.099999999999994,
+            "longitude": 19.94999999999999,
+            "comments": ""
+        },
+        "Europe/Minsk": {
+            "country_code": "BY",
+            "latitude": 53.900000000000006,
+            "longitude": 27.566660000000013,
+            "comments": ""
+        },
+        "Europe/Monaco": {
+            "country_code": "MC",
+            "latitude": 43.699990000000014,
+            "longitude": 7.383330000000001,
+            "comments": ""
+        },
+        "Europe/Moscow": {
+            "country_code": "RU",
+            "latitude": 55.75583,
+            "longitude": 37.61777000000001,
+            "comments": "MSK+00 - Moscow area"
+        },
+        "Europe/Nicosia": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Europe/Oslo": {
+            "country_code": "NO",
+            "latitude": 59.91666000000001,
+            "longitude": 10.75,
+            "comments": ""
+        },
+        "Europe/Paris": {
+            "country_code": "FR",
+            "latitude": 48.866659999999996,
+            "longitude": 2.3333299999999895,
+            "comments": ""
+        },
+        "Europe/Podgorica": {
+            "country_code": "ME",
+            "latitude": 42.43333000000001,
+            "longitude": 19.26666,
+            "comments": ""
+        },
+        "Europe/Prague": {
+            "country_code": "CZ",
+            "latitude": 50.08332999999999,
+            "longitude": 14.433330000000012,
+            "comments": ""
+        },
+        "Europe/Riga": {
+            "country_code": "LV",
+            "latitude": 56.949990000000014,
+            "longitude": 24.099999999999994,
+            "comments": ""
+        },
+        "Europe/Rome": {
+            "country_code": "IT",
+            "latitude": 41.900000000000006,
+            "longitude": 12.483329999999995,
+            "comments": ""
+        },
+        "Europe/Samara": {
+            "country_code": "RU",
+            "latitude": 53.199990000000014,
+            "longitude": 50.150000000000006,
+            "comments": "MSK+01 - Samara, Udmurtia"
+        },
+        "Europe/San_Marino": {
+            "country_code": "SM",
+            "latitude": 43.91666000000001,
+            "longitude": 12.46665999999999,
+            "comments": ""
+        },
+        "Europe/Sarajevo": {
+            "country_code": "BA",
+            "latitude": 43.866659999999996,
+            "longitude": 18.416660000000007,
+            "comments": ""
+        },
+        "Europe/Saratov": {
+            "country_code": "RU",
+            "latitude": 51.56666000000001,
+            "longitude": 46.03333000000001,
+            "comments": "MSK+01 - Saratov"
+        },
+        "Europe/Simferopol": {
+            "country_code": "UA",
+            "latitude": 44.949990000000014,
+            "longitude": 34.099999999999994,
+            "comments": "Crimea"
+        },
+        "Europe/Skopje": {
+            "country_code": "MK",
+            "latitude": 41.983329999999995,
+            "longitude": 21.433330000000012,
+            "comments": ""
+        },
+        "Europe/Sofia": {
+            "country_code": "BG",
+            "latitude": 42.68333000000001,
+            "longitude": 23.316660000000013,
+            "comments": ""
+        },
+        "Europe/Stockholm": {
+            "country_code": "SE",
+            "latitude": 59.33332999999999,
+            "longitude": 18.05000000000001,
+            "comments": ""
+        },
+        "Europe/Tallinn": {
+            "country_code": "EE",
+            "latitude": 59.41666000000001,
+            "longitude": 24.75,
+            "comments": ""
+        },
+        "Europe/Tirane": {
+            "country_code": "AL",
+            "latitude": 41.33332999999999,
+            "longitude": 19.83332999999999,
+            "comments": ""
+        },
+        "Europe/Tiraspol": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Europe/Ulyanovsk": {
+            "country_code": "RU",
+            "latitude": 54.33332999999999,
+            "longitude": 48.400000000000006,
+            "comments": "MSK+01 - Ulyanovsk"
+        },
+        "Europe/Uzhgorod": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Europe/Vaduz": {
+            "country_code": "LI",
+            "latitude": 47.150000000000006,
+            "longitude": 9.516660000000002,
+            "comments": ""
+        },
+        "Europe/Vatican": {
+            "country_code": "VA",
+            "latitude": 41.90222,
+            "longitude": 12.45304999999999,
+            "comments": ""
+        },
+        "Europe/Vienna": {
+            "country_code": "AT",
+            "latitude": 48.21665999999999,
+            "longitude": 16.33332999999999,
+            "comments": ""
+        },
+        "Europe/Vilnius": {
+            "country_code": "LT",
+            "latitude": 54.68333000000001,
+            "longitude": 25.316660000000013,
+            "comments": ""
+        },
+        "Europe/Volgograd": {
+            "country_code": "RU",
+            "latitude": 48.733329999999995,
+            "longitude": 44.41666000000001,
+            "comments": "MSK+00 - Volgograd"
+        },
+        "Europe/Warsaw": {
+            "country_code": "PL",
+            "latitude": 52.25,
+            "longitude": 21,
+            "comments": ""
+        },
+        "Europe/Zagreb": {
+            "country_code": "HR",
+            "latitude": 45.80000000000001,
+            "longitude": 15.96665999999999,
+            "comments": ""
+        },
+        "Europe/Zaporozhye": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Europe/Zurich": {
+            "country_code": "CH",
+            "latitude": 47.38333,
+            "longitude": 8.533330000000007,
+            "comments": ""
+        },
+        "Factory": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "GB": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "GB-Eire": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "GMT": false,
+        "GMT+0": false,
+        "GMT-0": false,
+        "GMT0": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Greenwich": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Hongkong": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "HST": false,
+        "Iceland": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Indian/Antananarivo": {
+            "country_code": "MG",
+            "latitude": -18.916669999999996,
+            "longitude": 47.51666,
+            "comments": ""
+        },
+        "Indian/Chagos": {
+            "country_code": "IO",
+            "latitude": -7.333340000000007,
+            "longitude": 72.41666000000001,
+            "comments": ""
+        },
+        "Indian/Christmas": {
+            "country_code": "CX",
+            "latitude": -10.416669999999996,
+            "longitude": 105.71665999999999,
+            "comments": ""
+        },
+        "Indian/Cocos": {
+            "country_code": "CC",
+            "latitude": -12.166669999999996,
+            "longitude": 96.91665999999998,
+            "comments": ""
+        },
+        "Indian/Comoro": {
+            "country_code": "KM",
+            "latitude": -11.683340000000001,
+            "longitude": 43.26666,
+            "comments": ""
+        },
+        "Indian/Kerguelen": {
+            "country_code": "TF",
+            "latitude": -49.35278,
+            "longitude": 70.2175,
+            "comments": ""
+        },
+        "Indian/Mahe": {
+            "country_code": "SC",
+            "latitude": -4.666669999999996,
+            "longitude": 55.46665999999999,
+            "comments": ""
+        },
+        "Indian/Maldives": {
+            "country_code": "MV",
+            "latitude": 4.166659999999993,
+            "longitude": 73.5,
+            "comments": ""
+        },
+        "Indian/Mauritius": {
+            "country_code": "MU",
+            "latitude": -20.166669999999996,
+            "longitude": 57.5,
+            "comments": ""
+        },
+        "Indian/Mayotte": {
+            "country_code": "YT",
+            "latitude": -12.783339999999995,
+            "longitude": 45.233329999999995,
+            "comments": ""
+        },
+        "Indian/Reunion": {
+            "country_code": "RE",
+            "latitude": -20.86667,
+            "longitude": 55.46665999999999,
+            "comments": ""
+        },
+        "Iran": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Israel": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Jamaica": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Japan": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Kwajalein": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Libya": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "MET": false,
+        "Mexico/BajaNorte": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Mexico/BajaSur": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Mexico/General": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "MST": false,
+        "MST7MDT": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Navajo": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "NZ": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "NZ-CHAT": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Pacific/Apia": {
+            "country_code": "WS",
+            "latitude": -13.833340000000007,
+            "longitude": -171.73334,
+            "comments": ""
+        },
+        "Pacific/Auckland": {
+            "country_code": "NZ",
+            "latitude": -36.86667,
+            "longitude": 174.76666,
+            "comments": "most of New Zealand"
+        },
+        "Pacific/Bougainville": {
+            "country_code": "PG",
+            "latitude": -6.2166699999999935,
+            "longitude": 155.56666,
+            "comments": "Bougainville"
+        },
+        "Pacific/Chatham": {
+            "country_code": "NZ",
+            "latitude": -43.95,
+            "longitude": -176.55001,
+            "comments": "Chatham Islands"
+        },
+        "Pacific/Chuuk": {
+            "country_code": "FM",
+            "latitude": 7.416659999999993,
+            "longitude": 151.78332999999998,
+            "comments": "Chuuk/Truk, Yap"
+        },
+        "Pacific/Easter": {
+            "country_code": "CL",
+            "latitude": -27.15,
+            "longitude": -109.43334,
+            "comments": "Easter Island"
+        },
+        "Pacific/Efate": {
+            "country_code": "VU",
+            "latitude": -17.666669999999996,
+            "longitude": 168.41665999999998,
+            "comments": ""
+        },
+        "Pacific/Enderbury": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Pacific/Fakaofo": {
+            "country_code": "TK",
+            "latitude": -9.36667,
+            "longitude": -171.23334,
+            "comments": ""
+        },
+        "Pacific/Fiji": {
+            "country_code": "FJ",
+            "latitude": -18.133340000000004,
+            "longitude": 178.41665999999998,
+            "comments": ""
+        },
+        "Pacific/Funafuti": {
+            "country_code": "TV",
+            "latitude": -8.516670000000005,
+            "longitude": 179.21666,
+            "comments": ""
+        },
+        "Pacific/Galapagos": {
+            "country_code": "EC",
+            "latitude": -0.9000000000000057,
+            "longitude": -89.6,
+            "comments": "Galapagos Islands"
+        },
+        "Pacific/Gambier": {
+            "country_code": "PF",
+            "latitude": -23.133340000000004,
+            "longitude": -134.95,
+            "comments": "Gambier Islands"
+        },
+        "Pacific/Guadalcanal": {
+            "country_code": "SB",
+            "latitude": -9.533339999999995,
+            "longitude": 160.2,
+            "comments": ""
+        },
+        "Pacific/Guam": {
+            "country_code": "GU",
+            "latitude": 13.466660000000005,
+            "longitude": 144.75,
+            "comments": ""
+        },
+        "Pacific/Honolulu": {
+            "country_code": "US",
+            "latitude": 21.306939999999997,
+            "longitude": -157.85834,
+            "comments": "Hawaii"
+        },
+        "Pacific/Johnston": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Pacific/Kanton": {
+            "country_code": "KI",
+            "latitude": -2.7833399999999955,
+            "longitude": -171.71667,
+            "comments": "Phoenix Islands"
+        },
+        "Pacific/Kiritimati": {
+            "country_code": "KI",
+            "latitude": 1.866659999999996,
+            "longitude": -157.33334,
+            "comments": "Line Islands"
+        },
+        "Pacific/Kosrae": {
+            "country_code": "FM",
+            "latitude": 5.316659999999999,
+            "longitude": 162.98333000000002,
+            "comments": "Kosrae"
+        },
+        "Pacific/Kwajalein": {
+            "country_code": "MH",
+            "latitude": 9.083330000000004,
+            "longitude": 167.33333,
+            "comments": "Kwajalein"
+        },
+        "Pacific/Majuro": {
+            "country_code": "MH",
+            "latitude": 7.150000000000006,
+            "longitude": 171.2,
+            "comments": "most of Marshall Islands"
+        },
+        "Pacific/Marquesas": {
+            "country_code": "PF",
+            "latitude": -9,
+            "longitude": -139.5,
+            "comments": "Marquesas Islands"
+        },
+        "Pacific/Midway": {
+            "country_code": "UM",
+            "latitude": 28.216660000000005,
+            "longitude": -177.36667,
+            "comments": "Midway Islands"
+        },
+        "Pacific/Nauru": {
+            "country_code": "NR",
+            "latitude": -0.5166700000000048,
+            "longitude": 166.91665999999998,
+            "comments": ""
+        },
+        "Pacific/Niue": {
+            "country_code": "NU",
+            "latitude": -19.016670000000005,
+            "longitude": -169.91667,
+            "comments": ""
+        },
+        "Pacific/Norfolk": {
+            "country_code": "NF",
+            "latitude": -29.049999999999997,
+            "longitude": 167.96666,
+            "comments": ""
+        },
+        "Pacific/Noumea": {
+            "country_code": "NC",
+            "latitude": -22.266670000000005,
+            "longitude": 166.45,
+            "comments": ""
+        },
+        "Pacific/Pago_Pago": {
+            "country_code": "AS",
+            "latitude": -14.266670000000005,
+            "longitude": -170.7,
+            "comments": ""
+        },
+        "Pacific/Palau": {
+            "country_code": "PW",
+            "latitude": 7.333330000000004,
+            "longitude": 134.48333000000002,
+            "comments": ""
+        },
+        "Pacific/Pitcairn": {
+            "country_code": "PN",
+            "latitude": -25.066670000000002,
+            "longitude": -130.08334,
+            "comments": ""
+        },
+        "Pacific/Pohnpei": {
+            "country_code": "FM",
+            "latitude": 6.9666600000000045,
+            "longitude": 158.21666,
+            "comments": "Pohnpei/Ponape"
+        },
+        "Pacific/Ponape": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Pacific/Port_Moresby": {
+            "country_code": "PG",
+            "latitude": -9.5,
+            "longitude": 147.16665999999998,
+            "comments": "most of Papua New Guinea"
+        },
+        "Pacific/Rarotonga": {
+            "country_code": "CK",
+            "latitude": -21.23334,
+            "longitude": -159.76667,
+            "comments": ""
+        },
+        "Pacific/Saipan": {
+            "country_code": "MP",
+            "latitude": 15.200000000000003,
+            "longitude": 145.75,
+            "comments": ""
+        },
+        "Pacific/Samoa": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Pacific/Tahiti": {
+            "country_code": "PF",
+            "latitude": -17.533339999999995,
+            "longitude": -149.56667,
+            "comments": "Society Islands"
+        },
+        "Pacific/Tarawa": {
+            "country_code": "KI",
+            "latitude": 1.4166599999999931,
+            "longitude": 173,
+            "comments": "Gilbert Islands"
+        },
+        "Pacific/Tongatapu": {
+            "country_code": "TO",
+            "latitude": -21.133340000000004,
+            "longitude": -175.2,
+            "comments": ""
+        },
+        "Pacific/Truk": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Pacific/Wake": {
+            "country_code": "UM",
+            "latitude": 19.283330000000007,
+            "longitude": 166.61666000000002,
+            "comments": "Wake Island"
+        },
+        "Pacific/Wallis": {
+            "country_code": "WF",
+            "latitude": -13.299999999999997,
+            "longitude": -176.16667,
+            "comments": ""
+        },
+        "Pacific/Yap": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Poland": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Portugal": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "PRC": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "PST8PDT": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "ROC": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "ROK": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Singapore": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "Turkey": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "UCT": false,
+        "Universal": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/Alaska": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/Aleutian": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/Arizona": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/Central": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/East-Indiana": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/Eastern": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/Hawaii": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/Indiana-Starke": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/Michigan": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/Mountain": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/Pacific": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "US/Samoa": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "UTC": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "W-SU": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        },
+        "WET": false,
+        "Zulu": {
+            "country_code": "??",
+            "latitude": -90,
+            "longitude": -180,
+            "comments": ""
+        }
+    }
 }

@@ -1,5 +1,6 @@
 //! The exceptions of PHP's date extension that Clock throws or lets
-//! through: `DateMalformedStringException`, `DateMalformedIntervalStringException`, `DateInvalidTimeZoneException`
+//! through: `DateMalformedStringException`, `DateMalformedIntervalStringException`,
+//! `DateMalformedPeriodStringException`, `DateInvalidTimeZoneException`
 //! and `DateRangeError`, with PHP's messages. [`DateError::Unsupported`]
 //! is this port's own: a date text or format outside what it reads, which
 //! is refused rather than approximated.
@@ -15,6 +16,8 @@ pub enum DateError {
     MalformedString(String),
     /// `\DateMalformedIntervalStringException`.
     MalformedIntervalString(String),
+    /// `\DateMalformedPeriodStringException`.
+    MalformedPeriodString(String),
     /// `\DateInvalidTimeZoneException`.
     InvalidTimeZone(String),
     /// `\DateRangeError`.
@@ -30,6 +33,7 @@ impl DateError {
         match self {
             Self::MalformedString(_) => "DateMalformedStringException",
             Self::MalformedIntervalString(_) => "DateMalformedIntervalStringException",
+            Self::MalformedPeriodString(_) => "DateMalformedPeriodStringException",
             Self::InvalidTimeZone(_) => "DateInvalidTimeZoneException",
             Self::Range(_) => "DateRangeError",
             Self::Unsupported(_) => "Unsupported",
@@ -41,6 +45,7 @@ impl DateError {
         match self {
             Self::MalformedString(m)
             | Self::MalformedIntervalString(m)
+            | Self::MalformedPeriodString(m)
             | Self::InvalidTimeZone(m)
             | Self::Range(m)
             | Self::Unsupported(m) => m,

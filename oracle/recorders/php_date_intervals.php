@@ -81,7 +81,8 @@ foreach ($bases as [$ts, $us, $zone]) {
 }
 
 $pairs = [['UTC', 'UTC'], ['+05:30', '+05:30'], ['Z', 'Z'], ['Z', 'UTC'], ['+00:00', 'UTC'], ['+05:30', '-03:00'], ['-05:00', '-04:00'], ['+14:00', '-12:00'],
-    ['UTC', 'Europe/Paris'], ['Europe/Paris', 'Europe/Paris'], ['America/New_York', 'America/New_York']];
+    ['UTC', 'Europe/Paris'], ['Europe/Paris', 'Europe/Paris'], ['America/New_York', 'America/New_York'],
+    ['+05:30', 'Europe/Paris'], ['-03:00', 'America/New_York'], ['UTC', 'America/New_York'], ['Z', 'Australia/Lord_Howe'], ['+14:00', 'Europe/Zurich']];
 foreach ($pairs as [$zoneA, $zoneB]) {
     for ($k = 0; $k < 150; ++$k) {
         $tsA = mt_rand(-2000000000, 2000000000);

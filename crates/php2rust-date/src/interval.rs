@@ -9,14 +9,15 @@
 //!   then the hours, minutes, seconds and microseconds are added to the
 //!   instant as elapsed time. `invert` and `sub()` each flip the sign.
 //! - `diff()`: between two dates whose zones have fixed offsets (the
-//!   target read in this date's offset when the two differ), the
+//!   target read in this date's offset when the two differ; a target in
+//!   an identifier zone is first read at the offset it has then), the
 //!   fields of the later local time minus those of the earlier one, with
 //!   borrows; a negative day count borrows the length of the month before
 //!   the later date's month (then of the month before that), or, for an
 //!   inverted interval, of the earlier date's month (then of the next).
 //!   `days` is the number of whole days between the two instants.
 //!
-//! Refused ([`DateError::Unsupported`]): `diff()` with a date in an
+//! Refused ([`DateError::Unsupported`]): `diff()` from a date in an
 //! identifier zone other than `UTC` (PHP corrects the fields for DST in
 //! ways not recorded), `diff()` across two offsets when the target falls
 //! in another month in this date's offset (PHP's fields there are
@@ -31,7 +32,7 @@ use php2rust_value::date_interval::DateInterval;
 use super::civil::{Fields, days_in_month};
 use super::datetime::DateTimeImmutable;
 use super::error::DateError;
-use super::zone::Hint;
+use super::zone::{DateTimeZone, Hint};
 
 /// What `diff()` returns: the interval and its `days` property.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -112,6 +113,14 @@ impl DateTimeImmutable {
     /// `diff($targetObject)`: from this date to `target`; `invert` is set
     /// when `target` is earlier.
     pub fn diff(&self, target: &Self) -> Result<DateDiff, DateError> {
+        // From a date of a fixed offset, a target in an identifier zone is
+        // read at the offset it has at its instant.
+        let target =
+            &if self.zone().fixed_offset().is_some() && target.zone().fixed_offset().is_none() {
+                target.set_timezone(&DateTimeZone::offset(target.zone_info().offset))
+            } else {
+                target.clone()
+            };
         let (Some(own), Some(other)) = (self.zone().fixed_offset(), target.zone().fixed_offset())
         else {
             return Err(DateError::Unsupported(

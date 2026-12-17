@@ -1,6 +1,7 @@
 //! Replays `tests/data/list_identifiers.json`: what PHP 8.4.27 answered
 //! for `DateTimeZone::listIdentifiers()` (`scripts/record.sh
-//! date-list-identifiers`, `oracle/recorders/php_date_list_identifiers.php`).
+//! date-list-identifiers`, `oracle/recorders/php_date_list_identifiers.php`)
+//! and `getLocation()`.
 
 use php2rust_date::DateTimeZone;
 use serde_json::{Value, json};
@@ -68,5 +69,42 @@ fn country_codes() {
             "code {:?}",
             case["code"]
         );
+    }
+}
+
+#[test]
+fn locations() {
+    let recorded = data();
+    let locations = recorded["locations"].as_object().expect("locations");
+    for (id, expected) in locations {
+        let location = DateTimeZone::new(id).expect(id).get_location().expect(id);
+        let actual = location.map_or(json!(false), |l| {
+            json!({
+                "country_code": l.country_code,
+                "latitude": l.latitude,
+                "longitude": l.longitude,
+                "comments": l.comments,
+            })
+        });
+        let same = match (&actual, expected) {
+            (Value::Object(got), Value::Object(want)) => {
+                got.iter()
+                    .all(|(key, v)| match (v.as_f64(), want[key].as_f64()) {
+                        // serde_json's float parser may be one ulp off.
+                        (Some(x), Some(y)) if !v.is_string() => {
+                            (x - y).abs() <= 1e-12 * y.abs().max(1.0)
+                        }
+                        _ => v == &want[key],
+                    })
+            }
+            _ => &actual == expected,
+        };
+        assert!(same, "{id}: expected {expected}, got {actual}");
+    }
+    assert_eq!(locations.len(), 598);
+    // An offset or an abbreviation has no location.
+    for zone in ["+02:00", "CEST"] {
+        let zone = DateTimeZone::new(zone).expect(zone);
+        assert_eq!(zone.get_location(), Ok(None));
     }
 }
