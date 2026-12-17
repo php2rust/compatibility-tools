@@ -11,6 +11,7 @@ mod enums;
 mod error_handler;
 mod exception_chain;
 mod filter;
+mod filter_address;
 mod format_hour;
 mod http_build_query;
 mod iteration;
