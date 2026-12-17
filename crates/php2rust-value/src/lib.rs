@@ -23,6 +23,7 @@ pub mod deep_clone;
 pub mod error_handler;
 pub mod filter;
 pub mod handle;
+pub mod hash_context;
 pub mod html;
 pub mod iteration;
 pub mod json;

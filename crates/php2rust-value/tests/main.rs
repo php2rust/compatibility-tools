@@ -14,6 +14,7 @@ mod exception_chain;
 mod filter;
 mod filter_address;
 mod format_hour;
+mod hash_context;
 mod http_build_query;
 mod iteration;
 mod json_encode;
