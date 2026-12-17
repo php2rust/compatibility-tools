@@ -240,6 +240,9 @@ pub fn read_property(object: &Object, name: &str) -> Result<Value, Thrown> {
         if let Some(value) = store.and_then(|s| s.get(name)) {
             return Ok(value);
         }
+        if let Some(result) = get_unset(object, name) {
+            return result;
+        }
         if property.ty.is_some() {
             return Err(error(format!(
                 "Typed property {}::${name} must not be accessed before initialization",
@@ -264,6 +267,38 @@ pub fn read_property(object: &Object, name: &str) -> Result<Value, Thrown> {
         return Ok(value);
     }
     undefined_property(&class.name, name)
+}
+
+/// `__get($name)` for the declared property `name` that `unset()` took
+/// away (from any scope: `ReflectionProperty::getValue()` too), its result
+/// passed through the property's type. `None` when the property was not
+/// unset or the class has no `__get()`.
+pub fn get_unset(object: &Object, name: &str) -> Option<Result<Value, Thrown>> {
+    let class = object.class_info()?;
+    if !class.has_method("__get") || !object.property_store()?.was_unset(name) {
+        return None;
+    }
+    let property = class.get_property(name)?;
+    let value = match call_body(object, "__get", &[Value::string(name)]) {
+        Ok(value) => value,
+        Err(thrown) => return Some(Err(thrown)),
+    };
+    let Some(ty) = &property.ty else {
+        return Some(Ok(value));
+    };
+    Some(
+        match check(ty, &value, scope(class, &property.class, object)) {
+            Ok(value) => Ok(value),
+            Err(Ok(thrown)) => Err(thrown),
+            Err(Err(Mismatch)) => Err(type_error(format!(
+                "Value of type {} returned from {}::__get() must be compatible with unset property {}::${name} of type {}",
+                value.debug_type(),
+                display_class_name(&property.class),
+                display_class_name(&property.class),
+                ty.for_messages(scope(class, &property.class, object))
+            ))),
+        },
+    )
 }
 
 fn undefined_property(class: &str, name: &str) -> Result<Value, Thrown> {
