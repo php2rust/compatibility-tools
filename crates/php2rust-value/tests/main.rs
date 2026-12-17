@@ -33,3 +33,4 @@ mod stream_contexts;
 mod streams;
 mod unserialize_options;
 mod var_dump;
+mod version_compare;

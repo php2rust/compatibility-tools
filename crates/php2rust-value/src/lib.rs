@@ -44,6 +44,7 @@ pub mod var_dump;
 pub mod vars;
 #[cfg(feature = "vectors")]
 pub mod vectors;
+pub mod version;
 
 pub use array::{Key, NextElementOccupied, PhpArray};
 pub use handle::Handle;

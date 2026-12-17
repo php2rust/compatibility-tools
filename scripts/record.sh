@@ -7,6 +7,7 @@
 #   scripts/record.sh value-json   crates/php2rust-value/tests/data/json_encode.json
 #   scripts/record.sh value-dates  crates/php2rust-value/tests/data/dates.json
 #   scripts/record.sh value-array-access crates/php2rust-value/tests/data/array_access.json
+#   scripts/record.sh value-version-compare crates/php2rust-value/tests/data/version_compare.json
 #   scripts/record.sh value-named-zones crates/php2rust-value/tests/data/named_zones.json
 #   scripts/record.sh value-streams crates/php2rust-value/tests/data/streams.json
 #   scripts/record.sh value-stream-contexts crates/php2rust-value/tests/data/stream_contexts.json
@@ -83,6 +84,10 @@ value() {
 value_decode() {
     record oracle php_value_html_entity_decode.php "$value_dir/html_entity_decode.json" 'len(d), "html_entity_decode() cases"'
     record oracle php_value_json_decode.php "$value_dir/json_decode.json" 'len(d), "json_decode() cases"'
+}
+
+value_version_compare() {
+    record oracle php_value_version_compare.php "$value_dir/version_compare.json" 'len(d), "version_compare() pairs"'
 }
 
 value_array_access() {
@@ -309,6 +314,7 @@ case "${1:-}" in
     value-json) value_json ;;
     value-dates) value_dates ;;
     value-array-access) value_array_access ;;
+    value-version-compare) value_version_compare ;;
     value-named-zones) value_named_zones ;;
     value-streams) value_streams ;;
     value-stream-contexts) value_stream_contexts ;;
