@@ -12,7 +12,8 @@
 //!
 //! Each thread has its own handlers, as [`crate::clock`] has its own
 //! clock. Errors raised so far: "Array to string conversion"
-//! ([`crate::ops::to_string`], [`crate::ops::concat`]).
+//! ([`crate::ops::to_string`], [`crate::ops::concat`]), and the
+//! `E_USER_DEPRECATED` of [`user_deprecated`] (`trigger_error()`).
 //!
 //! Upstream: none
 
@@ -27,6 +28,8 @@ pub const E_WARNING: i64 = 2;
 pub const E_NOTICE: i64 = 8;
 /// `E_DEPRECATED`.
 pub const E_DEPRECATED: i64 = 8192;
+/// `E_USER_DEPRECATED`.
+pub const E_USER_DEPRECATED: i64 = 16384;
 /// `E_ALL`.
 pub const E_ALL: i64 = 32767;
 
@@ -36,6 +39,7 @@ pub enum ErrorLevel {
     Warning,
     Notice,
     Deprecated,
+    UserDeprecated,
 }
 
 impl ErrorLevel {
@@ -46,6 +50,7 @@ impl ErrorLevel {
             Self::Warning => E_WARNING,
             Self::Notice => E_NOTICE,
             Self::Deprecated => E_DEPRECATED,
+            Self::UserDeprecated => E_USER_DEPRECATED,
         }
     }
 }
@@ -168,4 +173,10 @@ pub fn trigger(level: ErrorLevel, message: impl Into<PhpString>) -> Result<(), T
 /// `E_WARNING`.
 pub fn warning(message: impl Into<PhpString>) -> Result<(), Thrown> {
     trigger(ErrorLevel::Warning, message)
+}
+
+/// `trigger_error($message, E_USER_DEPRECATED)`, which returns true once
+/// the handler (if any) has run.
+pub fn user_deprecated(message: impl Into<PhpString>) -> Result<(), Thrown> {
+    trigger(ErrorLevel::UserDeprecated, message)
 }

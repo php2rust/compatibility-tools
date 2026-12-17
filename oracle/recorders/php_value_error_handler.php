@@ -53,4 +53,24 @@ foreach ($operations as $op => $f) {
         $cases[] = $case;
     }
 }
-echo json_encode(['E_WARNING' => E_WARNING, 'E_NOTICE' => E_NOTICE, 'E_DEPRECATED' => E_DEPRECATED, 'cases' => $cases], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
+// trigger_error($message, E_USER_DEPRECATED) with no handler, and with
+// handlers whose masks hold it or leave it out, that handle it or throw.
+$userDeprecated = ['no_handler' => outcome(static fn () => @trigger_error('A deprecation', E_USER_DEPRECATED))];
+foreach (['all' => E_ALL, 'user_deprecated' => E_USER_DEPRECATED, 'deprecated' => E_DEPRECATED] as $mask => $levels) {
+    $seen = [];
+    set_error_handler(static function (int $type, string $message) use (&$seen): bool {
+        $seen[] = [$type, $message];
+
+        return true;
+    }, $levels);
+    $userDeprecated['handled_'.$mask] = [outcome(static fn () => @trigger_error('A deprecation', E_USER_DEPRECATED)), $seen];
+    restore_error_handler();
+
+    set_error_handler(static function (int $type, string $message): bool {
+        throw new ErrorException($message, 0, $type);
+    }, $levels);
+    $userDeprecated['throwing_'.$mask] = outcome(static fn () => @trigger_error('A deprecation', E_USER_DEPRECATED));
+    restore_error_handler();
+}
+
+echo json_encode(['E_WARNING' => E_WARNING, 'E_NOTICE' => E_NOTICE, 'E_DEPRECATED' => E_DEPRECATED, 'E_USER_DEPRECATED' => E_USER_DEPRECATED, 'cases' => $cases, 'user_deprecated' => $userDeprecated], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
