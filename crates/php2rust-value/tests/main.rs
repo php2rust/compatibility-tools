@@ -4,6 +4,7 @@
 
 mod array_access;
 mod base64_strict;
+mod custom_streams;
 mod dates;
 mod decoders;
 mod deep_clone;
