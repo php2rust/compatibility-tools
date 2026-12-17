@@ -2,6 +2,7 @@
     "E_WARNING": 2,
     "E_NOTICE": 8,
     "E_DEPRECATED": 8192,
+    "E_USER_DEPRECATED": 16384,
     "cases": [
         {
             "operation": "cast",
@@ -300,5 +301,58 @@
                 []
             ]
         }
-    ]
+    ],
+    "user_deprecated": {
+        "no_handler": [
+            "result",
+            true
+        ],
+        "handled_all": [
+            [
+                "result",
+                true
+            ],
+            [
+                [
+                    16384,
+                    "A deprecation"
+                ]
+            ]
+        ],
+        "throwing_all": [
+            "thrown",
+            "ErrorException",
+            "A deprecation",
+            16384
+        ],
+        "handled_user_deprecated": [
+            [
+                "result",
+                true
+            ],
+            [
+                [
+                    16384,
+                    "A deprecation"
+                ]
+            ]
+        ],
+        "throwing_user_deprecated": [
+            "thrown",
+            "ErrorException",
+            "A deprecation",
+            16384
+        ],
+        "handled_deprecated": [
+            [
+                "result",
+                true
+            ],
+            []
+        ],
+        "throwing_deprecated": [
+            "result",
+            true
+        ]
+    }
 }

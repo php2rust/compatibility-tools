@@ -7,6 +7,8 @@
 //!
 //! Upstream: none
 
+use std::collections::BTreeSet;
+use std::str;
 use std::sync::{PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use crate::array::{Key, PhpArray};
@@ -17,6 +19,9 @@ use crate::value::Value;
 #[derive(Debug, Default)]
 pub struct PropertyStore {
     values: RwLock<PhpArray>,
+    /// The declared properties that `unset()` took away: reading one
+    /// calls `__get()`, where a never-initialized typed property throws.
+    unset: RwLock<BTreeSet<String>>,
 }
 
 impl PropertyStore {
@@ -45,6 +50,7 @@ impl PropertyStore {
     pub const fn from_array(values: PhpArray) -> Self {
         Self {
             values: RwLock::new(values),
+            unset: RwLock::new(BTreeSet::new()),
         }
     }
 
@@ -64,6 +70,14 @@ impl PropertyStore {
         self.values.write().unwrap_or_else(PoisonError::into_inner)
     }
 
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "every write adds or removes one name, so a panic cannot leave the set half-written"
+    )]
+    fn unset_names(&self) -> RwLockWriteGuard<'_, BTreeSet<String>> {
+        self.unset.write().unwrap_or_else(PoisonError::into_inner)
+    }
+
     /// The value of `name`, `None` when it is uninitialized or not set.
     pub fn get(&self, name: &str) -> Option<Value> {
         self.read().get(&Key::from(name)).cloned()
@@ -81,17 +95,30 @@ impl PropertyStore {
 
     /// Sets `name` to `value`.
     pub fn set(&self, name: &str, value: Value) {
+        self.unset_names().remove(name);
         self.write().insert(name, value);
     }
 
     /// Sets the property whose name is the bytes `name`.
     pub fn set_bytes(&self, name: &[u8], value: Value) {
+        if let Ok(text) = str::from_utf8(name) {
+            self.unset_names().remove(text);
+        }
         self.write().insert(Key::from_bytes(name), value);
     }
 
-    /// `unset($this->name)`: the property becomes uninitialized.
+    /// `unset($this->name)`: the property becomes uninitialized, and
+    /// reading it calls `__get()` (see [`Self::was_unset`]).
     pub fn unset(&self, name: &str) {
         self.write().remove(&Key::from(name));
+        self.unset_names().insert(name.to_owned());
+    }
+
+    /// Whether `unset()` took `name` away and nothing set it again. PHP
+    /// calls `__get()` for such a property, where reading a typed
+    /// property that was never initialized throws an `\Error`.
+    pub fn was_unset(&self, name: &str) -> bool {
+        self.unset_names().contains(name)
     }
 
     /// Every value, by name, in order.
@@ -103,7 +130,10 @@ impl PropertyStore {
 /// A copy holds the same values (PHP's `clone` of the object).
 impl Clone for PropertyStore {
     fn clone(&self) -> Self {
-        Self::from_array(self.to_array())
+        let copy = Self::from_array(self.to_array());
+        let unset = self.unset_names().clone();
+        *copy.unset_names() = unset;
+        copy
     }
 }
 

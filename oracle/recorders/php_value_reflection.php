@@ -211,6 +211,26 @@ class Magic
     }
 }
 
+class MagicUnset
+{
+    public array $calls = [];
+    public string $unset;
+    public int $wrong;
+    public string $never;
+
+    public function __construct()
+    {
+        unset($this->unset, $this->wrong);
+    }
+
+    public function __get($name)
+    {
+        $this->calls[] = ['__get', $name];
+
+        return 'wrong' === $name ? [1] : 42;
+    }
+}
+
 $cases = [
     'too few arguments, exactly 1' => static fn () => (new Target())->one(),
     'too few arguments, exactly 2' => static fn () => (new Target())->two(1),
@@ -292,6 +312,21 @@ $cases = [
     'read undefined property with __get' => static function () {
         $o = new Magic();
         $value = $o->nope;
+
+        return [$value, $o->calls];
+    },
+    'read unset typed property with __get' => static function () {
+        $o = new MagicUnset();
+        $value = $o->unset;
+
+        return [$value, $o->calls];
+    },
+    'read unset typed property with __get of the wrong type' => static fn () => (new MagicUnset())->wrong,
+    'read uninitialized typed property with __get' => static fn () => (new MagicUnset())->never,
+    'read unset typed property set again' => static function () {
+        $o = new MagicUnset();
+        $o->unset = 'again';
+        $value = $o->unset;
 
         return [$value, $o->calls];
     },

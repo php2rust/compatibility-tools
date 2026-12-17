@@ -67,6 +67,15 @@ impl PhpObject for Fixture {
             // Arg<n>::m($value), Ret<n>::m($value): return $value.
             "m" => first,
             "stat" => Value::from("static"),
+            // MagicUnset::__get(): 'wrong' === $name ? [1] : 42
+            "__get" if self.info.name == "MagicUnset" => {
+                self.log(&[Value::from("__get"), first.clone()]);
+                if first == Value::from("wrong") {
+                    Value::Array(PhpArray::list([Value::Int(1)]))
+                } else {
+                    Value::Int(42)
+                }
+            }
             "__get" => {
                 self.log(&[Value::from("__get"), first.clone()]);
                 let Value::String(name) = &first else {
@@ -341,8 +350,63 @@ fn magic() -> ClassInfo {
         )
 }
 
+/// `MagicUnset`: typed properties, two of them `unset()` by the
+/// constructor, and `__get()`.
+fn magic_unset() -> Object {
+    let object = Fixture::object(
+        ClassInfo::new("MagicUnset")
+            .property(
+                PropertyInfo::new("calls")
+                    .typed("array")
+                    .default_value(Value::Array(PhpArray::new())),
+            )
+            .property(PropertyInfo::new("unset").typed("string"))
+            .property(PropertyInfo::new("wrong").typed("int"))
+            .property(PropertyInfo::new("never").typed("string"))
+            .method(MethodInfo::new("__get").parameter(ParameterInfo::new("name"))),
+    );
+    let store = object.property_store().unwrap();
+    store.unset("unset");
+    store.unset("wrong");
+    object
+}
+
 fn calls(object: &Object) -> Value {
     object.property_store().unwrap().get("calls").unwrap()
+}
+
+/// The `__set()` cases of `Magic`, and the cases of `MagicUnset`.
+fn magic_case(name: &str) -> Result<Value, Thrown> {
+    match name {
+        "write private property with __set" | "write undefined property with __set" => {
+            let object = Fixture::object(magic());
+            let property = if name.contains("private") {
+                "hidden"
+            } else {
+                "nope"
+            };
+            engine::write_property(&object, property, Value::from("x"))?;
+            Ok(calls(&object))
+        }
+        "read unset typed property with __get" => {
+            let object = magic_unset();
+            let value = engine::read_property(&object, "unset")?;
+            Ok(Value::Array(PhpArray::list([value, calls(&object)])))
+        }
+        "read unset typed property with __get of the wrong type" => {
+            engine::read_property(&magic_unset(), "wrong")
+        }
+        "read uninitialized typed property with __get" => {
+            engine::read_property(&magic_unset(), "never")
+        }
+        "read unset typed property set again" => {
+            let object = magic_unset();
+            engine::write_property(&object, "unset", Value::from("again"))?;
+            let value = engine::read_property(&object, "unset")?;
+            Ok(Value::Array(PhpArray::list([value, calls(&object)])))
+        }
+        other => panic!("no case {other}"),
+    }
 }
 
 fn case_result(name: &str) -> Result<Value, Thrown> {
@@ -409,15 +473,12 @@ fn case_result(name: &str) -> Result<Value, Thrown> {
             let value = engine::read_property(&object, property)?;
             Ok(Value::Array(PhpArray::list([value, calls(&object)])))
         }
+        "read unset typed property with __get"
+        | "read unset typed property with __get of the wrong type"
+        | "read uninitialized typed property with __get"
+        | "read unset typed property set again" => magic_case(name),
         "write private property with __set" | "write undefined property with __set" => {
-            let object = Fixture::object(magic());
-            let property = if name.contains("private") {
-                "hidden"
-            } else {
-                "nope"
-            };
-            engine::write_property(&object, property, Value::from("x"))?;
-            Ok(calls(&object))
+            magic_case(name)
         }
         "anonymous class in a message" => read(
             ClassInfo::new("class@anonymous\0/work/x.php:1$0")

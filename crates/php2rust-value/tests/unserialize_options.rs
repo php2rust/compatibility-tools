@@ -17,10 +17,9 @@ use std::sync::Arc;
 
 use php2rust_value::array::Key;
 use php2rust_value::constants::Registry;
-use php2rust_value::error_handler::{self, ErrorLevel};
 use php2rust_value::object::{EnumCase, GenericObject};
 use php2rust_value::serialize::{Classes, Unfinished, Unserializer};
-use php2rust_value::{PhpArray, PhpObject, Thrown, Value, base64, php_array};
+use php2rust_value::{PhpArray, PhpObject, Thrown, Value, base64, error_handler, php_array};
 use serde_json::{Value as Json, json};
 
 const DATA: &str = include_str!("data/unserialize_options.json");
@@ -247,14 +246,7 @@ fn unserialize_matches_php_with_its_options() {
         };
         let warnings: Vec<Json> = errors
             .iter()
-            .map(|e| {
-                let level = match e.level {
-                    ErrorLevel::Warning => 2,
-                    ErrorLevel::Notice => 8,
-                    ErrorLevel::Deprecated => 8192,
-                };
-                json!([level, e.message.to_string()])
-            })
+            .map(|e| json!([e.level.constant(), e.message.to_string()]))
             .collect();
 
         assert_eq!(result, case["result"], "{name}: result");

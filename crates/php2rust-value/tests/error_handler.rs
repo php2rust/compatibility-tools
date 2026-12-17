@@ -1,11 +1,14 @@
-//! `set_error_handler()` and the "Array to string conversion" `E_WARNING`,
+//! `set_error_handler()`, the "Array to string conversion" `E_WARNING` and
+//! `trigger_error()` with `E_USER_DEPRECATED`,
 //! recorded from PHP 8.4.27 (`tests/data/error_handler.json`,
 //! `oracle/recorders/php_value_error_handler.php`).
 #![allow(clippy::unwrap_used, reason = "recorded test vectors")]
 
 use std::cell::{Cell, RefCell};
 
-use php2rust_value::error_handler::{self, E_DEPRECATED, E_NOTICE, E_WARNING, ErrorLevel};
+use php2rust_value::error_handler::{
+    self, E_DEPRECATED, E_NOTICE, E_USER_DEPRECATED, E_WARNING, ErrorLevel,
+};
 use php2rust_value::{PhpArray, Thrown, Value, ops};
 use rstest::rstest;
 use serde_json::Value as Json;
@@ -80,7 +83,57 @@ fn constants_are_php_values() {
     assert_eq!(recorded["E_WARNING"], E_WARNING);
     assert_eq!(recorded["E_NOTICE"], E_NOTICE);
     assert_eq!(recorded["E_DEPRECATED"], E_DEPRECATED);
+    assert_eq!(recorded["E_USER_DEPRECATED"], E_USER_DEPRECATED);
     assert_eq!(ErrorLevel::Warning.constant(), E_WARNING);
+    assert_eq!(ErrorLevel::UserDeprecated.constant(), E_USER_DEPRECATED);
+}
+
+/// The recorder's `outcome()` of `trigger_error()`, which returns true.
+fn trigger_outcome(result: Result<(), Thrown>) -> Json {
+    match result {
+        Ok(()) => serde_json::json!(["result", true]),
+        Err(e) => serde_json::json!(["thrown", e.class, e.message.to_string_lossy(), e.code]),
+    }
+}
+
+/// `trigger_error('A deprecation', E_USER_DEPRECATED)` under a handler
+/// that throws an `ErrorException` with the level as its severity.
+fn throwing(levels: i64) -> Json {
+    trigger_outcome(error_handler::with_handler(
+        levels,
+        |error| {
+            Err(Thrown::new(
+                "ErrorException",
+                error.message.clone(),
+                error.level.constant(),
+            ))
+        },
+        || error_handler::user_deprecated("A deprecation"),
+    ))
+}
+
+/// The same under the recording handler: the outcome and what it saw.
+fn handled(levels: i64) -> Json {
+    SEEN.with(|s| s.borrow_mut().clear());
+    let outcome = trigger_outcome(error_handler::with_handler(levels, record, || {
+        error_handler::user_deprecated("A deprecation")
+    }));
+    serde_json::json!([outcome, seen()])
+}
+
+#[rstest]
+#[case::no_handler(
+    "no_handler",
+    trigger_outcome(error_handler::user_deprecated("A deprecation"))
+)]
+#[case::handled_all("handled_all", handled(error_handler::E_ALL))]
+#[case::throwing_all("throwing_all", throwing(error_handler::E_ALL))]
+#[case::handled_user_deprecated("handled_user_deprecated", handled(E_USER_DEPRECATED))]
+#[case::throwing_user_deprecated("throwing_user_deprecated", throwing(E_USER_DEPRECATED))]
+#[case::handled_deprecated("handled_deprecated", handled(E_DEPRECATED))]
+#[case::throwing_deprecated("throwing_deprecated", throwing(E_DEPRECATED))]
+fn trigger_error_user_deprecated(#[case] name: &str, #[case] actual: Json) {
+    assert_eq!(actual, recorded()["user_deprecated"][name]);
 }
 
 #[rstest]
