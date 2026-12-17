@@ -11,10 +11,11 @@ use icu_calendar::types::Weekday;
 use icu_calendar::week::WeekInformation;
 use icu_locale::LocaleExpander;
 use icu_locale_core::LanguageIdentifier;
+use php_intl::IntlTimeZone;
 
 use crate::parse_calendar::Cutover;
 use crate::week::WeekRules;
-use crate::{Error, date_formatter, date_patterns};
+use crate::{Error, date_formatter, date_patterns, time_zone};
 
 /// `Locale::ACTUAL_LOCALE`.
 pub const ACTUAL_LOCALE: i32 = 0;
@@ -36,6 +37,8 @@ pub struct IntlCalendar {
     zone: String,
     /// Where the Julian calendar ends (`setGregorianChange()`).
     cutover: Cutover,
+    /// `getTime()`: milliseconds since the epoch; the time it was made.
+    time: i64,
 }
 
 /// ICU's names of the calendars ICU4X has, as `@calendar=` takes them.
@@ -132,6 +135,9 @@ impl IntlCalendar {
     pub const DOW_THURSDAY: i32 = 5;
     pub const DOW_FRIDAY: i32 = 6;
     pub const DOW_SATURDAY: i32 = 7;
+    pub const WALLTIME_FIRST: i32 = 1;
+    pub const WALLTIME_LAST: i32 = 0;
+    pub const WALLTIME_NEXT_VALID: i32 = 2;
 
     /// `IntlCalendar::createInstance($timezone, $locale)`: `None` (or
     /// `""`) for the locale is `Locale::getDefault()`, `None` for the zone
@@ -262,6 +268,7 @@ impl IntlCalendar {
             min_days: WeekRules::min_days_of(region.as_deref()),
             zone,
             cutover: Cutover::DEFAULT,
+            time: jiff::Timestamp::now().as_millisecond(),
         })
     }
 
@@ -331,6 +338,63 @@ impl IntlCalendar {
     #[must_use]
     pub fn get_time_zone_id(&self) -> &str {
         &self.zone
+    }
+
+    /// `getTimeZone()`.
+    ///
+    /// # Errors
+    ///
+    /// `Error::Unsupported` for a zone ID `IntlTimeZone` does not read.
+    pub fn get_time_zone(&self) -> Result<IntlTimeZone, Error> {
+        IntlTimeZone::create_time_zone(&self.zone).map_err(|e| Error::Unsupported(e.to_string()))
+    }
+
+    /// `getTime()`: milliseconds since the epoch (PHP's float). A new
+    /// calendar holds the time it was made.
+    #[must_use]
+    pub const fn get_time(&self) -> i64 {
+        self.time
+    }
+
+    /// `inDaylightTime()`: whether the zone observes daylight saving time
+    /// at the calendar's time.
+    ///
+    /// # Errors
+    ///
+    /// `Error::Unsupported` for a zone the IANA database does not know.
+    pub fn in_daylight_time(&self) -> Result<bool, Error> {
+        time_zone::in_daylight_time(&self.zone, self.time)
+    }
+
+    /// `isLenient()`: `true`, ICU's default (there is no `setLenient()`
+    /// in this port).
+    #[must_use]
+    #[expect(
+        clippy::unused_self,
+        reason = "PHP's instance method; ICU's default, which this port has no setter for"
+    )]
+    pub const fn is_lenient(&self) -> bool {
+        true
+    }
+
+    /// `getRepeatedWallTimeOption()`: `WALLTIME_LAST`, ICU's default.
+    #[must_use]
+    #[expect(
+        clippy::unused_self,
+        reason = "PHP's instance method; ICU's default, which this port has no setter for"
+    )]
+    pub const fn get_repeated_wall_time_option(&self) -> i32 {
+        Self::WALLTIME_LAST
+    }
+
+    /// `getSkippedWallTimeOption()`: `WALLTIME_LAST`, ICU's default.
+    #[must_use]
+    #[expect(
+        clippy::unused_self,
+        reason = "PHP's instance method; ICU's default, which this port has no setter for"
+    )]
+    pub const fn get_skipped_wall_time_option(&self) -> i32 {
+        Self::WALLTIME_LAST
     }
 
     pub(crate) fn set_time_zone_id(&mut self, zone: &str) {

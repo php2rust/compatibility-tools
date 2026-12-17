@@ -25,6 +25,7 @@ mod number_formatter;
 mod number_parse;
 mod number_pattern;
 mod parse_calendar;
+mod time_zone;
 mod week;
 mod zone_parse;
 
@@ -32,3 +33,4 @@ pub use calendar::{ACTUAL_LOCALE, IntlCalendar, VALID_LOCALE};
 pub use date_formatter::{Calendar, IntlDateFormatter};
 pub use error::Error;
 pub use number_formatter::{Number, NumberFormatter};
+pub use time_zone::{TimeZoneRules, in_daylight_time};
