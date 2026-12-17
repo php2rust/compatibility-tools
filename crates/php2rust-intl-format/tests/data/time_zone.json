@@ -1,0 +1,1833 @@
+{
+    "recorded": "2026-12-17",
+    "zones": [
+        {
+            "zone": "UTC",
+            "locale": "en",
+            "display_name": "Coordinated Universal Time",
+            "raw_offset": 0,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "UTC",
+            "locale": "fr",
+            "display_name": "temps universel coordonné",
+            "raw_offset": 0,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "UTC",
+            "locale": "de",
+            "display_name": "Koordinierte Weltzeit",
+            "raw_offset": 0,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "UTC",
+            "locale": "ja",
+            "display_name": "協定世界時",
+            "raw_offset": 0,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Etc/GMT",
+            "locale": "en",
+            "display_name": "Greenwich Mean Time",
+            "raw_offset": 0,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Etc/GMT",
+            "locale": "fr",
+            "display_name": "heure moyenne de Greenwich",
+            "raw_offset": 0,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Etc/GMT",
+            "locale": "de",
+            "display_name": "Mittlere Greenwich-Zeit",
+            "raw_offset": 0,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Etc/GMT",
+            "locale": "ja",
+            "display_name": "グリニッジ標準時",
+            "raw_offset": 0,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "GMT+05:30",
+            "locale": "en",
+            "display_name": "GMT+05:30",
+            "raw_offset": 19800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "GMT+05:30",
+            "locale": "fr",
+            "display_name": "UTC+05:30",
+            "raw_offset": 19800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "GMT+05:30",
+            "locale": "de",
+            "display_name": "GMT+05:30",
+            "raw_offset": 19800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "GMT+05:30",
+            "locale": "ja",
+            "display_name": "GMT+05:30",
+            "raw_offset": 19800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "GMT-03:00",
+            "locale": "en",
+            "display_name": "GMT-03:00",
+            "raw_offset": -10800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "GMT-03:00",
+            "locale": "fr",
+            "display_name": "UTC−03:00",
+            "raw_offset": -10800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "GMT-03:00",
+            "locale": "de",
+            "display_name": "GMT-03:00",
+            "raw_offset": -10800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "GMT-03:00",
+            "locale": "ja",
+            "display_name": "GMT-03:00",
+            "raw_offset": -10800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "locale": "en",
+            "display_name": "Pacific Standard Time",
+            "raw_offset": -28800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "locale": "fr",
+            "display_name": "heure normale du Pacifique nord-américain",
+            "raw_offset": -28800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "locale": "de",
+            "display_name": "Nordamerikanische Westküsten-Normalzeit",
+            "raw_offset": -28800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "locale": "ja",
+            "display_name": "米国太平洋標準時",
+            "raw_offset": -28800000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/New_York",
+            "locale": "en",
+            "display_name": "Eastern Standard Time",
+            "raw_offset": -18000000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/New_York",
+            "locale": "fr",
+            "display_name": "heure normale de l’Est nord-américain",
+            "raw_offset": -18000000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/New_York",
+            "locale": "de",
+            "display_name": "Nordamerikanische Ostküsten-Normalzeit",
+            "raw_offset": -18000000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/New_York",
+            "locale": "ja",
+            "display_name": "米国東部標準時",
+            "raw_offset": -18000000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "locale": "en",
+            "display_name": "Brasilia Standard Time",
+            "raw_offset": -10800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "locale": "fr",
+            "display_name": "heure normale de Brasilia",
+            "raw_offset": -10800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "locale": "de",
+            "display_name": "Brasília-Normalzeit",
+            "raw_offset": -10800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "locale": "ja",
+            "display_name": "ブラジリア標準時",
+            "raw_offset": -10800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "America/Santiago",
+            "locale": "en",
+            "display_name": "Chile Standard Time",
+            "raw_offset": -14400000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/Santiago",
+            "locale": "fr",
+            "display_name": "heure normale du Chili",
+            "raw_offset": -14400000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/Santiago",
+            "locale": "de",
+            "display_name": "Chilenische Normalzeit",
+            "raw_offset": -14400000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/Santiago",
+            "locale": "ja",
+            "display_name": "チリ標準時",
+            "raw_offset": -14400000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/London",
+            "locale": "en",
+            "display_name": "Greenwich Mean Time",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/London",
+            "locale": "fr",
+            "display_name": "heure moyenne de Greenwich",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/London",
+            "locale": "de",
+            "display_name": "Mittlere Greenwich-Zeit",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/London",
+            "locale": "ja",
+            "display_name": "グリニッジ標準時",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/Paris",
+            "locale": "en",
+            "display_name": "Central European Standard Time",
+            "raw_offset": 3600000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/Paris",
+            "locale": "fr",
+            "display_name": "heure normale d’Europe centrale",
+            "raw_offset": 3600000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/Paris",
+            "locale": "de",
+            "display_name": "Mitteleuropäische Normalzeit",
+            "raw_offset": 3600000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/Paris",
+            "locale": "ja",
+            "display_name": "中央ヨーロッパ標準時",
+            "raw_offset": 3600000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/Moscow",
+            "locale": "en",
+            "display_name": "Moscow Standard Time",
+            "raw_offset": 10800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Europe/Moscow",
+            "locale": "fr",
+            "display_name": "heure normale de Moscou",
+            "raw_offset": 10800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Europe/Moscow",
+            "locale": "de",
+            "display_name": "Moskauer Normalzeit",
+            "raw_offset": 10800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Europe/Moscow",
+            "locale": "ja",
+            "display_name": "モスクワ標準時",
+            "raw_offset": 10800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Europe/Dublin",
+            "locale": "en",
+            "display_name": "Greenwich Mean Time",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/Dublin",
+            "locale": "fr",
+            "display_name": "heure moyenne de Greenwich",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/Dublin",
+            "locale": "de",
+            "display_name": "Mittlere Greenwich-Zeit",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Europe/Dublin",
+            "locale": "ja",
+            "display_name": "グリニッジ標準時",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "locale": "en",
+            "display_name": "Indochina Time",
+            "raw_offset": 25200000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "locale": "fr",
+            "display_name": "heure d’Indochine",
+            "raw_offset": 25200000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "locale": "de",
+            "display_name": "Indochina-Zeit",
+            "raw_offset": 25200000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "locale": "ja",
+            "display_name": "インドシナ時間",
+            "raw_offset": 25200000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "locale": "en",
+            "display_name": "Japan Standard Time",
+            "raw_offset": 32400000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "locale": "fr",
+            "display_name": "heure normale du Japon",
+            "raw_offset": 32400000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "locale": "de",
+            "display_name": "Japanische Normalzeit",
+            "raw_offset": 32400000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "locale": "ja",
+            "display_name": "日本標準時",
+            "raw_offset": 32400000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "locale": "en",
+            "display_name": "India Standard Time",
+            "raw_offset": 19800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "locale": "fr",
+            "display_name": "heure de l’Inde",
+            "raw_offset": 19800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "locale": "de",
+            "display_name": "Indische Normalzeit",
+            "raw_offset": 19800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "locale": "ja",
+            "display_name": "インド標準時",
+            "raw_offset": 19800000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Tehran",
+            "locale": "en",
+            "display_name": "Iran Standard Time",
+            "raw_offset": 12600000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Tehran",
+            "locale": "fr",
+            "display_name": "heure normale d’Iran",
+            "raw_offset": 12600000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Tehran",
+            "locale": "de",
+            "display_name": "Iranische Normalzeit",
+            "raw_offset": 12600000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Asia/Tehran",
+            "locale": "ja",
+            "display_name": "イラン標準時",
+            "raw_offset": 12600000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Australia/Sydney",
+            "locale": "en",
+            "display_name": "Australian Eastern Standard Time",
+            "raw_offset": 36000000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Australia/Sydney",
+            "locale": "fr",
+            "display_name": "heure normale de l’Est de l’Australie",
+            "raw_offset": 36000000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Australia/Sydney",
+            "locale": "de",
+            "display_name": "Ostaustralische Normalzeit",
+            "raw_offset": 36000000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Australia/Sydney",
+            "locale": "ja",
+            "display_name": "オーストラリア東部標準時",
+            "raw_offset": 36000000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "locale": "en",
+            "display_name": "Lord Howe Standard Time",
+            "raw_offset": 37800000,
+            "dst_savings": 1800000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "locale": "fr",
+            "display_name": "heure normale de Lord Howe",
+            "raw_offset": 37800000,
+            "dst_savings": 1800000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "locale": "de",
+            "display_name": "Lord-Howe-Normalzeit",
+            "raw_offset": 37800000,
+            "dst_savings": 1800000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "locale": "ja",
+            "display_name": "ロードハウ標準時",
+            "raw_offset": 37800000,
+            "dst_savings": 1800000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "locale": "en",
+            "display_name": "Australian Eastern Standard Time",
+            "raw_offset": 36000000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "locale": "fr",
+            "display_name": "heure normale de l’Est de l’Australie",
+            "raw_offset": 36000000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "locale": "de",
+            "display_name": "Ostaustralische Normalzeit",
+            "raw_offset": 36000000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "locale": "ja",
+            "display_name": "オーストラリア東部標準時",
+            "raw_offset": 36000000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "locale": "en",
+            "display_name": "New Zealand Standard Time",
+            "raw_offset": 43200000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "locale": "fr",
+            "display_name": "heure normale de la Nouvelle-Zélande",
+            "raw_offset": 43200000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "locale": "de",
+            "display_name": "Neuseeland-Normalzeit",
+            "raw_offset": 43200000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "locale": "ja",
+            "display_name": "ニュージーランド標準時",
+            "raw_offset": 43200000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "locale": "en",
+            "display_name": "Chatham Standard Time",
+            "raw_offset": 45900000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "locale": "fr",
+            "display_name": "heure normale des îles Chatham",
+            "raw_offset": 45900000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "locale": "de",
+            "display_name": "Chatham-Normalzeit",
+            "raw_offset": 45900000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "locale": "ja",
+            "display_name": "チャタム標準時",
+            "raw_offset": 45900000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "locale": "en",
+            "display_name": "GMT+00:00",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "locale": "fr",
+            "display_name": "UTC+00:00",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "locale": "de",
+            "display_name": "GMT+00:00",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "locale": "ja",
+            "display_name": "GMT+00:00",
+            "raw_offset": 0,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Africa/Cairo",
+            "locale": "en",
+            "display_name": "Eastern European Standard Time",
+            "raw_offset": 7200000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Africa/Cairo",
+            "locale": "fr",
+            "display_name": "heure normale d’Europe de l’Est",
+            "raw_offset": 7200000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Africa/Cairo",
+            "locale": "de",
+            "display_name": "Osteuropäische Normalzeit",
+            "raw_offset": 7200000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "Africa/Cairo",
+            "locale": "ja",
+            "display_name": "東ヨーロッパ標準時",
+            "raw_offset": 7200000,
+            "dst_savings": 3600000,
+            "use_daylight_time": true
+        },
+        {
+            "zone": "America/Phoenix",
+            "locale": "en",
+            "display_name": "Mountain Standard Time",
+            "raw_offset": -25200000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "America/Phoenix",
+            "locale": "fr",
+            "display_name": "heure normale des Rocheuses",
+            "raw_offset": -25200000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "America/Phoenix",
+            "locale": "de",
+            "display_name": "Rocky-Mountains-Normalzeit",
+            "raw_offset": -25200000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        },
+        {
+            "zone": "America/Phoenix",
+            "locale": "ja",
+            "display_name": "米国山岳標準時",
+            "raw_offset": -25200000,
+            "dst_savings": 0,
+            "use_daylight_time": false
+        }
+    ],
+    "in_daylight_time": [
+        {
+            "zone": "UTC",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "UTC",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "UTC",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "UTC",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "UTC",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "UTC",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "UTC",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Etc/GMT",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Etc/GMT",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Etc/GMT",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "Etc/GMT",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "Etc/GMT",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "Etc/GMT",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "Etc/GMT",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "GMT+05:30",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "GMT+05:30",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "GMT+05:30",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "GMT+05:30",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "GMT+05:30",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "GMT+05:30",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "GMT+05:30",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "GMT-03:00",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "GMT-03:00",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "GMT-03:00",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "GMT-03:00",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "GMT-03:00",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "GMT-03:00",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "GMT-03:00",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "time": 1215000000000,
+            "dst": true
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "time": 1720000000000,
+            "dst": true
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "time": 1750000000000,
+            "dst": true
+        },
+        {
+            "zone": "America/New_York",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "America/New_York",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "America/New_York",
+            "time": 1215000000000,
+            "dst": true
+        },
+        {
+            "zone": "America/New_York",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/New_York",
+            "time": 1720000000000,
+            "dst": true
+        },
+        {
+            "zone": "America/New_York",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/New_York",
+            "time": 1750000000000,
+            "dst": true
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Santiago",
+            "time": 0,
+            "dst": true
+        },
+        {
+            "zone": "America/Santiago",
+            "time": 946684800000,
+            "dst": true
+        },
+        {
+            "zone": "America/Santiago",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Santiago",
+            "time": 1700000000000,
+            "dst": true
+        },
+        {
+            "zone": "America/Santiago",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Santiago",
+            "time": 1735000000000,
+            "dst": true
+        },
+        {
+            "zone": "America/Santiago",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/London",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Europe/London",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/London",
+            "time": 1215000000000,
+            "dst": true
+        },
+        {
+            "zone": "Europe/London",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/London",
+            "time": 1720000000000,
+            "dst": true
+        },
+        {
+            "zone": "Europe/London",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/London",
+            "time": 1750000000000,
+            "dst": true
+        },
+        {
+            "zone": "Europe/Paris",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Paris",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Paris",
+            "time": 1215000000000,
+            "dst": true
+        },
+        {
+            "zone": "Europe/Paris",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Paris",
+            "time": 1720000000000,
+            "dst": true
+        },
+        {
+            "zone": "Europe/Paris",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Paris",
+            "time": 1750000000000,
+            "dst": true
+        },
+        {
+            "zone": "Europe/Moscow",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Moscow",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Moscow",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Moscow",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Moscow",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Moscow",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Moscow",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Dublin",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Dublin",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Dublin",
+            "time": 1215000000000,
+            "dst": true
+        },
+        {
+            "zone": "Europe/Dublin",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Dublin",
+            "time": 1720000000000,
+            "dst": true
+        },
+        {
+            "zone": "Europe/Dublin",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "Europe/Dublin",
+            "time": 1750000000000,
+            "dst": true
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tehran",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tehran",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tehran",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tehran",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tehran",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tehran",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "Asia/Tehran",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Sydney",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Sydney",
+            "time": 946684800000,
+            "dst": true
+        },
+        {
+            "zone": "Australia/Sydney",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Sydney",
+            "time": 1700000000000,
+            "dst": true
+        },
+        {
+            "zone": "Australia/Sydney",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Sydney",
+            "time": 1735000000000,
+            "dst": true
+        },
+        {
+            "zone": "Australia/Sydney",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "time": 946684800000,
+            "dst": true
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "time": 1700000000000,
+            "dst": true
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "time": 1735000000000,
+            "dst": true
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "time": 946684800000,
+            "dst": true
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "time": 1700000000000,
+            "dst": true
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "time": 1735000000000,
+            "dst": true
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "time": 946684800000,
+            "dst": true
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "time": 1700000000000,
+            "dst": true
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "time": 1735000000000,
+            "dst": true
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "time": 1750000000000,
+            "dst": false
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "time": 1215000000000,
+            "dst": true
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "time": 1700000000000,
+            "dst": true
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "time": 1720000000000,
+            "dst": true
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "time": 1735000000000,
+            "dst": true
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "time": 1750000000000,
+            "dst": true
+        },
+        {
+            "zone": "Africa/Cairo",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "Africa/Cairo",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "Africa/Cairo",
+            "time": 1215000000000,
+            "dst": true
+        },
+        {
+            "zone": "Africa/Cairo",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "Africa/Cairo",
+            "time": 1720000000000,
+            "dst": true
+        },
+        {
+            "zone": "Africa/Cairo",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "Africa/Cairo",
+            "time": 1750000000000,
+            "dst": true
+        },
+        {
+            "zone": "America/Phoenix",
+            "time": 0,
+            "dst": false
+        },
+        {
+            "zone": "America/Phoenix",
+            "time": 946684800000,
+            "dst": false
+        },
+        {
+            "zone": "America/Phoenix",
+            "time": 1215000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Phoenix",
+            "time": 1700000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Phoenix",
+            "time": 1720000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Phoenix",
+            "time": 1735000000000,
+            "dst": false
+        },
+        {
+            "zone": "America/Phoenix",
+            "time": 1750000000000,
+            "dst": false
+        }
+    ],
+    "calendars": [
+        {
+            "zone": "UTC",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "UTC",
+            "formatter_time_zone": "UTC"
+        },
+        {
+            "zone": "Etc/GMT",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Etc/GMT",
+            "formatter_time_zone": "Etc/GMT"
+        },
+        {
+            "zone": "GMT+05:30",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "GMT+05:30",
+            "formatter_time_zone": "GMT+05:30"
+        },
+        {
+            "zone": "GMT-03:00",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "GMT-03:00",
+            "formatter_time_zone": "GMT-03:00"
+        },
+        {
+            "zone": "America/Los_Angeles",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "America/Los_Angeles",
+            "formatter_time_zone": "America/Los_Angeles"
+        },
+        {
+            "zone": "America/New_York",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "America/New_York",
+            "formatter_time_zone": "America/New_York"
+        },
+        {
+            "zone": "America/Sao_Paulo",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "America/Sao_Paulo",
+            "formatter_time_zone": "America/Sao_Paulo"
+        },
+        {
+            "zone": "America/Santiago",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "America/Santiago",
+            "formatter_time_zone": "America/Santiago"
+        },
+        {
+            "zone": "Europe/London",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Europe/London",
+            "formatter_time_zone": "Europe/London"
+        },
+        {
+            "zone": "Europe/Paris",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Europe/Paris",
+            "formatter_time_zone": "Europe/Paris"
+        },
+        {
+            "zone": "Europe/Moscow",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Europe/Moscow",
+            "formatter_time_zone": "Europe/Moscow"
+        },
+        {
+            "zone": "Europe/Dublin",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Europe/Dublin",
+            "formatter_time_zone": "Europe/Dublin"
+        },
+        {
+            "zone": "Asia/Bangkok",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Asia/Bangkok",
+            "formatter_time_zone": "Asia/Bangkok"
+        },
+        {
+            "zone": "Asia/Tokyo",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Asia/Tokyo",
+            "formatter_time_zone": "Asia/Tokyo"
+        },
+        {
+            "zone": "Asia/Kolkata",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Asia/Kolkata",
+            "formatter_time_zone": "Asia/Kolkata"
+        },
+        {
+            "zone": "Asia/Tehran",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Asia/Tehran",
+            "formatter_time_zone": "Asia/Tehran"
+        },
+        {
+            "zone": "Australia/Sydney",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Australia/Sydney",
+            "formatter_time_zone": "Australia/Sydney"
+        },
+        {
+            "zone": "Australia/Lord_Howe",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Australia/Lord_Howe",
+            "formatter_time_zone": "Australia/Lord_Howe"
+        },
+        {
+            "zone": "Australia/Brisbane",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Australia/Brisbane",
+            "formatter_time_zone": "Australia/Brisbane"
+        },
+        {
+            "zone": "Pacific/Auckland",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Pacific/Auckland",
+            "formatter_time_zone": "Pacific/Auckland"
+        },
+        {
+            "zone": "Pacific/Chatham",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Pacific/Chatham",
+            "formatter_time_zone": "Pacific/Chatham"
+        },
+        {
+            "zone": "Africa/Casablanca",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Africa/Casablanca",
+            "formatter_time_zone": "Africa/Casablanca"
+        },
+        {
+            "zone": "Africa/Cairo",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "Africa/Cairo",
+            "formatter_time_zone": "Africa/Cairo"
+        },
+        {
+            "zone": "America/Phoenix",
+            "type": "gregorian",
+            "repeated_wall_time_option": 0,
+            "skipped_wall_time_option": 0,
+            "is_lenient": true,
+            "time_zone": "America/Phoenix",
+            "formatter_time_zone": "America/Phoenix"
+        }
+    ]
+}

@@ -65,6 +65,21 @@ writes `data/date_actual.tsv` from it, `scripts/intl_format_approximately.py`
 | Contract | Evidence |
 |---|---|
 | `IntlCalendar::createInstance($timezone, $locale)`: `getType()` (the `@calendar=` keyword's, else the locale's region's calendar), `getLocale(Locale::VALID_LOCALE)`, `getFirstDayOfWeek()`, `getMinimalDaysInFirstWeek()` (the region's, or the likely region's), `getTimeZone()->getID()`; `setFirstDayOfWeek()`, `setMinimalDaysInFirstWeek()` and their `ValueError`s | getters.json `calendars`: 906 locales and 19 probes, all equal but the refused; `calendar_setters` |
+| `getTime()` (the time it was made, in milliseconds), `isLenient()` (`true`), `getRepeatedWallTimeOption()` and `getSkippedWallTimeOption()` (`WALLTIME_LAST`), `getTimeZone()`; `IntlDateFormatter::getTimeZone()` | time_zone.json `calendars`: 24 zones, all equal; `calendar_time_is_now` |
+| `inDaylightTime()` at an instant (`in_daylight_time()`): `false` for a zone that observes no daylight saving time in the current year, as ICU's Gregorian calendar; the IANA rules read in ICU's "rearguard" form (a negative daylight saving time, Europe/Dublin, is the standard time) | time_zone.json `in_daylight_time`: 24 zones x 7 instants (1970 to 2025), all 168 equal |
+
+## IntlTimeZone
+
+| Contract | Evidence |
+|---|---|
+| `TimeZoneRules`: `getRawOffset()` and `getDSTSavings()` (milliseconds, the current rules; an hour for a custom `GMT+hh:mm` zone, 0 for ICU's zones without daylight saving time), `useDaylightTime()` (in the current year), `getDisplayName(false, IntlTimeZone::DISPLAY_LONG, $locale)` (the date formatter's `zzzz` at an instant of standard time) | time_zone.json `zones`: 24 zones (custom, rearguard-only, half-hour savings) x 4 locales, all 96 equal but the 8 refused names below; recorded 2026-12-17 |
+
+### Differences
+
+- `getDisplayName()` of Africa/Casablanca and Africa/El_Aaiun:
+  `Error::Unsupported` (ICU writes the GMT format, ICU4X a metazone name);
+  the daylight and short names and the other `IntlTimeZone` methods: not
+  written.
 
 The valid locale is the one ICU's week data is looked up with: the
 locale with its likely region where it names none, found as ICU finds a
