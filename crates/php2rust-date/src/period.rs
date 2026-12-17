@@ -32,7 +32,7 @@ use php2rust_value::value::{Object, new_object};
 use php2rust_value::{PhpArray, PhpObject, Thrown, Value};
 
 use crate::object::{DateTime, date_of, thrown};
-use crate::{DateError, DateTimeImmutable, RelativeInterval};
+use crate::{DateDiff, DateError, DateTimeImmutable, RelativeInterval};
 
 /// The interval of a period: an ISO 8601 duration (`new DateInterval()`)
 /// or a text (`DateInterval::createFromDateString()`).
@@ -51,6 +51,11 @@ impl PeriodInterval {
         object
             .downcast_ref::<DateInterval>()
             .map(|i| Self::Iso(*i))
+            .or_else(|| {
+                object
+                    .downcast_ref::<DateDiff>()
+                    .map(|d| Self::Iso(d.interval))
+            })
             .or_else(|| {
                 object
                     .downcast_ref::<RelativeInterval>()
@@ -124,6 +129,8 @@ pub struct DatePeriod {
     recurrences: Option<i64>,
     include_start_date: bool,
     include_end_date: bool,
+    /// The `days` of an interval that `diff()` made, which PHP keeps.
+    interval_days: Option<i64>,
 }
 
 const RECURRENCES_LIMIT: i64 = 2_147_483_640;
@@ -160,6 +167,28 @@ impl DatePeriod {
             recurrences,
             include_start_date: options & Self::EXCLUDE_START_DATE == 0,
             include_end_date: options & Self::INCLUDE_END_DATE != 0,
+            interval_days: None,
+        }))
+    }
+
+    /// `new DatePeriod($start, $interval, $end, $options)` with the
+    /// `DateInterval` object: `None` when `start` (or an end `Date`) is not
+    /// a `DateTimeInterface` object or `interval` not a `DateInterval`. The
+    /// period keeps the `days` of an interval that `diff()` made.
+    pub fn from_values(
+        start: &Value,
+        interval: &Value,
+        end: &PeriodEnd,
+        options: i64,
+    ) -> Option<Result<Self, DateError>> {
+        let days = match interval {
+            Value::Object(o) => o.downcast_ref::<DateDiff>().map(|d| d.days),
+            _ => None,
+        };
+        let period = Self::new(start, PeriodInterval::of(interval)?, end, options)?;
+        Some(period.map(|period| Self {
+            interval_days: days,
+            ..period
         }))
     }
 
@@ -178,7 +207,13 @@ impl DatePeriod {
 
     /// `getDateInterval()`.
     pub fn get_date_interval(&self) -> Value {
-        self.interval.to_value()
+        match (&self.interval, self.interval_days) {
+            (PeriodInterval::Iso(interval), Some(days)) => Value::new_object(DateDiff {
+                interval: *interval,
+                days,
+            }),
+            _ => self.interval.to_value(),
+        }
     }
 
     /// The interval.

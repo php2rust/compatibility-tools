@@ -28,19 +28,46 @@
 //! Upstream: none
 
 use php2rust_value::date_interval::DateInterval;
+use php2rust_value::deep_clone::{DeepCloner, NotInstantiable};
+use php2rust_value::value::{Object, new_object};
+use php2rust_value::{Key, PhpArray, PhpObject, PhpString, Value};
 
 use super::civil::{Fields, days_in_month};
 use super::datetime::DateTimeImmutable;
 use super::error::DateError;
 use super::zone::{DateTimeZone, Hint};
 
-/// What `diff()` returns: the interval and its `days` property.
+/// What `diff()` returns: the interval and its `days` property. As a PHP
+/// object it is a `DateInterval` whose `days` is that number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DateDiff {
     /// `y`, `m`, `d`, `h`, `i`, `s`, `f` and `invert`.
     pub interval: DateInterval,
     /// `days`: whole days between the two instants.
     pub days: i64,
+}
+
+impl PhpObject for DateDiff {
+    fn deep_clone(&self, _: &mut DeepCloner) -> Result<Object, NotInstantiable> {
+        Ok(new_object(*self))
+    }
+
+    fn class(&self) -> &str {
+        DateInterval::CLASS
+    }
+
+    /// The properties of the interval, `days` being the number of days.
+    fn properties(&self) -> PhpArray {
+        let mut properties = self.interval.properties();
+        properties.insert("days", Value::Int(self.days));
+        properties
+    }
+
+    fn property(&self, name: &[u8]) -> Option<Value> {
+        self.properties()
+            .get(&Key::from(PhpString::from(name.to_vec())))
+            .cloned()
+    }
 }
 
 const US_PER_SECOND: i64 = 1_000_000;

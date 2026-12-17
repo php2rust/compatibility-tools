@@ -13,11 +13,17 @@ use php2rust_value::{PhpArray, Thrown, Value};
 use serde_json::{Value as Json, json};
 
 fn data() -> Result<Json, Error> {
-    Ok(serde_json::from_str(include_str!("data/hash_context.json"))?)
+    Ok(serde_json::from_str(include_str!(
+        "data/hash_context.json"
+    ))?)
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
+    use std::fmt::Write as _;
+    bytes.iter().fold(String::new(), |mut out, b| {
+        let _ = write!(out, "{b:02x}");
+        out
+    })
 }
 
 fn unhex(text: &str) -> Result<Vec<u8>, Error> {
@@ -67,7 +73,12 @@ fn recorded_updates_and_digests() -> Result<(), Error> {
         let context = HashContext::init("md5").map_err(|e| e.message.to_string())?;
         let states = case["states"].as_array().ok_or("states")?;
         assert_eq!(state(&context)?, states[0]);
-        for (chunk, expected) in case["chunks"].as_array().ok_or("chunks")?.iter().zip(&states[1..]) {
+        for (chunk, expected) in case["chunks"]
+            .as_array()
+            .ok_or("chunks")?
+            .iter()
+            .zip(&states[1..])
+        {
             let chunk = unhex(chunk.as_str().ok_or("chunk")?)?;
             context.update(&chunk).map_err(|e| e.message.to_string())?;
             assert_eq!(state(&context)?, *expected, "{case}");
@@ -76,9 +87,18 @@ fn recorded_updates_and_digests() -> Result<(), Error> {
         // __unserialize() of the state gives the same digest
         let serialized = context.serialize().map_err(|e| e.message.to_string())?;
         let restored = HashContext::unserialize(&serialized).ok_or("unserialize")?;
-        assert_eq!(json!(context.finalize().map_err(|e| e.message.to_string())?), case["final"]);
-        assert_eq!(json!(copy.finalize().map_err(|e| e.message.to_string())?), case["copy_final"]);
-        assert_eq!(json!(restored.finalize().map_err(|e| e.message.to_string())?), case["final"]);
+        assert_eq!(
+            json!(context.finalize().map_err(|e| e.message.to_string())?),
+            case["final"]
+        );
+        assert_eq!(
+            json!(copy.finalize().map_err(|e| e.message.to_string())?),
+            case["copy_final"]
+        );
+        assert_eq!(
+            json!(restored.finalize().map_err(|e| e.message.to_string())?),
+            case["final"]
+        );
     }
     Ok(())
 }

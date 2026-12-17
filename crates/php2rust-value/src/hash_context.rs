@@ -68,30 +68,28 @@ impl Md5 {
     }
 
     /// Hashes one 64-byte block into the words.
-    fn block(&mut self, block: &[u8]) {
-        let mut x = [0u32; 16];
-        for (word, bytes) in x.iter_mut().zip(block.chunks_exact(4)) {
-            *word = u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
-        }
-        let [mut a, mut b, mut c, mut d] = self.words;
-        for i in 0..64 {
-            let (f, g) = match i / 16 {
-                0 => ((b & c) | (!b & d), i),
-                1 => ((d & b) | (!d & c), (5 * i + 1) % 16),
-                2 => (b ^ c ^ d, (3 * i + 5) % 16),
-                _ => (c ^ (b | !d), (7 * i) % 16),
+    fn block(&mut self, block: &[u8; 64]) {
+        let (chunks, _) = block.as_chunks::<4>();
+        let message: Vec<u32> = chunks.iter().map(|c| u32::from_le_bytes(*c)).collect();
+        let [mut first, mut second, mut third, mut fourth] = self.words;
+        for (step, shift) in SHIFTS.iter().enumerate() {
+            let (mixed, index) = match step / 16 {
+                0 => ((second & third) | (!second & fourth), step),
+                1 => ((fourth & second) | (!fourth & third), (5 * step + 1) % 16),
+                2 => (second ^ third ^ fourth, (3 * step + 5) % 16),
+                _ => (third ^ (second | !fourth), (7 * step) % 16),
             };
-            let rotated = a
-                .wrapping_add(f)
-                .wrapping_add(constant(i))
-                .wrapping_add(x[g])
-                .rotate_left(SHIFTS[i]);
-            a = d;
-            d = c;
-            c = b;
-            b = b.wrapping_add(rotated);
+            let rotated = first
+                .wrapping_add(mixed)
+                .wrapping_add(constant(step))
+                .wrapping_add(message[index])
+                .rotate_left(*shift);
+            first = fourth;
+            fourth = third;
+            third = second;
+            second = second.wrapping_add(rotated);
         }
-        for (word, add) in self.words.iter_mut().zip([a, b, c, d]) {
+        for (word, add) in self.words.iter_mut().zip([first, second, third, fourth]) {
             *word = word.wrapping_add(add);
         }
     }
@@ -122,11 +120,10 @@ impl Md5 {
             let buffer = self.buffer;
             self.block(&buffer);
         }
-        let mut blocks = data.chunks_exact(64);
-        for block in blocks.by_ref() {
+        let (blocks, rest) = data.as_chunks::<64>();
+        for block in blocks {
             self.block(block);
         }
-        let rest = blocks.remainder();
         self.buffer[..rest.len()].copy_from_slice(rest);
     }
 
@@ -142,7 +139,7 @@ impl Md5 {
         tail.extend_from_slice(&length.to_le_bytes());
         state.update(&tail);
         let mut digest = [0u8; 16];
-        for (bytes, word) in digest.chunks_exact_mut(4).zip(state.words) {
+        for (bytes, word) in digest.as_chunks_mut::<4>().0.iter_mut().zip(state.words) {
             bytes.copy_from_slice(&word.to_le_bytes());
         }
         digest
@@ -150,7 +147,10 @@ impl Md5 {
 
     /// The state array of `__serialize()`.
     fn to_array(&self) -> PhpArray {
-        let mut state = vec![Value::Int(i64::from(self.lo)), Value::Int(i64::from(self.hi))];
+        let mut state = vec![
+            Value::Int(i64::from(self.lo)),
+            Value::Int(i64::from(self.hi)),
+        ];
         #[expect(
             clippy::cast_possible_wrap,
             reason = "PHP writes the words as signed 32-bit integers"
@@ -316,7 +316,8 @@ impl HashContext {
     /// not an md5 context's.
     pub fn unserialize(data: &PhpArray) -> Option<Self> {
         let get = |i: i64| data.get(&Key::Int(i));
-        let algo_is_md5 = matches!(get(0), Some(Value::String(s)) if s.as_bytes().eq_ignore_ascii_case(b"md5"));
+        let algo_is_md5 =
+            matches!(get(0), Some(Value::String(s)) if s.as_bytes().eq_ignore_ascii_case(b"md5"));
         if !algo_is_md5 || get(1) != Some(&Value::Int(0)) || get(3) != Some(&Value::Int(MAGIC)) {
             return None;
         }
