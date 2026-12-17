@@ -36,6 +36,7 @@
 #   scripts/record.sh intl-format-date-proleptic crates/php2rust-intl-format/tests/data/date_proleptic.json (format() before 1582, php-icu78)
 #   scripts/record.sh intl-format-date-roc crates/php2rust-intl-format/tests/data/date_roc.json (the roc calendar, php-icu78)
 #   scripts/record.sh intl-format-time-zone crates/php2rust-intl-format/tests/data/time_zone.json (IntlTimeZone rules, IntlCalendar getters, php-icu78)
+#   scripts/record.sh intl-format-message crates/php2rust-intl-format/tests/data/message_formatter.json (MessageFormatter, php-icu78)
 #   scripts/record.sh dom          crates/php2rust-dom/tests/data/parse.json
 #   scripts/record.sh dom-schema   crates/php2rust-dom/tests/data/schema.json
 #   scripts/record.sh dom-modern   crates/php2rust-dom/tests/data/modern.json
@@ -236,6 +237,11 @@ intl_format_getters() {
     python scripts/intl_format_approximately.py
 }
 
+intl_format_message() {
+    python scripts/intl_message_formatter_cases.py
+    record oracle_icu78 intl_message_formatter.php "$intl_format_dir/message_formatter.json" 'len(d["cases"]), "cases"'
+}
+
 intl_format_time_zone() {
     record oracle_icu78 intl_format_time_zone.php "$intl_format_dir/time_zone.json" 'len(d["zones"]), "zone cases,", len(d["in_daylight_time"]), "inDaylightTime() cases"'
 }
@@ -353,6 +359,7 @@ case "${1:-}" in
     intl-format-getters) intl_format_getters ;;
     intl-format-date) intl_format_date ;;
     intl-format-time-zone) intl_format_time_zone ;;
+    intl-format-message) intl_format_message ;;
     intl-format-parse) intl_format_parse ;;
     intl-format-date-parse) intl_format_date_parse ;;
     intl-format-date-setters) intl_format_date_setters ;;
@@ -370,6 +377,6 @@ case "${1:-}" in
     dom-length) dom_length ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_format_hour; value_exception_chain; value_iteration; value_spl; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; regex_offset; regex_match_all; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; intl; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; intl_format_date_proleptic; intl_format_date_roc; intl_format_time_zone; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
-    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-stream-contexts|value-format-hour|value-exception-chain|value-iteration|value-spl|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|date-zones|date-relative|date-period|intl|intl-timezone-locale|intl-format-number|intl-format-getters|intl-format-date|intl-format-parse|intl-format-date-parse|intl-format-date-setters|intl-format-date-proleptic|intl-format-date-roc|intl-format-time-zone|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
+    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_format_hour; value_exception_chain; value_iteration; value_spl; value_sprintf_g; value_error_handler; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; regex_offset; regex_match_all; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; intl; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; intl_format_date_proleptic; intl_format_date_roc; intl_format_time_zone; intl_format_message; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
+    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-stream-contexts|value-format-hour|value-exception-chain|value-iteration|value-spl|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|date-zones|date-relative|date-period|intl|intl-timezone-locale|intl-format-number|intl-format-getters|intl-format-date|intl-format-parse|intl-format-date-parse|intl-format-date-setters|intl-format-date-proleptic|intl-format-date-roc|intl-format-time-zone|intl-format-message|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac
