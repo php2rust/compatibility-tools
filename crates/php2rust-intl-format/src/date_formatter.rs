@@ -20,11 +20,11 @@ use crate::{Error, IntlCalendar, NumberFormatter, parse_calendar, week};
 
 /// The formatter's time zone.
 #[derive(Debug, Clone)]
-struct Zone {
+pub(crate) struct Zone {
     /// The identifier as given.
     id: String,
     /// For the local time.
-    tz: JiffZone,
+    pub(crate) tz: JiffZone,
     /// For the names.
     icu: TimeZone,
 }
@@ -122,7 +122,7 @@ pub fn check_zone(id: &str) -> Result<(), Error> {
         .map_err(|_| Error::Unsupported(format!("the time zone \"{id}\" of an IntlCalendar")))
 }
 
-fn zone(id: &str) -> Result<Zone, Error> {
+pub(crate) fn zone(id: &str) -> Result<Zone, Error> {
     let no_zone = || {
         Error::IntlException(format!(
             "datefmt_create: No such time zone: '{id}': U_ILLEGAL_ARGUMENT_ERROR"
@@ -434,6 +434,16 @@ impl IntlDateFormatter {
     #[must_use]
     pub fn get_time_zone_id(&self) -> &str {
         &self.zone.id
+    }
+
+    /// `getTimeZone()`.
+    ///
+    /// # Errors
+    ///
+    /// `Error::Unsupported` for a zone ID `IntlTimeZone` does not read.
+    pub fn get_time_zone(&self) -> Result<php_intl::IntlTimeZone, Error> {
+        php_intl::IntlTimeZone::create_time_zone(&self.zone.id)
+            .map_err(|e| Error::Unsupported(e.to_string()))
     }
 
     /// `format($timestamp)` with an int or float (seconds since the
