@@ -1,4 +1,5 @@
-//! PHP's intl extension's `IntlDateFormatter`, `NumberFormatter` and `IntlCalendar`, on ICU4X
+//! PHP's intl extension's `IntlDateFormatter`, `NumberFormatter`, `IntlCalendar` and
+//! `MessageFormatter`, on ICU4X
 //! 2.3 (CLDR 48, the
 //! CLDR of ICU 78.3, which the recorded answers come from).
 //!
@@ -20,6 +21,8 @@ mod date_parse;
 mod date_pattern;
 mod date_patterns;
 mod error;
+mod message_formatter;
+mod message_pattern;
 mod number_data;
 mod number_formatter;
 mod number_parse;
@@ -32,5 +35,6 @@ mod zone_parse;
 pub use calendar::{ACTUAL_LOCALE, IntlCalendar, VALID_LOCALE};
 pub use date_formatter::{Calendar, IntlDateFormatter};
 pub use error::Error;
+pub use message_formatter::{MessageError, MessageFormatter};
 pub use number_formatter::{Number, NumberFormatter};
 pub use time_zone::{TimeZoneRules, in_daylight_time};

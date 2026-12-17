@@ -1,6 +1,6 @@
 # php2rust-intl-format
 
-PHP 8.4's `IntlDateFormatter`, `NumberFormatter` and `IntlCalendar` as
+PHP 8.4's `IntlDateFormatter`, `NumberFormatter`, `IntlCalendar` and `MessageFormatter` as
 they format and parse on ICU 78.3: for twig/intl-extra's `format_date`,
 `format_time`, `format_datetime`, `format_number`, `format_*_number` and
 `format_currency` (and the prototype formatters intl-extra reads its
@@ -201,9 +201,40 @@ These are refused (`Error::Unsupported`), never formatted differently:
 - `getSymbol()` and `setSymbol()` of ICU's digit symbols (after
   `MONETARY_GROUPING_SEPARATOR_SYMBOL`).
 
+## MessageFormatter
+
+`new MessageFormatter($locale, $pattern)`, `format()`, `getPattern()`,
+`getErrorCode()` and `getErrorMessage()`. The pattern parser
+(`src/message_pattern.rs`) follows ICU's `MessageFormat` syntax with the
+default apostrophe mode (`DOUBLE_OPTIONAL`); the sub-formats are this
+crate's `NumberFormatter` and `IntlDateFormatter`; plural forms are
+ICU4X's plural rules (CLDR 48). `scripts/record.sh intl-format-message`
+records `tests/data/message_formatter.json` from the cases
+`scripts/intl_message_formatter_cases.py` writes.
+
+| Contract | Evidence |
+| --- | --- |
+| The constructor's `IntlException`: `pattern syntax error (parse error at offset N, after "...", before or at "..."): U_PATTERN_SYNTAX_ERROR` (UTF-16 offsets, 15 units of context) and `msgfmt_create: message formatter creation failed: U_...` for unmatched braces, a missing `other`, an unknown type, an empty pattern and a numbered argument with two types; `intl_get_error_code()` | message_formatter.json: 133 failing patterns, all equal |
+| Literal text with ICU's apostrophe rules (`''`, quoting before `{`, `}`, `#` in a plural and `\|` in a choice, an unclosed quote to the end), a top-level `}` as text, `#` in plural sub-messages, nested arguments | message_formatter.json: 27 text patterns, all equal |
+| Arguments by number and by name (array keys), white space in `{ 0 , number }`, `{name}` written back for a missing value, PHP's conversions: no type is a string (`(string)`, floats with 14 digits, an object without `__toString()` throws `Error`), `number` a float, `integer` a 32-bit int (with PHP's range errors), `date`/`time` seconds or a `DateTimeInterface` (else `The argument for key '...' cannot be used as a date or time`), a key the pattern does not name keeps its type; `Inconsistent types declared for an argument` | message_formatter.json: 37 values x 7 patterns, 78 argument patterns, all equal |
+| `{n,number}`, `integer`, `percent`, `currency` and number patterns; `{n,date}`, `{n,time}` with the four styles and date patterns, in the formatter's locale | message_formatter.json: 10 locales x 9 number styles x 14 numbers, 5 locales x 14 date styles x 8 instants: all equal but the refused |
+| `plural` (with `offset:`, `=n`, the keyword of the number as the default decimal format shows it), `selectordinal`, `select`, `choice` (`#`, `<`, `≤`); `U_INTERNAL_PROGRAM_ERROR` for a plural of NaN | message_formatter.json: 13 plural patterns x 22 counts x 8 locales, 45 select and 45 choice cases, all equal |
+
+Total: 5,457 cases, 4,624 equal, 833 refused, none different.
+
+### Differences
+
+These are refused (`MessageError::Unsupported`), never formatted
+differently: number and date skeletons (`::`), the `spellout`,
+`ordinal` and `duration` types, the number patterns, locales and dates
+`NumberFormatter` and `IntlDateFormatter` refuse; `parse()`, `setPattern()`
+and `getLocale()` are not written. PHP's warnings (`Array to string
+conversion`, an object converted to a number) are not reproduced.
+
 Dependencies: `icu_calendar`, `icu_datetime`, `icu_decimal`,
-`icu_locale`, `icu_locale_core`, `icu_properties`, `icu_time` (all `~2.3`, kept below 2.4,
+`icu_locale`, `icu_locale_core`, `icu_plurals`, `icu_properties`, `icu_time` (all `~2.3`, kept below 2.4,
 which moves to CLDR 49), `fixed_decimal`, `writeable`, `jiff`, and
 php2rust/compatibility-tools' php2rust-intl (`Locale::getDefault()`,
 `locale_parse()`) and php2rust-date (`DateTimeImmutable`, the default
-time zone).
+time zone) and php2rust-value (the PHP values `MessageFormatter::format()`
+takes).
