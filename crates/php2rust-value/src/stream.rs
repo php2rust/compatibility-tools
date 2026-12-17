@@ -25,6 +25,13 @@
 //! CLI gives 1 to 3 to `STDIN`, `STDOUT` and `STDERR`), and other
 //! resources PHP opens are not counted.
 //!
+//! A wrapper this module does not have may come from another crate: a
+//! [`CustomStream`] ([`Resource::custom()`]) answers the stream functions
+//! for its stream, and [`register_url_opener()`] gives `fopen()` the URLs
+//! of a scheme (PHP's `http://` wrapper, which needs an HTTP client). Such
+//! streams answer as their crate says; this module only hands them the
+//! calls.
+//!
 //! Upstream: none
 
 use std::cell::RefCell;
@@ -33,7 +40,7 @@ use std::io::{ErrorKind, Read, Seek, SeekFrom, Write};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::{env, fmt, mem, process};
+use std::{env, fmt, mem, process, str};
 
 use crate::array::{Key, PhpArray};
 use crate::dateparse::Unsupported;
@@ -107,6 +114,102 @@ enum Backing {
     /// `php://memory`, `php://temp` and `data:`.
     Memory(Vec<u8>),
     File(File),
+    /// A stream another crate implements ([`CustomStream`]).
+    Custom(Box<dyn CustomStream>),
+}
+
+/// A stream whose wrapper another crate implements (PHP's `http://`
+/// wrapper, a user stream wrapper): the stream functions hand it their
+/// calls, and it answers as its wrapper does in PHP, warnings included
+/// (see [`warn_custom()`]). This module claims nothing about its answers.
+pub trait CustomStream: Send {
+    /// `fread($stream, $length)`, `length` > 0: `Ok(None)` for PHP's
+    /// `false`.
+    ///
+    /// # Errors
+    ///
+    /// What the wrapper throws.
+    fn read(&mut self, length: usize) -> Result<Option<Vec<u8>>, Thrown>;
+
+    /// `fwrite($stream, $data)`, `data` not empty: the bytes written,
+    /// `Ok(None)` for PHP's `false`.
+    ///
+    /// # Errors
+    ///
+    /// What the wrapper throws.
+    fn write(&mut self, data: &[u8]) -> Result<Option<i64>, Thrown>;
+
+    /// `feof($stream)`.
+    ///
+    /// # Errors
+    ///
+    /// What the wrapper throws.
+    fn eof(&mut self) -> Result<bool, Thrown>;
+
+    /// `ftell($stream)`: `None` for PHP's `false`.
+    fn tell(&mut self) -> Option<i64>;
+
+    /// `fseek($stream, $offset, $whence)`: 0, or -1 when it fails.
+    ///
+    /// # Errors
+    ///
+    /// What the wrapper throws.
+    fn seek(&mut self, offset: i64, whence: i64) -> Result<i64, Thrown>;
+
+    /// `stream_get_contents($stream, $length)` from the current position:
+    /// `length` `None` reads to the end. `Ok(None)` for PHP's `false`.
+    ///
+    /// # Errors
+    ///
+    /// What the wrapper throws.
+    fn contents(&mut self, length: Option<usize>) -> Result<Option<Vec<u8>>, Thrown>;
+
+    /// `stream_get_meta_data($stream)`.
+    fn meta_data(&mut self) -> PhpArray;
+
+    /// `fclose($stream)`: the wrapper's last call.
+    fn close(&mut self) {}
+}
+
+/// Raises a warning from a [`CustomStream`]: it goes with the stream
+/// functions' own ([`take_warnings()`]).
+pub fn warn_custom(message: String) {
+    warn(message);
+}
+
+/// What opens a URL of a scheme this module has no wrapper for
+/// ([`register_url_opener()`]): `Ok(None)` for PHP's `false` (with its
+/// warnings raised by [`warn_custom()`]).
+pub type UrlOpener = fn(url: &[u8], mode: &[u8]) -> Result<Option<Resource>, Unsupported>;
+
+static URL_OPENERS: Mutex<Vec<(String, UrlOpener)>> = Mutex::new(Vec::new());
+
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the list is whole between pushes and retains, so a poisoned lock holds a usable list"
+)]
+fn url_openers() -> MutexGuard<'static, Vec<(String, UrlOpener)>> {
+    URL_OPENERS.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Makes `fopen()` give a URL of `scheme` (`https`, case ignored) to
+/// `opener`: a wrapper PHP has built in that this module does not have,
+/// supplied by a crate that has it. A later registration of the same
+/// scheme replaces the earlier one.
+pub fn register_url_opener(scheme: &str, opener: UrlOpener) {
+    let mut openers = url_openers();
+    openers.retain(|(s, _)| !s.eq_ignore_ascii_case(scheme));
+    openers.push((scheme.to_ascii_lowercase(), opener));
+}
+
+/// The opener registered for the scheme of `url`.
+fn url_opener(url: &[u8]) -> Option<UrlOpener> {
+    let end = url.iter().position(|&b| b == b':')?;
+    let scheme = str::from_utf8(&url[..end]).ok()?;
+    url_openers()
+        .iter()
+        .find(|(s, _)| s.eq_ignore_ascii_case(scheme))
+        .map(|&(_, opener)| opener)
 }
 
 /// The kind of stream, for `stream_get_meta_data()`.
@@ -122,6 +225,8 @@ enum Kind {
         base64: bool,
     },
     File,
+    /// A [`CustomStream`].
+    Custom,
 }
 
 struct Stream {
@@ -173,6 +278,7 @@ impl Stream {
             Backing::File(file) => file
                 .metadata()
                 .map_or(0, |m| i64::try_from(m.len()).unwrap_or(i64::MAX)),
+            Backing::Custom(_) => 0,
         }
     }
 
@@ -198,6 +304,7 @@ impl Stream {
                 }
                 out
             }
+            Backing::Custom(_) => return None,
         };
         if out.len() < length {
             self.eof = true;
@@ -239,6 +346,7 @@ impl Stream {
                     return false;
                 }
             }
+            Backing::Custom(_) => return false,
         }
         let written = i64::try_from(bytes.len()).unwrap_or(i64::MAX);
         let from = if appends {
@@ -318,6 +426,7 @@ impl Stream {
                 stdio(&mut meta);
                 ("plainfile", "STDIO")
             }
+            Kind::Custom => ("", ""),
         };
         meta.insert("wrapper_type", wrapper.into());
         meta.insert("stream_type", stream_type.into());
@@ -346,6 +455,17 @@ impl Resource {
             id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
             stream: Mutex::new(Some(stream)),
         }))
+    }
+
+    /// A stream resource on `stream`, which answers the stream functions.
+    pub fn custom(stream: impl CustomStream + 'static) -> Self {
+        Self::new(Stream::new(
+            Backing::Custom(Box::new(stream)),
+            Kind::Custom,
+            Access::ReadWrite,
+            "",
+            "",
+        ))
     }
 
     /// `(int) $resource`.
@@ -395,6 +515,24 @@ impl Resource {
             "resource (stream)"
         } else {
             "resource (closed)"
+        }
+    }
+
+    /// Runs `custom` on a [`CustomStream`] or `f` on another open stream,
+    /// or gives `function`'s `TypeError`.
+    fn dispatch<T>(
+        &self,
+        function: &str,
+        custom: impl FnOnce(&mut dyn CustomStream) -> Result<T, Thrown>,
+        f: impl FnOnce(&mut Stream) -> T,
+    ) -> Result<T, Thrown> {
+        match self.lock().as_mut() {
+            Some(Stream {
+                backing: Backing::Custom(stream),
+                ..
+            }) => custom(stream.as_mut()),
+            Some(stream) => Ok(f(stream)),
+            None => Err(not_a_stream(function)),
         }
     }
 
@@ -460,7 +598,10 @@ pub fn fopen(filename: &[u8], mode: &[u8]) -> Result<Option<Resource>, Unsupport
     let path = if let Some(rest) = strip_prefix_ignore_case(filename, b"file://") {
         rest
     } else if has_scheme(filename) {
-        return Err(unsupported(filename));
+        return match url_opener(filename) {
+            Some(opener) => opener(filename, mode),
+            None => Err(unsupported(filename)),
+        };
     } else {
         filename
     };
@@ -714,64 +855,89 @@ pub fn fread(stream: &Resource, length: i64) -> Result<Option<PhpString>, Thrown
                 0,
             )
         })?;
-    stream.with("fread", |s| {
-        let bytes = s.read(length);
-        if bytes.is_none() {
-            warn(format!(
-                "fread(): Read of {CHUNK} bytes failed with errno=9 Bad file descriptor"
-            ));
-        }
-        bytes.map(PhpString::from)
-    })
+    stream.dispatch(
+        "fread",
+        |c| Ok(c.read(length)?.map(PhpString::from)),
+        |s| {
+            let bytes = s.read(length);
+            if bytes.is_none() {
+                warn(format!(
+                    "fread(): Read of {CHUNK} bytes failed with errno=9 Bad file descriptor"
+                ));
+            }
+            bytes.map(PhpString::from)
+        },
+    )
 }
 
 /// `fwrite($stream, $data)`: the bytes written, `Ok(None)` for PHP's
 /// `false`.
 pub fn fwrite(stream: &Resource, data: &[u8]) -> Result<Option<i64>, Thrown> {
-    stream.with("fwrite", |s| {
-        if data.is_empty() {
-            return Some(0);
-        }
-        if s.write(data) {
-            return Some(i64::try_from(data.len()).unwrap_or(i64::MAX));
-        }
-        match s.kind {
-            Kind::Data { .. } => warn("fwrite(): Stream is not writable".to_owned()),
-            Kind::File => warn(format!(
-                "fwrite(): Write of {} bytes failed with errno=9 Bad file descriptor",
-                data.len()
-            )),
-            Kind::Memory | Kind::Temp => {}
-        }
-        None
-    })
+    if data.is_empty() {
+        return stream.with("fwrite", |_| Some(0));
+    }
+    stream.dispatch(
+        "fwrite",
+        |c| c.write(data),
+        |s| {
+            if s.write(data) {
+                return Some(i64::try_from(data.len()).unwrap_or(i64::MAX));
+            }
+            match s.kind {
+                Kind::Data { .. } => warn("fwrite(): Stream is not writable".to_owned()),
+                Kind::File => warn(format!(
+                    "fwrite(): Write of {} bytes failed with errno=9 Bad file descriptor",
+                    data.len()
+                )),
+                Kind::Memory | Kind::Temp | Kind::Custom => {}
+            }
+            None
+        },
+    )
 }
 
 /// `fseek($stream, $offset, $whence)`: 0, or -1 when it fails.
 pub fn fseek(stream: &Resource, offset: i64, whence: i64) -> Result<i64, Thrown> {
-    stream.with("fseek", |s| s.seek(offset, whence))
+    stream.dispatch(
+        "fseek",
+        |c| c.seek(offset, whence),
+        |s| s.seek(offset, whence),
+    )
 }
 
 /// `ftell($stream)`: `Ok(None)` for PHP's `false`.
 pub fn ftell(stream: &Resource) -> Result<Option<i64>, Thrown> {
-    stream.with("ftell", |s| (s.position >= 0).then_some(s.position))
+    stream.dispatch(
+        "ftell",
+        |c| Ok(c.tell()),
+        |s| (s.position >= 0).then_some(s.position),
+    )
 }
 
 /// `rewind($stream)`.
 pub fn rewind(stream: &Resource) -> Result<bool, Thrown> {
-    stream.with("rewind", |s| s.seek(0, SEEK_SET) == 0)
+    stream.dispatch(
+        "rewind",
+        |c| Ok(c.seek(0, SEEK_SET)? == 0),
+        |s| s.seek(0, SEEK_SET) == 0,
+    )
 }
 
 /// `feof($stream)`.
 pub fn feof(stream: &Resource) -> Result<bool, Thrown> {
-    stream.with("feof", |s| s.eof)
+    stream.dispatch("feof", |c| c.eof(), |s| s.eof)
 }
 
 /// `fclose($stream)`.
 pub fn fclose(stream: &Resource) -> Result<bool, Thrown> {
     let closed = stream.lock().take();
     match closed {
-        Some(_) => Ok(true),
+        Some(mut closed) => {
+            if let Backing::Custom(custom) = &mut closed.backing {
+                custom.close();
+            }
+            Ok(true)
+        }
         None => Err(not_a_stream("fclose")),
     }
 }
@@ -794,7 +960,20 @@ pub fn stream_get_contents(
             )
         })?,
     };
-    stream.with("stream_get_contents", |s| {
+    let custom = |c: &mut dyn CustomStream| {
+        if offset >= 0 && Some(offset) != c.tell() && c.seek(offset, SEEK_SET)? != 0 {
+            warn(format!(
+                "stream_get_contents(): Failed to seek to position {offset} in the stream"
+            ));
+            return Ok(None);
+        }
+        if length == 0 {
+            return Ok(Some(PhpString::from(Vec::new())));
+        }
+        Ok(c.contents((length != usize::MAX).then_some(length))?
+            .map(PhpString::from))
+    };
+    stream.dispatch("stream_get_contents", custom, |s| {
         if offset >= 0 && offset != s.position && s.seek(offset, SEEK_SET) != 0 {
             warn(format!(
                 "stream_get_contents(): Failed to seek to position {offset} in the stream"
@@ -815,7 +994,11 @@ pub fn stream_get_contents(
 
 /// `stream_get_meta_data($stream)`.
 pub fn stream_get_meta_data(stream: &Resource) -> Result<PhpArray, Thrown> {
-    stream.with("stream_get_meta_data", |s| s.meta_data())
+    stream.dispatch(
+        "stream_get_meta_data",
+        |c| Ok(c.meta_data()),
+        |s| s.meta_data(),
+    )
 }
 
 /// The second argument of `stream_context_set_option()`.

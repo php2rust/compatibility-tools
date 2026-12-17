@@ -4,6 +4,7 @@
 
 mod array_access;
 mod base64_strict;
+mod custom_streams;
 mod dates;
 mod decoders;
 mod deep_clone;
@@ -11,6 +12,7 @@ mod enums;
 mod error_handler;
 mod exception_chain;
 mod filter;
+mod filter_address;
 mod format_hour;
 mod hash_context;
 mod http_build_query;

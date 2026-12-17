@@ -1,7 +1,9 @@
 //! `filter_var()`, for the filters Symfony's `ParameterBag::filter()` and
 //! `InputBag::filter()` are used with: `FILTER_UNSAFE_RAW` (the default),
 //! `FILTER_VALIDATE_INT`, `FILTER_VALIDATE_BOOL`,
-//! `FILTER_SANITIZE_NUMBER_INT` and `FILTER_CALLBACK`. Written from the
+//! `FILTER_SANITIZE_NUMBER_INT` and `FILTER_CALLBACK`, and
+//! `FILTER_VALIDATE_EMAIL` and `FILTER_VALIDATE_URL` for the inputs the
+//! [`address`] module answers. Written from the
 //! PHP manual and from 8.4.27's answers recorded by
 //! `oracle/recorders/filter_var.php` (tests/data/filter.json), no PHP
 //! source.
@@ -24,10 +26,12 @@
 //! - `FILTER_VALIDATE_INT` and `FILTER_VALIDATE_BOOL` ignore spaces, tabs,
 //!   `\n`, `\r` and `\v` around the value (not `\f` or NUL).
 //!
-//! Any other filter, flag or callback form is refused with
+//! Any other filter, flag, callback form or input is refused with
 //! [`Unsupported`], never approximated.
 //!
 //! Upstream: none
+
+mod address;
 
 use std::{error, fmt};
 
@@ -179,6 +183,8 @@ enum Filter {
     ValidateBool,
     SanitizeNumberInt,
     Callback,
+    ValidateEmail,
+    ValidateUrl,
 }
 
 impl Filter {
@@ -189,6 +195,8 @@ impl Filter {
             FILTER_VALIDATE_BOOL => Self::ValidateBool,
             FILTER_SANITIZE_NUMBER_INT => Self::SanitizeNumberInt,
             FILTER_CALLBACK => Self::Callback,
+            FILTER_VALIDATE_EMAIL => Self::ValidateEmail,
+            FILTER_VALIDATE_URL => Self::ValidateUrl,
             other => {
                 let name = CONSTANTS
                     .iter()
@@ -207,7 +215,8 @@ impl Filter {
         match self {
             Self::ValidateInt => FILTER_FLAG_ALLOW_OCTAL | FILTER_FLAG_ALLOW_HEX,
             Self::UnsafeRaw | Self::SanitizeNumberInt => FILTER_FLAG_STRIP_LOW,
-            Self::ValidateBool | Self::Callback => 0,
+            Self::ValidateUrl => FILTER_FLAG_PATH_REQUIRED | FILTER_FLAG_QUERY_REQUIRED,
+            Self::ValidateBool | Self::Callback | Self::ValidateEmail => 0,
         }
     }
 }
@@ -348,7 +357,7 @@ pub fn filter_var(value: &Value, filter: i64, options: &Value) -> Result<Value, 
                 && (flags & (FILTER_REQUIRE_ARRAY | FILTER_FORCE_ARRAY) != 0
                     || (options.filter == Filter::Callback && !options.has_flags));
             if walk {
-                Value::Array(walk_array(array, &options))
+                Value::Array(walk_array(array, &options)?)
             } else {
                 options.wrong_shape()
             }
@@ -357,30 +366,30 @@ pub fn filter_var(value: &Value, filter: i64, options: &Value) -> Result<Value, 
             if flags & FILTER_REQUIRE_ARRAY != 0 {
                 options.wrong_shape()
             } else if flags & FILTER_FORCE_ARRAY != 0 {
-                Value::Array(PhpArray::list([filter_scalar(scalar, &options)]))
+                Value::Array(PhpArray::list([filter_scalar(scalar, &options)?]))
             } else {
-                filter_scalar(scalar, &options)
+                filter_scalar(scalar, &options)?
             }
         }
     })
 }
 
-fn walk_array(array: &PhpArray, options: &Options) -> PhpArray {
+fn walk_array(array: &PhpArray, options: &Options) -> Result<PhpArray, Unsupported> {
     let mut out = PhpArray::new();
     for (key, item) in array.iter() {
         let filtered = match item {
-            Value::Array(inner) => Value::Array(walk_array(inner, options)),
-            scalar => filter_scalar(scalar, options),
+            Value::Array(inner) => Value::Array(walk_array(inner, options)?),
+            scalar => filter_scalar(scalar, options)?,
         };
         out.insert(key.clone(), filtered);
     }
-    out
+    Ok(out)
 }
 
 /// One value that is not an array.
-fn filter_scalar(value: &Value, options: &Options) -> Value {
+fn filter_scalar(value: &Value, options: &Options) -> Result<Value, Unsupported> {
     let Some(text) = value.to_php_string_or_stringable() else {
-        return options.failed();
+        return Ok(options.failed());
     };
     let bytes = text.as_bytes();
     let result = match options.filter {
@@ -404,8 +413,14 @@ fn filter_scalar(value: &Value, options: &Options) -> Value {
             .callback
             .as_ref()
             .map(|callback| callback.call(&[Value::String(text.clone())])),
+        Filter::ValidateEmail => {
+            address::validate_email(bytes)?.then(|| Value::String(text.clone()))
+        }
+        Filter::ValidateUrl => {
+            address::validate_url(bytes, options.flags)?.then(|| Value::String(text.clone()))
+        }
     };
-    result.unwrap_or_else(|| options.failed())
+    Ok(result.unwrap_or_else(|| options.failed()))
 }
 
 fn strip_low(bytes: &[u8], flags: i64) -> PhpString {
