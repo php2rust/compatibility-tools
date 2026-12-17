@@ -35,6 +35,7 @@ pub mod path;
 pub mod pcre;
 pub mod reflection;
 pub mod serialize;
+pub mod spl;
 pub mod stream;
 pub mod string;
 pub mod url;

@@ -1,0 +1,490 @@
+{
+    "array_object": [
+        {
+            "flags": 0,
+            "getFlags": 0,
+            "array": {
+                "0": 2,
+                "a": 1
+            },
+            "iteratorClass": "ArrayIterator",
+            "serialize": [
+                0,
+                {
+                    "0": 2,
+                    "a": 1
+                },
+                [],
+                null
+            ],
+            "copy": {
+                "0": 2,
+                "a": 1
+            }
+        },
+        {
+            "flags": 0,
+            "set": 0,
+            "getFlags": 0,
+            "array": {
+                "0": 2,
+                "a": 1
+            }
+        },
+        {
+            "flags": 1,
+            "getFlags": 1,
+            "array": [],
+            "iteratorClass": "ArrayIterator",
+            "serialize": [
+                1,
+                {
+                    "0": 2,
+                    "a": 1
+                },
+                [],
+                null
+            ],
+            "copy": {
+                "0": 2,
+                "a": 1
+            }
+        },
+        {
+            "flags": 1,
+            "set": 0,
+            "getFlags": 0,
+            "array": {
+                "0": 2,
+                "a": 1
+            }
+        },
+        {
+            "flags": 2,
+            "getFlags": 2,
+            "array": {
+                "0": 2,
+                "a": 1
+            },
+            "iteratorClass": "ArrayIterator",
+            "serialize": [
+                2,
+                {
+                    "0": 2,
+                    "a": 1
+                },
+                [],
+                null
+            ],
+            "copy": {
+                "0": 2,
+                "a": 1
+            }
+        },
+        {
+            "flags": 2,
+            "set": 0,
+            "getFlags": 0,
+            "array": {
+                "0": 2,
+                "a": 1
+            }
+        },
+        {
+            "flags": 3,
+            "getFlags": 3,
+            "array": [],
+            "iteratorClass": "ArrayIterator",
+            "serialize": [
+                3,
+                {
+                    "0": 2,
+                    "a": 1
+                },
+                [],
+                null
+            ],
+            "copy": {
+                "0": 2,
+                "a": 1
+            }
+        },
+        {
+            "flags": 3,
+            "set": 0,
+            "getFlags": 0,
+            "array": {
+                "0": 2,
+                "a": 1
+            }
+        }
+    ],
+    "array_iterator": [
+        {
+            "flags": 0,
+            "getFlags": 0,
+            "array": {
+                "0": 2,
+                "a": 1
+            },
+            "serialize": [
+                0,
+                {
+                    "0": 2,
+                    "a": 1
+                },
+                [],
+                null
+            ],
+            "copy": {
+                "0": 2,
+                "a": 1
+            }
+        },
+        {
+            "flags": 1,
+            "getFlags": 1,
+            "array": [],
+            "serialize": [
+                1,
+                {
+                    "0": 2,
+                    "a": 1
+                },
+                [],
+                null
+            ],
+            "copy": {
+                "0": 2,
+                "a": 1
+            }
+        },
+        {
+            "flags": 2,
+            "getFlags": 2,
+            "array": {
+                "0": 2,
+                "a": 1
+            },
+            "serialize": [
+                2,
+                {
+                    "0": 2,
+                    "a": 1
+                },
+                [],
+                null
+            ],
+            "copy": {
+                "0": 2,
+                "a": 1
+            }
+        },
+        {
+            "flags": 3,
+            "getFlags": 3,
+            "array": [],
+            "serialize": [
+                3,
+                {
+                    "0": 2,
+                    "a": 1
+                },
+                [],
+                null
+            ],
+            "copy": {
+                "0": 2,
+                "a": 1
+            }
+        }
+    ],
+    "dllist": [
+        {
+            "mode": 0,
+            "values": [],
+            "getIteratorMode": 0,
+            "pairs": [],
+            "count": 0
+        },
+        {
+            "mode": 0,
+            "values": [
+                1
+            ],
+            "getIteratorMode": 0,
+            "pairs": [
+                [
+                    0,
+                    1
+                ]
+            ],
+            "count": 1
+        },
+        {
+            "mode": 0,
+            "values": [
+                1,
+                "b",
+                3
+            ],
+            "getIteratorMode": 0,
+            "pairs": [
+                [
+                    0,
+                    1
+                ],
+                [
+                    1,
+                    "b"
+                ],
+                [
+                    2,
+                    3
+                ]
+            ],
+            "count": 3
+        },
+        {
+            "mode": 2,
+            "values": [],
+            "getIteratorMode": 2,
+            "pairs": [],
+            "count": 0
+        },
+        {
+            "mode": 2,
+            "values": [
+                1
+            ],
+            "getIteratorMode": 2,
+            "pairs": [
+                [
+                    0,
+                    1
+                ]
+            ],
+            "count": 1
+        },
+        {
+            "mode": 2,
+            "values": [
+                1,
+                "b",
+                3
+            ],
+            "getIteratorMode": 2,
+            "pairs": [
+                [
+                    2,
+                    3
+                ],
+                [
+                    1,
+                    "b"
+                ],
+                [
+                    0,
+                    1
+                ]
+            ],
+            "count": 3
+        },
+        {
+            "mode": 1,
+            "values": [],
+            "getIteratorMode": 1,
+            "pairs": [],
+            "count": 0
+        },
+        {
+            "mode": 1,
+            "values": [
+                1
+            ],
+            "getIteratorMode": 1,
+            "pairs": [
+                [
+                    0,
+                    1
+                ]
+            ],
+            "count": 0
+        },
+        {
+            "mode": 1,
+            "values": [
+                1,
+                "b",
+                3
+            ],
+            "getIteratorMode": 1,
+            "pairs": [
+                [
+                    0,
+                    1
+                ],
+                [
+                    0,
+                    "b"
+                ],
+                [
+                    0,
+                    3
+                ]
+            ],
+            "count": 0
+        },
+        {
+            "mode": 3,
+            "values": [],
+            "getIteratorMode": 3,
+            "pairs": [],
+            "count": 0
+        },
+        {
+            "mode": 3,
+            "values": [
+                1
+            ],
+            "getIteratorMode": 3,
+            "pairs": [
+                [
+                    0,
+                    1
+                ]
+            ],
+            "count": 0
+        },
+        {
+            "mode": 3,
+            "values": [
+                1,
+                "b",
+                3
+            ],
+            "getIteratorMode": 3,
+            "pairs": [
+                [
+                    2,
+                    3
+                ],
+                [
+                    1,
+                    "b"
+                ],
+                [
+                    0,
+                    1
+                ]
+            ],
+            "count": 0
+        }
+    ],
+    "object_storage": [
+        {
+            "attach": [],
+            "count": 0,
+            "pairs": [],
+            "current": null,
+            "serialize": [
+                [],
+                []
+            ]
+        },
+        {
+            "attach": [
+                [
+                    0,
+                    null
+                ]
+            ],
+            "count": 1,
+            "pairs": [
+                [
+                    0,
+                    0,
+                    null
+                ]
+            ],
+            "current": 0,
+            "serialize": [
+                [
+                    0,
+                    null
+                ],
+                []
+            ]
+        },
+        {
+            "attach": [
+                [
+                    0,
+                    "x"
+                ],
+                [
+                    1,
+                    2
+                ],
+                [
+                    0,
+                    "y"
+                ],
+                [
+                    2,
+                    [
+                        1
+                    ]
+                ]
+            ],
+            "count": 3,
+            "pairs": [
+                [
+                    0,
+                    0,
+                    "y"
+                ],
+                [
+                    1,
+                    1,
+                    2
+                ],
+                [
+                    2,
+                    2,
+                    [
+                        1
+                    ]
+                ]
+            ],
+            "current": 0,
+            "serialize": [
+                [
+                    0,
+                    "y",
+                    1,
+                    2,
+                    2,
+                    [
+                        1
+                    ]
+                ],
+                []
+            ]
+        }
+    ],
+    "weak_map": {
+        "count": 2,
+        "pairs": [
+            [
+                "a",
+                124
+            ],
+            [
+                "b",
+                "b"
+            ]
+        ],
+        "count_after_unset": 1
+    }
+}

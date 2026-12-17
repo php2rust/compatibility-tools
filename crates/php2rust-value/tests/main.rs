@@ -27,6 +27,7 @@ mod php;
 mod reflection;
 mod serialize_refs;
 mod serialize_refused;
+mod spl;
 mod sprintf_g;
 mod stream_contexts;
 mod streams;
