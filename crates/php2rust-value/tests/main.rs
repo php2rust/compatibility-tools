@@ -12,6 +12,7 @@ mod error_handler;
 mod exception_chain;
 mod filter;
 mod format_hour;
+mod hash_context;
 mod http_build_query;
 mod iteration;
 mod json_encode;

@@ -4,6 +4,7 @@
 
 #![allow(clippy::expect_used, reason = "test code; a panic is a test failure")]
 
+mod diff_objects;
 mod intervals;
 mod list_identifiers;
 mod objects;

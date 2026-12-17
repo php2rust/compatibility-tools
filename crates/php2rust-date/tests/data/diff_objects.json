@@ -1,0 +1,218 @@
+[
+    {
+        "from": "2009-10-11",
+        "to": "2009-10-18",
+        "zone": "UTC",
+        "properties": {
+            "y": 0,
+            "m": 0,
+            "d": 7,
+            "h": 0,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 0,
+            "days": 7,
+            "from_string": false
+        },
+        "serialize": {
+            "y": 0,
+            "m": 0,
+            "d": 7,
+            "h": 0,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 0,
+            "days": 7,
+            "from_string": false
+        },
+        "period_interval": {
+            "y": 0,
+            "m": 0,
+            "d": 7,
+            "h": 0,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 0,
+            "days": 7,
+            "from_string": false
+        },
+        "period_property": {
+            "y": 0,
+            "m": 0,
+            "d": 7,
+            "h": 0,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 0,
+            "days": 7,
+            "from_string": false
+        },
+        "period_recurrences": 5
+    },
+    {
+        "from": "2020-01-31 10:00:00",
+        "to": "2020-03-01 09:30:15.25",
+        "zone": "UTC",
+        "properties": {
+            "y": 0,
+            "m": 0,
+            "d": 29,
+            "h": 23,
+            "i": 30,
+            "s": 15,
+            "f": 0.25,
+            "invert": 0,
+            "days": 29,
+            "from_string": false
+        },
+        "serialize": {
+            "y": 0,
+            "m": 0,
+            "d": 29,
+            "h": 23,
+            "i": 30,
+            "s": 15,
+            "f": 0.25,
+            "invert": 0,
+            "days": 29,
+            "from_string": false
+        },
+        "period_interval": {
+            "y": 0,
+            "m": 0,
+            "d": 29,
+            "h": 23,
+            "i": 30,
+            "s": 15,
+            "f": 0.25,
+            "invert": 0,
+            "days": 29,
+            "from_string": false
+        },
+        "period_property": {
+            "y": 0,
+            "m": 0,
+            "d": 29,
+            "h": 23,
+            "i": 30,
+            "s": 15,
+            "f": 0.25,
+            "invert": 0,
+            "days": 29,
+            "from_string": false
+        },
+        "period_recurrences": 5
+    },
+    {
+        "from": "2021-05-01",
+        "to": "2020-02-29 12:00",
+        "zone": "+02:00",
+        "properties": {
+            "y": 1,
+            "m": 2,
+            "d": 0,
+            "h": 12,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 1,
+            "days": 426,
+            "from_string": false
+        },
+        "serialize": {
+            "y": 1,
+            "m": 2,
+            "d": 0,
+            "h": 12,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 1,
+            "days": 426,
+            "from_string": false
+        },
+        "period_interval": {
+            "y": 1,
+            "m": 2,
+            "d": 0,
+            "h": 12,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 1,
+            "days": 426,
+            "from_string": false
+        },
+        "period_property": {
+            "y": 1,
+            "m": 2,
+            "d": 0,
+            "h": 12,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 1,
+            "days": 426,
+            "from_string": false
+        },
+        "period_recurrences": 5
+    },
+    {
+        "from": "1970-01-01",
+        "to": "1970-01-01",
+        "zone": "UTC",
+        "properties": {
+            "y": 0,
+            "m": 0,
+            "d": 0,
+            "h": 0,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 0,
+            "days": 0,
+            "from_string": false
+        },
+        "serialize": {
+            "y": 0,
+            "m": 0,
+            "d": 0,
+            "h": 0,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 0,
+            "days": 0,
+            "from_string": false
+        },
+        "period_interval": {
+            "y": 0,
+            "m": 0,
+            "d": 0,
+            "h": 0,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 0,
+            "days": 0,
+            "from_string": false
+        },
+        "period_property": {
+            "y": 0,
+            "m": 0,
+            "d": 0,
+            "h": 0,
+            "i": 0,
+            "s": 0,
+            "f": 0.0,
+            "invert": 0,
+            "days": 0,
+            "from_string": false
+        },
+        "period_recurrences": 5
+    }
+]
