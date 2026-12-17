@@ -33,6 +33,7 @@ pub mod object;
 pub mod ops;
 pub mod path;
 pub mod pcre;
+pub mod random;
 pub mod reflection;
 pub mod serialize;
 pub mod spl;
