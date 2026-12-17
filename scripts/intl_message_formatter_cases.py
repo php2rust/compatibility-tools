@@ -158,5 +158,5 @@ for locale in ["", "xx", "en_US_POSIX", "root", "zh_Hant_TW", "sr_Latn", "de@cur
     case("{0,number} {0,date,short} {1}", pos(1234.5, "x"), locale)
 
 out = ROOT / "oracle" / "recorders" / "intl_message_formatter_cases.json"
-out.write_text(json.dumps([c for c in cases], ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+out.write_text(json.dumps([c for c in cases], ensure_ascii=False, indent=0) + "\n", encoding="utf-8", newline="\n")
 print(len(cases), "cases")

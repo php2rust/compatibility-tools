@@ -49,15 +49,16 @@
 # The dom targets also read Symfony's XML test fixtures and call Symfony's
 # XmlUtils and XliffUtils, so they need a symfony-rs checkout (with
 # upstream/ fetched) and a symfony/demo checkout with vendor/ installed. See
-# oracle/compose.yaml for the paths.
+# oracle/compose.yaml for the paths. Each helper builds its image first, with
+# the build log on stderr, so a missing image does not end up in the output.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 export MSYS_NO_PATHCONV=1
 
-oracle() { docker compose -f oracle/compose.yaml run --rm -T php "$@"; }
-oracle_icu78() { docker compose -f oracle/compose.yaml run --rm -T php-icu78 "$@"; }
-oracle_symfony() { docker compose -f oracle/compose.yaml run --rm -T php-symfony "$@"; }
+oracle() { docker compose -f oracle/compose.yaml build php >&2 && docker compose -f oracle/compose.yaml run --rm -T php "$@"; }
+oracle_icu78() { docker compose -f oracle/compose.yaml build php-icu78 >&2 && docker compose -f oracle/compose.yaml run --rm -T php-icu78 "$@"; }
+oracle_symfony() { docker compose -f oracle/compose.yaml build php-symfony >&2 && docker compose -f oracle/compose.yaml run --rm -T php-symfony "$@"; }
 
 # record RUNNER RECORDER OUT CHECK: run RECORDER, check the JSON with the
 # Python expression CHECK (d is the decoded document), then move it to OUT.
