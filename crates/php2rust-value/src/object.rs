@@ -10,10 +10,12 @@ use std::fmt;
     reason = "shared enum declarations and closures; see the items that use it"
 )]
 use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{LazyLock, PoisonError, RwLock, RwLockWriteGuard};
 
 use crate::array::{Key, PhpArray};
 use crate::deep_clone::{DeepCloner, NotInstantiable};
+use crate::ops::to_int;
 use crate::reflection::{ClassInfo, DynamicProperties, PropertyStore};
 use crate::string::PhpString;
 use crate::value::{Object, PhpObject, Thrown, Value, new_object};
@@ -113,15 +115,32 @@ impl PhpObject for GenericObject {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ArrayObject {
     storage: Storage,
+    flags: Flags,
 }
 
 impl ArrayObject {
     pub const CLASS: &'static str = "ArrayObject";
+    /// `STD_PROP_LIST`: `(array)` and `var_dump()` show the properties,
+    /// not the storage.
+    pub const STD_PROP_LIST: i64 = 1;
+    /// `ARRAY_AS_PROPS`: entries can be read as properties.
+    pub const ARRAY_AS_PROPS: i64 = 2;
 
     pub const fn new(storage: PhpArray) -> Self {
+        Self::with_flags(storage, 0)
+    }
+
+    /// `new ArrayObject($storage, $flags)`.
+    pub const fn with_flags(storage: PhpArray, flags: i64) -> Self {
         Self {
             storage: Storage::new(storage),
+            flags: Flags::new(flags),
         }
+    }
+
+    /// `getFlags()`.
+    pub fn flags(&self) -> i64 {
+        self.flags.get()
     }
 
     /// `getArrayCopy()`, which is also what iterating it gives.
@@ -132,16 +151,20 @@ impl ArrayObject {
 
 impl PhpObject for ArrayObject {
     fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
-        Ok(new_object(Self::new(cloner.array(&self.storage.get())?)))
+        Ok(new_object(Self::with_flags(
+            cloner.array(&self.storage.get())?,
+            self.flags.get(),
+        )))
     }
 
     fn class(&self) -> &str {
         Self::CLASS
     }
 
-    /// `(array)` of an `ArrayObject` gives its storage.
+    /// `(array)` of an `ArrayObject` gives its storage, or its (here no)
+    /// properties with `STD_PROP_LIST`.
     fn properties(&self) -> PhpArray {
-        self.storage.get()
+        array_like_properties(&self.storage, &self.flags)
     }
 
     fn instance_of(&self, class: &str) -> bool {
@@ -182,7 +205,11 @@ impl PhpObject for ArrayObject {
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        array_like_call(&self.storage.get(), name, arguments)
+        if name.eq_ignore_ascii_case("getIteratorClass") {
+            return Some(Ok(Value::from(ArrayIterator::CLASS)));
+        }
+        flags_call(&self.storage, &self.flags, name, arguments)
+            .or_else(|| array_like_call(&self.storage.get(), name, arguments))
     }
 
     /// Its storage entries are not properties.
@@ -222,15 +249,27 @@ impl PhpObject for ArrayObject {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ArrayIterator {
     storage: Storage,
+    flags: Flags,
 }
 
 impl ArrayIterator {
     pub const CLASS: &'static str = "ArrayIterator";
 
     pub const fn new(storage: PhpArray) -> Self {
+        Self::with_flags(storage, 0)
+    }
+
+    /// `new ArrayIterator($storage, $flags)`.
+    pub const fn with_flags(storage: PhpArray, flags: i64) -> Self {
         Self {
             storage: Storage::new(storage),
+            flags: Flags::new(flags),
         }
+    }
+
+    /// `getFlags()`.
+    pub fn flags(&self) -> i64 {
+        self.flags.get()
     }
 
     /// `getArrayCopy()`.
@@ -241,7 +280,10 @@ impl ArrayIterator {
 
 impl PhpObject for ArrayIterator {
     fn deep_clone(&self, cloner: &mut DeepCloner) -> Result<Object, NotInstantiable> {
-        Ok(new_object(Self::new(cloner.array(&self.storage.get())?)))
+        Ok(new_object(Self::with_flags(
+            cloner.array(&self.storage.get())?,
+            self.flags.get(),
+        )))
     }
 
     fn class(&self) -> &str {
@@ -249,7 +291,7 @@ impl PhpObject for ArrayIterator {
     }
 
     fn properties(&self) -> PhpArray {
-        self.storage.get()
+        array_like_properties(&self.storage, &self.flags)
     }
 
     fn instance_of(&self, class: &str) -> bool {
@@ -292,7 +334,8 @@ impl PhpObject for ArrayIterator {
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        array_like_call(&self.storage.get(), name, arguments)
+        flags_call(&self.storage, &self.flags, name, arguments)
+            .or_else(|| array_like_call(&self.storage.get(), name, arguments))
     }
 
     fn property(&self, _name: &[u8]) -> Option<Value> {
@@ -332,6 +375,70 @@ fn array_like_instance_of(class: &str, iterator: &str) -> bool {
         class.trim_start_matches('\\'),
         "ArrayAccess" | "Countable" | "Traversable" | "Serializable"
     ) || class.trim_start_matches('\\') == iterator
+}
+
+/// The flags of an `ArrayObject` or `ArrayIterator`, which `setFlags()`
+/// changes in place.
+#[derive(Debug, Default)]
+struct Flags(AtomicI64);
+
+impl Flags {
+    const fn new(flags: i64) -> Self {
+        Self(AtomicI64::new(flags))
+    }
+
+    fn get(&self) -> i64 {
+        self.0.load(Ordering::Relaxed)
+    }
+
+    fn set(&self, flags: i64) {
+        self.0.store(flags, Ordering::Relaxed);
+    }
+}
+
+impl Clone for Flags {
+    fn clone(&self) -> Self {
+        Self::new(self.get())
+    }
+}
+
+impl PartialEq for Flags {
+    fn eq(&self, other: &Self) -> bool {
+        self.get() == other.get()
+    }
+}
+
+/// `(array)`: the storage, or no entries with `STD_PROP_LIST`.
+fn array_like_properties(storage: &Storage, flags: &Flags) -> PhpArray {
+    if flags.get() & ArrayObject::STD_PROP_LIST == 0 {
+        storage.get()
+    } else {
+        PhpArray::new()
+    }
+}
+
+/// `getFlags()`, `setFlags()` and `__serialize()` (`[flags, storage,
+/// members, iterator class]`, no members and no class here).
+fn flags_call(
+    storage: &Storage,
+    flags: &Flags,
+    name: &str,
+    arguments: &[Value],
+) -> Option<Result<Value, Thrown>> {
+    Some(Ok(match name.to_ascii_lowercase().as_str() {
+        "getflags" => Value::Int(flags.get()),
+        "setflags" => {
+            flags.set(arguments.first().map_or(0, to_int));
+            Value::Null
+        }
+        "__serialize" => Value::Array(PhpArray::list([
+            Value::Int(flags.get()),
+            Value::Array(storage.get()),
+            Value::Array(PhpArray::new()),
+            Value::Null,
+        ])),
+        _ => return None,
+    }))
 }
 
 /// The array an `ArrayObject` or `ArrayIterator` wraps, which
