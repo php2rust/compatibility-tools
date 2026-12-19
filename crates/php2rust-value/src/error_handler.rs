@@ -20,9 +20,14 @@
 //!
 //! Upstream: none
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "a handler is a handle: set_error_handler() returns the one it replaces, which PHP code compares and calls, and which comes back on restore (Google guide: avoid Rc and Arc, unless the alternative is unreasonably complex)"
+)]
+
 use std::cell::{Cell, RefCell};
-use std::mem;
 use std::rc::Rc;
+use std::{fmt, mem};
 
 use crate::string::PhpString;
 use crate::value::Thrown;
@@ -102,8 +107,34 @@ pub struct Error {
     pub message: PhpString,
 }
 
-/// An error handler. `Rc::ptr_eq()` is PHP's `===` on the closure.
-pub type Handler = Rc<dyn Fn(&Error) -> Result<bool, Thrown>>;
+/// An error handler. Clones are the same handler, as copies of a PHP
+/// closure's value are.
+#[derive(Clone)]
+pub struct Handler(Rc<dyn Fn(&Error) -> Result<bool, Thrown>>);
+
+impl Handler {
+    /// A handler that answers as `handler` does.
+    pub fn new(handler: impl Fn(&Error) -> Result<bool, Thrown> + 'static) -> Self {
+        Self(Rc::new(handler))
+    }
+
+    /// `$handler($errno, $errstr)`.
+    pub fn call(&self, error: &Error) -> Result<bool, Thrown> {
+        (self.0)(error)
+    }
+
+    /// `===`: whether both are the same handler.
+    #[must_use]
+    pub fn same(&self, other: &Self) -> bool {
+        Rc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl fmt::Debug for Handler {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Handler").finish_non_exhaustive()
+    }
+}
 
 struct Installed {
     levels: i64,
@@ -124,7 +155,7 @@ thread_local! {
 pub fn set_error_handler(handler: Option<Handler>, levels: i64) -> Option<Handler> {
     let installed = handler.map(|handler| Installed { levels, handler });
     let replaced = CURRENT.replace(installed);
-    let previous = replaced.as_ref().map(|i| Rc::clone(&i.handler));
+    let previous = replaced.as_ref().map(|i| i.handler.clone());
     REPLACED.with_borrow_mut(|r| r.push(replaced));
     previous
 }
@@ -197,7 +228,7 @@ pub fn with_handler<R>(
     handler: impl Fn(&Error) -> Result<bool, Thrown> + 'static,
     f: impl FnOnce() -> R,
 ) -> R {
-    set_error_handler(Some(Rc::new(handler)), levels);
+    set_error_handler(Some(Handler::new(handler)), levels);
     let _restore = Restore;
     f()
 }
@@ -262,9 +293,9 @@ fn raise(level: ErrorLevel, message: PhpString) -> Result<bool, Thrown> {
         current.take_if(|installed| installed.levels & level.constant() != 0)
     });
     if let Some(installed) = installed {
-        let handler = Rc::clone(&installed.handler);
+        let handler = installed.handler.clone();
         let _handling = Handling(Some(installed));
-        if handler(&error)? {
+        if handler.call(&error)? {
             return Ok(true);
         }
     }
@@ -289,7 +320,7 @@ pub fn user_deprecated(message: impl Into<PhpString>) -> Result<(), Thrown> {
 /// `catch (\Throwable)` must not catch a script's end, so `?` in a function
 /// that returns `Thrown` does not compile until the port says what it does
 /// with [`Self::ScriptEnd`].
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TriggerError {
     /// Thrown by the handler, or the `ValueError` for the level.
     Thrown(Thrown),

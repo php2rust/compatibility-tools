@@ -10,6 +10,7 @@ mod decoders;
 mod deep_clone;
 mod enums;
 mod error_handler;
+mod error_state;
 mod exception_chain;
 mod filter;
 mod filter_address;

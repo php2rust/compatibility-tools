@@ -7,9 +7,8 @@
 //! Upstream: none
 #![allow(clippy::unwrap_used, reason = "recorded test vectors")]
 
-use std::cell::{OnceCell, RefCell};
+use std::cell::RefCell;
 use std::panic;
-use std::rc::Rc;
 
 use php2rust_value::error_handler::{
     self, E_ALL, E_COMPILE_ERROR, E_COMPILE_WARNING, E_CORE_ERROR, E_CORE_WARNING, E_DEPRECATED,
@@ -24,6 +23,8 @@ use serde_json::{Value as Json, json};
 
 thread_local! {
     static LOG: RefCell<Vec<Json>> = const { RefCell::new(Vec::new()) };
+    /// The recorder's `$previous`, which a handler captures by reference.
+    static PREVIOUS: RefCell<Option<Handler>> = const { RefCell::new(None) };
 }
 
 fn recorded() -> Json {
@@ -40,7 +41,7 @@ fn text(error: &Error) -> String {
 
 /// The recorder's `handler()`: notes the call and answers `answer`.
 fn handler(name: &'static str, answer: bool) -> Handler {
-    Rc::new(move |error| {
+    Handler::new(move |error| {
         note(json!([
             name,
             error.level.constant(),
@@ -79,7 +80,7 @@ fn note_no_handler() {
 }
 
 fn note_is(previous: Option<Handler>, expected: &Handler) {
-    note(json!(previous.is_some_and(|p| Rc::ptr_eq(&p, expected))));
+    note(json!(previous.is_some_and(|p| p.same(expected))));
 }
 
 /// `restore_error_handler()`, which always returns true.
@@ -161,7 +162,7 @@ fn levels() {
 
 fn previous_is_returned() {
     let a = handler("a", true);
-    assert!(set_error_handler(Some(Rc::clone(&a)), E_ALL).is_none());
+    assert!(set_error_handler(Some(a.clone()), E_ALL).is_none());
     note(Json::Null);
     note_is(set_error_handler(Some(handler("b", true)), E_ALL), &a);
     notice("1");
@@ -176,7 +177,7 @@ fn previous_is_returned() {
 
 fn null_handler() {
     let a = handler("a", true);
-    set_error_handler(Some(Rc::clone(&a)), E_ALL);
+    set_error_handler(Some(a.clone()), E_ALL);
     note_is(set_error_handler(None, E_ALL), &a);
     notice("1");
     note_last();
@@ -222,16 +223,14 @@ fn answers() {
 
 fn handler_calls_previous() {
     set_error_handler(Some(handler("a", false)), E_USER_NOTICE);
-    let previous: Rc<OnceCell<Handler>> = Rc::default();
-    let seen = Rc::clone(&previous);
     let replaced = set_error_handler(
-        Some(Rc::new(move |error| {
+        Some(Handler::new(move |error| {
             note(json!(["b", error.level.constant()]));
-            seen.get().unwrap()(error)
+            PREVIOUS.with_borrow(Clone::clone).unwrap().call(error)
         })),
         E_ALL,
     );
-    assert!(previous.set(replaced.unwrap()).is_ok());
+    PREVIOUS.set(replaced);
     attempt("1", E_USER_WARNING);
     note_last();
 }
@@ -251,8 +250,8 @@ fn last_error() {
 }
 
 fn throwing_handler() {
-    let h: Handler = Rc::new(|error| Err(Thrown::new("ErrorException", error.message.clone(), 0)));
-    set_error_handler(Some(Rc::clone(&h)), E_ALL);
+    let h = Handler::new(|error| Err(Thrown::new("ErrorException", error.message.clone(), 0)));
+    set_error_handler(Some(h.clone()), E_ALL);
     note(attempt("m", E_USER_WARNING));
     note_last();
     note_is(set_error_handler(None, E_ALL), &h);
@@ -261,7 +260,7 @@ fn throwing_handler() {
 fn error_inside_handler() {
     set_error_handler(Some(handler("a", true)), E_ALL);
     set_error_handler(
-        Some(Rc::new(|error| {
+        Some(Handler::new(|error| {
             note(json!(["b", text(error)]));
             attempt("inner", E_USER_WARNING);
             note_last();
@@ -276,13 +275,13 @@ fn error_inside_handler() {
 
 fn current_inside_handler() {
     set_error_handler(Some(handler("a", true)), E_ALL);
-    let b: Handler = Rc::new(|error| {
+    let b = Handler::new(|error| {
         note(json!(["b", text(error)]));
         note_no_handler();
         note_restore();
         Ok(true)
     });
-    set_error_handler(Some(Rc::clone(&b)), E_ALL);
+    set_error_handler(Some(b.clone()), E_ALL);
     notice("1");
     note_is(set_error_handler(None, E_ALL), &b);
 }
@@ -290,7 +289,7 @@ fn current_inside_handler() {
 fn installed_inside_handler() {
     set_error_handler(Some(handler("a", true)), E_ALL);
     set_error_handler(
-        Some(Rc::new(|error| {
+        Some(Handler::new(|error| {
             note(json!(["b", text(error)]));
             set_error_handler(Some(handler("c", true)), E_ALL);
             notice("inner");
@@ -311,7 +310,7 @@ fn installed_inside_handler() {
 fn restored_inside_handler() {
     set_error_handler(Some(handler("a", true)), E_ALL);
     set_error_handler(
-        Some(Rc::new(|error| {
+        Some(Handler::new(|error| {
             note(json!(["b", text(error)]));
             restore_error_handler();
             notice("inner");
@@ -388,7 +387,7 @@ fn user_error_ends_the_script_like_php(
 ) {
     if let Some(answer) = answer {
         set_error_handler(
-            Some(Rc::new(move |error| match answer {
+            Some(Handler::new(move |error| match answer {
                 Ok(answer) => Ok(answer),
                 // The recorder's handler leaves the deprecation alone
                 Err(_) if error.level != ErrorLevel::UserError => Ok(true),
