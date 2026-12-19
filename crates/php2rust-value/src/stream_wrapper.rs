@@ -27,10 +27,9 @@
 //!
 //! Not copied: `$options` and `$opened_path` of `stream_open()` and
 //! `$flags` of `url_stat()` (not passed), `STREAM_IS_URL`, PHP's cache of
-//! `stat()`, `stream_cast()` (nothing here selects on streams), the
-//! directory, rename, unlink, lock, truncate and option methods, and what
-//! `stream_close()` throws when a stream is dropped without `fclose()`
-//! (it is lost).
+//! `stat()`, the directory, rename, unlink, lock, truncate and option
+//! methods, and what `stream_close()` throws when a stream is dropped
+//! without `fclose()` (it is lost).
 //!
 //! Upstream: none
 
@@ -55,6 +54,9 @@ const MIN_ROOM: usize = 2048;
 /// What PHP reads at a time to go forward on a stream that cannot seek.
 /// Seen only by what uses the stream inside such a read.
 const SKIP: usize = 1024;
+
+/// `STREAM_CAST_FOR_SELECT`.
+pub const STREAM_CAST_FOR_SELECT: i64 = 3;
 
 /// Why a wrapper method gave no answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -156,6 +158,18 @@ pub trait StreamWrapper: Send + Sync {
     ///
     /// What the method throws.
     fn stream_stat(&self) -> Answer<Option<PhpArray>> {
+        Err(MethodError::NotImplemented)
+    }
+
+    /// `stream_cast($cast_as)`, which `stream_select()` calls with
+    /// [`STREAM_CAST_FOR_SELECT`]: the stream to wait for, `None` for PHP's
+    /// `false`.
+    ///
+    /// # Errors
+    ///
+    /// What the method throws.
+    fn stream_cast(&self, cast_as: i64) -> Answer<Option<Resource>> {
+        let _ = cast_as;
         Err(MethodError::NotImplemented)
     }
 
@@ -512,6 +526,18 @@ impl UserStream {
             return Ok(());
         }
         raise(ErrorLevel::Warning, message)
+    }
+
+    /// The wrapper's class and what its `stream_cast()` gives for
+    /// `stream_select()`.
+    pub(crate) fn cast(&self) -> (String, Answer<Option<Resource>>) {
+        let answer = self.wrapper.stream_cast(STREAM_CAST_FOR_SELECT);
+        (self.class.clone(), answer)
+    }
+
+    /// Whether bytes were read ahead.
+    pub(crate) fn has_buffer(&self) -> bool {
+        !self.state().buffer.is_empty()
     }
 
     /// The warning for a method the class does not have.
