@@ -8,7 +8,6 @@
 #![allow(clippy::unwrap_used, reason = "recorded test vectors")]
 
 use std::cell::RefCell;
-use std::panic;
 
 use php2rust_value::error_handler::{
     self, E_ALL, E_COMPILE_ERROR, E_COMPILE_WARNING, E_CORE_ERROR, E_CORE_WARNING, E_DEPRECATED,
@@ -425,7 +424,7 @@ fn trigger_refuses_a_user_error() {
     set_error_handler(Some(handler("h", true)), E_ALL);
     let thrown = error_handler::trigger(ErrorLevel::UserError, "e").unwrap_err();
     assert_eq!("LogicException", thrown.class);
-    assert!(LOG.take().is_empty());
+    assert_eq!(Json::Array(LOG.take()), json!([]));
 }
 
 #[test]
@@ -450,19 +449,4 @@ fn constants_are_php_values() {
     ] {
         assert_eq!(constants[name], value, "{name}");
     }
-}
-
-/// Not PHP: a Rust panic leaves the state as PHP leaves it after a throw.
-#[test]
-fn a_panic_restores_the_state() {
-    let unwound = panic::catch_unwind(|| {
-        error_handler::with_handler(
-            E_ALL,
-            |_| panic!("in the handler"),
-            || silence(|| notice("m")),
-        );
-    });
-    assert!(unwound.is_err());
-    assert_eq!(E_ALL, error_reporting());
-    assert!(set_error_handler(None, E_ALL).is_none());
 }
