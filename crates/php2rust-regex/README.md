@@ -13,6 +13,20 @@ source (PLAN.md decision 8). MIT.
 | `ini_set()`/`ini_get()` for `pcre.backtrack_limit` (decimal digits; default 1000000) and `pcre.jit` (fixed when a pattern is compiled), per thread; `preg_last_error()`, `preg_last_error_msg()`, `MatchError::code()`. A search that has a match fails with `PREG_BACKTRACK_LIMIT_ERROR` ("Backtrack limit exhausted") without the JIT at limits 0 and 1, and with the JIT at limit 0 when the pattern has a `*`, `+` or `?` outside any group and no alternation there | `tests/backtrack_limit.rs`: cases recorded from PHP 8.4.27 with and without the JIT (`oracle/recorders/php_regex_backtrack_limit.php`), with the inputs of guzzlehttp/psr7's `testParseReportsPcreFailures` and league/commonmark's `testRegexErrorIsNotTreatedAsNoMatch` |
 | `captures_from()`, `replace()`, `replace_callback()`, `preg_quote()` | the same corpus, and the Finder and String tests that use them |
 
+The two rules for a lowered limit are observed, not documented PCRE
+behaviour: they were derived from the cases in `tests/backtrack_limit.rs`
+and then checked, unchanged, against 1899 other searches that match in PHP
+8.4.27 (PCRE2 10.44, x86_64), recorded by
+`oracle/recorders/php_regex_backtrack_limit_held_out.php`: the literal
+`preg_*` patterns of psr7, commonmark, Twig and Symfony, and handwritten
+and systematic ones (`tests/backtrack_limit_held_out.rs`).
+
+| Rule | Held-out searches answered | Wrong | Refused |
+|---|---|---|---|
+| With the JIT, limit 0 | 902 | 0 | 997 |
+| Without the JIT, limit 0 | 1879 | 0 | 20 |
+| Without the JIT, limit 1 | 1879 | 0 | 20 |
+
 Any other search under a limit below 1000000 is refused with a
 `MatchError` ("... is not supported by this port ..."), because PCRE's
 count cannot be reproduced: PHP may return a result there. From the
