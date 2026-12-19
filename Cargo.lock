@@ -557,6 +557,7 @@ name = "php2rust-runtime"
 version = "0.1.0"
 dependencies = [
  "indexmap",
+ "php2rust-value",
  "rstest",
 ]
 

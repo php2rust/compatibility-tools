@@ -1,43 +1,13 @@
 use std::cmp::Ordering;
 use std::f64::consts::PI;
 
+use php2rust_value::numeric::round as php_round;
+
 use super::{array_arg, float_arg, int_arg, number_arg};
 use crate::context::Context;
 use crate::error::{PhpError, PhpResult};
-use crate::format::split_scientific;
 use crate::numeric::Number;
 use crate::{Value, rt};
-
-/// PHP's `round()`: pre-rounds to 15 significant digits so that values like
-/// 1.005 (stored as 1.00499999...) round the way a person expects, then
-/// rounds half away from zero.
-pub(crate) fn php_round(value: f64, places: i64) -> f64 {
-    if !value.is_finite() || value == 0.0 {
-        return value;
-    }
-    let places = i32::try_from(places.clamp(-400, 400)).unwrap_or_default();
-    let sci = format!("{:.14e}", value.abs());
-    let (mantissa, exponent) = split_scientific(&sci);
-    let digits: Vec<u64> = mantissa
-        .bytes()
-        .filter(u8::is_ascii_digit)
-        .map(|b| u64::from(b - b'0'))
-        .collect();
-    let Ok(keep) = usize::try_from(exponent + 1 + places) else {
-        return 0.0_f64.copysign(value);
-    };
-    if keep >= digits.len() {
-        return value;
-    }
-    let kept = digits[..keep].iter().fold(0u64, |acc, d| acc * 10 + d);
-    let rounded = kept + u64::from(digits[keep] >= 5);
-    // `keep` digits from exponent + 1 down leave the last one at 10^-places.
-    let scale = -places;
-    let result: f64 = format!("{rounded}e{scale}")
-        .parse()
-        .unwrap_or_else(|_| value.abs());
-    result.copysign(value)
-}
 
 fn number_value(n: Number) -> Value {
     Value::from(n)
@@ -150,7 +120,7 @@ pub const fn pi(_args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
 mod tests {
     use rstest::rstest;
 
-    use super::php_round;
+    use php2rust_value::numeric::round as php_round;
 
     #[rstest]
     #[case::two_places(1.23456, 2, 1.23)]
