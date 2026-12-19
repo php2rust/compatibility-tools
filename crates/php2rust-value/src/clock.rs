@@ -12,7 +12,8 @@
 //! Upstream: none
 
 use std::cell::Cell;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::LazyLock;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 thread_local! {
     static MOCKED: Cell<Option<f64>> = const { Cell::new(None) };
@@ -44,6 +45,27 @@ pub fn microtime() -> f64 {
             .duration_since(UNIX_EPOCH)
             .map_or(0.0, |elapsed| elapsed.as_secs_f64())
     })
+}
+
+/// `hrtime(true)`: nanoseconds from a point that stays the same while the
+/// program runs, never going back. Under the mock it is the mocked clock's
+/// seconds and, in nine digits, nanoseconds.
+pub fn hrtime() -> i64 {
+    static ORIGIN: LazyLock<Instant> = LazyLock::new(Instant::now);
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "ClockMock cuts the seconds and the nanoseconds to integers"
+    )]
+    MOCKED.with(Cell::get).map_or_else(
+        || i64::try_from(ORIGIN.elapsed().as_nanos()).unwrap_or(i64::MAX),
+        |now| {
+            let seconds = now.trunc();
+            let nanoseconds = ((now - seconds) * 1e9) as i64;
+            (seconds as i64)
+                .saturating_mul(1_000_000_000)
+                .saturating_add(nanoseconds)
+        },
+    )
 }
 
 /// Whether the clock of this thread is mocked.
@@ -117,6 +139,14 @@ mod tests {
             assert_eq!(time(), 45);
         }
         assert!(time() >= real);
+    }
+
+    #[test]
+    fn monotonic_clock() {
+        let first = hrtime();
+        assert!(hrtime() >= first);
+        let _clock = mock_at(1_729_990_780.75);
+        assert_eq!(hrtime(), 1_729_990_780_750_000_000);
     }
 
     #[test]
