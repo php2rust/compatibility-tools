@@ -368,7 +368,7 @@ impl Tls<'_> {
         let asked_for = str::from_utf8(peer_name)
             .ok()
             .and_then(|name| ServerName::try_from(name.to_owned()).ok())
-            .unwrap_or(ServerName::IpAddress(Ipv4Addr::UNSPECIFIED.into()));
+            .unwrap_or_else(|| ServerName::IpAddress(Ipv4Addr::UNSPECIFIED.into()));
         let connection =
             ClientConnection::new(Arc::new(config), asked_for).map_err(|_| Refused::Failed)?;
         let stream = self.handshake(connection, socket)?;
@@ -701,7 +701,7 @@ fn refuse_plainly<T>(message: Vec<u8>) -> Result<T, Refused> {
     Err(Refused::Failed)
 }
 
-fn unsupported<T>(what: String) -> Result<T, Refused> {
+const fn unsupported<T>(what: String) -> Result<T, Refused> {
     Err(Refused::Unsupported(what))
 }
 

@@ -13,7 +13,7 @@ use x509_parser::extensions::{GeneralName, ParsedExtension};
 use x509_parser::oid_registry::OID_X509_EXT_BASIC_CONSTRAINTS;
 use x509_parser::prelude::FromDer as _;
 use x509_parser::time::ASN1Time;
-use x509_parser::x509::{RelativeDistinguishedName, X509Name};
+use x509_parser::x509::{AttributeTypeAndValue, RelativeDistinguishedName, X509Name};
 
 /// The digests for `peer_fingerprint`.
 const DIGESTS: [&str; 6] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512"];
@@ -84,7 +84,7 @@ impl<'a> Certificate<'a> {
     /// The first common name of the subject.
     pub(crate) fn common_name(&self) -> Option<&[u8]> {
         let mut names = self.0.subject().iter_common_name();
-        names.next().map(|name| name.as_slice())
+        names.next().map(AttributeTypeAndValue::as_slice)
     }
 
     /// Whether the dates include `now`, in seconds since 1970.

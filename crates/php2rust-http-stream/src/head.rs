@@ -8,6 +8,10 @@ use crate::reader::Reader;
 
 /// How an answer's head is read: the context's options.
 #[derive(Clone, Copy)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "two options of the context, as PHP names them"
+)]
 pub struct Reading<'a> {
     pub notifier: Option<&'a Notifier>,
     /// `auto_decode`.
@@ -188,7 +192,7 @@ fn digit(byte: u8) -> Option<i64> {
     char::from(byte).to_digit(10).map(i64::from)
 }
 
-fn is_blank(line: &[u8]) -> bool {
+const fn is_blank(line: &[u8]) -> bool {
     matches!(line, b"\r\n" | b"\n")
 }
 

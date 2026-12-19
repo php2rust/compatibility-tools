@@ -165,7 +165,7 @@ fn open_context(
 fn registered_context_opener() {
     stream::register_context_opener("x-context", open_context);
     let context = stream::stream_context_create(&PhpArray::new()).unwrap();
-    let opened = stream::fopen_with_context(b"x-context:", b"r", Some(&context));
+    let opened = stream::fopen_with_context(b"x-context://", b"r", Some(&context));
     assert!(opened.unwrap().unwrap().same(&context));
 }
 
