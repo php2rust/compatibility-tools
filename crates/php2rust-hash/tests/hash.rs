@@ -50,7 +50,7 @@ fn digests(recorded: &Json) -> impl Iterator<Item = (&'static str, &str)> {
 
 #[test]
 fn hashes() {
-    assert_ne!(cases("hash"), []);
+    assert_ne!(cases("hash").len(), 0);
     for case in cases("hash") {
         let data = data(length(&case[0]), 0);
         for (algo, digest) in digests(&case[1]) {
@@ -67,7 +67,7 @@ fn hashes() {
 
 #[test]
 fn macs() {
-    assert_ne!(cases("hmac"), []);
+    assert_ne!(cases("hmac").len(), 0);
     for case in cases("hmac") {
         let (key, data) = (data(length(&case[0]), 1000), data(length(&case[1]), 0));
         // The cryptographic algorithms are the first of the list.

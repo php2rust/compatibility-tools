@@ -37,11 +37,11 @@ history.
 
 | Crate | What it copies from PHP |
 |---|---|
-| [php2rust-value](crates/php2rust-value) | Values (`Value`, `PhpArray` with PHP's key rules, objects with identity), `==` and the string/number conversions, and built-in functions: `json_encode`/`json_decode`, `serialize`, `var_dump`, `filter_var`, `parse_str`, `parse_url`, `http_build_query`, `version_compare`, `html_entity_decode`, base64, `DateTime`/`DateInterval` and date parsing, BcMath |
+| [php2rust-value](crates/php2rust-value) | Values (`Value`, `PhpArray` with PHP's key rules, objects with identity), `==` and the string/number conversions, and built-in functions: `json_encode`/`json_decode`, `serialize`, `var_dump`, `filter_var`, `parse_str`, `parse_url`, `http_build_query`, `array_slice`, `array_merge`, `round`, `random_bytes`, `version_compare`, `html_entity_decode`, base64, `DateTime`/`DateInterval` and date parsing, BcMath |
 | [php2rust-hash](crates/php2rust-hash) | `hash()`, `hash_hmac()`, `hash_init()` and `hash_equals()`, on existing digest crates |
 | [php2rust-regex](crates/php2rust-regex) | `preg_*` patterns (delimiters, modifiers, PCRE2 syntax), translated to `fancy-regex`; what cannot be translated is refused |
 | [php2rust-date](crates/php2rust-date) | The date extension: `DateTimeImmutable`, `DateTimeZone` (IANA zones from jiff's bundled tzdb), the date text parser, `modify()`, `format()`, `createFromFormat()`, the default time zone |
-| [php2rust-intl](crates/php2rust-intl) | A part of the intl extension: `Locale::getDefault()`/`setDefault()`, `locale_parse()`, `locale_compose()`, `Collator` (`compare()`, `asort()`) on ICU4X's CLDR 48 |
+| [php2rust-intl](crates/php2rust-intl) | A part of the intl extension: `Locale::getDefault()`/`setDefault()`, `locale_parse()`, `locale_compose()`, `Collator` (`compare()`, `asort()`) on ICU4X's CLDR 48, `idn_to_ascii()` and `idn_to_utf8()` |
 | [php2rust-intl-format](crates/php2rust-intl-format) | `IntlDateFormatter` (`format()`, `parse()`), `NumberFormatter` (`format()`, `formatCurrency()`, `parse()`) and `IntlCalendar` as they work on ICU 78.3, on ICU4X; from php2rust/twigphp--Twig-rs's `ext/intl` (BSD-3-Clause) |
 | [php2rust-dom](crates/php2rust-dom) | A part of the DOM extension (`DOMDocument::loadXML()`, the read API, `schemaValidateSource()`, a `DOMXPath::evaluate()` subset) with libxml's diagnostics |
 | [php2rust-dom-html](crates/php2rust-dom-html) | `DOMDocument::loadHTML()` and `saveHTML()` on libxml2 2.9.14: libxml's HTML 4 parser and its tree, the HTML serializer (`saveHTML()`, `saveHTML($node)`); from php2rust/twigphp--Twig-rs's `ext/dom` |
