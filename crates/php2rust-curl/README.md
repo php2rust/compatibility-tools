@@ -43,9 +43,20 @@ PHP with another libcurl.
   certificates as the crate openssl-probe finds them; PHP's are fixed when
   libcurl is built, or come from `curl.cainfo` in php.ini. `CURLINFO_CAINFO`
   and `CURLINFO_CAPATH` give the same two paths.
-- The bundled libcurl has no NTLM: libcurl 8.22.0 leaves it out unless its
-  build asks for it, and `curl-sys` 0.4.91 does not ask, even with its feature
-  `ntlm`. `curl_version()` says so; the recorded PHP has it.
+- NTLM needs a build setting: `curl-sys` 0.4.91 does not turn it on in its
+  libcurl, even with its feature `ntlm`. The root workspace of every
+  application needs this in its `.cargo/config.toml`, as Cargo does not take it
+  from a dependency:
+
+  ```toml
+  [env]
+  CFLAGS = "-DCURL_ENABLE_NTLM -DHAVE_DES_ECB_ENCRYPT"
+  ```
+
+  A `CFLAGS` set in the environment takes precedence, so it needs the two
+  defines as well. Without them, `CURLOPT_HTTPAUTH` and `CURLOPT_PROXYAUTH`
+  fail with `CURLE_NOT_BUILT_IN` for `CURLAUTH_NTLM` alone, and drop it from a
+  mask with other methods.
 - libcurl here has HTTP, HTTPS, HTTP/2, WebSocket, MQTT and `file`; no FTP,
   SSH, IDN, public suffix list, brotli or zstd. Options for them give
   libcurl's error. `CURLOPT_FNMATCH_FUNCTION` and
