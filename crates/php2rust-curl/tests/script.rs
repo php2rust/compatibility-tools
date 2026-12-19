@@ -20,7 +20,8 @@ use crate::constants::CONSTANTS;
 /// What a script has at hand: PHP runs it on one thread.
 #[derive(Default)]
 struct Script {
-    port: Cell<u16>,
+    /// The server's, which the outcomes do not show.
+    port: Cell<Option<u16>>,
     variables: RefCell<BTreeMap<String, Value>>,
     log: RefCell<Vec<Json>>,
 }
@@ -31,7 +32,7 @@ thread_local! {
 
 /// Runs a script: the outcome of each step.
 pub fn run(port: u16, steps: &[Json]) -> Vec<Json> {
-    SCRIPT.with(|script| script.port.set(port));
+    SCRIPT.with(|script| script.port.set(Some(port)));
     let outcomes = steps.iter().map(step).collect();
     // Dropped when the variables are free again: a handle may call back
     let variables = SCRIPT.with(|script| script.variables.take());
@@ -384,7 +385,7 @@ fn value(json: &Json) -> Value {
             Some(("$", name)) => SCRIPT.with(|script| script.variables.borrow()[name].clone()),
             Some(("#", name)) => Value::Int(CONSTANTS[name]),
             Some(("@", path)) => {
-                let port = SCRIPT.with(|script| script.port.get());
+                let port = SCRIPT.with(|script| script.port.get()).unwrap();
                 Value::from(format!("http://127.0.0.1:{port}{path}"))
             }
             _ => Value::from(text.as_str()),
@@ -431,10 +432,14 @@ pub fn describe(value: &Value) -> Json {
     match value {
         Value::Null => Json::Null,
         Value::Bool(b) => json!(b),
-        Value::Int(int) if *int == i64::from(SCRIPT.with(|script| script.port.get())) => {
-            json!("PORT")
+        Value::Int(int) => {
+            let port = SCRIPT.with(|script| script.port.get());
+            if port.is_some_and(|port| i64::from(port) == *int) {
+                json!("PORT")
+            } else {
+                json!(int)
+            }
         }
-        Value::Int(int) => json!(int),
         Value::Float(_) => json!({ "float": ops::to_string(value).unwrap().to_string_lossy() }),
         Value::String(text) => describe_text(text),
         Value::Array(array) => {
@@ -482,7 +487,10 @@ fn describe_thrown(thrown: &Thrown) -> Json {
 /// Hides the server's port, durations and the port of this end.
 fn mask(text: &str) -> String {
     let port = SCRIPT.with(|script| script.port.get());
-    let text = text.replace(&port.to_string(), "PORT");
+    let text = port.map_or_else(
+        || text.to_owned(),
+        |port| text.replace(&port.to_string(), "PORT"),
+    );
     let mut masked = String::new();
     let mut number = String::new();
     let mut rest = text.as_str();

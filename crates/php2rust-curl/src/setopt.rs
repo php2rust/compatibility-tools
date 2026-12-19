@@ -5,6 +5,7 @@
 use std::ffi::{CStr, CString};
 use std::mem;
 
+use curl_sys::CURLcode;
 use php2rust_value::error_handler::{self, ErrorLevel};
 use php2rust_value::stream::{self, Resource};
 use php2rust_value::{Key, PhpArray, PhpString, Thrown, Value, ops};
@@ -12,8 +13,9 @@ use php2rust_value::{Key, PhpArray, PhpString, Thrown, Value, ops};
 use crate::constants::{
     CURLE_OK, CURLINFO_HEADER_OUT, CURLOPT_BINARYTRANSFER, CURLOPT_DEBUGFUNCTION,
     CURLOPT_DNS_USE_GLOBAL_CACHE, CURLOPT_FILE, CURLOPT_FOLLOWLOCATION, CURLOPT_HEADERFUNCTION,
-    CURLOPT_INFILE, CURLOPT_POSTFIELDS, CURLOPT_POSTREDIR, CURLOPT_PREREQFUNCTION, CURLOPT_PRIVATE,
-    CURLOPT_PROGRESSFUNCTION, CURLOPT_READFUNCTION, CURLOPT_RETURNTRANSFER, CURLOPT_SAFE_UPLOAD,
+    CURLOPT_INFILE, CURLOPT_INTERFACE, CURLOPT_POSTFIELDS, CURLOPT_POSTREDIR,
+    CURLOPT_PREREQFUNCTION, CURLOPT_PRIVATE, CURLOPT_PROGRESSFUNCTION, CURLOPT_PROTOCOLS_STR,
+    CURLOPT_READFUNCTION, CURLOPT_REDIR_PROTOCOLS_STR, CURLOPT_RETURNTRANSFER, CURLOPT_SAFE_UPLOAD,
     CURLOPT_SHARE, CURLOPT_SSL_VERIFYHOST, CURLOPT_SSLENGINE_DEFAULT, CURLOPT_STDERR,
     CURLOPT_TRANSFER_ENCODING, CURLOPT_URL, CURLOPT_VERBOSE, CURLOPT_WRITEFUNCTION,
     CURLOPT_WRITEHEADER, CURLOPT_XFERINFOFUNCTION,
@@ -70,6 +72,7 @@ pub fn set_url(cells: &EasyCells, url: &PhpString) -> Result<(), Thrown> {
 /// `curl_setopt($handle, $option, $value)`.
 pub fn curl_setopt(handle: &CurlHandle, option: i64, value: &Value) -> Result<bool, Thrown> {
     if !is_option(option) {
+        set_unknown(handle);
         let message = "Argument #2 ($option) is not a valid cURL option";
         return Err(Caller::SetOpt.error("ValueError", message));
     }
@@ -86,6 +89,7 @@ pub fn curl_setopt_array(handle: &CurlHandle, options: &PhpArray) -> Result<bool
             return Err(caller.error("ValueError", message));
         };
         if !is_option(*option) {
+            set_unknown(handle);
             let message = "Argument #2 ($options) must contain only valid cURL options";
             return Err(caller.error("ValueError", message));
         }
@@ -100,15 +104,22 @@ fn is_option(option: i64) -> bool {
     option == CURLINFO_HEADER_OUT || options::name(option).is_some()
 }
 
+/// `curl_errno()` after an option that does not exist.
+fn set_unknown(handle: &CurlHandle) {
+    let code = i64::from(curl_sys::CURLE_UNKNOWN_OPTION);
+    handle.with(|cells| cells.errno.set(code));
+}
+
 fn set(handle: &CurlHandle, option: i64, value: &Value, caller: Caller) -> Result<bool, Thrown> {
     if option == CURLOPT_SHARE {
         return Ok(set_share(handle, value));
     }
     handle.with(|cells| {
-        cells.errno.set(0);
         let code = frames::run(|| set_locked(handle, cells, option, value, caller))??;
-        cells.errno.set(code);
-        Ok(code == CURLE_OK)
+        Ok(code.is_none_or(|code| {
+            cells.errno.set(code);
+            code == CURLE_OK
+        }))
     })
 }
 
@@ -125,14 +136,15 @@ fn set_share(handle: &CurlHandle, value: &Value) -> bool {
     })
 }
 
-/// Sets an option of a locked handle: a `CURLE_*` code.
+/// Sets an option of a locked handle: a `CURLE_*` code. `None`, as an
+/// exception, leaves `curl_errno()` as it was.
 fn set_locked(
     handle: &CurlHandle,
     cells: &EasyCells,
     option: i64,
     value: &Value,
     caller: Caller,
-) -> Result<i64, Thrown> {
+) -> Result<Option<i64>, Thrown> {
     let easy = &cells.easy;
     let code = match option {
         CURLOPT_SAFE_UPLOAD if !value.is_truthy() => {
@@ -142,7 +154,7 @@ fn set_locked(
         CURLOPT_SAFE_UPLOAD | CURLOPT_DNS_USE_GLOBAL_CACHE | CURLOPT_BINARYTRANSFER => 0,
         CURLOPT_PRIVATE => {
             drop(cells.private.replace(Some(value.clone())));
-            0
+            return Ok(None);
         }
         CURLOPT_RETURNTRANSFER => {
             let is_returned = value.is_truthy();
@@ -154,7 +166,7 @@ fn set_locked(
             cells.set_body(body, File::Keep);
             0
         }
-        CURLINFO_HEADER_OUT => return keep_request_header(handle, cells, value),
+        CURLINFO_HEADER_OUT => keep_request_header(handle, cells, value)?,
         CURLOPT_FOLLOWLOCATION => easy.set_int(option, i64::from(value.is_truthy())),
         CURLOPT_SSL_VERIFYHOST => {
             let level = int_value(value)?;
@@ -168,10 +180,11 @@ fn set_locked(
         CURLOPT_POSTREDIR => easy.set_int(option, int_value(value)? & 7),
         CURLOPT_SSLENGINE_DEFAULT | CURLOPT_TRANSFER_ENCODING => {
             // PHP gives libcurl the address of the string as the number
-            c_string(&ops::to_string(value)?, caller)?;
+            let text = text(cells, value, || easy.set_int(option, 1))?;
+            c_string(&text, caller)?;
             easy.set_int(option, 1)
         }
-        CURLOPT_POSTFIELDS => return set_post_fields(cells, value),
+        CURLOPT_POSTFIELDS => set_post_fields(cells, value)?,
         CURLOPT_FILE | CURLOPT_WRITEHEADER | CURLOPT_STDERR | CURLOPT_INFILE => {
             let file = file(option, value, caller)?;
             set_file(handle, cells, option, file);
@@ -179,26 +192,48 @@ fn set_locked(
         }
         _ if options::is_list(option) => easy.set_list(option, &list(option, value, caller)?),
         _ if options::is_nullable(option) && value.is_null() => easy.set_string(option, None),
-        _ if options::is_string(option) => {
+        CURLOPT_INTERFACE | CURLOPT_PROTOCOLS_STR | CURLOPT_REDIR_PROTOCOLS_STR => {
             let text = c_string(&ops::to_string(value)?, caller)?;
             easy.set_string(option, Some(&text))
         }
+        _ if options::is_string(option) => {
+            let text = text(cells, value, || easy.set_string(option, Some(c"")))?;
+            easy.set_string(option, Some(&c_string(&text, caller)?))
+        }
         20_000..30_000 => {
             let function = function(option, value, caller)?;
+            let keeps_errno = function.is_none()
+                && matches!(
+                    option,
+                    CURLOPT_WRITEFUNCTION | CURLOPT_HEADERFUNCTION | CURLOPT_READFUNCTION
+                );
             set_function(handle, cells, option, function);
+            if keeps_errno {
+                return Ok(None);
+            }
             0
         }
         40_000..50_000 => easy.set_blob(option, ops::to_string(value)?.as_bytes()),
         _ => easy.set_int(option, int_value(value)?),
     };
-    Ok(i64::from(code))
+    Ok(Some(i64::from(code)))
+}
+
+/// The text of an option. When its conversion throws, PHP first gives
+/// libcurl an empty one with `set_empty`.
+fn text(
+    cells: &EasyCells,
+    value: &Value,
+    set_empty: impl FnOnce() -> CURLcode,
+) -> Result<PhpString, Thrown> {
+    ops::to_string(value).inspect_err(|_| cells.errno.set(i64::from(set_empty())))
 }
 
 fn keep_request_header(
     handle: &CurlHandle,
     cells: &EasyCells,
     value: &Value,
-) -> Result<i64, Thrown> {
+) -> Result<CURLcode, Thrown> {
     if matches!(cells.handlers.borrow().debug, Debug::User(_)) {
         let message = "CURLINFO_HEADER_OUT option must not be set when the \
             CURLOPT_DEBUGFUNCTION option is set";
@@ -207,24 +242,22 @@ fn keep_request_header(
     let keeps = value.is_truthy();
     cells.handlers.borrow_mut().keeps_request_header = keeps;
     handle.refresh_debug(cells);
-    let code = cells.easy.set_int(CURLOPT_VERBOSE, i64::from(keeps));
-    Ok(i64::from(code))
+    Ok(cells.easy.set_int(CURLOPT_VERBOSE, i64::from(keeps)))
 }
 
-fn set_post_fields(cells: &EasyCells, value: &Value) -> Result<i64, Thrown> {
-    let code = match value {
-        Value::Array(fields) if fields.is_empty() => cells.easy.set_post_fields(b""),
+fn set_post_fields(cells: &EasyCells, value: &Value) -> Result<CURLcode, Thrown> {
+    match value {
+        Value::Array(fields) if fields.is_empty() => Ok(cells.easy.set_post_fields(b"")),
         Value::Array(_) => {
             let message = "php2rust-curl does not send CURLOPT_POSTFIELDS arrays \
                 (multipart/form-data)";
-            return Err(Thrown::new("LogicException", message, 0));
+            Err(Thrown::new("LogicException", message, 0))
         }
         _ => {
-            let body = ops::to_string(value)?;
-            cells.easy.set_post_fields(body.as_bytes())
+            let body = text(cells, value, || cells.easy.set_post_fields(b""))?;
+            Ok(cells.easy.set_post_fields(body.as_bytes()))
         }
-    };
-    Ok(i64::from(code))
+    }
 }
 
 /// The stream of `CURLOPT_FILE` and the options like it; null is none.

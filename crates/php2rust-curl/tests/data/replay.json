@@ -3015,6 +3015,54 @@
             {
                 "throws": [
                     "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, invalid function name"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, class \"a\" not found"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, invalid function name"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, class \"a::b\" not found"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, function \"a:b\" not found or invalid function name"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, class \"\\a\" not found"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, class \"a\" not found"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, class \"a\" not found"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
                     "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, function \"a\" not found or invalid function name"
                 ]
             },
@@ -3081,8 +3129,160 @@
             {
                 "throws": [
                     "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, array callback has to contain indices 0 and 1"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, array callback has to contain indices 0 and 1"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, class Callback does not have a method \"missing\""
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, class \"Missing\" not found"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, class \"\" not found"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
+                    "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, class \"Miss\" not found"
+                ]
+            },
+            {
+                "throws": [
+                    "TypeError",
                     "curl_setopt(): Argument #3 ($value) must be a valid callback for option CURLOPT_WRITEFUNCTION, no array or string given"
                 ]
+            }
+        ],
+        "errors that curl_setopt throws": [
+            {
+                "result": {
+                    "CurlHandle": "c"
+                }
+            },
+            {
+                "result": false
+            },
+            {
+                "throws": [
+                    "Error",
+                    "Object of class stdClass could not be converted to string"
+                ]
+            },
+            {
+                "result": [
+                    0,
+                    ""
+                ]
+            },
+            {
+                "result": ""
+            },
+            {
+                "result": true
+            },
+            {
+                "result": false
+            },
+            {
+                "throws": [
+                    "Error",
+                    "Object of class stdClass could not be converted to string"
+                ]
+            },
+            {
+                "result": [
+                    43,
+                    "setopt 0x3 got bad argument"
+                ]
+            },
+            {
+                "result": false
+            },
+            {
+                "throws": [
+                    "Error",
+                    "Object of class stdClass could not be converted to string"
+                ]
+            },
+            {
+                "result": [
+                    0,
+                    ""
+                ]
+            },
+            {
+                "result": ""
+            },
+            {
+                "result": false
+            },
+            {
+                "result": true
+            },
+            {
+                "result": false
+            },
+            {
+                "throws": [
+                    "ValueError",
+                    "CURLINFO_HEADER_OUT option must not be set when the CURLOPT_DEBUGFUNCTION option is set"
+                ]
+            },
+            {
+                "result": [
+                    43,
+                    "setopt 0x3 got bad argument"
+                ]
+            }
+        ],
+        "a request whose options were not converted": [
+            {
+                "result": {
+                    "CurlHandle": "c"
+                }
+            },
+            {
+                "result": true
+            },
+            {
+                "result": true
+            },
+            {
+                "result": true
+            },
+            {
+                "result": true
+            },
+            {
+                "throws": [
+                    "Error",
+                    "Object of class stdClass could not be converted to string"
+                ]
+            },
+            {
+                "throws": [
+                    "Error",
+                    "Object of class stdClass could not be converted to string"
+                ]
+            },
+            {
+                "result": "POST /echo HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\nAccept: */*\r\nReferer: from\r\nContent-Length: 0\r\nContent-Type: application/x-www-form-urlencoded\r\n\r\n"
             }
         ],
         "callbacks in an array": [

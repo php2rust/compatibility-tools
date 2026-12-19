@@ -16,8 +16,8 @@ PHP with another libcurl.
 |---|---|
 | The extension's 679 constants, with the numbers of PHP 8.4 on libcurl 8.22.0 (`constants`) | generated from `tests/data/constants.json` by `scripts/curl_constants.py` |
 | `option_name()`: the name of a `CURLOPT_*` number, the first in `get_defined_constants()` | `tests/constants.rs` |
-| `$a === $b` on handles: `==` in Rust; `(int) $handle`: `CurlHandle::id()`, unique while the handle lives | `tests/handles.rs` |
-| `curl_setopt()`: which options exist, how each converts null, bool, int, float, string, array, object, closure, stream and handle values, the `ValueError`s, `TypeError`s, warnings and notices, and `curl_errno()` after it | `tests/setopt.rs`: 25 values for every option, `oracle/recorders/php_curl_setopt.php` |
+| `$a === $b` on handles: `==` in Rust; `(int) $handle`: `CurlHandle::id()` and `CurlMultiHandle::id()`, unique while the handle lives | `tests/handles.rs` |
+| `curl_setopt()`: which options exist, how each converts null, bool, int, float, string, array, object, closure, stream and handle values, the `ValueError`s, `TypeError`s, warnings and notices, and `curl_errno()` after it, also where it keeps an earlier error | `tests/setopt.rs`: 26 values for every option, `oracle/recorders/php_curl_setopt.php` |
 | `curl_init()`, `curl_setopt_array()`, `curl_exec()`, `curl_reset()`, `curl_copy_handle()`, `curl_close()`, `curl_errno()`, `curl_error()`, `curl_getinfo()` (the array with its order, and each `CURLINFO_*`), `curl_escape()`, `curl_unescape()`, `curl_pause()`, `curl_upkeep()` | `tests/replay.rs`: the scripts of `oracle/recorders/php_curl_cases.json`, recorded by `oracle/recorders/php_curl.php` |
 | The callbacks (write, header, read, progress, xferinfo, debug, prereq): arguments, results of every type, exceptions, and the `curl_*` functions called inside them; `CURLOPT_FILE`, `CURLOPT_WRITEHEADER`, `CURLOPT_INFILE`, `CURLOPT_STDERR`, also when their stream is closed | the same scripts |
 | `curl_multi_*()` (with `curl_multi_setopt()` and `curl_multi_getcontent()`) and `curl_share_*()` | the same scripts |
@@ -26,13 +26,14 @@ PHP with another libcurl.
 
 ## What differs from PHP
 
-- `CurlHandle::id()` is unique as PHP's `(int) $handle` is, but not PHP's
-  small number; `int_cast()` of a handle's `Value` does not give it.
+- `CurlHandle::id()` and `CurlMultiHandle::id()` are unique as PHP's
+  `(int) $handle` is, but not PHP's small number; `int_cast()` of a handle's
+  `Value` does not give it.
 - A `CURLOPT_POSTFIELDS` array that is not empty (multipart/form-data,
   `CURLFile`) and `CURLMOPT_PUSHFUNCTION` are refused with a
   `LogicException`.
-- There is no table of PHP functions, so a callback given by a function's
-  name is "not found". Closures, `[$object, 'method']` and objects with
+- There is no table of PHP functions and classes, so a callback given by the
+  name of a function or a static method is "not found". Closures, `[$object, 'method']` and objects with
   `__invoke()` work. A callback that throws has to be an object with a
   `call_method()`: php2rust-value's `Closure` cannot throw.
 - Without `CURLOPT_RETURNTRANSFER`, `CURLOPT_FILE` or a write callback the
@@ -40,7 +41,8 @@ PHP with another libcurl.
   (`ob_start()`).
 - `CURLOPT_CAINFO` and `CURLOPT_CAPATH` of a new handle are the system's
   certificates as the crate openssl-probe finds them; PHP's are fixed when
-  libcurl is built, or come from `curl.cainfo` in php.ini.
+  libcurl is built, or come from `curl.cainfo` in php.ini. `CURLINFO_CAINFO`
+  and `CURLINFO_CAPATH` give the same two paths.
 - libcurl here has HTTP, HTTPS, HTTP/2, WebSocket, MQTT and `file`; no FTP,
   SSH, IDN, public suffix list, brotli or zstd. Options for them give
   libcurl's error. `CURLOPT_FNMATCH_FUNCTION` and

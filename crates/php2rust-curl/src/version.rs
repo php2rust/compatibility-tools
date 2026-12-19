@@ -40,11 +40,19 @@ const FEATURES: &[(&str, u32)] = &[
     ("GSASL", 29),
 ];
 
+/// `CURL_VERSION_LARGEFILE`.
+const LARGE_FILES: i64 = 1 << 9;
+
 /// `curl_version()`, about the libcurl of this process.
 #[must_use]
 pub fn curl_version() -> PhpArray {
     let version = Version::get();
-    let (age, features) = ffi::version_bits();
+    let (age, mut features) = ffi::version_bits();
+    if cfg!(all(unix, target_pointer_width = "64")) {
+        // curl-sys does not tell libcurl that `off_t` has 64 bits. libcurl
+        // uses the size for nothing but this bit.
+        features |= LARGE_FILES;
+    }
     let text = |text: Option<&str>| Value::from(text.unwrap_or_default());
     let number = |number: Option<u32>| Value::Int(number.map_or(0, i64::from));
 

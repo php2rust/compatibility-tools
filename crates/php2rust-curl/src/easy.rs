@@ -4,7 +4,7 @@
 //! Upstream: none
 
 use std::cell::{Cell, RefCell};
-use std::ffi::c_int;
+use std::ffi::{CString, c_int};
 use std::io::{self, Write as _};
 use std::sync::{Arc, Weak};
 use std::{fmt, iter, mem};
@@ -14,11 +14,12 @@ use php2rust_value::stream::{self, Resource};
 use php2rust_value::{Object, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::constants::{
-    CURL_PREREQFUNC_ABORT, CURL_PREREQFUNC_OK, CURLINFO_CERTINFO, CURLINFO_COOKIELIST,
-    CURLINFO_DATA_IN, CURLINFO_DATA_OUT, CURLINFO_HEADER_IN, CURLINFO_HEADER_OUT, CURLINFO_PRIVATE,
-    CURLINFO_SSL_DATA_IN, CURLINFO_SSL_DATA_OUT, CURLINFO_SSL_ENGINES, CURLOPT_CAINFO,
-    CURLOPT_CAPATH, CURLOPT_DNS_CACHE_TIMEOUT, CURLOPT_MAXREDIRS, CURLOPT_NOPROGRESS,
-    CURLOPT_PROGRESSFUNCTION, CURLOPT_VERBOSE, CURLOPT_XFERINFOFUNCTION, INFOS,
+    CURL_PREREQFUNC_ABORT, CURL_PREREQFUNC_OK, CURLINFO_CAINFO, CURLINFO_CAPATH, CURLINFO_CERTINFO,
+    CURLINFO_COOKIELIST, CURLINFO_DATA_IN, CURLINFO_DATA_OUT, CURLINFO_HEADER_IN,
+    CURLINFO_HEADER_OUT, CURLINFO_PRIVATE, CURLINFO_SSL_DATA_IN, CURLINFO_SSL_DATA_OUT,
+    CURLINFO_SSL_ENGINES, CURLOPT_CAINFO, CURLOPT_CAPATH, CURLOPT_DNS_CACHE_TIMEOUT,
+    CURLOPT_MAXREDIRS, CURLOPT_NOPROGRESS, CURLOPT_PROGRESSFUNCTION, CURLOPT_VERBOSE,
+    CURLOPT_XFERINFOFUNCTION, INFOS,
 };
 use crate::ffi::Easy;
 use crate::multi::MultiObject;
@@ -366,6 +367,17 @@ impl EasyCells {
             CURLINFO_HEADER_OUT => self.request_header.borrow().clone().map(Value::String),
             CURLINFO_CERTINFO => self.easy.info_certificates().map(certificates),
             CURLINFO_COOKIELIST | CURLINFO_SSL_ENGINES => self.easy.info_list(info).map(strings),
+            CURLINFO_CAINFO | CURLINFO_CAPATH => {
+                // What PHP's libcurl got when it was built
+                let [file, directory] = system_certificates();
+                let path = if info == CURLINFO_CAINFO {
+                    file
+                } else {
+                    directory
+                };
+                let path = path.as_ref().map(CString::as_bytes);
+                path.map(|path| Value::String(path.into()))
+            }
             _ if !INFOS.iter().any(|&(known, _)| known == info) => None,
             _ => (self.easy.info_int(info).map(Value::Int))
                 .or_else(|| self.easy.info_float(info).map(Value::Float))
@@ -398,11 +410,7 @@ impl EasyCells {
 impl EasyObject {
     /// Calls PHP's callback; `None` when it threw, or when an exception is
     /// already on its way.
-    fn call(
-        &self,
-        callback: &Value,
-        arguments: impl IntoIterator<Item = Value>,
-    ) -> Option<Value> {
+    fn call(&self, callback: &Value, arguments: impl IntoIterator<Item = Value>) -> Option<Value> {
         if frames::is_throwing() {
             return None;
         }
@@ -569,7 +577,7 @@ impl EasyObject {
                     }
                 }
             }
-        })
+        });
     }
 
     pub fn prereq(&self, [primary_ip, local_ip]: [&[u8]; 2], ports: [i64; 2]) -> c_int {
@@ -629,35 +637,37 @@ fn set_defaults(easy: &Easy) {
     set_certificates(easy);
 }
 
-/// Names the system's CA certificates. PHP's libcurl gets them when it is
-/// built; the bundled one knows none.
-#[cfg(all(unix, not(target_vendor = "apple")))]
+/// Names the system's CA certificates.
 fn set_certificates(easy: &Easy) {
-    use std::ffi::CString;
-    use std::os::unix::ffi::OsStringExt as _;
-    use std::sync::LazyLock;
-
-    static FOUND: LazyLock<[(i64, Option<CString>); 2]> = LazyLock::new(|| {
-        let found = openssl_probe::probe();
-        [
-            (CURLOPT_CAINFO, found.cert_file),
-            (CURLOPT_CAPATH, found.cert_dir),
-        ]
-        .map(|(option, path)| {
-            let path = path.map(|path| path.into_os_string().into_vec());
-            (option, path.and_then(|path| CString::new(path).ok()))
-        })
-    });
-    for (option, path) in FOUND.iter() {
+    let options = [CURLOPT_CAINFO, CURLOPT_CAPATH];
+    for (option, path) in options.into_iter().zip(system_certificates()) {
         if let Some(path) = path {
-            easy.set_string(*option, Some(path));
+            easy.set_string(option, Some(path));
         }
     }
 }
 
+/// The file and the directory of the system's CA certificates. PHP's libcurl
+/// gets them when it is built; the bundled one knows none.
+#[cfg(all(unix, not(target_vendor = "apple")))]
+fn system_certificates() -> &'static [Option<CString>; 2] {
+    use std::os::unix::ffi::OsStringExt as _;
+    use std::sync::LazyLock;
+
+    static FOUND: LazyLock<[Option<CString>; 2]> = LazyLock::new(|| {
+        let found = openssl_probe::probe();
+        [found.cert_file, found.cert_dir].map(|path| {
+            let path = path.map(|path| path.into_os_string().into_vec());
+            path.and_then(|path| CString::new(path).ok())
+        })
+    });
+    &FOUND
+}
+
 #[cfg(not(all(unix, not(target_vendor = "apple"))))]
-const fn set_certificates(_easy: &Easy) {
-    let _ = (CURLOPT_CAINFO, CURLOPT_CAPATH);
+const fn system_certificates() -> &'static [Option<CString>; 2] {
+    static NONE: [Option<CString>; 2] = [None, None];
+    &NONE
 }
 
 /// `curl_init($url)`.
@@ -797,16 +807,12 @@ pub fn curl_unescape(handle: &CurlHandle, string: &PhpString) -> Option<PhpStrin
     plain.map(PhpString::from)
 }
 
-/// `curl_getinfo($handle, $option)`; without an option, the array, which
-/// also clears [`curl_errno`].
+/// `curl_getinfo($handle, $option)`; without an option, the array.
 #[must_use]
 pub fn curl_getinfo(handle: &CurlHandle, option: Option<i64>) -> Value {
     handle.with(|cells| {
         option.map_or_else(
-            || {
-                cells.errno.set(0);
-                Value::Array(cells.all_info())
-            },
+            || Value::Array(cells.all_info()),
             |option| cells.info(option),
         )
     })

@@ -73,6 +73,13 @@ impl CurlMultiHandle {
         object.this.upgrade().map(Self)
     }
 
+    /// A number that no other multi handle has while this one exists, as
+    /// [`CurlHandle::id`].
+    #[must_use]
+    pub fn id(&self) -> i64 {
+        Arc::as_ptr(&self.0).cast::<()>().addr().cast_signed() as i64
+    }
+
     /// The handle as a PHP object.
     #[must_use]
     pub fn to_value(&self) -> Value {

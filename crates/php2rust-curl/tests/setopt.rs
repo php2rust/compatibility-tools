@@ -2,14 +2,26 @@
 
 use std::collections::BTreeMap;
 
-use php2rust_curl::{curl_errno, curl_init, curl_setopt, curl_share_init};
+use php2rust_curl::constants::CURLOPT_PORT;
+use php2rust_curl::{
+    CurlHandle, CurlMultiHandle, curl_errno, curl_init, curl_multi_init, curl_setopt,
+    curl_share_init,
+};
 use php2rust_value::object::{Closure, StdClass, StringableObject};
 use php2rust_value::stream::{fclose, fopen};
 use php2rust_value::{PhpArray, Value, error_handler};
 use serde::Deserialize;
 use serde_json::{Value as Json, json};
 
-/// Options with the same answers (oracle/recorders/php_curl_setopt.php).
+/// What PHP gave (oracle/recorders/php_curl_setopt.php).
+#[derive(Deserialize)]
+struct Recorded {
+    /// The numbers that the resources and handles had, by kind.
+    numbers: BTreeMap<String, i64>,
+    groups: Vec<Group>,
+}
+
+/// Options with the same answers.
 #[derive(Deserialize)]
 struct Group {
     options: BTreeMap<String, i64>,
@@ -17,7 +29,7 @@ struct Group {
     answers: BTreeMap<String, Json>,
 }
 
-/// The values of the recorder.
+/// The values of the recorder, but for the numbers.
 fn values() -> Vec<(&'static str, Value)> {
     let stream = |name: &[u8], mode: &[u8]| fopen(name, mode).unwrap().unwrap();
     let closed = stream(b"php://temp", b"w+");
@@ -54,17 +66,32 @@ fn values() -> Vec<(&'static str, Value)> {
         ),
         ("closed stream", Value::Resource(closed)),
         ("curl handle", curl_init(None).unwrap().to_value()),
+        ("multi handle", curl_multi_init().unwrap().to_value()),
         ("share handle", curl_share_init().unwrap().to_value()),
     ]
 }
 
+/// `(int) $value` of a resource or a handle.
+fn number(value: &Value) -> Option<Value> {
+    let number = match value {
+        Value::Resource(stream) => stream.id(),
+        _ => CurlHandle::from_value(value)
+            .map(|handle| handle.id())
+            .or_else(|| CurlMultiHandle::from_value(value).map(|handle| handle.id()))?,
+    };
+    Some(Value::Int(number))
+}
+
+/// Sets the option on a new handle whose `curl_errno()` is 43.
 fn answer(option: i64, value: &Value) -> Json {
     let handle = curl_init(None).unwrap();
+    assert!(!curl_setopt(&handle, CURLOPT_PORT, &Value::Int(-1)).unwrap());
     let (result, errors) = error_handler::collect(|| curl_setopt(&handle, option, value));
     let mut answer = match result {
-        Ok(is_set) => vec![json!(is_set), json!(curl_errno(&handle))],
+        Ok(is_set) => vec![json!(is_set)],
         Err(thrown) => vec![json!(thrown.class), json!(thrown.message.to_string_lossy())],
     };
+    answer.push(json!(curl_errno(&handle)));
     if !errors.is_empty() {
         let errors = errors.iter().map(|error| {
             let message = error.message.to_string_lossy();
@@ -80,21 +107,29 @@ const MULTIPART: [&str; 3] = ["array", "array with a null byte", "nested array"]
 
 #[test]
 fn every_type_for_every_option() {
-    let groups: Vec<Group> = serde_json::from_str(include_str!("data/setopt.json")).unwrap();
+    let recorded: Recorded = serde_json::from_str(include_str!("data/setopt.json")).unwrap();
+    let numbers = recorded.numbers.iter();
+    let numbers = numbers.map(|(kind, number)| (kind.as_str(), Value::Int(*number)));
+    let values: Vec<_> = values().into_iter().chain(numbers).collect();
     let mut wrong = Vec::new();
-    for (kind, value) in values() {
-        for group in &groups {
-            for (name, option) in &group.options {
-                // The resources are numbered over the process
-                if kind.ends_with("stream") && group.answers[kind][0] == true {
-                    continue;
-                }
+    for Group { options, answers } in &recorded.groups {
+        assert_eq!(answers.len(), values.len());
+        for (kind, value) in &values {
+            // Where PHP took a resource or a handle as its number, so does
+            // this crate, but the number is another one
+            let numbered = answers.get(&format!("number of the {kind}"));
+            let is_number = numbered == Some(&answers[*kind]);
+            let number = number(value).filter(|_| is_number);
+            for (name, option) in options {
                 // php2rust-curl refuses multipart/form-data
-                if name == "CURLOPT_POSTFIELDS" && MULTIPART.contains(&kind) {
+                if name == "CURLOPT_POSTFIELDS" && MULTIPART.contains(kind) {
                     continue;
                 }
-                let (is, should) = (answer(*option, &value), &group.answers[kind]);
-                if is != *should {
+                let is = answer(*option, value);
+                let should = number
+                    .as_ref()
+                    .map_or_else(|| answers[*kind].clone(), |number| answer(*option, number));
+                if is != should {
                     wrong.push(format!("{name} {kind}: {is}, PHP: {should}"));
                 }
             }

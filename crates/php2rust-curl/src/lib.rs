@@ -83,11 +83,16 @@ fn out_of_memory() -> Thrown {
     Thrown::new("Error", "libcurl could not make a handle", 0)
 }
 
-/// `(int) $value`, with the warning for an object.
+/// `(int) $value`: the number of a handle, 1 for any other object, with the
+/// warning.
 fn int_value(value: &Value) -> Result<i64, Thrown> {
-    if let Value::Object(object) = value
-        && !matches!(object.class(), "CurlHandle" | "CurlMultiHandle")
-    {
+    if let Some(handle) = CurlHandle::from_value(value) {
+        return Ok(handle.id());
+    }
+    if let Some(handle) = CurlMultiHandle::from_value(value) {
+        return Ok(handle.id());
+    }
+    if let Value::Object(object) = value {
         let class = object.class();
         error_handler::warning(format!(
             "Object of class {class} could not be converted to int"

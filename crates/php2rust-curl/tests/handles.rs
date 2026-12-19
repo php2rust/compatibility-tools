@@ -123,6 +123,10 @@ fn threads_and_a_multi_handle(port: &u16) {
 /// A panic in a callback comes out of `curl_exec()`, and the handle works
 /// after it.
 #[rstest]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the test is about where the panic comes out"
+)]
 fn panic_in_a_callback(port: &u16) {
     let handle = handle(*port, "ok");
     let callback = Closure::object(|_| panic!("in the callback"));
@@ -195,7 +199,11 @@ fn copy_outlives_removed_hooks(port: &u16) {
     }
     let copy = curl_copy_handle(&first).unwrap();
     drop(first);
-    assert!(curl_exec(&copy).unwrap().identical(&Value::from("onetwothree")));
+    assert!(
+        curl_exec(&copy)
+            .unwrap()
+            .identical(&Value::from("onetwothree"))
+    );
 }
 
 /// A handle in its own option lives on, as in PHP until its cycle collector
