@@ -759,9 +759,7 @@ impl Closure {
         clippy::disallowed_types,
         reason = "a PHP closure is an object: copies of the value share the instance"
     )]
-    pub fn throwing(
-        f: impl Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync + 'static,
-    ) -> Self {
+    pub fn throwing(f: impl Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync + 'static) -> Self {
         Self(Arc::new(f))
     }
 
