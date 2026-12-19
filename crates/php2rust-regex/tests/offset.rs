@@ -12,7 +12,7 @@ use serde_json::Value as Json;
 fn matches_at_an_offset_like_php() {
     let document: Json = serde_json::from_str(include_str!("data/offset.json")).unwrap();
     let cases = document["cases"].as_array().unwrap();
-    assert_eq!(22, cases.len());
+    assert_eq!(30, cases.len());
     for case in cases {
         let pattern = case[0].as_str().unwrap();
         let subject = case[1].as_str().unwrap();

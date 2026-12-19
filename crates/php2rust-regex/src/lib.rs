@@ -18,12 +18,19 @@
 
 use std::sync::{LazyLock, OnceLock};
 use std::{error, str};
+mod ini;
 mod nesting;
 
 use std::fmt;
 use std::fmt::Write as _;
 
 use fancy_regex::{BytesMode, RegexBuilder};
+pub use ini::{
+    DEFAULT_BACKTRACK_LIMIT, PREG_BACKTRACK_LIMIT_ERROR, PREG_BAD_UTF8_ERROR,
+    PREG_BAD_UTF8_OFFSET_ERROR, PREG_INTERNAL_ERROR, PREG_JIT_STACKLIMIT_ERROR, PREG_NO_ERROR,
+    PREG_RECURSION_LIMIT_ERROR, backtrack_limit, ini_get, ini_set, jit, preg_last_error,
+    preg_last_error_msg,
+};
 
 /// Why a pattern cannot be used.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,6 +66,19 @@ impl fmt::Display for MatchError {
 
 impl error::Error for MatchError {}
 
+impl MatchError {
+    fn from_code(code: i64) -> Self {
+        Self(ini::error_msg(code).to_owned())
+    }
+
+    /// `preg_last_error()` after this failure.
+    pub fn code(&self) -> i64 {
+        (0..=ini::PREG_JIT_STACKLIMIT_ERROR)
+            .find(|&code| ini::error_msg(code) == self.0)
+            .unwrap_or(PREG_INTERNAL_ERROR)
+    }
+}
+
 /// A compiled `preg_*` pattern.
 #[derive(Debug, Clone)]
 pub struct Pcre {
@@ -69,6 +89,13 @@ pub struct Pcre {
     /// `None` for a pattern that only matches the empty string.
     not_empty: OnceLock<Result<Option<fancy_regex::Regex>, String>>,
     utf8: bool,
+    /// The backtracking limit `regex` was built with.
+    limit: u64,
+    /// The highest `pcre.backtrack_limit` every match is known to exhaust
+    /// in PHP: 1 without the JIT; with it 0, if every match repeats an item
+    /// (a `*`, `+` or `?` outside any group, and no alternative to it).
+    /// `pcre.jit` counts when the pattern is compiled, not when it runs.
+    exhausts: Option<u64>,
     translated: String,
     /// The named groups: their number and name, in pattern order.
     names: Vec<(usize, Vec<u8>)>,
@@ -133,32 +160,35 @@ impl Pcre {
             prev: Prev::None,
             captures: 0,
             names: Vec::new(),
+            top_level_repeat: false,
+            top_level_alternation: false,
         };
         let start = t.flag_prefix();
         t.out.push_str(&start);
+        // `/A` is PCRE's ANCHORED: the match starts where the search does
+        // (the offset, or the end of the previous match), as `\G` does.
         if anchored {
-            t.out.push_str(r"\A(?:");
+            t.out.push_str(r"\G(?:");
         }
         t.translate()?;
         if anchored {
             t.out.push(')');
         }
+        let exhausts = if ini::jit() {
+            (t.top_level_repeat && !t.top_level_alternation).then_some(0)
+        } else {
+            Some(1)
+        };
         let names = t.names;
         let translated = t.out;
-        let mut builder = RegexBuilder::new(&translated);
-        builder.bytes_mode(if utf8 {
-            BytesMode::Unicode
-        } else {
-            BytesMode::Ascii
-        });
-        builder.backtrack_limit(1_000_000);
-        let regex = builder
-            .build()
-            .map_err(|e| PcreError::Compile(e.to_string()))?;
+        let limit = ini::backtrack_limit().max(DEFAULT_BACKTRACK_LIMIT);
+        let regex = build(&translated, utf8, limit).map_err(PcreError::Compile)?;
         Ok(Self {
             regex,
             not_empty: OnceLock::new(),
             utf8,
+            limit,
+            exhausts,
             translated,
             names,
         })
@@ -199,7 +229,7 @@ impl Pcre {
         subject: &[u8],
         offset: usize,
     ) -> Result<Option<Groups>, MatchError> {
-        self.captures_with(&self.regex, subject, offset)
+        self.captures_with(&self.regex, false, subject, offset)
     }
 
     /// The groups of a non-empty match that starts its search at `offset`
@@ -213,30 +243,32 @@ impl Pcre {
     ) -> Result<Option<Groups>, MatchError> {
         let regex = self
             .not_empty
-            .get_or_init(|| {
-                let mut builder = RegexBuilder::new(&format!(r"\G(?:{})", self.translated));
-                builder.bytes_mode(if self.utf8 {
-                    BytesMode::Unicode
-                } else {
-                    BytesMode::Ascii
-                });
-                builder.backtrack_limit(1_000_000);
-                builder.find_not_empty(true);
-                match builder.build() {
-                    Ok(regex) => Ok(Some(regex)),
-                    Err(fancy_regex::Error::CompileError(e))
-                        if matches!(*e, fancy_regex::CompileError::PatternCanNeverMatch) =>
-                    {
-                        Ok(None)
-                    }
-                    Err(e) => Err(e.to_string()),
-                }
-            })
+            .get_or_init(|| self.build_not_empty(self.limit))
             .as_ref()
             .map_err(|e| MatchError(e.clone()))?;
-        match regex {
-            Some(regex) => self.captures_with(regex, subject, offset),
-            None => Ok(None),
+        if let Some(regex) = regex {
+            self.captures_with(regex, true, subject, offset)
+        } else {
+            ini::set_last_error(PREG_NO_ERROR);
+            Ok(None)
+        }
+    }
+
+    /// The pattern as [`Self::captures_not_empty_at`] runs it, with a
+    /// backtracking limit; `None` when it only matches the empty string.
+    fn build_not_empty(&self, limit: u64) -> Result<Option<fancy_regex::Regex>, String> {
+        let mut builder = RegexBuilder::new(&format!(r"\G(?:{})", self.translated));
+        builder.bytes_mode(bytes_mode(self.utf8));
+        builder.backtrack_limit(usize::try_from(limit).unwrap_or(usize::MAX));
+        builder.find_not_empty(true);
+        match builder.build() {
+            Ok(regex) => Ok(Some(regex)),
+            Err(fancy_regex::Error::CompileError(e))
+                if matches!(*e, fancy_regex::CompileError::PatternCanNeverMatch) =>
+            {
+                Ok(None)
+            }
+            Err(e) => Err(e.to_string()),
         }
     }
 
@@ -279,33 +311,97 @@ impl Pcre {
         Ok(found)
     }
 
+    /// One search, as one `preg_*` call runs it under the current
+    /// `pcre.backtrack_limit`: `preg_last_error()` is set from its outcome.
     fn captures_with(
         &self,
         regex: &fancy_regex::Regex,
+        not_empty: bool,
         subject: &[u8],
         offset: usize,
     ) -> Result<Option<Groups>, MatchError> {
-        let runtime = |e: fancy_regex::Error| MatchError(e.to_string());
-        if self.utf8 {
-            let text = str::from_utf8(subject).map_err(|_| {
-                MatchError("Malformed UTF-8 characters, possibly incorrectly encoded".into())
-            })?;
-            let Some(caps) = regex.captures_from_pos(text, offset).map_err(runtime)? else {
-                return Ok(None);
-            };
-            Ok(Some(
-                (0..caps.len())
-                    .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
-                    .collect(),
-            ))
+        let result = self.run(regex, not_empty, subject, offset);
+        ini::set_last_error(
+            result
+                .as_ref()
+                .map_or_else(MatchError::code, |_| PREG_NO_ERROR),
+        );
+        result
+    }
+
+    fn run(
+        &self,
+        regex: &fancy_regex::Regex,
+        not_empty: bool,
+        subject: &[u8],
+        offset: usize,
+    ) -> Result<Option<Groups>, MatchError> {
+        let text = if self.utf8 {
+            Some(str::from_utf8(subject).map_err(|_| MatchError::from_code(PREG_BAD_UTF8_ERROR))?)
         } else {
-            let Some(caps) = regex.captures_from_pos(subject, offset).map_err(runtime)? else {
-                return Ok(None);
+            None
+        };
+        // A lowered limit still searches with the default one, to learn
+        // whether PCRE has a match to reach
+        let lowered = ini::backtrack_limit();
+        let limit = lowered.max(DEFAULT_BACKTRACK_LIMIT);
+        let rebuilt;
+        let regex = if limit == self.limit {
+            regex
+        } else {
+            let built = if not_empty {
+                self.build_not_empty(limit)
+            } else {
+                build(&self.translated, self.utf8, limit).map(Some)
             };
-            Ok(Some(
-                (0..caps.len())
-                    .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
-                    .collect(),
+            match built.map_err(MatchError)? {
+                Some(regex) => {
+                    rebuilt = regex;
+                    &rebuilt
+                }
+                None => return Ok(None),
+            }
+        };
+        let runtime = |e: fancy_regex::Error| match e {
+            fancy_regex::Error::RuntimeError(fancy_regex::RuntimeError::BacktrackLimitExceeded) => {
+                MatchError::from_code(PREG_BACKTRACK_LIMIT_ERROR)
+            }
+            e => MatchError(e.to_string()),
+        };
+        let groups = if let Some(text) = text {
+            regex
+                .captures_from_pos(text, offset)
+                .map_err(runtime)?
+                .map(|caps| {
+                    (0..caps.len())
+                        .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
+                        .collect()
+                })
+        } else {
+            regex
+                .captures_from_pos(subject, offset)
+                .map_err(runtime)?
+                .map(|caps| {
+                    (0..caps.len())
+                        .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
+                        .collect()
+                })
+        };
+        if lowered < DEFAULT_BACKTRACK_LIMIT {
+            return Err(self.lowered_limit_error(lowered, groups.is_some()));
+        }
+        Ok(groups)
+    }
+
+    /// The failure of a search under a limit below the default one. Where
+    /// PHP is known to exhaust the limit, that error; PCRE's count for any
+    /// other search is its own, so the search is refused.
+    fn lowered_limit_error(&self, limit: u64, matches: bool) -> MatchError {
+        if matches && self.exhausts.is_some_and(|known| limit <= known) {
+            MatchError::from_code(PREG_BACKTRACK_LIMIT_ERROR)
+        } else {
+            MatchError(format!(
+                "pcre.backtrack_limit={limit} is not supported by this port for this search"
             ))
         }
     }
@@ -364,6 +460,22 @@ impl Pcre {
             out
         })
     }
+}
+
+const fn bytes_mode(utf8: bool) -> BytesMode {
+    if utf8 {
+        BytesMode::Unicode
+    } else {
+        BytesMode::Ascii
+    }
+}
+
+/// A translated pattern with a backtracking limit.
+fn build(translated: &str, utf8: bool, limit: u64) -> Result<fancy_regex::Regex, String> {
+    let mut builder = RegexBuilder::new(translated);
+    builder.bytes_mode(bytes_mode(utf8));
+    builder.backtrack_limit(usize::try_from(limit).unwrap_or(usize::MAX));
+    builder.build().map_err(|e| e.to_string())
 }
 
 /// `preg_quote($str, $delimiter)`.
@@ -533,6 +645,10 @@ struct Translator<'a> {
     captures: usize,
     /// The named groups: their number and name.
     names: Vec<(usize, Vec<u8>)>,
+    /// A `*`, `+` or `?` outside any group.
+    top_level_repeat: bool,
+    /// A `|` outside any group.
+    top_level_alternation: bool,
 }
 
 /// What a non-ASCII character is in a group name under `/u`.
@@ -691,6 +807,7 @@ impl Translator<'_> {
                 b'|' => {
                     self.pos += 1;
                     self.out.push('|');
+                    self.top_level_alternation |= self.stack.is_empty();
                     self.prev = Prev::None;
                 }
                 b'^' => {
@@ -722,6 +839,7 @@ impl Translator<'_> {
                     self.pos += 1;
                     let q = (c as char).to_string();
                     self.quantifier(&q)?;
+                    self.top_level_repeat |= self.stack.is_empty();
                 }
                 b'{' => {
                     if let Some(q) = self.brace_quantifier()? {
