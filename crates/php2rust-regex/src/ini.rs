@@ -53,6 +53,11 @@ pub fn ini_get(name: &str) -> Option<String> {
 /// the old value, or `None` (PHP's `false`) for another name or a value
 /// this port does not read (anything but decimal digits for the limit,
 /// `0`/`1`/`""` for `pcre.jit`).
+///
+/// `pcre.jit` applies to the patterns compiled after it is set. Under a
+/// `pcre.backtrack_limit` below the default every search fails: with PHP's
+/// error where PHP is known to exhaust the limit, and otherwise with a
+/// [`MatchError`](crate::MatchError) saying the limit is not supported.
 pub fn ini_set(name: &str, value: &str) -> Option<String> {
     let old = ini_get(name)?;
     match name {

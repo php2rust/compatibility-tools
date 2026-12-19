@@ -90,6 +90,14 @@ pub struct Pcre {
     /// `None` for a pattern that only matches the empty string.
     not_empty: OnceLock<Result<Option<fancy_regex::Regex>, String>>,
     utf8: bool,
+    /// The backtracking limit `regex` was built with.
+    limit: u64,
+    /// `pcre.jit` when the pattern was compiled: a later change does not
+    /// reach a compiled pattern.
+    jit: bool,
+    /// Every match repeats an item: a `*`, `+` or `?` outside any group,
+    /// and no alternative to it.
+    always_repeats: bool,
     translated: String,
     /// The named groups: their number and name, in pattern order.
     names: Vec<(usize, Vec<u8>)>,
@@ -154,6 +162,8 @@ impl Pcre {
             prev: Prev::None,
             captures: 0,
             names: Vec::new(),
+            top_level_repeat: false,
+            top_level_alternation: false,
         };
         let start = t.flag_prefix();
         t.out.push_str(&start);
@@ -166,13 +176,18 @@ impl Pcre {
         if anchored {
             t.out.push(')');
         }
+        let always_repeats = t.top_level_repeat && !t.top_level_alternation;
         let names = t.names;
         let translated = t.out;
-        let regex = build(&translated, utf8, DEFAULT_BACKTRACK_LIMIT).map_err(PcreError::Compile)?;
+        let limit = ini::backtrack_limit().max(DEFAULT_BACKTRACK_LIMIT);
+        let regex = build(&translated, utf8, limit).map_err(PcreError::Compile)?;
         Ok(Self {
             regex,
             not_empty: OnceLock::new(),
             utf8,
+            limit,
+            jit: ini::jit(),
+            always_repeats,
             translated,
             names,
         })
@@ -227,7 +242,7 @@ impl Pcre {
     ) -> Result<Option<Groups>, MatchError> {
         let regex = self
             .not_empty
-            .get_or_init(|| self.build_not_empty(DEFAULT_BACKTRACK_LIMIT))
+            .get_or_init(|| self.build_not_empty(self.limit))
             .as_ref()
             .map_err(|e| MatchError(e.clone()))?;
         match regex {
@@ -322,14 +337,12 @@ impl Pcre {
         } else {
             None
         };
-        let limit = ini::backtrack_limit();
-        if limit == 0 {
-            // A zero limit fails every search (recorded with and without
-            // the JIT)
-            return Err(MatchError::from_code(PREG_BACKTRACK_LIMIT_ERROR));
-        }
+        // A lowered limit still searches with the default one, to learn
+        // whether PCRE has a match to reach
+        let lowered = ini::backtrack_limit();
+        let limit = lowered.max(DEFAULT_BACKTRACK_LIMIT);
         let rebuilt;
-        let regex = if limit == DEFAULT_BACKTRACK_LIMIT {
+        let regex = if limit == self.limit {
             regex
         } else {
             let built = if not_empty {
@@ -364,7 +377,28 @@ impl Pcre {
                     .collect()
             })
         };
+        if lowered < DEFAULT_BACKTRACK_LIMIT {
+            return Err(self.lowered_limit_error(lowered, groups.is_some()));
+        }
         Ok(groups)
+    }
+
+    /// The failure of a search under a limit below the default one. Where
+    /// PHP is known to exhaust the limit, that error; PCRE's count for any
+    /// other search is its own, so the search is refused.
+    fn lowered_limit_error(&self, limit: u64, matches: bool) -> MatchError {
+        let exhausted = if self.jit {
+            limit == 0 && self.always_repeats
+        } else {
+            limit <= 1
+        };
+        if matches && exhausted {
+            MatchError::from_code(PREG_BACKTRACK_LIMIT_ERROR)
+        } else {
+            MatchError(format!(
+                "pcre.backtrack_limit={limit} is not supported by this port for this search"
+            ))
+        }
     }
 
     /// `preg_replace_callback($pattern, $callback, $subject)`.
@@ -606,6 +640,10 @@ struct Translator<'a> {
     captures: usize,
     /// The named groups: their number and name.
     names: Vec<(usize, Vec<u8>)>,
+    /// A `*`, `+` or `?` outside any group.
+    top_level_repeat: bool,
+    /// A `|` outside any group.
+    top_level_alternation: bool,
 }
 
 /// What a non-ASCII character is in a group name under `/u`.
@@ -764,6 +802,7 @@ impl Translator<'_> {
                 b'|' => {
                     self.pos += 1;
                     self.out.push('|');
+                    self.top_level_alternation |= self.stack.is_empty();
                     self.prev = Prev::None;
                 }
                 b'^' => {
@@ -795,6 +834,7 @@ impl Translator<'_> {
                     self.pos += 1;
                     let q = (c as char).to_string();
                     self.quantifier(&q)?;
+                    self.top_level_repeat |= self.stack.is_empty();
                 }
                 b'{' => {
                     if let Some(q) = self.brace_quantifier()? {

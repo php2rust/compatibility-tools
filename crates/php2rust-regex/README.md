@@ -10,12 +10,14 @@ source (PLAN.md decision 8). MIT.
 | `Pcre::new()`: delimiters, modifiers `imsxUnADu`, PCRE2 syntax translated or refused (`PcreError::Unsupported`) | symfony-finder `tests/php.rs`: 137 patterns x 62 subjects recorded from PHP 8.4.27 |
 | `captures_from()` with an offset: `\G` and the `/A` modifier anchor at the offset; `^`, `\A`, `\b` and look-behinds see the whole subject | `tests/offset.rs`: 30 cases recorded from PHP 8.4.27 (`oracle/recorders/php_regex_offset.php`) |
 | `captures_all()` and `replace()`: after an empty match, a non-empty match at the same offset (`NOTEMPTY_ATSTART`) before moving on one character; `\K` moves the reported start of a match (`captures_not_empty_at()`); under `/A` each match is anchored where the previous one ended | `tests/match_all.rs`: 22 cases recorded from PHP 8.4.27 (`oracle/recorders/php_regex_match_all.php`) |
-| `ini_set()`/`ini_get()` for `pcre.backtrack_limit` (default 1000000) and `pcre.jit`, per thread; `preg_last_error()`, `preg_last_error_msg()`, `MatchError::code()` and the `PREG_*_ERROR` constants: a limit of 0 fails every search with `PREG_BACKTRACK_LIMIT_ERROR` ("Backtrack limit exhausted"), with or without the JIT; a successful call resets the error to `PREG_NO_ERROR` | `tests/backtrack_limit.rs`: 58 cases and the ini round trip recorded from PHP 8.4.27 (`oracle/recorders/php_regex_backtrack_limit.php`), with guzzlehttp/psr7's `testParseReportsPcreFailures` and league/commonmark's `testRegexErrorIsNotTreatedAsNoMatch` inputs |
+| `ini_set()`/`ini_get()` for `pcre.backtrack_limit` (decimal digits; default 1000000) and `pcre.jit` (fixed when a pattern is compiled), per thread; `preg_last_error()`, `preg_last_error_msg()`, `MatchError::code()`. A search that has a match fails with `PREG_BACKTRACK_LIMIT_ERROR` ("Backtrack limit exhausted") without the JIT at limits 0 and 1, and with the JIT at limit 0 when the pattern has a `*`, `+` or `?` outside any group and no alternation there | `tests/backtrack_limit.rs`: cases recorded from PHP 8.4.27 with and without the JIT (`oracle/recorders/php_regex_backtrack_limit.php`), with the inputs of guzzlehttp/psr7's `testParseReportsPcreFailures` and league/commonmark's `testRegexErrorIsNotTreatedAsNoMatch` |
 | `captures_from()`, `replace()`, `replace_callback()`, `preg_quote()` | the same corpus, and the Finder and String tests that use them |
 
-A limit above 0 is fancy-regex's backtracking limit, which counts other
-steps than PCRE's: only the recorded rows above are claimed for it, and
-PCRE's exact threshold for a given pattern is not.
+Any other search under a limit below 1000000 is refused with a
+`MatchError` ("... is not supported by this port ..."), because PCRE's
+count cannot be reproduced: PHP may return a result there. From the
+default limit up, the limit is fancy-regex's, which counts other steps
+than PCRE's: a pattern can exhaust one and not the other.
 
 What is not translated (recursion, conditionals, verbs, `\X`, `\C`,
 branch reset, callouts, `/J`, `/r`, POSIX classes under `/u`) is refused
