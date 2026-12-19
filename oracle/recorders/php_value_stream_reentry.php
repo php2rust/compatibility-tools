@@ -385,8 +385,11 @@ function draw(): array
     return $case;
 }
 
+// The last seed found a rule the others do not reach: a throw of the seek
+// before a write leaves the stream to be flushed.
+$seeds = isset($argv[2]) ? range((int) $argv[1], $argv[1] + $argv[2] - 1) : [...range(1, 1500), 100272];
 $cases = [];
-for ($seed = (int) ($argv[1] ?? 1), $last = $seed + (int) ($argv[2] ?? 1500); $seed < $last; ++$seed) {
+foreach ($seeds as $seed) {
     mt_srand($seed);
     $cases[] = draw();
 }

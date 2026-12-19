@@ -405,7 +405,7 @@ fn calls_inside_calls_like_php() {
         install_handler();
         let cases: Vec<Json> =
             serde_json::from_str(include_str!("data/stream_reentry.json")).unwrap();
-        assert_eq!(cases.len(), 1500);
+        assert_eq!(cases.len(), 1501);
         for (number, case) in cases.iter().enumerate() {
             let described = format!(
                 "case {number}: {} {} {} {}",

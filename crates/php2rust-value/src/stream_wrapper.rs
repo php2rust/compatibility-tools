@@ -618,10 +618,14 @@ impl UserStream {
     /// `fwrite()`, `data` not empty.
     pub(crate) fn write(&self, function: &str, data: &[u8]) -> Result<Option<i64>, Thrown> {
         // The wrapper is ahead of the stream by what was buffered.
-        if let Some(position) = self.discard()
-            && let Some(position) = self.wrapper_seek(function, position, SEEK_SET)?
-        {
-            self.state().position = position;
+        if let Some(position) = self.discard() {
+            let sought = self.wrapper_seek(function, position, SEEK_SET);
+            let mut state = self.state();
+            // A throw stops the write, but counts as one.
+            state.written |= sought.is_err();
+            if let Some(position) = sought? {
+                state.position = position;
+            }
         }
         let mut done = 0;
         while done < data.len() {
