@@ -10,13 +10,12 @@
 )]
 
 use std::collections::BTreeSet;
-use std::fs;
 use std::io::{self, BufRead as _, ErrorKind, Write as _};
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
-use std::{ptr, str};
+use std::{fs, ptr, str};
 
 use php2rust_value::ops::to_int;
 use php2rust_value::path::to_path;
