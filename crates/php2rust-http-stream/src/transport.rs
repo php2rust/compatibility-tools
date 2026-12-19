@@ -7,7 +7,8 @@ use std::time::{Duration, Instant};
 use socket2::{Domain, Protocol, Type};
 
 use crate::context::{Options, Wait};
-use crate::failure::{Failure, warn_in};
+use crate::events::Events;
+use crate::failure::Failure;
 use crate::tls::TlsStream;
 use crate::url::split_address;
 
@@ -176,11 +177,17 @@ pub fn connect(
     port: u16,
     wait: Wait,
     options: Options<'_>,
+    events: &mut Events,
 ) -> Result<TcpStream, Failure> {
+    if host.starts_with(b"[") && !host.ends_with(b"]") {
+        let address = [host, b":", port.to_string().as_bytes()].concat();
+        // Fails: the address has no closing bracket
+        split_address(&address)?;
+    }
     let local = match options.get("bindto") {
         None => None,
         Some(_) => match options.string("bindto") {
-            Some(address) => local_address(function, address)?,
+            Some(address) => local_address(function, address, events),
             None => {
                 return Err(Failure::reason(
                     "local_addr context option is not a string.",
@@ -195,9 +202,9 @@ pub fn connect(
     };
 
     let mut reason = String::new();
-    for address in addresses(function, host, port)? {
+    for address in addresses(function, host, port, events)? {
         let left = deadline.map(|end| end.saturating_duration_since(Instant::now()));
-        match connect_to(function, address, local.as_ref(), left)? {
+        match connect_to(function, address, local.as_ref(), left, events) {
             Ok(socket) => {
                 if options.truthy("tcp_nodelay", false) {
                     // Only a matter of speed.
@@ -222,20 +229,18 @@ struct Local {
 
 /// The option `bindto`: `None` when it has no address, after PHP's warning
 /// unless only a bracket is missing.
-fn local_address(function: &str, text: &[u8]) -> Result<Option<Local>, Failure> {
-    let Ok((host, port)) = split_address(text) else {
-        return Ok(None);
-    };
+fn local_address(function: &str, text: &[u8], events: &mut Events) -> Option<Local> {
+    let (host, port) = split_address(text).ok()?;
     let host = String::from_utf8_lossy(&host).into_owned();
     let Some(ip) = ip_address(&host) else {
-        warn_in(function, format!("Invalid IP Address: {host}").as_bytes())?;
-        return Ok(None);
+        events.warn_in(function, format!("Invalid IP Address: {host}").as_bytes());
+        return None;
     };
     let port = port.unwrap_or_default();
-    Ok(Some(Local {
+    Some(Local {
         address: SocketAddr::new(ip, port),
         text: format!("{host}:{port}"),
-    }))
+    })
 }
 
 /// An IP address, also one that leaves out bytes (`0`, `127.1`).
@@ -262,6 +267,7 @@ fn addresses(
     function: &str,
     host: &[u8],
     port: u16,
+    events: &mut Events,
 ) -> Result<impl Iterator<Item = SocketAddr>, Failure> {
     let host = String::from_utf8_lossy(host);
     match (without_brackets(&host), port).to_socket_addrs() {
@@ -273,39 +279,33 @@ fn addresses(
                 .split_once(": ")
                 .map_or(text.as_str(), |(_, text)| text);
             let reason = format!("php_network_getaddresses: getaddrinfo for {host} failed: {text}");
-            warn_in(function, reason.as_bytes())?;
+            events.warn_in(function, reason.as_bytes());
             Err(Failure::reason(reason))
         }
     }
 }
 
-/// Connects to `address`, from `local` when that is possible; the outer
-/// error is what an error handler throws.
+/// Connects to `address`, from `local` when that is possible.
 fn connect_to(
     function: &str,
     address: SocketAddr,
     local: Option<&Local>,
     left: Option<Duration>,
-) -> Result<io::Result<TcpStream>, Failure> {
-    let socket = match socket2::Socket::new(
-        Domain::for_address(address),
-        Type::STREAM,
-        Some(Protocol::TCP),
-    ) {
-        Ok(socket) => socket,
-        Err(error) => return Ok(Err(error)),
-    };
+    events: &mut Events,
+) -> io::Result<TcpStream> {
+    let domain = Domain::for_address(address);
+    let socket = socket2::Socket::new(domain, Type::STREAM, Some(Protocol::TCP))?;
     if let Some(local) = local
         && local.address.is_ipv4() == address.is_ipv4()
         && let Err(error) = socket.bind(&local.address.into())
     {
         let error = system_text(&error);
         let message = format!("Failed to bind to '{}', system said: {error}", local.text);
-        warn_in(function, message.as_bytes())?;
+        events.warn_in(function, message.as_bytes());
     }
-    let connected = match left {
+    match left {
         None => socket.connect(&address.into()),
         Some(left) => socket.connect_timeout(&address.into(), left.max(SHORTEST)),
-    };
-    Ok(connected.map(|()| socket.into()))
+    }?;
+    Ok(socket.into())
 }

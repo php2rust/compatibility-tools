@@ -1,10 +1,12 @@
 //! The status line and the headers of an answer.
 
-use php2rust_value::Thrown;
-
+use crate::events::Events;
 use crate::failure::Failure;
-use crate::notification::{Notification, Notifier, NotifyCode, Severity};
+use crate::notification::{Notification, NotifyCode, Severity};
 use crate::reader::Reader;
+
+/// How much of a status line PHP keeps.
+const STATUS_LENGTH: usize = 126;
 
 /// How an answer's head is read: the context's options.
 #[derive(Clone, Copy)]
@@ -12,8 +14,7 @@ use crate::reader::Reader;
     clippy::struct_excessive_bools,
     reason = "two options of the context, as PHP names them"
 )]
-pub struct Reading<'a> {
-    pub notifier: Option<&'a Notifier>,
+pub struct Reading {
     /// `auto_decode`.
     pub auto_decode: bool,
     /// `ignore_errors`.
@@ -30,18 +31,18 @@ pub struct Head {
     pub is_chunked: bool,
 }
 
-impl Reading<'_> {
+impl Reading {
     /// Reads a head and adds its lines to `wrapper_data`.
     pub fn head(
         self,
         reader: &mut Reader,
         wrapper_data: &mut Vec<Vec<u8>>,
     ) -> Result<Head, Failure> {
-        let Some(mut status) = reader.head_line()? else {
+        let Some(mut status) = status_line(reader) else {
             return Err(Failure::reason("HTTP request failed!"));
         };
         if matches!(status_code(&status), 100 | 102..=199) {
-            status = after_interim(reader, status)?;
+            status = after_interim(reader, status);
         }
         let mut head = Head {
             code: status_code(&status),
@@ -57,7 +58,7 @@ impl Reading<'_> {
             let mut notification = Notification::with_message(code, &status);
             notification.severity = Severity::Err;
             notification.message_code = head.code;
-            self.notify(&notification)?;
+            reader.events.notify(&notification);
         }
         wrapper_data.push(without_line_end(&status).to_vec());
         self.headers(reader, &mut head, wrapper_data)?;
@@ -77,10 +78,10 @@ impl Reading<'_> {
         wrapper_data: &mut Vec<Vec<u8>>,
     ) -> Result<(), Failure> {
         let mut header: Option<Vec<u8>> = None;
-        while let Some(line) = reader.head_line()? {
+        while let Some(line) = reader.head_line() {
             if is_blank(&line) {
                 return match header {
-                    Some(header) => self.header(&header, head, wrapper_data),
+                    Some(header) => self.header(&header, head, wrapper_data, &mut reader.events),
                     None => Ok(()),
                 };
             }
@@ -97,12 +98,14 @@ impl Reading<'_> {
                     header.extend_from_slice(more);
                 }
             } else if let Some(header) = header.replace(text.trim_ascii_end().to_vec()) {
-                self.header(&header, head, wrapper_data)?;
+                self.header(&header, head, wrapper_data, &mut reader.events)?;
             }
         }
         // The head was cut: PHP drops a last line that is not a header yet.
         match header {
-            Some(header) if header.contains(&b':') => self.header(&header, head, wrapper_data),
+            Some(header) if header.contains(&b':') => {
+                self.header(&header, head, wrapper_data, &mut reader.events)
+            }
             _ => Ok(()),
         }
     }
@@ -112,6 +115,7 @@ impl Reading<'_> {
         header: &[u8],
         head: &mut Head,
         wrapper_data: &mut Vec<Vec<u8>>,
+        events: &mut Events,
     ) -> Result<(), Failure> {
         let Some(colon) = header.iter().position(|&byte| byte == b':') else {
             return Err(Failure::reason(
@@ -127,13 +131,13 @@ impl Reading<'_> {
         if name.eq_ignore_ascii_case(b"Location") {
             head.location = Some(value.to_vec());
         } else if name.eq_ignore_ascii_case(b"Content-Type") {
-            self.notify(&Notification::with_message(NotifyCode::MimeTypeIs, value))?;
+            events.notify(&Notification::with_message(NotifyCode::MimeTypeIs, value));
         } else if name.eq_ignore_ascii_case(b"Content-Length") {
             if let Some(size) = whole_number(value) {
                 head.size = size;
                 let mut notification = Notification::with_message(NotifyCode::FileSizeIs, header);
                 notification.bytes_max = size;
-                self.notify(&notification)?;
+                events.notify(&notification);
             }
         } else if name.eq_ignore_ascii_case(b"Transfer-Encoding")
             && value.eq_ignore_ascii_case(b"chunked")
@@ -145,27 +149,27 @@ impl Reading<'_> {
         wrapper_data.push(header.to_vec());
         Ok(())
     }
+}
 
-    fn notify(self, notification: &Notification) -> Result<(), Thrown> {
-        match self.notifier {
-            Some(notifier) => notifier.call(notification),
-            None => Ok(()),
-        }
-    }
+/// A status line, as much as PHP keeps of it.
+fn status_line(reader: &mut Reader) -> Option<Vec<u8>> {
+    let mut line = reader.head_line()?;
+    line.truncate(STATUS_LENGTH);
+    Some(line)
 }
 
 /// The status line after an interim answer (100, 103): when none comes, the
 /// last line read stands for it.
-fn after_interim(reader: &mut Reader, status: Vec<u8>) -> Result<Vec<u8>, Thrown> {
+fn after_interim(reader: &mut Reader, status: Vec<u8>) -> Vec<u8> {
     let mut last = status;
-    while let Some(line) = reader.head_line()? {
+    while let Some(line) = status_line(reader) {
         let was_blank = is_blank(&last);
         last = line;
         if was_blank {
             break;
         }
     }
-    Ok(last)
+    last
 }
 
 /// The digits after `HTTP/1.1 `.
@@ -197,8 +201,11 @@ const fn is_blank(line: &[u8]) -> bool {
 }
 
 fn without_line_end(line: &[u8]) -> &[u8] {
-    let line = line.strip_suffix(b"\n").unwrap_or(line);
-    line.strip_suffix(b"\r").unwrap_or(line)
+    let Some(text) = line.strip_suffix(b"\n") else {
+        // Also the return of a status line that was cut before its line feed
+        return line;
+    };
+    text.strip_suffix(b"\r").unwrap_or(text)
 }
 
 #[cfg(test)]

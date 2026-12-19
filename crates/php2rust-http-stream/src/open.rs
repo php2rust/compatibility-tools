@@ -1,5 +1,6 @@
 //! `fopen()` of a URL: connections, requests and redirects.
 
+use std::mem;
 use std::net::TcpStream;
 
 use php2rust_value::dateparse::Unsupported;
@@ -12,12 +13,13 @@ use php2rust_value::stream::{
 use php2rust_value::{PhpArray, Thrown};
 
 use crate::context::{Options, Wait};
+use crate::events::Events;
 use crate::failure::{Failure, warn};
 use crate::head::{Head, Reading};
 use crate::ini::ini;
 use crate::notification::{Notification, Notifier, NotifyCode};
 use crate::reader::Reader;
-use crate::request::Request;
+use crate::request::{self, Request};
 use crate::stream::HttpStream;
 use crate::tls::{Refused, Tls};
 use crate::transport::{Link, Received, connect};
@@ -25,6 +27,10 @@ use crate::url::{Proxy, ProxyTls, Target, masked};
 
 /// How many requests PHP makes without the option `max_redirects`.
 const MAX_REQUESTS: i64 = 20;
+
+/// PHP's `STREAM_CRYPTO_METHOD_SSLv23_CLIENT`, the method behind a proxy: TLS
+/// 1.0 to 1.2, whatever `crypto_method` says.
+const TUNNEL_METHOD: i64 = 57;
 
 /// `fopen($url, $mode, false, $context)`, with the context's parameter
 /// `notification`. `Ok(None)` is PHP's `false`, after its warnings.
@@ -48,13 +54,17 @@ pub fn fopen(
             0,
         )
     })?;
-    let opening = Opening {
+    let mut opening = Opening {
         context: &context,
         options: &options,
         http: Options::new(&options, "http"),
-        notifier,
+        events: Events::new(notifier.cloned()),
     };
-    match opening.open(url, mode) {
+    let opened = opening.open(url, mode);
+    if let Some(thrown) = opening.events.take_thrown() {
+        return Err(StreamError::Thrown(thrown));
+    }
+    match opened {
         Ok(stream) => Ok(Some(Resource::custom(stream))),
         Err(Failure::Reason(reason)) => {
             let message = [
@@ -82,16 +92,16 @@ pub fn register() {
 }
 
 /// One call of `fopen()`.
-#[derive(Clone, Copy)]
 struct Opening<'a> {
     context: &'a Resource,
     options: &'a PhpArray,
     http: Options<'a>,
-    notifier: Option<&'a Notifier>,
+    /// Those of the connection too, while there is none.
+    events: Events,
 }
 
 impl Opening<'_> {
-    fn open(self, url: &[u8], mode: &[u8]) -> Result<HttpStream, Failure> {
+    fn open(&mut self, url: &[u8], mode: &[u8]) -> Result<HttpStream, Failure> {
         if !url.windows(3).any(|window| window == b"://") {
             return Err(local_file(url, mode));
         }
@@ -104,7 +114,6 @@ impl Opening<'_> {
         let follows = self.http.truthy("follow_location", true);
         let max_requests = self.http.get("max_redirects").map_or(MAX_REQUESTS, to_int);
         let reading = Reading {
-            notifier: self.notifier,
             auto_decode: self.http.truthy("auto_decode", true),
             ignore_errors: self.http.truthy("ignore_errors", false),
         };
@@ -114,7 +123,8 @@ impl Opening<'_> {
         let mut sizes = Vec::new();
         loop {
             let mut reader = self.send(&request, &target)?;
-            let head = reading.head(&mut reader, &mut wrapper_data)?;
+            let head = reading.head(&mut reader, &mut wrapper_data);
+            let head = head.inspect_err(|_| self.events = mem::take(&mut reader.events))?;
             sizes.push(head.size);
             let Some(location) = redirect(&head).filter(|_| follows) else {
                 if head.is_chunked {
@@ -123,15 +133,17 @@ impl Opening<'_> {
                 // PHP opens the stream of a redirect within the one before,
                 // and each of them tells of the body.
                 for &size in sizes.iter().rev() {
-                    reader.start(size)?;
+                    reader.start(size);
                 }
+                reader.finish(())?;
                 return Ok(HttpStream::new(reader, wrapper_data, mode, url));
             };
+            self.events = mem::take(&mut reader.events);
             drop(reader);
-            self.notify(&Notification::with_message(
+            self.events.notify(&Notification::with_message(
                 NotifyCode::Redirected,
                 location,
-            ))?;
+            ));
             if i64::try_from(sizes.len()).unwrap_or(i64::MAX) >= max_requests {
                 return Err(Failure::reason("Redirection limit reached, aborting"));
             }
@@ -142,24 +154,36 @@ impl Opening<'_> {
     }
 
     /// Connects and sends the request.
-    fn send(self, request: &Request, target: &Target) -> Result<Reader, Failure> {
+    fn send(&mut self, request: &Request, target: &Target) -> Result<Reader, Failure> {
         let timeout = self.http.float("timeout");
         let wait = Wait::from_seconds(timeout.unwrap_or_else(|| ini().default_socket_timeout));
         let mut request = request.clone();
         let mut link = self.connect(&mut request, target, wait)?;
-        self.notify(&Notification::new(NotifyCode::Connect))?;
-        let bytes = request.bytes(target, self.notifier)?;
+        self.events.notify(&Notification::new(NotifyCode::Connect));
+        let bytes = request.bytes(target, &mut self.events);
         // After an error PHP reads all the same: the answer may be there.
         let _ = link.write(&bytes);
-        Ok(Reader::new(link, wait, self.notifier.cloned()))
+        Ok(Reader::new(link, wait, mem::take(&mut self.events)))
     }
 
     /// The connection for the request, which loses the header that only the
     /// proxy gets.
-    fn connect(self, request: &mut Request, target: &Target, wait: Wait) -> Result<Link, Failure> {
+    fn connect(
+        &mut self,
+        request: &mut Request,
+        target: &Target,
+        wait: Wait,
+    ) -> Result<Link, Failure> {
         let socket = Options::new(self.options, "socket");
-        let Some(proxy) = self.http.string("proxy").filter(|proxy| !proxy.is_empty()) else {
-            let tcp = connect("fopen", &target.host, target.port, wait, socket)?;
+        let Some(proxy) = request::proxy(self.http) else {
+            let tcp = connect(
+                "fopen",
+                &target.host,
+                target.port,
+                wait,
+                socket,
+                &mut self.events,
+            )?;
             return if target.https {
                 self.encrypt(tcp, &target.host, None, wait)
             } else {
@@ -168,7 +192,14 @@ impl Opening<'_> {
         };
 
         let proxy = Proxy::parse(proxy)?;
-        let tcp = connect("fopen", &proxy.host, proxy.port, wait, socket)?;
+        let tcp = connect(
+            "fopen",
+            &proxy.host,
+            proxy.port,
+            wait,
+            socket,
+            &mut self.events,
+        )?;
         let mut link = match proxy.tls {
             None => Link::Plain(tcp),
             Some(ProxyTls::Any) => self.encrypt(tcp, &proxy.host, None, wait)?,
@@ -177,11 +208,14 @@ impl Opening<'_> {
         if !target.https {
             return Ok(link);
         }
-        let encrypted = if self.tunnel(&mut link, request, target, wait)? {
+        let encrypted = if self.tunnel(&mut link, request, target, wait) {
             match link {
-                Link::Plain(tcp) => self.try_encrypt(tcp, &target.host, None, wait)?,
+                Link::Plain(tcp) => {
+                    self.try_encrypt(tcp, &target.host, Some(TUNNEL_METHOD), wait)?
+                }
                 Link::Tls(_) => {
-                    warn("fopen(): SSL/TLS already set-up for this stream")?;
+                    let message = b"SSL/TLS already set-up for this stream";
+                    self.events.warn_in("fopen", message);
                     None
                 }
             }
@@ -193,7 +227,7 @@ impl Opening<'_> {
 
     /// TLS over `tcp`.
     fn encrypt(
-        self,
+        &mut self,
         tcp: TcpStream,
         host: &[u8],
         method: Option<i64>,
@@ -202,13 +236,13 @@ impl Opening<'_> {
         if let Some(link) = self.try_encrypt(tcp, host, method, wait)? {
             return Ok(link);
         }
-        warn("fopen(): Failed to enable crypto")?;
+        self.events.warn_in("fopen", b"Failed to enable crypto");
         Err(Failure::reason("operation failed"))
     }
 
     /// TLS over `tcp`: `None` when it failed, after the warnings of TLS.
     fn try_encrypt(
-        self,
+        &self,
         tcp: TcpStream,
         host: &[u8],
         method: Option<i64>,
@@ -222,7 +256,7 @@ impl Opening<'_> {
             wait,
             function: "fopen",
         };
-        match tls.connect(tcp) {
+        match self.events.run(|| tls.connect(tcp)) {
             Ok(stream) => Ok(Some(Link::Tls(stream))),
             Err(Refused::Failed) => Ok(None),
             Err(Refused::Thrown(thrown)) => Err(thrown.into()),
@@ -233,12 +267,12 @@ impl Opening<'_> {
     /// Asks the proxy for a connection to `target`; whether its answer has
     /// an end. PHP does not look at the status.
     fn tunnel(
-        self,
+        &mut self,
         link: &mut Link,
         request: &mut Request,
         target: &Target,
         wait: Wait,
-    ) -> Result<bool, Thrown> {
+    ) -> bool {
         let mut bytes = [
             b"CONNECT ".as_slice(),
             &target.authority(),
@@ -260,23 +294,17 @@ impl Opening<'_> {
                     answer.extend(bytes);
                     let mut lines = answer.split_inclusive(|&byte| byte == b'\n');
                     if lines.any(|line| matches!(line, b"\n" | b"\r\n")) {
-                        return Ok(true);
+                        return true;
                     }
                 }
                 // The handshake will tell.
-                Received::Nothing => return Ok(true),
+                Received::Nothing => return true,
                 Received::End | Received::Reset => {
-                    self.notify(&Notification::new(NotifyCode::Completed))?;
-                    return Ok(false);
+                    self.events
+                        .notify(&Notification::new(NotifyCode::Completed));
+                    return false;
                 }
             }
-        }
-    }
-
-    fn notify(self, notification: &Notification) -> Result<(), Thrown> {
-        match self.notifier {
-            Some(notifier) => notifier.call(notification),
-            None => Ok(()),
         }
     }
 }

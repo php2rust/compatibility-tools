@@ -58,8 +58,8 @@ impl CustomStream for HttpStream {
         }
         let count = i64::try_from(data.len()).unwrap_or(i64::MAX);
         self.position = self.position.saturating_add(count);
-        self.reader.advance(data.len())?;
-        Ok(Some(count))
+        self.reader.advance(data.len());
+        self.reader.finish(Some(count))
     }
 
     fn eof(&mut self) -> Result<bool, Thrown> {

@@ -7,7 +7,9 @@
 // gives the context, the calls made on the open stream and the steps of the
 // server; the recording adds the requests the server got, what fopen() and
 // each call answered, and every warning and notification in the order they
-// came. A case with `enable_crypto` uses stream_socket_enable_crypto() on an
+// came. The callback throws at the `throw_nth` notification with the code
+// `throw_at`, the error handler at a message with `throw_at_error`. A case with
+// `enable_crypto` uses stream_socket_enable_crypto() on an
 // open socket in place of fopen(), without notifications. {port} and {dir}
 // stand for the server's port and the directory of the certificates, which are
 // made anew for each recording.
@@ -150,16 +152,20 @@ foreach ($cases as $case) {
         fclose($pipes[0]);
         fgets($pipes[1]);
     }
-    $events = [];
-    $parameters = ['notification' => static function (int $code, int $severity, ?string $message, int $messageCode, int $transferred, int $max) use (&$events, $case) {
+    $events = $count = [];
+    $parameters = ['notification' => static function (int $code, int $severity, ?string $message, int $messageCode, int $transferred, int $max) use (&$events, &$count, $case) {
         $events[] = ['notification', $code, $severity, out($message), $messageCode, $transferred, $max];
-        if (($case['throw_at'] ?? null) === $code) {
+        $count[$code] = ($count[$code] ?? 0) + 1;
+        if (($case['throw_at'] ?? null) === $code && $count[$code] === ($case['throw_nth'] ?? 1)) {
             throw new RuntimeException('thrown by the callback', 7);
         }
     }];
     $context = stream_context_create(fill($case['options'] ?? []), ($case['enable_crypto'] ?? false) ? [] : $parameters);
-    set_error_handler(static function (int $type, string $message) use (&$events) {
+    set_error_handler(static function (int $type, string $message) use (&$events, $case) {
         $events[] = ['error', $type, out($message)];
+        if (isset($case['throw_at_error']) && str_contains($message, $case['throw_at_error'])) {
+            throw new RuntimeException('thrown by the handler', 8);
+        }
 
         return true;
     });

@@ -2,13 +2,14 @@
 
 use std::iter;
 
-use php2rust_value::error_handler::{self, ErrorLevel};
+use php2rust_value::error_handler::ErrorLevel;
 use php2rust_value::string::trim;
-use php2rust_value::{Thrown, Value, base64};
+use php2rust_value::{Value, base64};
 
 use crate::context::Options;
+use crate::events::Events;
 use crate::ini::ini;
-use crate::notification::{Notification, Notifier, NotifyCode};
+use crate::notification::{Notification, NotifyCode};
 use crate::url::Target;
 
 /// What one request sends, from the context; a redirect changes it.
@@ -22,6 +23,7 @@ pub struct Request {
     user_agent: Option<Vec<u8>>,
     from: Option<Vec<u8>>,
     full_uri: bool,
+    is_proxied: bool,
 }
 
 impl Request {
@@ -45,6 +47,7 @@ impl Request {
             .and_then(filled),
             from: ini.from.and_then(filled),
             full_uri: http.truthy("request_fulluri", false),
+            is_proxied: proxy(http).is_some(),
         }
     }
 
@@ -58,7 +61,11 @@ impl Request {
             self.remove(&[b"content-type", b"content-length"]);
         }
         if !old.same_server(new) {
-            self.remove(&[b"cookie", b"authorization", b"proxy-authorization"]);
+            self.remove(&[b"cookie", b"authorization"]);
+            // The proxy stays the same
+            if !self.is_proxied {
+                self.remove(&[b"proxy-authorization"]);
+            }
         }
         self
     }
@@ -99,7 +106,7 @@ impl Request {
 
     /// The request's bytes. Tells the callback that the URL's credentials
     /// are sent, and raises PHP's notice for content without a type.
-    pub fn bytes(&self, target: &Target, notifier: Option<&Notifier>) -> Result<Vec<u8>, Thrown> {
+    pub fn bytes(&self, target: &Target, events: &mut Events) -> Vec<u8> {
         let mut out = self.method.clone();
         out.push(b' ');
         if self.full_uri {
@@ -119,9 +126,7 @@ impl Request {
         {
             let value = format!("Basic {}", base64::encode(credentials));
             line("Authorization", value.as_bytes());
-            if let Some(notifier) = notifier {
-                notifier.call(&Notification::new(NotifyCode::AuthRequired))?;
-            }
+            events.notify(&Notification::new(NotifyCode::AuthRequired));
         }
         if let Some(from) = &self.from
             && !self.has("From")
@@ -148,15 +153,20 @@ impl Request {
         }
         if !self.content.is_empty() && !self.has("Content-Type") {
             out.extend_from_slice(b"Content-Type: application/x-www-form-urlencoded\r\n");
-            error_handler::trigger(
+            events.trigger(
                 ErrorLevel::Notice,
                 "fopen(): Content-type not specified assuming application/x-www-form-urlencoded",
-            )?;
+            );
         }
         out.extend_from_slice(b"\r\n");
         out.extend_from_slice(&self.content);
-        Ok(out)
+        out
     }
+}
+
+/// The option `proxy`, unless it is empty.
+pub fn proxy(http: Options<'_>) -> Option<&[u8]> {
+    http.string("proxy").filter(|proxy| !proxy.is_empty())
 }
 
 /// The option `header`: a text, or a list whose strings are its lines.

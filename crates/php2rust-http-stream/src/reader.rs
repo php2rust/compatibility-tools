@@ -8,7 +8,8 @@ use php2rust_value::stream::find_line;
 
 use crate::context::Wait;
 use crate::dechunk::Dechunk;
-use crate::notification::{Notification, Notifier, NotifyCode};
+use crate::events::Events;
+use crate::notification::{Notification, NotifyCode};
 use crate::transport::{Link, Received};
 
 /// What one read of the connection did to the buffer.
@@ -57,11 +58,11 @@ pub struct Reader {
     dechunk: Option<Dechunk>,
     /// `None` until the body begins.
     progress: Option<Progress>,
-    notifier: Option<Notifier>,
+    pub events: Events,
 }
 
 impl Reader {
-    pub const fn new(link: Link, timeout: Wait, notifier: Option<Notifier>) -> Self {
+    pub const fn new(link: Link, timeout: Wait, events: Events) -> Self {
         Self {
             link,
             timeout,
@@ -70,7 +71,7 @@ impl Reader {
             state: State::Open,
             dechunk: None,
             progress: None,
-            notifier,
+            events,
         }
     }
 
@@ -92,31 +93,32 @@ impl Reader {
 
     /// Tells the callback that a body of `size` bytes begins, and what is
     /// there of it.
-    pub fn start(&mut self, size: i64) -> Result<(), Thrown> {
+    pub fn start(&mut self, size: i64) {
         self.progress = Some(Progress { done: 0, size });
-        self.notify(NotifyCode::Progress)?;
-        if self.buffer.is_empty() {
-            return Ok(());
+        self.notify(NotifyCode::Progress);
+        if !self.buffer.is_empty() {
+            self.advance(self.buffer.len());
         }
-        self.advance(self.buffer.len())
     }
 
     /// Counts bytes that went over the connection, and tells the callback.
-    pub fn advance(&mut self, count: usize) -> Result<(), Thrown> {
+    pub fn advance(&mut self, count: usize) {
         let Some(progress) = &mut self.progress else {
-            return Ok(());
+            return;
         };
         let count = i64::try_from(count).unwrap_or(i64::MAX);
         progress.done = progress.done.saturating_add(count);
-        self.notify(NotifyCode::Progress)
+        self.notify(NotifyCode::Progress);
     }
 
-    fn notify(&self, code: NotifyCode) -> Result<(), Thrown> {
+    fn notify(&mut self, code: NotifyCode) {
         let progress = self.progress.unwrap_or_default();
-        match &self.notifier {
-            Some(notifier) => notifier.call(&progress.notification(code)),
-            None => Ok(()),
-        }
+        self.events.notify(&progress.notification(code));
+    }
+
+    /// The answer of a function: `result`, unless the callback threw.
+    pub fn finish<T>(&mut self, result: T) -> Result<T, Thrown> {
+        self.events.take_thrown().map_or(Ok(result), Err)
     }
 
     const fn wait(&self) -> Wait {
@@ -128,9 +130,9 @@ impl Reader {
     }
 
     /// Reads the connection once, into the buffer.
-    fn receive(&mut self, wait: Wait) -> Result<Got, Thrown> {
+    fn receive(&mut self, wait: Wait) -> Got {
         if self.state == State::Ended {
-            return Ok(Got::End);
+            return Got::End;
         }
         self.state = State::Open;
         let got = match self.link.read(wait) {
@@ -140,23 +142,23 @@ impl Reader {
                     Some(dechunk) => self.buffer.extend(dechunk.decode(&bytes)),
                     None => self.buffer.extend(bytes),
                 }
-                self.advance(count)?;
-                return Ok(Got::Bytes);
+                self.advance(count);
+                return Got::Bytes;
             }
             Received::Nothing => {
                 if wait != Wait::No {
                     self.state = State::TimedOut;
                 }
-                return Ok(Got::Nothing);
+                return Got::Nothing;
             }
             Received::End => Got::End,
             Received::Reset => Got::Reset,
         };
         self.state = State::Ended;
         if self.dechunk.is_none() {
-            self.notify(NotifyCode::Completed)?;
+            self.notify(NotifyCode::Completed);
         }
-        Ok(got)
+        got
     }
 
     /// Takes up to `count` bytes out of the buffer.
@@ -170,47 +172,37 @@ impl Reader {
 
     /// `fread()`: with bytes in the buffer, those and what can be had
     /// without waiting, else one read of the connection. `taken` counts the
-    /// bytes, also when the callback throws.
+    /// bytes, also when the callback threw.
     pub fn read(&mut self, length: usize, taken: &mut i64) -> Result<Option<Vec<u8>>, Thrown> {
         let got = if self.buffer.is_empty() {
             self.receive_chunks(length)
         } else if self.buffer.len() < length {
             self.receive(Wait::No)
         } else {
-            Ok(Got::Bytes)
+            Got::Bytes
         };
         let data = self.take(length);
         count(taken, data.len());
-        let got = got?;
         let is_failure = got == Got::Reset || self.state == State::TimedOut;
-        Ok((!data.is_empty() || !is_failure).then_some(data))
+        self.finish((!data.is_empty() || !is_failure).then_some(data))
     }
 
     /// One read, or for a chunked body as many as `length` takes.
-    fn receive_chunks(&mut self, length: usize) -> Result<Got, Thrown> {
+    fn receive_chunks(&mut self, length: usize) -> Got {
         loop {
-            let got = self.receive(self.wait())?;
+            let got = self.receive(self.wait());
             if self.dechunk.is_none() || got != Got::Bytes || self.buffer.len() >= length {
-                return Ok(got);
+                return got;
             }
         }
     }
 
     /// `stream_get_contents()`: what comes before the end or the timeout.
     pub fn contents(&mut self, length: usize, taken: &mut i64) -> Result<Vec<u8>, Thrown> {
-        let result = loop {
-            if self.buffer.len() >= length {
-                break Ok(());
-            }
-            match self.receive(self.wait()) {
-                Ok(Got::Bytes) => {}
-                Ok(_) => break Ok(()),
-                Err(thrown) => break Err(thrown),
-            }
-        };
+        while self.buffer.len() < length && self.receive(self.wait()) == Got::Bytes {}
         let data = self.take(length);
         count(taken, data.len());
-        result.map(|()| data)
+        self.finish(data)
     }
 
     /// `stream_get_line()`.
@@ -220,54 +212,64 @@ impl Reader {
         ending: &[u8],
         taken: &mut i64,
     ) -> Result<Option<Vec<u8>>, Thrown> {
+        let line = self.take_line(length, ending, taken);
+        self.finish(line)
+    }
+
+    fn take_line(&mut self, length: usize, ending: &[u8], taken: &mut i64) -> Option<Vec<u8>> {
         loop {
             if let Some((line, end)) = find_line(&self.buffer, length, ending) {
                 let data = self.take(line);
                 self.take(end);
                 count(taken, line + end);
-                return Ok(Some(data));
+                return Some(data);
             }
             if self.state == State::Ended {
                 let data = self.take(usize::MAX);
                 count(taken, data.len());
-                return Ok((!data.is_empty()).then_some(data));
+                return (!data.is_empty()).then_some(data);
             }
-            if self.receive(self.wait())? == Got::Nothing {
-                return Ok(None);
+            if self.receive(self.wait()) == Got::Nothing {
+                return None;
             }
         }
     }
 
     /// Passes over `left` bytes; whether there were as many. At the end it
     /// tells the callback so each time.
-    pub fn skip(&mut self, mut left: usize, taken: &mut i64) -> Result<bool, Thrown> {
+    pub fn skip(&mut self, left: usize, taken: &mut i64) -> Result<bool, Thrown> {
+        let is_there = self.pass_over(left, taken);
+        self.finish(is_there)
+    }
+
+    fn pass_over(&mut self, mut left: usize, taken: &mut i64) -> bool {
         while left > 0 {
             if self.buffer.is_empty() && self.state == State::Ended {
                 if self.dechunk.is_none() {
-                    self.notify(NotifyCode::Completed)?;
+                    self.notify(NotifyCode::Completed);
                 }
-                return Ok(false);
+                return false;
             }
-            if self.buffer.is_empty() && self.receive(self.wait())? != Got::Bytes {
-                return Ok(false);
+            if self.buffer.is_empty() && self.receive(self.wait()) != Got::Bytes {
+                return false;
             }
             let skipped = self.take(left).len();
             count(taken, skipped);
             left -= skipped;
         }
-        Ok(true)
+        true
     }
 
     /// A line of the head with its line feed; without one when the
     /// connection or the time ends first, and `None` when nothing is left.
-    pub fn head_line(&mut self) -> Result<Option<Vec<u8>>, Thrown> {
+    pub fn head_line(&mut self) -> Option<Vec<u8>> {
         loop {
             if let Some(at) = self.buffer.iter().position(|&byte| byte == b'\n') {
-                return Ok(Some(self.take(at + 1)));
+                return Some(self.take(at + 1));
             }
-            if self.receive(self.wait())? != Got::Bytes {
+            if self.receive(self.wait()) != Got::Bytes {
                 let rest = self.take(usize::MAX);
-                return Ok((!rest.is_empty()).then_some(rest));
+                return (!rest.is_empty()).then_some(rest);
             }
         }
     }

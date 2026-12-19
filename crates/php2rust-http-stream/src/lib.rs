@@ -22,6 +22,7 @@ mod certificate;
 mod ciphers;
 mod context;
 mod dechunk;
+mod events;
 mod failure;
 mod head;
 mod ini;

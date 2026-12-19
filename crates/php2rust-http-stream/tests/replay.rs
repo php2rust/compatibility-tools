@@ -12,7 +12,7 @@ use std::cell::RefCell;
 use std::io::{Read as _, Write as _};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 use std::{str, thread};
@@ -129,20 +129,29 @@ impl Recorder {
         json!(["thrown", thrown.class, message, thrown.code])
     }
 
-    /// Runs `f` and records the errors that it raises.
-    fn handle<R>(&self, f: impl FnOnce() -> R) -> R {
+    /// Runs `f` and records the errors that it raises. The handler throws at
+    /// one that has the text `throw_at`.
+    fn handle<R>(&self, throw_at: Option<&str>, f: impl FnOnce() -> R) -> R {
         let this = self.clone();
+        let throw_at = throw_at.map(str::to_owned);
         let handler = move |error: &error_handler::Error| {
             let message = this.text(error.message.as_bytes());
             record(json!(["error", error.level.constant(), message]));
+            let text = error.message.to_string_lossy();
+            if throw_at.as_ref().is_some_and(|part| text.contains(part)) {
+                return Err(Thrown::new("RuntimeException", "thrown by the handler", 8));
+            }
             Ok(true)
         };
         error_handler::with_handler(E_ALL, handler, f)
     }
 
     /// The notification callback of a case.
-    fn notifier(&self, throw_at: Option<i64>) -> Notifier {
+    fn notifier(&self, case: &Json) -> Notifier {
         let this = self.clone();
+        let throw_at = case["throw_at"].as_i64();
+        let nth = case["throw_nth"].as_u64().unwrap_or(1);
+        let count = AtomicU64::new(0);
         Notifier::new(move |notification: &Notification| {
             let code = notification.code as i64;
             let message = notification.message.as_ref();
@@ -155,7 +164,7 @@ impl Recorder {
                 notification.bytes_transferred,
                 notification.bytes_max,
             ]));
-            if throw_at == Some(code) {
+            if throw_at == Some(code) && count.fetch_add(1, Ordering::Relaxed) + 1 == nth {
                 return Err(Thrown::new("RuntimeException", "thrown by the callback", 7));
             }
             Ok(())
@@ -312,8 +321,9 @@ fn encrypt(case: &Json, recorder: &Recorder) -> bool {
 
     let timeout = Some(Duration::from_secs(5));
     let function = "stream_socket_enable_crypto";
-    let encrypted =
-        recorder.handle(|| enable_crypto(socket, b"127.0.0.1", &context, timeout, function));
+    let encrypted = recorder.handle(None, || {
+        enable_crypto(socket, b"127.0.0.1", &context, timeout, function)
+    });
     let encrypted = match encrypted {
         Ok(encrypted) => encrypted,
         Err(StreamError::Unsupported(_)) => return true,
@@ -364,12 +374,15 @@ fn encrypted_streams_go_to_other_threads() {
 /// The recorder's calls; whether the crate refused the URL.
 fn client(case: &Json, recorder: &Recorder) -> bool {
     let context = stream::stream_context_create(&array(&case["options"])).unwrap();
-    let notifier = recorder.notifier(case["throw_at"].as_i64());
+    let notifier = recorder.notifier(case);
+    let throw_at = case["throw_at_error"].as_str();
     let default = format!("http://127.0.0.1:{}/", recorder.port);
     let url = case["url"].as_str().unwrap_or(&default).as_bytes();
     let mode = case["mode"].as_str().unwrap_or("r").as_bytes();
 
-    let opened = recorder.handle(|| fopen(url, mode, Some(&context), Some(&notifier)));
+    let opened = recorder.handle(throw_at, || {
+        fopen(url, mode, Some(&context), Some(&notifier))
+    });
     let opened = match opened {
         Ok(opened) => {
             record(json!(["fopen", opened.is_some()]));
@@ -389,7 +402,7 @@ fn client(case: &Json, recorder: &Recorder) -> bool {
         calls => calls.clone(),
     };
     for call in calls.as_array().unwrap() {
-        let result = recorder.handle(|| run(&opened, &context, call, recorder));
+        let result = recorder.handle(throw_at, || run(&opened, &context, call, recorder));
         record(match result {
             Ok(result) => json!([call[0], result]),
             Err(thrown) => recorder.thrown(&thrown),
