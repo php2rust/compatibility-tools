@@ -1,0 +1,408 @@
+{
+    "php": "8.4.27",
+    "constants": {
+        "E_ERROR": 1,
+        "E_WARNING": 2,
+        "E_PARSE": 4,
+        "E_NOTICE": 8,
+        "E_CORE_ERROR": 16,
+        "E_CORE_WARNING": 32,
+        "E_COMPILE_ERROR": 64,
+        "E_COMPILE_WARNING": 128,
+        "E_USER_ERROR": 256,
+        "E_USER_WARNING": 512,
+        "E_USER_NOTICE": 1024,
+        "E_RECOVERABLE_ERROR": 4096,
+        "E_DEPRECATED": 8192,
+        "E_USER_DEPRECATED": 16384,
+        "E_ALL": 30719
+    },
+    "scenarios": {
+        "error_reporting returns the old level": [
+            30719,
+            30719,
+            2,
+            2,
+            30719,
+            -1
+        ],
+        "silence keeps the fatal levels": [
+            4437,
+            256,
+            0,
+            0,
+            0
+        ],
+        "a level set inside silence": [
+            8,
+            8,
+            256,
+            30719,
+            0,
+            30719,
+            1,
+            1
+        ],
+        "silence is nested and restored after a throw": [
+            [
+                4437,
+                4437
+            ],
+            30719,
+            [
+                "LogicException",
+                "x"
+            ],
+            30719
+        ],
+        "a silenced error reaches the handler": [
+            [
+                "h",
+                512,
+                "m",
+                4437
+            ],
+            true,
+            [
+                "h",
+                1024,
+                "n",
+                0
+            ],
+            true,
+            null
+        ],
+        "levels and defaults": [
+            [
+                "h",
+                1024,
+                "default",
+                30719
+            ],
+            true,
+            [
+                "h",
+                512,
+                "w",
+                30719
+            ],
+            true,
+            [
+                "h",
+                1024,
+                "n",
+                30719
+            ],
+            true,
+            [
+                "h",
+                16384,
+                "d",
+                30719
+            ],
+            true,
+            [
+                "h",
+                8192,
+                "Passing E_USER_ERROR to trigger_error() is deprecated since 8.4, throw an exception or call exit with a string message instead",
+                30719
+            ],
+            [
+                "h",
+                256,
+                "e",
+                30719
+            ],
+            true,
+            [
+                "ValueError",
+                "trigger_error(): Argument #2 ($error_level) must be one of E_USER_ERROR, E_USER_WARNING, E_USER_NOTICE, or E_USER_DEPRECATED"
+            ],
+            [
+                "ValueError",
+                "trigger_error(): Argument #2 ($error_level) must be one of E_USER_ERROR, E_USER_WARNING, E_USER_NOTICE, or E_USER_DEPRECATED"
+            ],
+            [
+                "ValueError",
+                "trigger_error(): Argument #2 ($error_level) must be one of E_USER_ERROR, E_USER_WARNING, E_USER_NOTICE, or E_USER_DEPRECATED"
+            ],
+            [
+                "ValueError",
+                "trigger_error(): Argument #2 ($error_level) must be one of E_USER_ERROR, E_USER_WARNING, E_USER_NOTICE, or E_USER_DEPRECATED"
+            ],
+            [
+                "ValueError",
+                "trigger_error(): Argument #2 ($error_level) must be one of E_USER_ERROR, E_USER_WARNING, E_USER_NOTICE, or E_USER_DEPRECATED"
+            ],
+            [
+                "ValueError",
+                "trigger_error(): Argument #2 ($error_level) must be one of E_USER_ERROR, E_USER_WARNING, E_USER_NOTICE, or E_USER_DEPRECATED"
+            ]
+        ],
+        "the previous handler is returned": [
+            null,
+            true,
+            [
+                "b",
+                1024,
+                "1",
+                30719
+            ],
+            true,
+            [
+                "a",
+                1024,
+                "2",
+                30719
+            ],
+            true,
+            [
+                1024,
+                "3"
+            ],
+            true,
+            null
+        ],
+        "a null handler hides the previous one": [
+            true,
+            [
+                1024,
+                "1"
+            ],
+            null,
+            [
+                "a",
+                1024,
+                "3",
+                30719
+            ],
+            [
+                1024,
+                "2"
+            ],
+            [
+                1024,
+                "4"
+            ]
+        ],
+        "an earlier handler is not asked": [
+            [
+                1024,
+                "1"
+            ],
+            [
+                "b",
+                512,
+                "2",
+                30719
+            ],
+            [
+                "a",
+                1024,
+                "3",
+                30719
+            ]
+        ],
+        "the mask comes back with its handler": [
+            [
+                "a",
+                512,
+                "2",
+                30719
+            ]
+        ],
+        "what a handler answers": [
+            [
+                "h",
+                512,
+                "m",
+                30719
+            ],
+            true,
+            null,
+            [
+                "h",
+                512,
+                "m",
+                30719
+            ],
+            true,
+            [
+                512,
+                "m"
+            ],
+            [
+                "h",
+                512,
+                "m",
+                30719
+            ],
+            true,
+            null,
+            [
+                "h",
+                512,
+                "m",
+                30719
+            ],
+            true,
+            null,
+            [
+                "h",
+                512,
+                "m",
+                30719
+            ],
+            true,
+            null
+        ],
+        "a handler calls the previous one": [
+            [
+                "b",
+                512
+            ],
+            [
+                "a",
+                512,
+                "1",
+                30719
+            ],
+            [
+                512,
+                "1"
+            ]
+        ],
+        "error_get_last and error_clear_last": [
+            null,
+            [
+                1024,
+                "silenced"
+            ],
+            [
+                512,
+                "not reported"
+            ],
+            [
+                "h",
+                1024,
+                "handled",
+                0
+            ],
+            [
+                512,
+                "not reported"
+            ],
+            null
+        ],
+        "a handler that throws": [
+            [
+                "ErrorException",
+                "m"
+            ],
+            null,
+            true
+        ],
+        "an error inside a handler": [
+            [
+                "b",
+                "outer"
+            ],
+            [
+                512,
+                "inner"
+            ],
+            [
+                512,
+                "inner"
+            ],
+            [
+                "b",
+                "again"
+            ],
+            [
+                512,
+                "inner"
+            ]
+        ],
+        "the current handler inside a handler": [
+            [
+                "b",
+                "1"
+            ],
+            null,
+            true,
+            true
+        ],
+        "a handler installed inside a handler": [
+            [
+                "b",
+                "1"
+            ],
+            [
+                "c",
+                1024,
+                "inner",
+                30719
+            ],
+            [
+                "c",
+                1024,
+                "2",
+                30719
+            ],
+            [
+                "a",
+                1024,
+                "4",
+                30719
+            ],
+            [
+                1024,
+                "5"
+            ]
+        ],
+        "a handler restored inside itself": [
+            [
+                "b",
+                "1"
+            ],
+            [
+                "a",
+                1024,
+                "inner",
+                30719
+            ],
+            [
+                "a",
+                1024,
+                "2",
+                30719
+            ],
+            [
+                1024,
+                "3"
+            ]
+        ],
+        "an engine warning follows the same path": [
+            "Array",
+            [
+                2,
+                "Array to string conversion"
+            ],
+            [
+                "h",
+                2,
+                "Array to string conversion",
+                30719
+            ],
+            "Array",
+            [
+                2,
+                "Array to string conversion"
+            ]
+        ],
+        "an unhandled E_USER_ERROR ends the script": [
+            "[256,\"e\"]"
+        ]
+    }
+}
