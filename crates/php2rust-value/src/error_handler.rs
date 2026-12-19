@@ -64,12 +64,8 @@ pub const E_USER_DEPRECATED: i64 = 16384;
 pub const E_ALL: i64 = 30719;
 
 /// The levels `@` does not silence.
-const FATAL: i64 = E_ERROR
-    | E_PARSE
-    | E_CORE_ERROR
-    | E_COMPILE_ERROR
-    | E_USER_ERROR
-    | E_RECOVERABLE_ERROR;
+const FATAL: i64 =
+    E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR;
 
 /// The level of an error.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,10 +103,12 @@ pub struct Error {
     pub message: PhpString,
 }
 
+type Callback = dyn Fn(&Error) -> Result<bool, Thrown>;
+
 /// An error handler. Clones are the same handler, as copies of a PHP
 /// closure's value are.
 #[derive(Clone)]
-pub struct Handler(Rc<dyn Fn(&Error) -> Result<bool, Thrown>>);
+pub struct Handler(Rc<Callback>);
 
 impl Handler {
     /// A handler that answers as `handler` does.
@@ -341,10 +339,7 @@ impl From<Thrown> for TriggerError {
 ///
 /// For a level known not to be `E_USER_ERROR`, [`trigger`] returns a plain
 /// [`Thrown`].
-pub fn trigger_error(
-    message: impl Into<PhpString>,
-    error_level: i64,
-) -> Result<(), TriggerError> {
+pub fn trigger_error(message: impl Into<PhpString>, error_level: i64) -> Result<(), TriggerError> {
     let message = message.into();
     let level = match error_level {
         E_USER_ERROR => ErrorLevel::UserError,

@@ -343,10 +343,7 @@ fn engine_warning() {
 #[case("silence keeps the fatal levels", silence_keeps_fatal)]
 #[case("a level set inside silence", level_set_inside_silence)]
 #[case("silence is nested and restored after a throw", nested_silence)]
-#[case(
-    "a silenced error reaches the handler",
-    silenced_error_reaches_handler
-)]
+#[case("a silenced error reaches the handler", silenced_error_reaches_handler)]
 #[case("levels and defaults", levels)]
 #[case("the previous handler is returned", previous_is_returned)]
 #[case("a null handler hides the previous one", null_handler)]
