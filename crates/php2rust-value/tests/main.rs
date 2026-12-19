@@ -37,6 +37,7 @@ mod serialize_refused;
 mod spl;
 mod sprintf_g;
 mod stream_contexts;
+mod stream_lines;
 mod stream_reentry;
 mod stream_wrappers;
 mod streams;

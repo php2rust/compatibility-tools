@@ -4,7 +4,7 @@
 
 use php2rust_value::array::PhpArray;
 use php2rust_value::dateparse::Unsupported;
-use php2rust_value::stream::{self, CustomStream, Resource};
+use php2rust_value::stream::{self, CustomStream, Resource, StreamError};
 use php2rust_value::value::{Thrown, Value};
 use rstest::{fixture, rstest};
 
@@ -151,6 +151,23 @@ fn registered_url_opener() {
     );
 }
 
+fn open_context(
+    _url: &[u8],
+    _mode: &[u8],
+    context: Option<&Resource>,
+) -> Result<Option<Resource>, StreamError> {
+    Ok(context.cloned())
+}
+
+/// The opener gets the context of the call.
+#[rstest]
+fn registered_context_opener() {
+    stream::register_context_opener("x-context", open_context);
+    let context = stream::stream_context_create(&PhpArray::new()).unwrap();
+    let opened = stream::fopen_with_context(b"x-context:", b"r", Some(&context));
+    assert!(opened.unwrap().unwrap().same(&context));
+}
+
 #[rstest]
 fn unregistered_scheme_is_false_with_warnings() {
     stream::take_warnings();
@@ -173,6 +190,19 @@ fn built_in_scheme_without_an_opener_is_refused() {
 #[rstest]
 #[case::fflush(stream::fflush(&bytes()).map(|_| ()), "fflush")]
 #[case::fstat(stream::fstat(&bytes()).map(|_| ()), "fstat")]
+#[case::stream_get_line(stream::stream_get_line(&bytes(), 1, b"").map(|_| ()), "stream_get_line")]
+#[case::stream_set_timeout(
+    stream::stream_set_timeout(&bytes(), 1, 0).map(|_| ()),
+    "stream_set_timeout"
+)]
+#[case::stream_set_blocking(
+    stream::stream_set_blocking(&bytes(), true).map(|_| ()),
+    "stream_set_blocking"
+)]
+#[case::stream_select(
+    stream::stream_select(&mut vec![bytes()], Some(0), 0).map(|_| ()),
+    "stream_select"
+)]
 fn unanswered_functions_throw(#[case] result: Result<(), Thrown>, #[case] function: &str) {
     let thrown = result.unwrap_err();
     assert_eq!(thrown.class, "LogicException");
