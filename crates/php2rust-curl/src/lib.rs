@@ -20,7 +20,8 @@
 //! **Threads.** PHP has none. Here every handle has a lock that a function
 //! holds while it runs, so handles may move between threads and be shared;
 //! a second thread waits. A callback that waits for another thread which
-//! uses the same handles is a deadlock.
+//! uses the same handles is a deadlock, and so are two threads that each give
+//! a handle the share handle that the other's handle has.
 //!
 //! The code that calls libcurl is in `ffi.rs` and `trampolines.rs`.
 //!

@@ -132,7 +132,8 @@ pub struct EasyCells {
     request_header: RefCell<Option<PhpString>>,
     /// `CURLOPT_PRIVATE`.
     pub private: RefCell<Option<Value>>,
-    /// How many callbacks of the handle are running.
+    /// How many callbacks of libcurl's are running for the handle, also
+    /// those that only use a stream, which can be PHP code too.
     callbacks: Cell<u32>,
 }
 
@@ -187,6 +188,19 @@ impl CurlHandle {
         // function that lets libcurl run callbacks takes the handle by
         // reference, or keeps it in a multi handle, and locks it.
         unsafe { trampolines::set(&cells.easy, callback, Arc::as_ptr(&self.0)) }
+    }
+
+    /// Points the hooks that libcurl copied from another handle to this one.
+    /// Also a hook that was set to null has its function in libcurl, and
+    /// would use the other handle after its end.
+    #[expect(unsafe_code, reason = "libcurl gets a pointer to the object")]
+    fn adopt_hooks(&self) {
+        let cells = self.lock();
+        // `Progress` and `Info` have the same data
+        for callback in [Callback::Progress, Callback::Prereq] {
+            // SAFETY: as in `set_callback`.
+            unsafe { trampolines::set_data(&cells.easy, callback, Arc::as_ptr(&self.0)) };
+        }
     }
 
     /// Chooses between libcurl's debug output and the callback.
@@ -386,7 +400,6 @@ impl EasyObject {
     /// already on its way.
     fn call(
         &self,
-        cells: &EasyCells,
         callback: &Value,
         arguments: impl IntoIterator<Item = Value>,
     ) -> Option<Value> {
@@ -395,7 +408,6 @@ impl EasyObject {
         }
         let handle = CurlHandle(self.this.upgrade()?).to_value();
         let arguments: Vec<_> = iter::once(handle).chain(arguments).collect();
-        let _running = Running::start(&cells.callbacks);
         callable::call(callback, &arguments)
             .map_err(frames::throw)
             .ok()
@@ -404,12 +416,11 @@ impl EasyObject {
     /// The int a callback returned; `default` when it threw.
     fn call_for_int(
         &self,
-        cells: &EasyCells,
         callback: &Value,
         arguments: impl IntoIterator<Item = Value>,
         default: i64,
     ) -> i64 {
-        self.call(cells, callback, arguments)
+        self.call(callback, arguments)
             .and_then(|result| int_value(&result).map_err(frames::throw).ok())
             .unwrap_or(default)
     }
@@ -447,25 +458,29 @@ impl EasyObject {
                 // PHP takes the data of a callback that threw as written
                 let length = data.len() as i64;
                 let data = Value::String(PhpString::from(data));
-                self.call_for_int(cells, &callback, [data], length) as usize
+                self.call_for_int(&callback, [data], length) as usize
             }
         }
     }
 
-    /// Runs `f` with the handle held for this thread.
-    fn locked<R>(&self, f: impl FnOnce(&EasyCells) -> R) -> R {
-        f(&self.cells.lock())
+    /// Runs the body of a callback with the handle held for this thread.
+    fn in_callback<R>(&self, f: impl FnOnce(&EasyCells) -> R) -> R {
+        let run = |cells: &EasyCells| {
+            let _running = Running::start(&cells.callbacks);
+            f(cells)
+        };
+        run(&self.cells.lock())
     }
 
     pub fn write(&self, data: &[u8]) -> usize {
-        self.locked(|cells| {
+        self.in_callback(|cells| {
             let handlers = cells.handlers.borrow().clone();
             self.output(cells, (handlers.body, handlers.body_file), data)
         })
     }
 
     pub fn header(&self, data: &[u8]) -> usize {
-        self.locked(|cells| {
+        self.in_callback(|cells| {
             let handlers = cells.handlers.borrow().clone();
             self.output(cells, (handlers.headers, handlers.header_file), data)
         })
@@ -480,13 +495,13 @@ impl EasyObject {
         reason = "libcurl gets PHP's int as a size_t, and refuses a wrong one"
     )]
     pub fn read(&self, buffer: &mut [u8]) -> usize {
-        self.locked(|cells| {
+        self.in_callback(|cells| {
             let Input { callback, file } = cells.handlers.borrow().input.clone();
             let length = buffer.len() as i64;
             let data = match (callback, file) {
                 (Some(callback), file) => {
                     let file = file.map_or(Value::Null, Value::Resource);
-                    match self.call(cells, &callback, [file, Value::Int(length)]) {
+                    match self.call(&callback, [file, Value::Int(length)]) {
                         Some(Value::String(data)) => Some(data),
                         Some(Value::Int(code)) => return code as usize,
                         _ => None,
@@ -507,7 +522,7 @@ impl EasyObject {
     }
 
     pub fn progress(&self, callback: Callback, numbers: [i64; 4]) -> c_int {
-        self.locked(|cells| {
+        self.in_callback(|cells| {
             let handlers = cells.handlers.borrow().clone();
             let function = if callback == Callback::Progress {
                 handlers.progress
@@ -517,18 +532,18 @@ impl EasyObject {
             let Some(function) = function else {
                 return 0;
             };
-            let result = self.call_for_int(cells, &function, numbers.map(Value::Int), 0);
+            let result = self.call_for_int(&function, numbers.map(Value::Int), 0);
             c_int::from(result != 0)
         })
     }
 
     pub fn debug(&self, kind: i64, data: &[u8]) {
-        self.locked(|cells| {
+        self.in_callback(|cells| {
             let handlers = cells.handlers.borrow().clone();
             match handlers.debug {
                 Debug::User(callback) => {
                     let data = Value::String(PhpString::from(data));
-                    self.call(cells, &callback, [Value::Int(kind), data]);
+                    self.call(&callback, [Value::Int(kind), data]);
                 }
                 Debug::Silent => {}
                 Debug::Unset if handlers.keeps_request_header => {
@@ -558,14 +573,14 @@ impl EasyObject {
     }
 
     pub fn prereq(&self, [primary_ip, local_ip]: [&[u8]; 2], ports: [i64; 2]) -> c_int {
-        self.locked(|cells| {
+        self.in_callback(|cells| {
             let callback = cells.handlers.borrow().prereq.clone();
             let Some(callback) = callback else {
                 return 0;
             };
             let addresses = [primary_ip, local_ip].map(|ip| Value::String(ip.into()));
             let arguments = addresses.into_iter().chain(ports.map(Value::Int));
-            let class = match self.call(cells, &callback, arguments) {
+            let class = match self.call(&callback, arguments) {
                 None | Some(Value::Int(CURL_PREREQFUNC_OK)) => return 0,
                 Some(Value::Int(CURL_PREREQFUNC_ABORT)) => return 1,
                 Some(Value::Int(_)) => "ValueError",
@@ -687,15 +702,8 @@ pub fn curl_copy_handle(handle: &CurlHandle) -> Option<CurlHandle> {
     handle.with(|cells| {
         let easy = cells.easy.duplicate()?;
         let handlers = cells.handlers.borrow().clone();
-        let hooks = [
-            (handlers.progress.is_some(), Callback::Progress),
-            (handlers.info.is_some(), Callback::Info),
-            (handlers.prereq.is_some(), Callback::Prereq),
-        ];
         let copy = CurlHandle::new(easy, handlers, cells.private.borrow().clone());
-        for (_, callback) in hooks.into_iter().filter(|(is_set, _)| *is_set) {
-            copy.set_callback(&copy.lock(), callback);
-        }
+        copy.adopt_hooks();
         Some(copy)
     })
 }
