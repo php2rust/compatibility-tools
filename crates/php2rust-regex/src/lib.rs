@@ -136,8 +136,10 @@ impl Pcre {
         };
         let start = t.flag_prefix();
         t.out.push_str(&start);
+        // `/A` is PCRE's ANCHORED: the match starts where the search does
+        // (the offset, or the end of the previous match), as `\G` does.
         if anchored {
-            t.out.push_str(r"\A(?:");
+            t.out.push_str(r"\G(?:");
         }
         t.translate()?;
         if anchored {

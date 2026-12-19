@@ -2,7 +2,7 @@
 // preg_match($pattern, $subject, $m, PREG_OFFSET_CAPTURE, $offset), for
 // crates/php2rust-regex/tests/data/offset.json (scripts/record.sh
 // regex-offset): what `\G`, `^`, `\A`, `\b` and look-behinds see when the
-// match starts at an offset. Each case: pattern, subject, offset, and the
+// match starts at an offset, and where `/A` anchors. Each case: pattern, subject, offset, and the
 // whole match as [text, byte offset], or null where nothing matches.
 
 $cases = [
@@ -28,6 +28,15 @@ $cases = [
     ['/x|\Gb/', 'abx', 1],
     ['/(?:\G|,)\d/', '1,2', 1],
     ['/(?:\G|,)\d/', '12', 1],
+    // `/A` anchors at the offset, not at the subject's start
+    ['/bc/A', 'abcdef', 1],
+    ['/bc/A', 'abcdef', 0],
+    ['/c/A', 'abcdef', 1],
+    ['/\w+/A', 'foo bar', 4],
+    ['/^b/A', 'ab', 1],
+    ['/(?<=a)b/A', 'ab', 1],
+    ['/x|b/A', 'abx', 1],
+    ['/тест/Au', 'Это тест', 7],
 ];
 
 $out = [];

@@ -4,7 +4,8 @@
 // crates/php2rust-regex/tests/data/match_all.json (scripts/record.sh
 // regex-match-all): after an empty match PCRE tries again at the same
 // offset for a non-empty match before it moves on one character, and `\K`
-// moves the reported start of a match. Each case: pattern, subject, the
+// moves the reported start of a match; under `/A` each
+// match is anchored where the search starts. Each case: pattern, subject, the
 // whole matches as [text, byte offset] (null when matching fails), and the
 // preg_replace() result.
 
@@ -24,6 +25,14 @@ $cases = [
     ['/(?<=\Ka)b/', 'abab'],
     ['/(?:a\K|c)d/', 'adcd'],
     ['/\w+\K;/', 'foo; bar;'],
+    // `/A`: each match starts where the previous one ended
+    ['/a/A', 'aab'],
+    ['/a/A', 'aba'],
+    ['/a*/A', 'baa'],
+    ['/\d/A', '12a3'],
+    ['/,?\d/A', '1,2,3x,4'],
+    ['/x*/A', 'abc'],
+    ['/(?=a)|a/A', 'aab'],
 ];
 
 $out = [];

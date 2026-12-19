@@ -12,7 +12,7 @@ use serde_json::Value as Json;
 fn cases() -> Vec<Json> {
     let document: Json = serde_json::from_str(include_str!("data/match_all.json")).unwrap();
     let cases = document["cases"].as_array().unwrap().clone();
-    assert_eq!(15, cases.len());
+    assert_eq!(22, cases.len());
     cases
 }
 
