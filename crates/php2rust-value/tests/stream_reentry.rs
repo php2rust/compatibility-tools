@@ -100,7 +100,11 @@ fn answer(operation: &Json) -> Json {
     let stream = STREAM.with_borrow(Clone::clone).unwrap();
     match operate(&stream, operation) {
         Ok(result) => json!(["result", result]),
-        Err(e) if e.message.to_string_lossy().ends_with("no defined result for this") => {
+        Err(e)
+            if e.message
+                .to_string_lossy()
+                .ends_with("no defined result for this") =>
+        {
             assert_eq!(e.class, "LogicException");
             json!(["refused"])
         }
@@ -421,11 +425,11 @@ struct Reentrant {
 
 impl Reentrant {
     fn note(&self, what: Result<bool, Thrown>) {
-        let mut seen = self.seen.lock().unwrap();
-        seen.push(match what {
+        let text = match what {
             Ok(answer) => answer.to_string(),
             Err(e) => format!("{}: {}", e.class, e.message.to_string_lossy()),
-        });
+        };
+        self.seen.lock().unwrap().push(text);
     }
 }
 
@@ -488,8 +492,7 @@ fn a_custom_stream_that_uses_itself_is_refused() {
         });
         assert_eq!(fread(stream, 2).unwrap().unwrap(), "aa");
         assert_eq!(fclose(stream), Ok(true));
-        let refused =
-            "the custom stream is in use by the call this one is made from";
+        let refused = "the custom stream is in use by the call this one is made from";
         assert_eq!(
             *SEEN.lock().unwrap(),
             [
@@ -547,17 +550,16 @@ fn threads_take_turns() {
     });
 }
 
+type Read = fn(&Resource) -> Result<Option<PhpString>, Thrown>;
+
 /// A read inside a read is refused however often it nests, and the stream
 /// works afterwards.
 #[rstest]
 #[case::fread(|s: &Resource| fread(s, 1))]
 #[case::stream_get_contents(|s: &Resource| stream_get_contents(s, None, -1))]
-fn a_read_that_reads_itself_ends(
-    #[case] read: fn(&Resource) -> Result<Option<PhpString>, Thrown>,
-) {
+fn a_read_that_reads_itself_ends(#[case] read: Read) {
     thread_local! {
-        static READ: Cell<Option<fn(&Resource) -> Result<Option<PhpString>, Thrown>>> =
-            const { Cell::new(None) };
+        static READ: Cell<Option<Read>> = const { Cell::new(None) };
     }
     struct Endless;
     impl StreamWrapper for Endless {

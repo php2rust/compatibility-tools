@@ -177,6 +177,7 @@ impl StreamWrapper for Scripted {
         if target >= 0 {
             file.position = target;
         }
+        drop(file);
         Ok(target >= 0)
     }
 

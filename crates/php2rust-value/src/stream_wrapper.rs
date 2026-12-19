@@ -579,19 +579,20 @@ impl UserStream {
         Ok(Some(warned))
     }
 
-    /// `stream_eof()`, which only ever sets the flag. The inner result is
-    /// what a handler threw for a class without the method.
+    /// `stream_eof()`, which only ever sets the flag, also when it throws.
+    /// The inner result is what a handler threw for a class without the
+    /// method.
     fn ask_eof(&self, function: &str) -> Result<Result<(), Thrown>, Thrown> {
         let warned = match self.wrapper.stream_eof() {
             Ok(false) => return Ok(Ok(())),
-            Ok(true) => Ok(()),
+            Ok(true) => Ok(Ok(())),
             Err(MethodError::NotImplemented) => {
-                self.missing(function, "stream_eof", " Assuming EOF")
+                Ok(self.missing(function, "stream_eof", " Assuming EOF"))
             }
-            Err(MethodError::Thrown(thrown)) => return Err(thrown),
+            Err(MethodError::Thrown(thrown)) => Err(thrown),
         };
         self.state().eof = true;
-        Ok(warned)
+        warned
     }
 
     /// `fread()`: from the buffer, and at most one read for the rest.
@@ -753,14 +754,7 @@ impl UserStream {
         if buffered || eof {
             return Ok(!buffered);
         }
-        match self.ask_eof(function) {
-            Ok(warned) => warned?,
-            Err(thrown) => {
-                // A throw leaves the stream at its end.
-                self.state().eof = true;
-                return Err(thrown);
-            }
-        }
+        self.ask_eof(function)??;
         Ok(self.state().eof)
     }
 
