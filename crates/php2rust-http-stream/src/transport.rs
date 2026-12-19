@@ -8,6 +8,7 @@ use socket2::{Domain, Protocol, Type};
 
 use crate::context::{Options, Wait};
 use crate::failure::{Failure, warn_in};
+use crate::tls::TlsStream;
 use crate::url::split_address;
 
 /// The bytes PHP asks for at once.

@@ -151,6 +151,7 @@ fn registered_url_opener() {
     );
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "the signature of a wrapper")]
 fn open_context(
     _url: &[u8],
     _mode: &[u8],

@@ -118,6 +118,7 @@ fn open(kind: &str) -> Resource {
     opened
 }
 
+#[expect(clippy::unnecessary_wraps, reason = "the signature of a handler")]
 fn note_error(error: &error_handler::Error) -> Result<bool, Thrown> {
     EVENTS.with_borrow_mut(|events| events.push(json!(["error", 2, error.message.to_string()])));
     Ok(true)
