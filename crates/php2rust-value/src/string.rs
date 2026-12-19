@@ -148,6 +148,33 @@ pub fn trim(s: &[u8]) -> &[u8] {
     &s[start..end]
 }
 
+/// `str_replace($search, $replace, $subject)` on strings, and PHP's
+/// `$count`. [`functions::str_replace`](crate::functions::str_replace)
+/// takes arrays too.
+#[must_use]
+pub fn str_replace(search: &[u8], replace: &[u8], subject: &[u8]) -> (Vec<u8>, i64) {
+    let Some(first) = search.first() else {
+        return (subject.to_vec(), 0);
+    };
+    let mut out = Vec::with_capacity(subject.len());
+    let mut count = 0;
+    let mut rest = subject;
+    while let Some(start) = rest.iter().position(|byte| byte == first) {
+        out.extend_from_slice(&rest[..start]);
+        rest = &rest[start..];
+        if let Some(after) = rest.strip_prefix(search) {
+            out.extend_from_slice(replace);
+            count += 1;
+            rest = after;
+        } else {
+            out.push(*first);
+            rest = &rest[1..];
+        }
+    }
+    out.extend_from_slice(rest);
+    (out, count)
+}
+
 /// `ucfirst($string)`: an ASCII letter only.
 #[must_use]
 pub fn ucfirst(s: &[u8]) -> Vec<u8> {

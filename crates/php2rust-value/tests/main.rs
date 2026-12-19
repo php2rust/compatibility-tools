@@ -42,6 +42,7 @@ mod stream_reentry;
 mod stream_select;
 mod stream_wrappers;
 mod streams;
+mod text_functions;
 mod throwing_closures;
 mod unserialize_options;
 mod var_dump;

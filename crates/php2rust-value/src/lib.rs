@@ -20,6 +20,7 @@ pub mod date_interval;
 pub mod dateparse;
 pub mod datetime;
 pub mod deep_clone;
+pub mod env;
 pub mod error_handler;
 pub mod filter;
 pub mod functions;
