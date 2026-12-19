@@ -172,7 +172,8 @@ pub fn lcfirst(s: &[u8]) -> Vec<u8> {
 pub const WORD_SEPARATORS: &[u8] = b" \t\r\n\x0c\x0b";
 
 /// `ucwords($string, $separators)`: the first byte and each byte after a
-/// separator, ASCII letters only. PHP's ranges (`"a..z"`) are not read as
+/// separator, ASCII letters only. A separator that was itself made upper
+/// case counts as what it became. PHP's ranges (`"a..z"`) are not read as
 /// such: their bytes are separators themselves.
 #[must_use]
 pub fn ucwords(s: &[u8], separators: &[u8]) -> Vec<u8> {
@@ -184,7 +185,7 @@ pub fn ucwords(s: &[u8], separators: &[u8]) -> Vec<u8> {
             } else {
                 *byte
             };
-            starts = separators.contains(byte);
+            starts = separators.contains(&upper);
             upper
         })
         .collect()
