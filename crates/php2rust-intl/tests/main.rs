@@ -6,6 +6,7 @@
 use std::sync::LazyLock;
 
 mod collator;
+mod idn;
 mod locale;
 mod timezone_locale;
 
