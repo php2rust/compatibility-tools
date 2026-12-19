@@ -8,12 +8,15 @@ use std::sync::LazyLock;
 
 use php2rust_value::constants::Registry;
 use php2rust_value::functions::{
-    array_change_key_case, array_merge, array_pop, array_slice, round, strtolower, strtoupper,
+    array_change_key_case, array_merge, array_pop, array_slice, lcfirst, round, strtolower,
+    strtoupper, ucfirst, ucwords,
 };
 use php2rust_value::serialize::{Classes, serialize, unserialize};
 use php2rust_value::url::{bin2hex, hex2bin};
+use php2rust_value::value::{new_object, spl_object_id};
 use php2rust_value::{
-    Key, KeyCase, PhpArray, PhpObject, PhpString, Thrown, Value, error_handler, numeric,
+    Key, KeyCase, PhpArray, PhpObject, PhpString, Thrown, Value, error_handler, numeric, stream,
+    string,
 };
 use serde_json::{Value as Json, json};
 
@@ -188,6 +191,11 @@ fn argument_types() {
             Ok(match case[0].as_str().unwrap() {
                 "strtoupper" => written(&Value::String(strtoupper(&first)?)),
                 "strtolower" => written(&Value::String(strtolower(&first)?)),
+                "ucfirst" => written(&Value::String(ucfirst(&first)?)),
+                "lcfirst" => written(&Value::String(lcfirst(&first)?)),
+                "ucwords" => written(&Value::String(ucwords(&first)?)),
+                "gettype" => written(&Value::from(first.gettype())),
+                "is_scalar" => written(&Value::Bool(first.is_scalar())),
                 "round" => json!({"float": hex(&round(&first, 1)?.to_be_bytes())}),
                 "array_slice" => state(array_slice(&first, 0, None, false)?),
                 "array_change_key_case" => state(array_change_key_case(&first, KeyCase::Lower)?),
@@ -198,6 +206,31 @@ fn argument_types() {
         });
         assert_eq!(got, case[2], "{case}");
     }
+}
+
+#[test]
+fn word_separators() {
+    for case in cases("ucwords") {
+        let got = string::ucwords(&bytes(&case[0]), &bytes(&case[1]));
+        assert_eq!(got, bytes(&case[2]), "{case}");
+    }
+}
+
+#[test]
+fn resource_types() {
+    let resource = stream::fopen(b"php://memory", b"r").unwrap().unwrap();
+    let value = Value::Resource(resource.clone());
+    let types = || json!([value.gettype(), value.is_scalar()]);
+    let open = types();
+    assert!(stream::fclose(&resource).unwrap());
+    assert_eq!(json!([open, types()]), DATA["resources"]);
+}
+
+#[test]
+fn object_ids() {
+    let [a, b] = [(); 2].map(|()| new_object(Recorded("stdClass")));
+    assert_eq!(spl_object_id(&a), spl_object_id(&a.clone()));
+    assert_ne!(spl_object_id(&a), spl_object_id(&b));
 }
 
 /// Any `$case` but `CASE_LOWER` is `CASE_UPPER`.

@@ -136,9 +136,9 @@ const VALUES = [null, true, false, 0, -7, 1.5, 1e25, NAN, '', 'abc', 'ABC xyz', 
 function arguments(): array
 {
     $cases = [];
-    $all = [...VALUES, new stdClass(), new Text(), implode('', array_map(chr(...), range(0, 255)))];
+    $all = [...VALUES, "hello wORLD\tfoo\nbar\rbaz\x0bqux\x0cquux-a \xc3\xa9 b", new stdClass(), new Text(), implode('', array_map(chr(...), range(0, 255)))];
     foreach ($all as $value) {
-        foreach (['strtoupper', 'strtolower'] as $function) {
+        foreach (['strtoupper', 'strtolower', 'ucfirst', 'lcfirst', 'ucwords', 'gettype', 'is_scalar'] as $function) {
             $cases[] = [$function, [written($value)], call($function(...), [$value])];
         }
         $cases[] = ['round', [written($value)], call(round(...), [$value, 1])];
@@ -232,6 +232,16 @@ foreach ([0.0, -0.0, NAN, INF, -INF, 2.5, -2.5, 5e-324, PHP_FLOAT_MAX, 0.5, 0.49
         $recorded['round'][] = [bin2hex(pack('E', $num)), $precision, bin2hex(pack('E', round($num, $precision)))];
     }
 }
+$recorded['ucwords'] = [];
+foreach (['', '-', ' -', 'x', 'l', "\xa9"] as $separators) {
+    foreach (['', 'hello-world foo', 'axbxc xx', "\xc3\xa9a b"] as $string) {
+        $recorded['ucwords'][] = [bin2hex($string), bin2hex($separators), bin2hex(ucwords($string, $separators))];
+    }
+}
+$resource = fopen('php://memory', 'r');
+$recorded['resources'] = [gettype($resource), is_scalar($resource)];
+fclose($resource);
+$recorded['resources'] = [$recorded['resources'], [gettype($resource), is_scalar($resource)]];
 $recorded['round_int'] = [];
 foreach ([0, 5, -5, 15, 25, 149, 9007199254740993, PHP_INT_MAX, PHP_INT_MIN] as $num) {
     foreach ([0, 1, -1, -2, -3, -18, -19, -20, -400] as $precision) {

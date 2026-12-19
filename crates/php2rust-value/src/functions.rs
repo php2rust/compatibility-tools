@@ -9,7 +9,7 @@
 //! Upstream: none
 
 use crate::error_handler::{self, ErrorLevel};
-use crate::{KeyCase, Number, PhpArray, PhpString, Thrown, Value, numeric};
+use crate::{KeyCase, Number, PhpArray, PhpString, Thrown, Value, numeric, string};
 
 /// `array_slice($array, $offset, $length, $preserve_keys)`.
 pub fn array_slice(
@@ -58,6 +58,25 @@ pub fn strtoupper(string: &Value) -> Result<PhpString, Thrown> {
 pub fn strtolower(string: &Value) -> Result<PhpString, Thrown> {
     let string = string_argument("strtolower", string)?;
     Ok(PhpString::from(string.as_bytes().to_ascii_lowercase()))
+}
+
+/// `ucfirst($string)`.
+pub fn ucfirst(string: &Value) -> Result<PhpString, Thrown> {
+    let string = string_argument("ucfirst", string)?;
+    Ok(PhpString::from(string::ucfirst(string.as_bytes())))
+}
+
+/// `lcfirst($string)`.
+pub fn lcfirst(string: &Value) -> Result<PhpString, Thrown> {
+    let string = string_argument("lcfirst", string)?;
+    Ok(PhpString::from(string::lcfirst(string.as_bytes())))
+}
+
+/// `ucwords($string)`, with the default separators.
+pub fn ucwords(string: &Value) -> Result<PhpString, Thrown> {
+    let string = string_argument("ucwords", string)?;
+    let words = string::ucwords(string.as_bytes(), string::WORD_SEPARATORS);
+    Ok(PhpString::from(words))
 }
 
 /// `round($num, $precision)`: always a float.

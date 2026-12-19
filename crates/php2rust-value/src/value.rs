@@ -331,6 +331,19 @@ pub fn same_object(a: &Object, b: &Object) -> bool {
     ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b))
 }
 
+/// `spl_object_id($object)`: as in PHP, no two objects that exist at the
+/// same time have the same one, and that of a dropped object can come
+/// again. PHP counts from 1; these are addresses.
+#[expect(
+    clippy::disallowed_types,
+    reason = "a PHP object is a handle: every copy of the value refers to the same instance"
+)]
+pub fn spl_object_id(object: &Object) -> i64 {
+    let address = Arc::as_ptr(object).cast::<()>().addr();
+    // No address space has more than 63 bits for programs.
+    i64::try_from(address).unwrap_or(i64::MAX)
+}
+
 /// A PHP value.
 #[derive(Clone, Default)]
 pub enum Value {
@@ -396,6 +409,28 @@ impl Value {
             Self::Object(o) => Some(o),
             _ => None,
         }
+    }
+
+    /// `gettype()`.
+    pub fn gettype(&self) -> &'static str {
+        match self {
+            Self::Null => "NULL",
+            Self::Bool(_) => "boolean",
+            Self::Int(_) => "integer",
+            Self::Float(_) => "double",
+            Self::String(_) => "string",
+            Self::Array(_) => "array",
+            Self::Object(_) => "object",
+            Self::Resource(resource) => resource.type_name(),
+        }
+    }
+
+    /// `is_scalar()`.
+    pub const fn is_scalar(&self) -> bool {
+        matches!(
+            self,
+            Self::Bool(_) | Self::Int(_) | Self::Float(_) | Self::String(_)
+        )
     }
 
     /// `get_debug_type()`.
