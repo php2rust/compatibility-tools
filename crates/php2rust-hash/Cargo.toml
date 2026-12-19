@@ -1,0 +1,24 @@
+[package]
+name = "php2rust-hash"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "PHP's hash(), hash_hmac(), hash_init() and hash_equals() on the RustCrypto, twox-hash and crc32fast crates"
+
+[dependencies]
+crc32fast = "1.5.0"
+hmac = "0.13.0"
+md-5 = { version = "0.11.0", default-features = false }
+php2rust-value = { path = "../php2rust-value" }
+sha1 = { version = "0.11.0", default-features = false }
+sha2 = { version = "0.11.2", default-features = false }
+subtle = { version = "2.6.1", default-features = false }
+twox-hash = { version = "2.1.5", default-features = false, features = ["alloc", "xxhash3_64", "xxhash3_128", "xxhash64"] }
+
+[dev-dependencies]
+php2rust-value = { path = "../php2rust-value", features = ["vectors"] }
+serde_json = "1.0.154"
+
+[lints]
+workspace = true
