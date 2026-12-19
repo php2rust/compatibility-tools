@@ -9,7 +9,9 @@ use php2rust_value::random::{random_array, random_bytes, random_int};
 use php2rust_value::{PhpString, Thrown};
 
 fn assert_value_error<T>(got: Result<T, Thrown>, message: &str) {
-    let thrown = got.err().unwrap();
+    let Err(thrown) = got else {
+        panic!("no exception: {message}");
+    };
     assert_eq!(thrown.class, "ValueError");
     assert_eq!(thrown.message, PhpString::from(message));
 }
@@ -38,7 +40,12 @@ fn lengths() {
 
 #[test]
 fn ranges() {
-    for (min, max) in [(5, 5), (-2, 3), (i64::MIN, i64::MIN + 2), (i64::MAX - 2, i64::MAX)] {
+    for (min, max) in [
+        (5, 5),
+        (-2, 3),
+        (i64::MIN, i64::MIN + 2),
+        (i64::MAX - 2, i64::MAX),
+    ] {
         let drawn: BTreeSet<_> = (0..2000).map(|_| random_int(min, max).unwrap()).collect();
         // Missing one of six values in 2000 draws has a chance below 1e-150.
         assert_eq!(drawn, (min..=max).collect());

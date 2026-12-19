@@ -3,6 +3,8 @@
 //!
 //! Upstream: none
 
+#![allow(clippy::unwrap_used, reason = "recorded test vectors")]
+
 use std::sync::LazyLock;
 
 use php2rust_hash::{Hasher, Output, hash, hash_equals, hash_hmac};
@@ -34,8 +36,16 @@ fn data(length: usize, from: usize) -> Vec<u8> {
 
 /// Each algorithm with the digest recorded for it.
 fn digests(recorded: &Json) -> impl Iterator<Item = (&'static str, &str)> {
-    let names = cases("algorithms").iter().map(|name| name.as_str().unwrap());
-    names.zip(recorded.as_array().unwrap().iter().map(|d| d.as_str().unwrap()))
+    let names = cases("algorithms")
+        .iter()
+        .map(|name| name.as_str().unwrap());
+    names.zip(
+        recorded
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|d| d.as_str().unwrap()),
+    )
 }
 
 #[test]
@@ -45,7 +55,12 @@ fn hashes() {
         let data = data(length(&case[0]), 0);
         for (algo, digest) in digests(&case[1]) {
             let got = hash(algo.as_bytes(), &data, Output::Hex).unwrap();
-            assert_eq!(got, PhpString::from(digest), "{algo} of {} bytes", data.len());
+            assert_eq!(
+                got,
+                PhpString::from(digest),
+                "{algo} of {} bytes",
+                data.len()
+            );
         }
     }
 }
@@ -95,7 +110,10 @@ fn check(got: Result<PhpString, Thrown>, recorded: &Json, case: &Json) {
         }
         Err(thrown) if recorded[0] == "ok" => {
             let message = thrown.message.to_string_lossy();
-            assert!(message.ends_with("is not supported by this port"), "{case}: {message}");
+            assert!(
+                message.ends_with("is not supported by this port"),
+                "{case}: {message}"
+            );
         }
         Err(thrown) => {
             assert_eq!(recorded[0], thrown.class.as_str(), "{case}");
@@ -106,7 +124,9 @@ fn check(got: Result<PhpString, Thrown>, recorded: &Json, case: &Json) {
 
 #[test]
 fn names() {
-    let ported: Vec<_> = digests(&cases("hash")[0][1]).map(|(algo, _)| algo).collect();
+    let ported: Vec<_> = digests(&cases("hash")[0][1])
+        .map(|(algo, _)| algo)
+        .collect();
     for case in cases("names") {
         let algo = bytes(&case[0]);
         let hashed = hash(&algo, b"x", Output::Hex);

@@ -1,7 +1,7 @@
 //! PHP's `hash()`, `hash_hmac()`, `hash_equals()` and, for data that comes
 //! in parts, `hash_init()`, `hash_update()` and `hash_final()`.
 //!
-//! The digests come from the RustCrypto crates, `twox-hash` and
+//! The digests come from the `RustCrypto` crates, `twox-hash` and
 //! `crc32fast`; this crate adds PHP's algorithm names, its order of the
 //! digest's bytes and its errors, checked against PHP 8.4.27
 //! (`tests/data/hash.json`).
@@ -257,9 +257,16 @@ pub fn hash_hmac(
         b"sha512/224" => mac::<Hmac<Sha512_224>>,
         b"sha512/256" => mac::<Hmac<Sha512_256>>,
         name => {
-            let checksum = [&b"adler32"[..], b"crc32", b"fnv", b"joaat", b"murmur", b"xxh"]
-                .iter()
-                .any(|prefix| name.starts_with(prefix));
+            let checksum = [
+                &b"adler32"[..],
+                b"crc32",
+                b"fnv",
+                b"joaat",
+                b"murmur",
+                b"xxh",
+            ]
+            .iter()
+            .any(|prefix| name.starts_with(prefix));
             let name = if checksum { &b""[..] } else { name };
             return Err(refused(
                 FUNCTION,
