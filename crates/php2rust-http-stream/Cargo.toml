@@ -21,7 +21,7 @@ pkcs8 = { version = "0.11.0", features = ["encryption", "pem"] }
 rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
 rustls-native-certs = "0.8.5"
 # The context option bindto: a socket bound before it connects.
-socket2 = "0.6.7"
+socket2 = "0.6.5"
 # rustls's own check of chains, which tells the length of one.
 webpki = { package = "rustls-webpki", version = "0.103.17", default-features = false, features = ["ring", "std"] }
 # The names, the dates and the use of a certificate.

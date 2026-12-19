@@ -99,7 +99,10 @@ fn str_replaces() {
         let [search, replace, subject] = [0, 1, 2].map(|i| unserialized(&case[i]));
         let got = call(|| {
             let (result, count) = str_replace(&search, &replace, &subject)?;
-            Ok(Value::Array(PhpArray::from_iter([(0, result), (1, Value::Int(count))])))
+            Ok(Value::Array(PhpArray::from_iter([
+                (0, result),
+                (1, Value::Int(count)),
+            ])))
         });
         if got != case[3] {
             failures.push(format!("{case}: {got}"));
