@@ -303,7 +303,7 @@ impl Easy {
     /// same handle.
     pub fn perform(&self) -> CURLcode {
         // SAFETY: the handle is valid; the callbacks' user data is too (see
-        // `trampolines::install`).
+        // `trampolines::set`).
         unsafe { curl_sys::curl_easy_perform(self.raw.as_ptr()) }
     }
 
@@ -589,19 +589,28 @@ impl Multi {
         })
     }
 
-    /// An option with a `long` value.
+    /// An option with an integer value.
     #[allow(
         clippy::cast_possible_truncation,
         reason = "PHP passes an int to libcurl's long, which is 32 bits wide on Windows"
     )]
     pub fn set_int(&self, option: i64, value: i64) -> CURLMcode {
-        let id = CURLMoption::try_from(option).ok();
-        let Some(id) = id.filter(|_| (0..10_000).contains(&option)) else {
+        let Ok(id) = CURLMoption::try_from(option) else {
             return curl_sys::CURLM_UNKNOWN_OPTION;
         };
-        // SAFETY: the handle is valid and libcurl reads a `long` for every
-        // option below 10000.
-        unsafe { curl_sys::curl_multi_setopt(self.raw.as_ptr(), id, value as c_long) }
+        match option {
+            // SAFETY: the handle is valid and libcurl reads a `long` for
+            // every option below 10000.
+            0..10_000 => unsafe {
+                curl_sys::curl_multi_setopt(self.raw.as_ptr(), id, value as c_long)
+            },
+            // SAFETY: the handle is valid and libcurl reads a `curl_off_t`
+            // for every option from 30000 to 39999.
+            30_000..40_000 => unsafe {
+                curl_sys::curl_multi_setopt(self.raw.as_ptr(), id, value as curl_off_t)
+            },
+            _ => curl_sys::CURLM_UNKNOWN_OPTION,
+        }
     }
 }
 
