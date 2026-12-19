@@ -1,0 +1,37 @@
+[package]
+name = "php2rust-http-stream"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "PHP's http:// and https:// stream wrapper, written from PHP's observed behaviour"
+# The integration tests build as one binary (tests/main.rs).
+autotests = false
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[dependencies]
+php2rust-hash = { path = "../php2rust-hash" }
+php2rust-value = { path = "../php2rust-value" }
+# A key with a passphrase.
+pkcs8 = { version = "0.11.0", features = ["encryption", "pem"] }
+# TLS, with the version and the provider of symfony-rs.
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-native-certs = "0.8.5"
+# The context option bindto: a socket bound before it connects.
+socket2 = "0.6.7"
+# rustls's own check of chains, which tells the length of one.
+webpki = { package = "rustls-webpki", version = "0.103.17", default-features = false, features = ["ring", "std"] }
+# The names, the dates and the use of a certificate.
+x509-parser = { version = "0.18.1", features = ["verify"] }
+
+[dev-dependencies]
+php2rust-value = { path = "../php2rust-value", features = ["vectors"] }
+rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
+rstest = { version = "0.28.0", default-features = false }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+
+[lints]
+workspace = true
