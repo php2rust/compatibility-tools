@@ -15,8 +15,15 @@
 //! Registrations are per thread, as PHP's are per request.
 //!
 //! A wrapper's errors reach the error handler at once, as in PHP. The
-//! stream is locked while its wrapper or that handler runs: PHP lets them
-//! use the same stream, here that would block.
+//! wrapper's methods and that handler may use the stream they run for, and
+//! the registrations: the calls inside see the position, buffer and flags
+//! the call around them has set so far, and that call goes on with what
+//! they leave (`tests/data/stream_reentry.json`,
+//! `oracle/recorders/php_value_stream_reentry.php`). Two things PHP has no
+//! answer for throw a `LogicException` at once: reading from the wrapper
+//! while it is being read from (PHP corrupts its buffer), and `fclose()`
+//! while one of the stream's methods runs (PHP uses freed memory). Another
+//! thread that uses the stream waits until the call is done.
 //!
 //! Not copied: `$options` and `$opened_path` of `stream_open()` and
 //! `$flags` of `url_stat()` (not passed), `STREAM_IS_URL`, PHP's cache of
@@ -29,6 +36,7 @@
 
 use std::cell::RefCell;
 use std::mem;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use crate::array::PhpArray;
 use crate::dateparse::Unsupported;
@@ -43,6 +51,10 @@ use crate::value::{Thrown, Value};
 /// `stream_get_contents()` makes room for another [`CHUNK`] once less than
 /// this is free. The recorded vectors put it between 2040 and 2100.
 const MIN_ROOM: usize = 2048;
+
+/// What PHP reads at a time to go forward on a stream that cannot seek.
+/// Seen only by what uses the stream inside such a read.
+const SKIP: usize = 1024;
 
 /// Why a wrapper method gave no answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -64,13 +76,17 @@ pub type Answer<T> = Result<T, MethodError>;
 
 /// An instance of a PHP stream wrapper class. A method left out is one the
 /// PHP class does not have: PHP then warns, or does without it.
-pub trait StreamWrapper: Send {
+///
+/// The methods take `&self`, as a method may use the stream it runs for,
+/// which calls the next one before the first is done. A lock a method holds
+/// while it uses the stream is one the next method must not need.
+pub trait StreamWrapper: Send + Sync {
     /// `stream_open($path, $mode)`.
     ///
     /// # Errors
     ///
     /// What the method throws.
-    fn stream_open(&mut self, path: &[u8], mode: &[u8]) -> Answer<bool> {
+    fn stream_open(&self, path: &[u8], mode: &[u8]) -> Answer<bool> {
         let _ = (path, mode);
         Err(MethodError::NotImplemented)
     }
@@ -80,7 +96,7 @@ pub trait StreamWrapper: Send {
     /// # Errors
     ///
     /// What the method throws.
-    fn stream_read(&mut self, count: usize) -> Answer<Option<Vec<u8>>> {
+    fn stream_read(&self, count: usize) -> Answer<Option<Vec<u8>>> {
         let _ = count;
         Err(MethodError::NotImplemented)
     }
@@ -91,7 +107,7 @@ pub trait StreamWrapper: Send {
     /// # Errors
     ///
     /// What the method throws.
-    fn stream_write(&mut self, data: &[u8]) -> Answer<Option<usize>> {
+    fn stream_write(&self, data: &[u8]) -> Answer<Option<usize>> {
         let _ = data;
         Err(MethodError::NotImplemented)
     }
@@ -101,7 +117,7 @@ pub trait StreamWrapper: Send {
     /// # Errors
     ///
     /// What the method throws.
-    fn stream_eof(&mut self) -> Answer<bool> {
+    fn stream_eof(&self) -> Answer<bool> {
         Err(MethodError::NotImplemented)
     }
 
@@ -110,7 +126,7 @@ pub trait StreamWrapper: Send {
     /// # Errors
     ///
     /// What the method throws.
-    fn stream_tell(&mut self) -> Answer<Option<i64>> {
+    fn stream_tell(&self) -> Answer<Option<i64>> {
         Err(MethodError::NotImplemented)
     }
 
@@ -119,7 +135,7 @@ pub trait StreamWrapper: Send {
     /// # Errors
     ///
     /// What the method throws.
-    fn stream_seek(&mut self, offset: i64, whence: i64) -> Answer<bool> {
+    fn stream_seek(&self, offset: i64, whence: i64) -> Answer<bool> {
         let _ = (offset, whence);
         Err(MethodError::NotImplemented)
     }
@@ -129,7 +145,7 @@ pub trait StreamWrapper: Send {
     /// # Errors
     ///
     /// What the method throws.
-    fn stream_flush(&mut self) -> Answer<bool> {
+    fn stream_flush(&self) -> Answer<bool> {
         Err(MethodError::NotImplemented)
     }
 
@@ -139,7 +155,7 @@ pub trait StreamWrapper: Send {
     /// # Errors
     ///
     /// What the method throws.
-    fn stream_stat(&mut self) -> Answer<Option<PhpArray>> {
+    fn stream_stat(&self) -> Answer<Option<PhpArray>> {
         Err(MethodError::NotImplemented)
     }
 
@@ -148,7 +164,7 @@ pub trait StreamWrapper: Send {
     /// # Errors
     ///
     /// What the method throws.
-    fn stream_close(&mut self) -> Answer<()> {
+    fn stream_close(&self) -> Answer<()> {
         Err(MethodError::NotImplemented)
     }
 
@@ -158,7 +174,7 @@ pub trait StreamWrapper: Send {
     /// # Errors
     ///
     /// What the method throws.
-    fn url_stat(&mut self, path: &[u8]) -> Answer<Option<PhpArray>> {
+    fn url_stat(&self, path: &[u8]) -> Answer<Option<PhpArray>> {
         let _ = path;
         Err(MethodError::NotImplemented)
     }
@@ -364,18 +380,21 @@ impl UserClass {
         let context = context
             .cloned()
             .unwrap_or_else(stream::stream_context_get_default);
-        let mut stream = UserStream {
+        let stream = UserStream {
             wrapper: (self.new)(Some(context)),
             class: self.name,
             mode: PhpString::from(mode),
             uri: PhpString::from(name),
-            buffer: Vec::new(),
-            position: 0,
-            eof: false,
-            written: false,
-            seekable: true,
-            closed: true,
-            quiet,
+            state: Mutex::new(State {
+                buffer: Vec::new(),
+                position: 0,
+                eof: false,
+                written: false,
+                seekable: true,
+                closed: true,
+                quiet,
+                filling: false,
+            }),
         };
         let opened = match stream.wrapper.stream_open(name, mode) {
             Ok(opened) => opened,
@@ -393,24 +412,33 @@ impl UserClass {
         if mode.contains(&b'a')
             && let Some(position) = stream.wrapper_seek(function, 0, SEEK_CUR)?
         {
-            stream.position = position;
+            stream.state().position = position;
         }
-        stream.closed = false;
-        stream.quiet = false;
+        let mut state = stream.state();
+        state.closed = false;
+        state.quiet = false;
+        drop(state);
         Ok(Some(stream))
     }
 }
 
 /// A stream of a user wrapper, with PHP's read buffer.
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "PHP keeps these apart, and the recorded sequences reach nearly every combination"
-)]
 pub(crate) struct UserStream {
     wrapper: Box<dyn StreamWrapper>,
     class: String,
     mode: PhpString,
     uri: PhpString,
+    /// Locked for a moment at a time, never while the wrapper or an error
+    /// handler runs, as these may use the stream.
+    state: Mutex<State>,
+}
+
+/// What changes as the stream is used.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "PHP keeps these apart, and the recorded sequences reach nearly every combination"
+)]
+struct State {
     /// What was read ahead: the bytes from `position` on.
     buffer: Vec<u8>,
     position: i64,
@@ -422,6 +450,30 @@ pub(crate) struct UserStream {
     seekable: bool,
     closed: bool,
     quiet: bool,
+    /// Whether the wrapper is being read from.
+    filling: bool,
+}
+
+impl State {
+    /// Takes up to `length` bytes from the buffer. The position follows
+    /// when the read is done ([`Self::advance`]).
+    fn take(&mut self, length: usize) -> Vec<u8> {
+        let rest = self.buffer.split_off(length.min(self.buffer.len()));
+        mem::replace(&mut self.buffer, rest)
+    }
+
+    fn advance(&mut self, length: usize) {
+        self.position = self.position.saturating_add(to_i64(length));
+    }
+}
+
+/// Ends a read from the wrapper, also when it panics.
+struct Filling<'a>(&'a UserStream);
+
+impl Drop for Filling<'_> {
+    fn drop(&mut self) {
+        self.0.state().filling = false;
+    }
 }
 
 impl Drop for UserStream {
@@ -435,9 +487,27 @@ fn to_i64(length: usize) -> i64 {
     i64::try_from(length).unwrap_or(i64::MAX)
 }
 
+/// For what PHP has no answer to.
+pub(crate) fn undefined(function: &str, what: &str) -> Thrown {
+    Thrown::new(
+        "LogicException",
+        format!("{function}(): {what}, and PHP has no defined result for this"),
+        0,
+    )
+}
+
 impl UserStream {
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "each edit leaves the state whole, so a poisoned lock holds a usable one"
+    )]
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     fn raise(&self, message: String) -> Result<(), Thrown> {
-        if self.quiet {
+        let quiet = self.state().quiet;
+        if quiet {
             stream::list_only(message);
             return Ok(());
         }
@@ -455,7 +525,7 @@ impl UserStream {
     /// `stream_seek()` then `stream_tell()`: the new position, `None` when
     /// either fails.
     fn wrapper_seek(
-        &mut self,
+        &self,
         function: &str,
         offset: i64,
         whence: i64,
@@ -464,7 +534,7 @@ impl UserStream {
             Ok(true) => {}
             Ok(false) => return Ok(None),
             Err(MethodError::NotImplemented) => {
-                self.seekable = false;
+                self.state().seekable = false;
                 return Ok(None);
             }
             Err(MethodError::Thrown(thrown)) => return Err(thrown),
@@ -479,17 +549,14 @@ impl UserStream {
         }
     }
 
-    /// Takes up to `length` bytes from the buffer.
-    fn take(&mut self, length: usize) -> Vec<u8> {
-        let rest = self.buffer.split_off(length.min(self.buffer.len()));
-        let taken = mem::replace(&mut self.buffer, rest);
-        self.position = self.position.saturating_add(to_i64(taken.len()));
-        taken
-    }
-
     /// Reads a chunk into the buffer: `None` for PHP's `false`. The inner
     /// result is what a handler threw when the bytes were already in.
-    fn fill(&mut self, function: &str) -> Result<Option<Result<(), Thrown>>, Thrown> {
+    fn fill(&self, function: &str) -> Result<Option<Result<(), Thrown>>, Thrown> {
+        let nested = mem::replace(&mut self.state().filling, true);
+        if nested {
+            return Err(undefined(function, "the stream is being read from already"));
+        }
+        let _filling = Filling(self);
         let mut bytes = match self.wrapper.stream_read(CHUNK) {
             Ok(Some(bytes)) => bytes,
             Ok(None) => return Ok(None),
@@ -507,170 +574,199 @@ impl UserStream {
             ))?;
             bytes.truncate(CHUNK);
         }
+        let warned = self.ask_eof(function)?;
+        self.state().buffer.extend_from_slice(&bytes);
+        Ok(Some(warned))
+    }
+
+    /// `stream_eof()`, which only ever sets the flag. The inner result is
+    /// what a handler threw for a class without the method.
+    fn ask_eof(&self, function: &str) -> Result<Result<(), Thrown>, Thrown> {
         let warned = match self.wrapper.stream_eof() {
-            Ok(eof) => {
-                self.eof |= eof;
-                Ok(())
-            }
+            Ok(false) => return Ok(Ok(())),
+            Ok(true) => Ok(()),
             Err(MethodError::NotImplemented) => {
-                self.eof = true;
                 self.missing(function, "stream_eof", " Assuming EOF")
             }
             Err(MethodError::Thrown(thrown)) => return Err(thrown),
         };
-        self.buffer.extend_from_slice(&bytes);
-        Ok(Some(warned))
+        self.state().eof = true;
+        Ok(warned)
     }
 
     /// `fread()`: from the buffer, and at most one read for the rest.
-    pub(crate) fn read(
-        &mut self,
-        function: &str,
-        length: usize,
-    ) -> Result<Option<Vec<u8>>, Thrown> {
-        let mut bytes = self.take(length);
+    pub(crate) fn read(&self, function: &str, length: usize) -> Result<Option<Vec<u8>>, Thrown> {
+        let mut bytes = self.state().take(length);
+        let mut warned = Ok(());
         if bytes.len() < length {
-            match self.fill(function)? {
-                Some(warned) => {
-                    bytes.extend_from_slice(&self.take(length - bytes.len()));
-                    warned?;
+            match self.fill(function) {
+                Ok(Some(result)) => {
+                    let more = self.state().take(length - bytes.len());
+                    bytes.extend_from_slice(&more);
+                    warned = result;
                 }
-                None if bytes.is_empty() => return Ok(None),
-                None => {}
+                Ok(None) if bytes.is_empty() => return Ok(None),
+                Ok(None) => {}
+                Err(thrown) => warned = Err(thrown),
             }
         }
-        Ok(Some(bytes))
+        self.state().advance(bytes.len());
+        warned.map(|()| Some(bytes))
     }
 
     /// `fwrite()`, `data` not empty.
-    pub(crate) fn write(&mut self, function: &str, data: &[u8]) -> Result<Option<i64>, Thrown> {
-        if !self.buffer.is_empty() && self.seekable {
-            // The wrapper is ahead of the stream by what was buffered.
-            self.buffer.clear();
-            if let Some(position) = self.wrapper_seek(function, self.position, SEEK_SET)? {
-                self.position = position;
-            }
+    pub(crate) fn write(&self, function: &str, data: &[u8]) -> Result<Option<i64>, Thrown> {
+        // The wrapper is ahead of the stream by what was buffered.
+        if let Some(position) = self.discard()
+            && let Some(position) = self.wrapper_seek(function, position, SEEK_SET)?
+        {
+            self.state().position = position;
         }
         let mut done = 0;
         while done < data.len() {
             let chunk = &data[done..data.len().min(done + CHUNK)];
-            let before = mem::replace(&mut self.written, true);
             let written = match self.wrapper.stream_write(chunk) {
-                Ok(written) => written,
+                Ok(written) => Ok(written),
                 Err(MethodError::NotImplemented) => {
-                    self.missing(function, "stream_write", "")?;
-                    None
+                    self.missing(function, "stream_write", "").map(|()| None)
                 }
-                Err(MethodError::Thrown(thrown)) => return Err(thrown),
+                Err(MethodError::Thrown(thrown)) => Err(thrown),
             };
-            match written {
-                None if done == 0 => return Ok(None),
-                None => break,
-                Some(0) => {
-                    self.written = before;
-                    break;
-                }
-                Some(written) => {
-                    let accepted = written.min(chunk.len());
-                    self.position = self.position.saturating_add(to_i64(accepted));
-                    done += accepted;
-                    if written > accepted {
-                        let (class, excess) = (&self.class, written - accepted);
-                        self.raise(format!(
-                            "{function}(): {class}::stream_write wrote {excess} bytes more data than requested ({written} written, {accepted} max)"
-                        ))?;
-                    }
-                }
+            if written == Ok(Some(0)) {
+                break;
             }
+            let Ok(Some(written)) = written else {
+                self.state().written = true;
+                written?;
+                if done == 0 {
+                    return Ok(None);
+                }
+                break;
+            };
+            let accepted = written.min(chunk.len());
+            let warned = if written > accepted {
+                let (class, excess) = (&self.class, written - accepted);
+                self.raise(format!(
+                    "{function}(): {class}::stream_write wrote {excess} bytes more data than requested ({written} written, {accepted} max)"
+                ))
+            } else {
+                Ok(())
+            };
+            let mut state = self.state();
+            state.written = true;
+            state.advance(accepted);
+            drop(state);
+            warned?;
+            done += accepted;
         }
         Ok(Some(to_i64(done)))
     }
 
+    /// Empties the buffer of a stream that can seek: the position to seek
+    /// the wrapper to, if anything was in it.
+    fn discard(&self) -> Option<i64> {
+        let mut state = self.state();
+        if state.buffer.is_empty() || !state.seekable {
+            return None;
+        }
+        state.buffer.clear();
+        Some(state.position)
+    }
+
+    /// Seeks inside the buffer, without a call: whether `target` is there.
+    fn seek_buffered(&self, target: i64) -> bool {
+        let mut state = self.state();
+        let ahead = usize::try_from(target.saturating_sub(state.position)).unwrap_or(0);
+        if !(1..=state.buffer.len()).contains(&ahead) {
+            return false;
+        }
+        state.buffer.drain(..ahead);
+        state.position = target;
+        state.eof = false;
+        true
+    }
+
     /// `fseek()`.
-    pub(crate) fn seek(&mut self, function: &str, offset: i64, whence: i64) -> Result<i64, Thrown> {
+    pub(crate) fn seek(&self, function: &str, offset: i64, whence: i64) -> Result<i64, Thrown> {
         let target = match whence {
             SEEK_SET => Some(offset),
-            SEEK_CUR => Some(self.position.saturating_add(offset)),
+            SEEK_CUR => Some(self.state().position.saturating_add(offset)),
             _ => None,
         };
-        if let Some(target) = target
-            && let Ok(ahead) = usize::try_from(target.saturating_sub(self.position))
-            && (1..=self.buffer.len()).contains(&ahead)
-        {
-            self.buffer.drain(..ahead);
-            self.position = target;
-            self.eof = false;
+        if target.is_some_and(|target| self.seek_buffered(target)) {
             return Ok(0);
         }
-        if self.seekable {
+        let seekable = self.state().seekable;
+        if seekable {
             if whence == SEEK_SET && offset < 0 {
                 return Ok(-1);
             }
-            let buffer = mem::take(&mut self.buffer);
             let sought = match target {
-                Some(target) => self.wrapper_seek(function, target, SEEK_SET)?,
-                None => self.wrapper_seek(function, offset, whence)?,
+                Some(target) => self.wrapper_seek(function, target, SEEK_SET),
+                None => self.wrapper_seek(function, offset, whence),
             };
-            if let Some(position) = sought {
-                self.position = position;
-                self.eof = false;
+            let mut state = self.state();
+            let seekable = state.seekable;
+            if seekable {
+                state.buffer.clear();
+            }
+            if let Some(position) = sought? {
+                state.position = position;
+                state.eof = false;
                 return Ok(0);
             }
-            if self.seekable {
+            drop(state);
+            if seekable {
                 return Ok(-1);
             }
             // PHP only reads forward once it knows that it cannot seek.
-            self.buffer = buffer;
         } else if whence == SEEK_CUR && offset >= 0 {
-            if !self.skip(function, offset)? {
-                return Ok(-1);
-            }
-            self.eof = false;
-            return Ok(0);
+            return Ok(if self.skip(function, offset)? { 0 } else { -1 });
         }
         self.raise(format!("{function}(): Stream does not support seeking"))?;
         Ok(-1)
     }
 
     /// Goes forward by reading: whether `count` bytes were there.
-    fn skip(&mut self, function: &str, count: i64) -> Result<bool, Thrown> {
+    fn skip(&self, function: &str, count: i64) -> Result<bool, Thrown> {
         let mut left = usize::try_from(count).unwrap_or(0);
         while left > 0 {
-            match self.read(function, left.min(CHUNK))? {
+            match self.read(function, left.min(SKIP))? {
                 Some(bytes) if !bytes.is_empty() => left -= bytes.len(),
                 _ => return Ok(false),
             }
         }
+        self.state().eof = false;
         Ok(true)
     }
 
     /// `ftell()`: PHP takes a position of -1 for a failure.
     pub(crate) fn tell(&self) -> Option<i64> {
-        Some(self.position).filter(|&position| position != -1)
+        Some(self.state().position).filter(|&position| position != -1)
     }
 
     /// `feof()`.
-    pub(crate) fn at_end(&mut self, function: &str) -> Result<bool, Thrown> {
-        if !self.buffer.is_empty() {
-            return Ok(false);
+    pub(crate) fn at_end(&self, function: &str) -> Result<bool, Thrown> {
+        let state = self.state();
+        let (buffered, eof) = (!state.buffer.is_empty(), state.eof);
+        drop(state);
+        if buffered || eof {
+            return Ok(!buffered);
         }
-        if !self.eof {
-            // A throw leaves the stream at its end.
-            self.eof = true;
-            match self.wrapper.stream_eof() {
-                Ok(eof) => self.eof = eof,
-                Err(MethodError::NotImplemented) => {
-                    self.missing(function, "stream_eof", " Assuming EOF")?;
-                }
-                Err(MethodError::Thrown(thrown)) => return Err(thrown),
+        match self.ask_eof(function) {
+            Ok(warned) => warned?,
+            Err(thrown) => {
+                // A throw leaves the stream at its end.
+                self.state().eof = true;
+                return Err(thrown);
             }
         }
-        Ok(self.eof)
+        Ok(self.state().eof)
     }
 
     /// `fflush()`.
-    pub(crate) fn flush(&mut self) -> Result<bool, Thrown> {
-        self.written = false;
+    pub(crate) fn flush(&self) -> Result<bool, Thrown> {
+        self.state().written = false;
         match self.wrapper.stream_flush() {
             Ok(flushed) => Ok(flushed),
             Err(MethodError::NotImplemented) => Ok(false),
@@ -679,7 +775,7 @@ impl UserStream {
     }
 
     /// `fstat()`.
-    pub(crate) fn stat(&mut self, function: &str) -> Result<Option<PhpArray>, Thrown> {
+    pub(crate) fn stat(&self, function: &str) -> Result<Option<PhpArray>, Thrown> {
         match self.wrapper.stream_stat() {
             Ok(stat) => Ok(stat.map(|stat| named_stat(&stat))),
             Err(MethodError::NotImplemented) => {
@@ -693,14 +789,17 @@ impl UserStream {
     /// `stream_get_contents()`: `length` `None` reads to the end, `offset`
     /// -1 from the current position.
     pub(crate) fn contents(
-        &mut self,
+        &self,
         function: &str,
         length: Option<usize>,
         offset: i64,
     ) -> Result<Option<Vec<u8>>, Thrown> {
-        if offset >= 0 && offset != self.position {
-            let sought = if !self.seekable && offset > self.position {
-                self.skip(function, offset.saturating_sub(self.position))?
+        let state = self.state();
+        let (position, seekable) = (state.position, state.seekable);
+        drop(state);
+        if offset >= 0 && offset != position {
+            let sought = if !seekable && offset > position {
+                self.skip(function, offset.saturating_sub(position))?
             } else {
                 self.seek(function, offset, SEEK_SET)? == 0
             };
@@ -719,7 +818,7 @@ impl UserStream {
     }
 
     /// The bytes from here on, up to `length`.
-    fn rest(&mut self, function: &str, length: Option<usize>) -> Result<Vec<u8>, Thrown> {
+    fn rest(&self, function: &str, length: Option<usize>) -> Result<Vec<u8>, Thrown> {
         let mut bytes = Vec::new();
         if let Some(length) = length {
             while bytes.len() < length && !self.at_end(function)? {
@@ -734,7 +833,8 @@ impl UserStream {
             .stat(function)?
             .and_then(|stat| stat.get(&"size".into()).map(int_cast))
             .unwrap_or(0);
-        let left = usize::try_from(size.saturating_sub(self.position)).unwrap_or(0);
+        let position = self.state().position;
+        let left = usize::try_from(size.saturating_sub(position)).unwrap_or(0);
         let mut room = left.saturating_add(CHUNK);
         while let Some(read) = self.read(function, room - bytes.len())?
             && !read.is_empty()
@@ -748,8 +848,11 @@ impl UserStream {
     }
 
     /// `stream_get_meta_data()`.
-    pub(crate) fn meta_data(&mut self) -> Result<PhpArray, Thrown> {
+    pub(crate) fn meta_data(&self) -> Result<PhpArray, Thrown> {
         let eof = self.at_end("stream_get_meta_data")?;
+        let state = self.state();
+        let (unread, seekable) = (state.buffer.len(), state.seekable);
+        drop(state);
         let mut meta = PhpArray::new();
         meta.insert("timed_out", false.into());
         meta.insert("blocked", true.into());
@@ -758,21 +861,30 @@ impl UserStream {
         meta.insert("wrapper_type", "user-space".into());
         meta.insert("stream_type", "user-space".into());
         meta.insert("mode", Value::String(self.mode.clone()));
-        meta.insert("unread_bytes", Value::Int(to_i64(self.buffer.len())));
-        meta.insert("seekable", self.seekable.into());
+        meta.insert("unread_bytes", Value::Int(to_i64(unread)));
+        meta.insert("seekable", seekable.into());
         meta.insert("uri", Value::String(self.uri.clone()));
         Ok(meta)
     }
 
     /// `fclose()`: the wrapper's last calls. Does nothing the second time.
-    pub(crate) fn close(&mut self) -> Result<(), Thrown> {
-        if mem::replace(&mut self.closed, true) {
+    pub(crate) fn close(&self) -> Result<(), Thrown> {
+        self.close_with(|| ())
+    }
+
+    /// [`Self::close`]: `freed` runs between `stream_flush()` and
+    /// `stream_close()`, where PHP stops to take the resource for a stream.
+    pub(crate) fn close_with(&self, freed: impl FnOnce()) -> Result<(), Thrown> {
+        let mut state = self.state();
+        let (closed, written) = (mem::replace(&mut state.closed, true), state.written);
+        drop(state);
+        if closed {
             return Ok(());
         }
-        if self.written {
-            // PHP calls no method while an exception is on its way.
-            self.flush()?;
-        }
+        let flushed = if written { self.flush() } else { Ok(true) };
+        freed();
+        // PHP calls no method while an exception is on its way.
+        flushed?;
         match self.wrapper.stream_close() {
             Ok(()) | Err(MethodError::NotImplemented) => Ok(()),
             Err(MethodError::Thrown(thrown)) => Err(thrown),
@@ -837,13 +949,13 @@ pub fn file_get_contents(
         )
     })?;
     require_context(FUNCTION, context)?;
-    let Some(mut stream) = class.open(FUNCTION, filename, b"rb", context, false)? else {
+    let Some(stream) = class.open(FUNCTION, filename, b"rb", context, false)? else {
         return Ok(None);
     };
-    let contents = whole(&mut stream, FUNCTION, offset, length);
+    let contents = whole(&stream, FUNCTION, offset, length);
     if contents.is_err() {
         // PHP calls no method while an exception is on its way.
-        stream.closed = true;
+        stream.state().closed = true;
     }
     let contents = contents?;
     stream.close()?;
@@ -851,7 +963,7 @@ pub fn file_get_contents(
 }
 
 fn whole(
-    stream: &mut UserStream,
+    stream: &UserStream,
     function: &str,
     offset: i64,
     length: Option<usize>,

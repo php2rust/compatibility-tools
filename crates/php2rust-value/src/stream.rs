@@ -44,13 +44,14 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{ErrorKind, Read, Seek, SeekFrom, Write};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicI64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::thread::{self, ThreadId};
 use std::{env, fmt, mem, process, str};
 
 use crate::array::{Key, PhpArray};
 use crate::dateparse::Unsupported;
 use crate::error_handler::{self, ErrorLevel};
-use crate::stream_wrapper::{self, Located, UserStream};
+use crate::stream_wrapper::{self, Located, UserStream, undefined};
 use crate::string::PhpString;
 use crate::value::{Thrown, Value};
 use crate::{base64, path, url};
@@ -67,10 +68,21 @@ pub(crate) const CHUNK: usize = 8192;
 )]
 pub struct Resource(Arc<Inner>);
 
+/// What a call takes out of the resource, so that it is not locked while
+/// the code of a wrapper runs.
+#[expect(
+    clippy::disallowed_types,
+    reason = "a wrapper may use the stream it runs for, so the resource cannot own it alone"
+)]
+type Shared<T> = Arc<T>;
+
 struct Inner {
     id: i64,
-    /// `None` once closed, and for a context.
+    /// `None` once closed, and for a context. Locked for a moment at a
+    /// time, never while the code of a wrapper runs.
     stream: Mutex<Option<Stream>>,
+    /// Held by the thread that uses the stream.
+    gate: Gate,
     /// The options of a context resource.
     context: Option<Mutex<PhpArray>>,
 }
@@ -186,15 +198,77 @@ enum Backing {
     Memory(Vec<u8>),
     File(File),
     /// A stream another crate implements ([`CustomStream`]).
-    Custom(Box<dyn CustomStream>),
+    Custom(Shared<Mutex<dyn CustomStream>>),
     /// A stream of a registered user wrapper.
-    User(Box<UserStream>),
+    User(Shared<UserStream>),
+}
+
+/// Lets one thread at a time use a stream, and that thread again while the
+/// wrapper or an error handler runs for it.
+#[derive(Default)]
+struct Gate {
+    /// The thread inside, and how many of its calls are.
+    inside: Mutex<Option<(ThreadId, usize)>>,
+    left: Condvar,
+}
+
+/// A call inside a [`Gate`].
+struct Pass<'a> {
+    gate: &'a Gate,
+    /// Whether the call was made inside another one on the same stream.
+    nested: bool,
+}
+
+impl Gate {
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "each edit leaves the count whole, so a poisoned lock holds the right one"
+    )]
+    fn inside(&self) -> MutexGuard<'_, Option<(ThreadId, usize)>> {
+        self.inside.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Waits until no other thread uses the stream.
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "each edit leaves the count whole, so a poisoned lock holds the right one"
+    )]
+    fn enter(&self) -> Pass<'_> {
+        let this = thread::current().id();
+        let mut inside = self
+            .left
+            .wait_while(self.inside(), |inside| {
+                inside.is_some_and(|(thread, _)| thread != this)
+            })
+            .unwrap_or_else(PoisonError::into_inner);
+        let calls = inside.map_or(0, |(_, calls)| calls);
+        *inside = Some((this, calls + 1));
+        drop(inside);
+        Pass {
+            gate: self,
+            nested: calls > 0,
+        }
+    }
+}
+
+impl Drop for Pass<'_> {
+    fn drop(&mut self) {
+        let mut inside = self.gate.inside();
+        *inside = inside
+            .filter(|&(_, calls)| calls > 1)
+            .map(|(thread, calls)| (thread, calls - 1));
+        drop(inside);
+        self.gate.left.notify_one();
+    }
 }
 
 /// A stream whose wrapper another crate implements (PHP's `http://`
 /// wrapper, a user stream wrapper): the stream functions hand it their
 /// calls, and it answers as its wrapper does in PHP, warnings included
 /// (see [`warn_custom()`]). This module claims nothing about its answers.
+///
+/// A method has the stream to itself: using the resource it runs for throws
+/// a `LogicException` at once. A [`crate::stream_wrapper`] may use it.
 pub trait CustomStream: Send {
     /// `fread($stream, $length)`, `length` > 0: `Ok(None)` for PHP's
     /// `false`.
@@ -608,6 +682,7 @@ impl Resource {
         Self(Arc::new(Inner {
             id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
             stream: Mutex::new(Some(stream)),
+            gate: Gate::default(),
             context: None,
         }))
     }
@@ -621,6 +696,7 @@ impl Resource {
         Self(Arc::new(Inner {
             id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
             stream: Mutex::new(None),
+            gate: Gate::default(),
             context: Some(Mutex::new(options)),
         }))
     }
@@ -638,7 +714,7 @@ impl Resource {
     /// A stream resource on `stream`, which answers the stream functions.
     pub fn custom(stream: impl CustomStream + 'static) -> Self {
         Self::new(Stream::new(
-            Backing::Custom(Box::new(stream)),
+            Backing::Custom(Shared::new(Mutex::new(stream))),
             Kind::Custom,
             Access::ReadWrite,
             "",
@@ -713,20 +789,24 @@ impl Resource {
         &self,
         function: &str,
         custom: impl FnOnce(&mut dyn CustomStream) -> Result<T, Thrown>,
-        user: impl FnOnce(&mut UserStream) -> Result<T, Thrown>,
+        user: impl FnOnce(&UserStream) -> Result<T, Thrown>,
         f: impl FnOnce(&mut Stream) -> Result<T, Thrown>,
     ) -> Result<T, Thrown> {
-        delivering(|| match self.lock().as_mut() {
-            Some(Stream {
-                backing: Backing::Custom(stream),
-                ..
-            }) => custom(stream.as_mut()),
-            Some(Stream {
-                backing: Backing::User(stream),
-                ..
-            }) => user(stream),
-            Some(stream) => f(stream),
-            None => Err(not_a_stream(function)),
+        delivering(|| {
+            let pass = self.0.gate.enter();
+            let wrapped = match self.lock().as_mut() {
+                None => return Err(not_a_stream(function)),
+                Some(stream) => match &stream.backing {
+                    Backing::Custom(stream) => Wrapped::Custom(stream.clone()),
+                    Backing::User(stream) => Wrapped::User(stream.clone()),
+                    Backing::Memory(_) | Backing::File(_) => return f(stream),
+                },
+            };
+            match wrapped {
+                Wrapped::Custom(_) if pass.nested => Err(busy(function)),
+                Wrapped::Custom(stream) => custom(&mut *lock_custom(&stream)),
+                Wrapped::User(stream) => user(&stream),
+            }
         })
     }
 
@@ -737,6 +817,31 @@ impl Resource {
             None => Err(not_a_stream(function)),
         }
     }
+}
+
+/// A stream whose wrapper is not in this module, taken out of its resource.
+enum Wrapped {
+    Custom(Shared<Mutex<dyn CustomStream>>),
+    User(Shared<UserStream>),
+}
+
+#[expect(
+    clippy::disallowed_methods,
+    reason = "what a custom stream is after a panic is its own business, as without a lock"
+)]
+fn lock_custom<'a>(
+    stream: &'a Mutex<dyn CustomStream + 'static>,
+) -> MutexGuard<'a, dyn CustomStream + 'static> {
+    stream.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// For a [`CustomStream`] that uses its own resource.
+fn busy(function: &str) -> Thrown {
+    Thrown::new(
+        "LogicException",
+        format!("{function}(): the custom stream is in use by the call this one is made from"),
+        0,
+    )
 }
 
 impl fmt::Debug for Resource {
@@ -831,7 +936,7 @@ fn open(
         Located::User(class) => {
             let stream = class.open("fopen", filename, mode, context, quiet)?;
             Ok(stream.map(|stream| {
-                let backing = Backing::User(Box::new(stream));
+                let backing = Backing::User(Shared::new(stream));
                 Resource::new(Stream::new(
                     backing,
                     Kind::Custom,
@@ -1209,12 +1314,24 @@ pub fn fstat(stream: &Resource) -> Result<Option<PhpArray>, Thrown> {
 /// `fclose($stream)`.
 pub fn fclose(stream: &Resource) -> Result<bool, Thrown> {
     delivering(|| {
-        let closed = stream.lock().take();
-        let mut closed = closed.ok_or_else(|| not_a_stream("fclose"))?;
-        match &mut closed.backing {
-            Backing::Custom(custom) => custom.close(),
-            Backing::User(user) => user.close()?,
-            Backing::Memory(_) | Backing::File(_) => {}
+        let pass = stream.0.gate.enter();
+        let user = match stream.lock().as_ref().map(|stream| &stream.backing) {
+            None => return Err(not_a_stream("fclose")),
+            Some(Backing::Custom(_)) if pass.nested => return Err(busy("fclose")),
+            Some(Backing::User(_)) if pass.nested => {
+                return Err(undefined("fclose", "a method of the stream is running"));
+            }
+            Some(Backing::User(user)) => Some(user.clone()),
+            Some(_) => None,
+        };
+        // What is taken out is dropped after the lock.
+        let take = || stream.lock().take();
+        if let Some(user) = user {
+            user.close_with(|| drop(take()))?;
+        } else if let Some(closed) = take()
+            && let Backing::Custom(custom) = &closed.backing
+        {
+            lock_custom(custom).close();
         }
         Ok(true)
     })
@@ -1251,7 +1368,7 @@ pub fn stream_get_contents(
         Ok(c.contents((length != usize::MAX).then_some(length))?
             .map(PhpString::from))
     };
-    let user = |u: &mut UserStream| {
+    let user = |u: &UserStream| {
         let length = (length != usize::MAX).then_some(length);
         Ok(u.contents("stream_get_contents", length, offset)?
             .map(PhpString::from))

@@ -9,6 +9,7 @@
 #![allow(clippy::unwrap_used, reason = "recorded test vectors")]
 
 use std::cell::{Cell, RefCell};
+use std::sync::Mutex;
 use std::{env, fs, process};
 
 use php2rust_value::error_handler::{E_ALL, Handler, set_error_handler, with_handler};
@@ -50,16 +51,26 @@ fn new<const CLASS: usize>(context: Option<Resource>) -> Box<dyn StreamWrapper> 
     Box::new(Scripted {
         class: CLASSES[CLASS].0,
         context,
-        data: Vec::new(),
-        position: 0,
+        file: Mutex::default(),
     })
 }
 
 struct Scripted {
     class: &'static str,
     context: Option<Resource>,
+    file: Mutex<File>,
+}
+
+#[derive(Default)]
+struct File {
     data: Vec<u8>,
     position: i64,
+}
+
+impl File {
+    fn end(&self) -> i64 {
+        int(self.data.len())
+    }
 }
 
 /// The recorder's `bytes()`: every five name their position.
@@ -92,10 +103,6 @@ impl Scripted {
             answer => Ok(answer.unwrap_or_else(|| json!("ok"))),
         }
     }
-
-    fn end(&self) -> i64 {
-        int(self.data.len())
-    }
 }
 
 fn text(bytes: &[u8]) -> Json {
@@ -103,32 +110,33 @@ fn text(bytes: &[u8]) -> Json {
 }
 
 impl StreamWrapper for Scripted {
-    fn stream_open(&mut self, path: &[u8], mode: &[u8]) -> Answer<bool> {
+    fn stream_open(&self, path: &[u8], mode: &[u8]) -> Answer<bool> {
         SEEN.set(self.context.clone());
         let size = SCRIPT.with_borrow(|script| script["size"].as_u64().unwrap_or(10));
-        self.data = bytes(usize::try_from(size).unwrap());
+        self.file.lock().unwrap().data = bytes(usize::try_from(size).unwrap());
         Ok(self.call("open", &[text(path), text(mode)])? == "ok")
     }
 
-    fn stream_read(&mut self, count: usize) -> Answer<Option<Vec<u8>>> {
+    fn stream_read(&self, count: usize) -> Answer<Option<Vec<u8>>> {
         let answer = self.call("read", &[json!(count)])?;
         if answer == "fail" {
             return Ok(None);
         }
-        if answer == "over" && self.position < self.end() {
-            self.position += int(count);
+        let mut file = self.file.lock().unwrap();
+        if answer == "over" && file.position < file.end() {
+            file.position += int(count);
             return Ok(Some(vec![b'z'; count + 10]));
         }
         let most = answer
             .as_u64()
             .map_or(count, |most| count.min(usize::try_from(most).unwrap()));
-        let from = usize::try_from(self.position.clamp(0, self.end())).unwrap();
-        let to = self.data.len().min(from + most);
-        self.position += int(to - from);
-        Ok(Some(self.data[from..to].to_vec()))
+        let from = usize::try_from(file.position.clamp(0, file.end())).unwrap();
+        let to = file.data.len().min(from + most);
+        file.position += int(to - from);
+        Ok(Some(file.data[from..to].to_vec()))
     }
 
-    fn stream_write(&mut self, data: &[u8]) -> Answer<Option<usize>> {
+    fn stream_write(&self, data: &[u8]) -> Answer<Option<usize>> {
         let answer = self.call("write", &[json!(data.len())])?;
         Ok(match answer.as_str() {
             Some("ok") => Some(data.len()),
@@ -141,55 +149,57 @@ impl StreamWrapper for Scripted {
         })
     }
 
-    fn stream_eof(&mut self) -> Answer<bool> {
+    fn stream_eof(&self) -> Answer<bool> {
         let answer = self.call("eof", &[])?;
+        let file = self.file.lock().unwrap();
         Ok(match answer.as_str() {
             Some("never") => false,
             Some("always") => true,
-            _ => self.position >= self.end(),
+            _ => file.position >= file.end(),
         })
     }
 
-    fn stream_tell(&mut self) -> Answer<Option<i64>> {
+    fn stream_tell(&self) -> Answer<Option<i64>> {
         let answer = self.call("tell", &[])?;
-        Ok((answer == "ok").then_some(self.position))
+        Ok((answer == "ok").then(|| self.file.lock().unwrap().position))
     }
 
-    fn stream_seek(&mut self, offset: i64, whence: i64) -> Answer<bool> {
+    fn stream_seek(&self, offset: i64, whence: i64) -> Answer<bool> {
         if self.call("seek", &[json!(offset), json!(whence)])? != "ok" {
             return Ok(false);
         }
+        let mut file = self.file.lock().unwrap();
         let target = match whence {
-            SEEK_CUR => self.position + offset,
-            SEEK_END => self.end() + offset,
+            SEEK_CUR => file.position + offset,
+            SEEK_END => file.end() + offset,
             _ => offset,
         };
         if target >= 0 {
-            self.position = target;
+            file.position = target;
         }
         Ok(target >= 0)
     }
 
-    fn stream_flush(&mut self) -> Answer<bool> {
+    fn stream_flush(&self) -> Answer<bool> {
         Ok(self.call("flush", &[])? == "ok")
     }
 
-    fn stream_stat(&mut self) -> Answer<Option<PhpArray>> {
+    fn stream_stat(&self) -> Answer<Option<PhpArray>> {
         if self.call("stat", &[])? != "ok" {
             return Ok(None);
         }
         let mut stat = PhpArray::new();
-        stat.insert("size", Value::Int(self.end()));
+        stat.insert("size", Value::Int(self.file.lock().unwrap().end()));
         stat.insert("mode", Value::Int(33060));
         stat.insert("mtime", "12".into());
         Ok(Some(stat))
     }
 
-    fn stream_close(&mut self) -> Answer<()> {
+    fn stream_close(&self) -> Answer<()> {
         self.call("close", &[]).map(|_| ())
     }
 
-    fn url_stat(&mut self, path: &[u8]) -> Answer<Option<PhpArray>> {
+    fn url_stat(&self, path: &[u8]) -> Answer<Option<PhpArray>> {
         SEEN.set(self.context.clone());
         if self.call("url_stat", &[text(path)])? != "ok" {
             return Ok(None);
@@ -670,19 +680,19 @@ fn a_handler_may_use_the_stream() {
 struct Around(Resource);
 
 impl StreamWrapper for Around {
-    fn stream_open(&mut self, _path: &[u8], _mode: &[u8]) -> Answer<bool> {
+    fn stream_open(&self, _path: &[u8], _mode: &[u8]) -> Answer<bool> {
         Ok(true)
     }
 
-    fn stream_read(&mut self, count: usize) -> Answer<Option<Vec<u8>>> {
+    fn stream_read(&self, count: usize) -> Answer<Option<Vec<u8>>> {
         Ok(fread(&self.0, int(count))?.map(|bytes| bytes.to_vec()))
     }
 
-    fn stream_write(&mut self, data: &[u8]) -> Answer<Option<usize>> {
+    fn stream_write(&self, data: &[u8]) -> Answer<Option<usize>> {
         Ok(fwrite(&self.0, data)?.and_then(|written| usize::try_from(written).ok()))
     }
 
-    fn stream_eof(&mut self) -> Answer<bool> {
+    fn stream_eof(&self) -> Answer<bool> {
         Ok(feof(&self.0)?)
     }
 
@@ -741,7 +751,7 @@ fn an_error_inside_a_wrapper_is_raised_once() {
             Ok(true)
         },
         || {
-            let mut wrapper = Around(inner);
+            let wrapper = Around(inner);
             assert_eq!(wrapper.stream_write(b"x"), Ok(None));
             ERRORS.take()
         },
