@@ -21,17 +21,16 @@ use std::{error, str};
 mod ini;
 mod nesting;
 
+use std::fmt;
+use std::fmt::Write as _;
+
+use fancy_regex::{BytesMode, RegexBuilder};
 pub use ini::{
     DEFAULT_BACKTRACK_LIMIT, PREG_BACKTRACK_LIMIT_ERROR, PREG_BAD_UTF8_ERROR,
     PREG_BAD_UTF8_OFFSET_ERROR, PREG_INTERNAL_ERROR, PREG_JIT_STACKLIMIT_ERROR, PREG_NO_ERROR,
     PREG_RECURSION_LIMIT_ERROR, backtrack_limit, ini_get, ini_set, jit, preg_last_error,
     preg_last_error_msg,
 };
-
-use std::fmt;
-use std::fmt::Write as _;
-
-use fancy_regex::{BytesMode, RegexBuilder};
 
 /// Why a pattern cannot be used.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -321,7 +320,11 @@ impl Pcre {
         offset: usize,
     ) -> Result<Option<Groups>, MatchError> {
         let result = self.run(regex, not_empty, subject, offset);
-        ini::set_last_error(result.as_ref().map_or_else(MatchError::code, |_| PREG_NO_ERROR));
+        ini::set_last_error(
+            result
+                .as_ref()
+                .map_or_else(MatchError::code, |_| PREG_NO_ERROR),
+        );
         result
     }
 
@@ -365,17 +368,23 @@ impl Pcre {
             e => MatchError(e.to_string()),
         };
         let groups = if let Some(text) = text {
-            regex.captures_from_pos(text, offset).map_err(runtime)?.map(|caps| {
-                (0..caps.len())
-                    .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
-                    .collect()
-            })
+            regex
+                .captures_from_pos(text, offset)
+                .map_err(runtime)?
+                .map(|caps| {
+                    (0..caps.len())
+                        .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
+                        .collect()
+                })
         } else {
-            regex.captures_from_pos(subject, offset).map_err(runtime)?.map(|caps| {
-                (0..caps.len())
-                    .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
-                    .collect()
-            })
+            regex
+                .captures_from_pos(subject, offset)
+                .map_err(runtime)?
+                .map(|caps| {
+                    (0..caps.len())
+                        .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
+                        .collect()
+                })
         };
         if lowered < DEFAULT_BACKTRACK_LIMIT {
             return Err(self.lowered_limit_error(lowered, groups.is_some()));

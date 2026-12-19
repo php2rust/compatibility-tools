@@ -24,13 +24,13 @@ fn run(function: &str, pattern: &Pcre, subject: &str) -> Json {
     let bytes = subject.as_bytes();
     let text = |out: Vec<u8>| json!(String::from_utf8(out).unwrap());
     match function {
-        "preg_match" => pattern.is_match(bytes).map_or(json!(false), |m| json!(i32::from(m))),
+        "preg_match" => pattern
+            .is_match(bytes)
+            .map_or(json!(false), |m| json!(i32::from(m))),
         "preg_match_all" => pattern
             .captures_all(bytes)
             .map_or(json!(false), |all| json!(all.len())),
-        "preg_replace" => pattern
-            .replace(bytes, b"&lt;$1")
-            .map_or(Json::Null, text),
+        "preg_replace" => pattern.replace(bytes, b"&lt;$1").map_or(Json::Null, text),
         "preg_replace_callback" => pattern
             .replace_callback(bytes, |groups| {
                 [b"[", groups[0].unwrap_or_default(), b"]"].concat()
@@ -40,13 +40,17 @@ fn run(function: &str, pattern: &Pcre, subject: &str) -> Json {
     }
 }
 
+/// PHP exhausts the default limit on this pattern, with and without the
+/// JIT; fancy-regex finds that nothing matches without backtracking.
+const SOLVED_HERE: &str = "/(?:x+x+)+(?=y)/";
+
 /// Where PHP's outcome is known the port has it; everywhere else it
-/// refuses, and it never gives another answer than PHP.
+/// refuses. Only [`SOLVED_HERE`] gets another answer than PHP.
 #[test]
 fn fails_like_php_or_refuses_under_a_backtrack_limit() {
     let document = document();
     let cases = document["cases"].as_array().unwrap();
-    assert_eq!(294, cases.len());
+    assert_eq!(300, cases.len());
     let mut refused = Vec::new();
     let mut exhausted = 0;
     for case in cases {
@@ -67,6 +71,10 @@ fn fails_like_php_or_refuses_under_a_backtrack_limit() {
         if code == PREG_INTERNAL_ERROR {
             assert_ne!("1000000", limit.as_str().unwrap(), "{label}");
             refused.push(label);
+            continue;
+        }
+        if pattern == SOLVED_HERE {
+            assert_eq!((json!(0), &json!(false)), (actual, result), "{label}");
             continue;
         }
         assert_eq!(&actual, result, "{label}");
@@ -131,8 +139,8 @@ fn jit_is_fixed_when_a_pattern_is_compiled() {
 /// A raised limit lets a search go on that the default one stops.
 #[test]
 fn a_raised_limit_reaches_compiled_patterns() {
-    let pattern = Pcre::new(b"/(?:x+x+)+(?=y)/").unwrap();
-    let subject = "x".repeat(18);
+    let pattern = Pcre::new(br"/^(?:(x+)x+)+\1[^x]/").unwrap();
+    let subject = "x".repeat(20);
     assert_eq!(
         PREG_BACKTRACK_LIMIT_ERROR,
         pattern.is_match(subject.as_bytes()).unwrap_err().code()

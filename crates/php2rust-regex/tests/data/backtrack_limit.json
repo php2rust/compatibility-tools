@@ -227,6 +227,36 @@
         ],
         [
             "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "0",
+            "1000000",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
             "/a/",
             "a",
             "0",
@@ -1688,6 +1718,36 @@
         [
             "preg_match",
             "/(?:x+x+)+(?=y)/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "1",
+            "1000000",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
             "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "1",
             "1000000",

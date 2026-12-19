@@ -17,7 +17,8 @@ Any other search under a limit below 1000000 is refused with a
 `MatchError` ("... is not supported by this port ..."), because PCRE's
 count cannot be reproduced: PHP may return a result there. From the
 default limit up, the limit is fancy-regex's, which counts other steps
-than PCRE's: a pattern can exhaust one and not the other.
+than PCRE's: a pattern can exhaust one and not the other (PHP fails on
+`/(?:x+x+)+(?=y)/` with 30 `x`, this port answers "no match").
 
 What is not translated (recursion, conditionals, verbs, `\X`, `\C`,
 branch reset, callouts, `/J`, `/r`, POSIX classes under `/u`) is refused

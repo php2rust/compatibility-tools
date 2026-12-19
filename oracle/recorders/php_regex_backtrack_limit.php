@@ -49,6 +49,7 @@ $inputs = [
     ['preg_replace', '/a+/', 'xx'],
     ['preg_replace_callback', '/a+/', 'aa'],
     ['preg_match', '/(?:x+x+)+(?=y)/', str_repeat('x', 30)],
+    ['preg_match', '/^(?:(x+)x+)+\1[^x]/', str_repeat('x', 30)],
 ];
 foreach ([
     ['/a/', 'a'], ['/a/', 'b'], ['/a/', ''], ['/a/', 'xxxxa'], ['/^a/', 'b'], ['//', 'abc'], ['//', ''],
