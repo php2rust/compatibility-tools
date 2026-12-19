@@ -152,6 +152,32 @@ fn registered_url_opener() {
 }
 
 #[rstest]
-fn unregistered_scheme_is_refused() {
-    assert!(stream::fopen(b"x-none://abc", b"r").is_err());
+fn unregistered_scheme_is_false_with_warnings() {
+    stream::take_warnings();
+    assert!(stream::fopen(b"x-none://abc", b"r").unwrap().is_none());
+    assert_eq!(
+        stream::take_warnings(),
+        [
+            "fopen(): Unable to find the wrapper \"x-none\" - did you forget to enable it when you configured PHP?",
+            "fopen(x-none://abc): Failed to open stream: No such file or directory",
+        ]
+    );
+}
+
+/// `glob://` is PHP's own, but nothing here opens it.
+#[rstest]
+fn built_in_scheme_without_an_opener_is_refused() {
+    assert!(stream::fopen(b"glob:///tmp", b"r").is_err());
+}
+
+#[rstest]
+#[case::fflush(stream::fflush(&bytes()).map(|_| ()), "fflush")]
+#[case::fstat(stream::fstat(&bytes()).map(|_| ()), "fstat")]
+fn unanswered_functions_throw(#[case] result: Result<(), Thrown>, #[case] function: &str) {
+    let thrown = result.unwrap_err();
+    assert_eq!(thrown.class, "LogicException");
+    assert_eq!(
+        thrown.message,
+        format!("{function}(): this custom stream does not answer it").as_str()
+    );
 }
