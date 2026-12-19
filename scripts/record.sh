@@ -15,6 +15,7 @@
 #   scripts/record.sh value-enums  crates/php2rust-value/tests/data/enums.json
 #   scripts/record.sh value-spl    crates/php2rust-value/tests/data/spl.json
 #   scripts/record.sh value-error-handler crates/php2rust-value/tests/data/error_handler.json
+#   scripts/record.sh value-error-state crates/php2rust-value/tests/data/error_state.json
 #   scripts/record.sh value-filter-address crates/php2rust-value/tests/data/filter_address.json
 #   scripts/record.sh value-magic-properties crates/php2rust-value/tests/data/magic_properties.json
 #   scripts/record.sh value-serialize-refs crates/php2rust-value/tests/data/serialize_refs.json
@@ -133,6 +134,10 @@ value_format_hour() {
 
 value_filter_address() {
     record oracle filter_var_address.php "$value_dir/filter_address.json" 'len(d["answered"]), "answered and", len(d["refused"]), "refused filter_var() address cases"'
+}
+
+value_error_state() {
+    record oracle php_value_error_state.php "$value_dir/error_state.json" 'len(d["scenarios"]), "error state scenarios"'
 }
 
 value_error_handler() {
@@ -368,6 +373,7 @@ case "${1:-}" in
     value-spl) value_spl ;;
     value-sprintf-g) value_sprintf_g ;;
     value-error-handler) value_error_handler ;;
+    value-error-state) value_error_state ;;
     value-filter-address) value_filter_address ;;
     value-magic-properties) value_magic_properties ;;
     value-args) value_args ;;
@@ -414,6 +420,6 @@ case "${1:-}" in
     dom-length) dom_length ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_format_hour; value_exception_chain; value_iteration; value_mt_rand; value_hash_context; value_spl; value_sprintf_g; value_error_handler; value_filter_address; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; regex_offset; regex_match_all; regex_backtrack_limit; regex_backtrack_limit_held_out; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; date_diff_objects; intl; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; intl_format_date_proleptic; intl_format_date_roc; intl_format_time_zone; intl_format_message; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
+    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_format_hour; value_exception_chain; value_iteration; value_mt_rand; value_hash_context; value_spl; value_sprintf_g; value_error_handler; value_error_state; value_filter_address; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; regex_offset; regex_match_all; regex_backtrack_limit; regex_backtrack_limit_held_out; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; date_diff_objects; intl; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; intl_format_date_proleptic; intl_format_date_roc; intl_format_time_zone; intl_format_message; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
     *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-stream-contexts|value-format-hour|value-exception-chain|value-iteration|value-mt-rand|value-hash-context|value-spl|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|date-zones|date-relative|date-period|date-diff-objects|intl|intl-timezone-locale|intl-format-number|intl-format-getters|intl-format-date|intl-format-parse|intl-format-date-parse|intl-format-date-setters|intl-format-date-proleptic|intl-format-date-roc|intl-format-time-zone|intl-format-message|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac

@@ -207,7 +207,7 @@ pub const CONSTANTS: &[(&str, Constant)] = &[
     ("E_WARNING", Constant::Int(2)),
     ("E_NOTICE", Constant::Int(8)),
     ("E_DEPRECATED", Constant::Int(8192)),
-    ("E_ALL", Constant::Int(32767)),
+    ("E_ALL", Constant::Int(30719)),
     ("STR_PAD_LEFT", Constant::Int(0)),
     ("STR_PAD_RIGHT", Constant::Int(1)),
     ("STR_PAD_BOTH", Constant::Int(2)),
