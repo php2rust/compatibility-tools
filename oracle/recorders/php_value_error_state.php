@@ -270,13 +270,28 @@ foreach ($scenarios as $name => $scenario) {
 }
 error_reporting(E_ALL);
 
-// An unhandled E_USER_ERROR ends the script
-$code = 'ini_set("display_errors","0"); register_shutdown_function(static function () { echo json_encode([error_get_last()["type"], error_get_last()["message"]]); }); trigger_error("e", E_USER_ERROR); echo "after";';
-$out['an unhandled E_USER_ERROR ends the script'] = [shell_exec(PHP_BINARY . ' -r ' . escapeshellarg($code))];
+// trigger_error("e", E_USER_ERROR) inside try/catch (\Throwable), each in its
+// own process: what it printed (the shutdown function prints the last
+// error) and its exit status
+$scriptEnds = [];
+foreach ([
+    'no handler' => 'trigger_error("e", E_USER_ERROR);',
+    'silenced' => '@trigger_error("e", E_USER_ERROR);',
+    'handler answers false' => 'set_error_handler(static fn () => false); trigger_error("e", E_USER_ERROR);',
+    'mask without the level' => 'set_error_handler(static fn () => true, E_USER_WARNING); trigger_error("e", E_USER_ERROR);',
+    'handler answers true' => 'set_error_handler(static fn () => true); trigger_error("e", E_USER_ERROR);',
+    'handler throws' => 'set_error_handler(static function (int $n, string $m) { if (E_USER_ERROR === $n) { throw new LogicException($m); } }); trigger_error("e", E_USER_ERROR);',
+] as $name => $code) {
+    $code = 'ini_set("display_errors", "0"); register_shutdown_function(static function () { echo "|", json_encode(error_get_last() ? [error_get_last()["type"], error_get_last()["message"]] : null); });'
+        . 'try { ' . $code . ' echo "after"; } catch (\Throwable $e) { echo "caught ", $e::class; }';
+    $lines = [];
+    exec(PHP_BINARY . ' -r ' . escapeshellarg($code), $lines, $status);
+    $scriptEnds[$name] = [implode("\n", $lines), $status];
+}
 
 $constants = [];
 foreach (['E_ERROR', 'E_WARNING', 'E_PARSE', 'E_NOTICE', 'E_CORE_ERROR', 'E_CORE_WARNING', 'E_COMPILE_ERROR', 'E_COMPILE_WARNING', 'E_USER_ERROR', 'E_USER_WARNING', 'E_USER_NOTICE', 'E_RECOVERABLE_ERROR', 'E_DEPRECATED', 'E_USER_DEPRECATED', 'E_ALL'] as $name) {
     $constants[$name] = constant($name);
 }
 
-echo json_encode(['php' => PHP_VERSION, 'constants' => $constants, 'scenarios' => $out], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), "\n";
+echo json_encode(['php' => PHP_VERSION, 'constants' => $constants, 'scenarios' => $out, 'script_ends' => $scriptEnds], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), "\n";

@@ -400,9 +400,32 @@
                 2,
                 "Array to string conversion"
             ]
+        ]
+    },
+    "script_ends": {
+        "no handler": [
+            "|[256,\"e\"]",
+            255
         ],
-        "an unhandled E_USER_ERROR ends the script": [
-            "[256,\"e\"]"
+        "silenced": [
+            "|[256,\"e\"]",
+            255
+        ],
+        "handler answers false": [
+            "|[256,\"e\"]",
+            255
+        ],
+        "mask without the level": [
+            "|[256,\"e\"]",
+            255
+        ],
+        "handler answers true": [
+            "after|null",
+            0
+        ],
+        "handler throws": [
+            "caught LogicException|null",
+            0
         ]
     }
 }

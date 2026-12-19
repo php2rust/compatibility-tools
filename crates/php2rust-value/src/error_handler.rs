@@ -241,7 +241,17 @@ impl Drop for Handling {
 
 /// Raises an error: the current handler runs if its mask includes the
 /// level; what it throws is returned.
+///
+/// [`ErrorLevel::UserError`] is refused with a `LogicException`, handler or
+/// not: it can end the script, which only [`trigger_error`] can say.
 pub fn trigger(level: ErrorLevel, message: impl Into<PhpString>) -> Result<(), Thrown> {
+    if level == ErrorLevel::UserError {
+        return Err(Thrown::new(
+            "LogicException",
+            "error_handler::trigger() does not raise E_USER_ERROR: use trigger_error()",
+            0,
+        ));
+    }
     raise(level, message.into()).map(|_| ())
 }
 
@@ -273,17 +283,37 @@ pub fn user_deprecated(message: impl Into<PhpString>) -> Result<(), Thrown> {
     trigger(ErrorLevel::UserDeprecated, message)
 }
 
-/// The class of the [`Thrown`] for an `E_USER_ERROR` that no handler
-/// handled. It is no PHP class: PHP ends the script there.
-pub const UNHANDLED_USER_ERROR: &str = r"php2rust\UnhandledUserError";
+/// Why [`trigger_error`] did not return.
+///
+/// There is no conversion to [`Thrown`], on purpose: a port's
+/// `catch (\Throwable)` must not catch a script's end, so `?` in a function
+/// that returns `Thrown` does not compile until the port says what it does
+/// with [`Self::ScriptEnd`].
+#[derive(Debug, Clone, PartialEq)]
+pub enum TriggerError {
+    /// Thrown by the handler, or the `ValueError` for the level.
+    Thrown(Thrown),
+    /// An `E_USER_ERROR` that no handler handled: PHP ends the script with
+    /// the exit status 255, and no `catch` or `finally` runs.
+    ScriptEnd(Error),
+}
 
-/// `trigger_error($message, $error_level)`, which returns true (PHP's
-/// default level is [`E_USER_NOTICE`]), or throws what the handler throws
-/// or a `ValueError` for another level. An `E_USER_ERROR` raises PHP 8.4's
-/// deprecation first. If no handler handles it PHP ends the script; here it
-/// is a [`Thrown`] of the class [`UNHANDLED_USER_ERROR`], for the caller to
-/// end its work with.
-pub fn trigger_error(message: impl Into<PhpString>, error_level: i64) -> Result<bool, Thrown> {
+impl From<Thrown> for TriggerError {
+    fn from(thrown: Thrown) -> Self {
+        Self::Thrown(thrown)
+    }
+}
+
+/// `trigger_error($message, $error_level)`, which returns true in PHP (its
+/// default level is [`E_USER_NOTICE`]). An `E_USER_ERROR` raises PHP 8.4's
+/// deprecation first, and ends the script if no handler handles it.
+///
+/// For a level known not to be `E_USER_ERROR`, [`trigger`] returns a plain
+/// [`Thrown`].
+pub fn trigger_error(
+    message: impl Into<PhpString>,
+    error_level: i64,
+) -> Result<(), TriggerError> {
     let message = message.into();
     let level = match error_level {
         E_USER_ERROR => ErrorLevel::UserError,
@@ -296,7 +326,8 @@ pub fn trigger_error(message: impl Into<PhpString>, error_level: i64) -> Result<
                 "trigger_error(): Argument #2 ($error_level) must be one of E_USER_ERROR, \
                  E_USER_WARNING, E_USER_NOTICE, or E_USER_DEPRECATED",
                 0,
-            ));
+            )
+            .into());
         }
     };
     if level == ErrorLevel::UserError {
@@ -307,7 +338,7 @@ pub fn trigger_error(message: impl Into<PhpString>, error_level: i64) -> Result<
         )?;
     }
     if !raise(level, message.clone())? && level == ErrorLevel::UserError {
-        return Err(Thrown::new(UNHANDLED_USER_ERROR, message, 0));
+        return Err(TriggerError::ScriptEnd(Error { level, message }));
     }
-    Ok(true)
+    Ok(())
 }

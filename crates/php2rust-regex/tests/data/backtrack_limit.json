@@ -1,0 +1,3019 @@
+{
+    "php": "8.4.27",
+    "settings": {
+        "default_limit": "1000000",
+        "default_jit": "1",
+        "set_returns": "1000000",
+        "after_set": "0",
+        "fails": false,
+        "error": 2,
+        "restore_returns": "0",
+        "error_kept": 2,
+        "matches": 1,
+        "error_cleared": 0,
+        "error_msg_cleared": "No error",
+        "jit_kept": 1
+    },
+    "cases": [
+        [
+            "preg_match",
+            "/^=*(<[^>]+>|[^=]+)=*(.*)$/Ds",
+            "rel=front",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^=*(<[^>]+>|[^=]+)=*(.*)$/Ds",
+            "rel=front",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^=*(<[^>]+>|[^=]+)=*(.*)$/Ds",
+            "rel=front",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace",
+            "/<(\\/?(?:script|regex\\-error\\-test)(?:[\\s\\/>]|$))/i",
+            "<script>alert(1)</script>",
+            "0",
+            "0",
+            null,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_replace",
+            "/<(\\/?(?:script|regex\\-error\\-test)(?:[\\s\\/>]|$))/i",
+            "<script>alert(1)</script>",
+            "0",
+            "1",
+            null,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_replace",
+            "/<(\\/?(?:script|regex\\-error\\-test)(?:[\\s\\/>]|$))/i",
+            "<script>alert(1)</script>",
+            "0",
+            "1000000",
+            "&lt;script>alert(1)&lt;/script>",
+            0,
+            "No error"
+        ],
+        [
+            "preg_match_all",
+            "/a+/",
+            "aba",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match_all",
+            "/a+/",
+            "aba",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match_all",
+            "/a+/",
+            "aba",
+            "0",
+            "1000000",
+            2,
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "aa",
+            "0",
+            "0",
+            null,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "aa",
+            "0",
+            "1",
+            null,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "aa",
+            "0",
+            "1000000",
+            "&lt;",
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "xx",
+            "0",
+            "0",
+            "xx",
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "xx",
+            "0",
+            "1",
+            "xx",
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "xx",
+            "0",
+            "1000000",
+            "xx",
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace_callback",
+            "/a+/",
+            "aa",
+            "0",
+            "0",
+            null,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_replace_callback",
+            "/a+/",
+            "aa",
+            "0",
+            "1",
+            null,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_replace_callback",
+            "/a+/",
+            "aa",
+            "0",
+            "1000000",
+            "[aa]",
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?:x+x+)+(?=y)/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?:x+x+)+(?=y)/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?:x+x+)+(?=y)/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "0",
+            "1000000",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "0",
+            "1000000",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "b",
+            "0",
+            "0",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "b",
+            "0",
+            "1",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "b",
+            "0",
+            "1000000",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "",
+            "0",
+            "0",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "",
+            "0",
+            "1",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "",
+            "0",
+            "1000000",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "xxxxa",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "xxxxa",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "xxxxa",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^a/",
+            "b",
+            "0",
+            "0",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^a/",
+            "b",
+            "0",
+            "1",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^a/",
+            "b",
+            "0",
+            "1000000",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "//",
+            "abc",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "//",
+            "abc",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "//",
+            "abc",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "//",
+            "",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "//",
+            "",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "//",
+            "",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^/",
+            "",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^/",
+            "",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^/",
+            "",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/$/",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/$/",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/$/",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?=a)/",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?=a)/",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?=a)/",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/\\Ga/",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/\\Ga/",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/\\Ga/",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/A",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a/A",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a/A",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[^a]b/",
+            "ab",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/[^a]b/",
+            "ab",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/[^a]b/",
+            "ab",
+            "0",
+            "1000000",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/./u",
+            "é",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/./u",
+            "é",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/./u",
+            "é",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a+/",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a+/",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a+/",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a*/",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a*/",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a*/",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a?/",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a?/",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a?/",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a?b/",
+            "b",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a?b/",
+            "b",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a?b/",
+            "b",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a++/",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a++/",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a++/",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a+?b/",
+            "aab",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a+?b/",
+            "aab",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a+?b/",
+            "aab",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a+b/",
+            "aab",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a+b/",
+            "aab",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a+b/",
+            "aab",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a{2}/",
+            "aa",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a{2}/",
+            "aa",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a{2}/",
+            "aa",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a{2,}/",
+            "aaaa",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a{2,}/",
+            "aaaa",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a{2,}/",
+            "aaaa",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[^=]+/",
+            "rel",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/[^=]+/",
+            "rel",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/[^=]+/",
+            "rel",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/([^=]+)/",
+            "rel",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/([^=]+)/",
+            "rel",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/([^=]+)/",
+            "rel",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(a)+/",
+            "aa",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(a)+/",
+            "aa",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(a)+/",
+            "aa",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(a)/",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(a)/",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(a)/",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a|b/",
+            "b",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a|b/",
+            "b",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a|b/",
+            "b",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?:a|bc)d/",
+            "bcd",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?:a|bc)d/",
+            "bcd",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?:a|bc)d/",
+            "bcd",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[ab]/",
+            "b",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/[ab]/",
+            "b",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/[ab]/",
+            "b",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/\\d*x/",
+            "12x",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/\\d*x/",
+            "12x",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/\\d*x/",
+            "12x",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/.*/",
+            "abc",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/.*/",
+            "abc",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/.*/",
+            "abc",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/.*c/s",
+            "abc",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/.*c/s",
+            "abc",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/.*c/s",
+            "abc",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^=*x/",
+            "x",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^=*x/",
+            "x",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^=*x/",
+            "x",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/x=*/",
+            "x",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/x=*/",
+            "x",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/x=*/",
+            "x",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a(?:b)?/",
+            "ab",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a(?:b)?/",
+            "ab",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a(?:b)?/",
+            "ab",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?>a+)b/",
+            "aab",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?>a+)b/",
+            "aab",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?>a+)b/",
+            "aab",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/\\s*,\\s*/",
+            "a , b",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/\\s*,\\s*/",
+            "a , b",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/\\s*,\\s*/",
+            "a , b",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/é+/u",
+            "éé",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/é+/u",
+            "éé",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/é+/u",
+            "éé",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[a-z]+@[a-z]+/",
+            "foo@bar",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/[a-z]+@[a-z]+/",
+            "foo@bar",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/[a-z]+@[a-z]+/",
+            "foo@bar",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?=a+)a/",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?=a+)a/",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?=a+)a/",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a|b+/",
+            "a",
+            "0",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a|b+/",
+            "a",
+            "0",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a|b+/",
+            "a",
+            "0",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^=*(<[^>]+>|[^=]+)=*(.*)$/Ds",
+            "rel=front",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^=*(<[^>]+>|[^=]+)=*(.*)$/Ds",
+            "rel=front",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^=*(<[^>]+>|[^=]+)=*(.*)$/Ds",
+            "rel=front",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace",
+            "/<(\\/?(?:script|regex\\-error\\-test)(?:[\\s\\/>]|$))/i",
+            "<script>alert(1)</script>",
+            "1",
+            "0",
+            null,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_replace",
+            "/<(\\/?(?:script|regex\\-error\\-test)(?:[\\s\\/>]|$))/i",
+            "<script>alert(1)</script>",
+            "1",
+            "1",
+            null,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_replace",
+            "/<(\\/?(?:script|regex\\-error\\-test)(?:[\\s\\/>]|$))/i",
+            "<script>alert(1)</script>",
+            "1",
+            "1000000",
+            "&lt;script>alert(1)&lt;/script>",
+            0,
+            "No error"
+        ],
+        [
+            "preg_match_all",
+            "/a+/",
+            "aba",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match_all",
+            "/a+/",
+            "aba",
+            "1",
+            "1",
+            2,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match_all",
+            "/a+/",
+            "aba",
+            "1",
+            "1000000",
+            2,
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "aa",
+            "1",
+            "0",
+            null,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "aa",
+            "1",
+            "1",
+            "&lt;",
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "aa",
+            "1",
+            "1000000",
+            "&lt;",
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "xx",
+            "1",
+            "0",
+            "xx",
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "xx",
+            "1",
+            "1",
+            "xx",
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace",
+            "/a+/",
+            "xx",
+            "1",
+            "1000000",
+            "xx",
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace_callback",
+            "/a+/",
+            "aa",
+            "1",
+            "0",
+            null,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_replace_callback",
+            "/a+/",
+            "aa",
+            "1",
+            "1",
+            "[aa]",
+            0,
+            "No error"
+        ],
+        [
+            "preg_replace_callback",
+            "/a+/",
+            "aa",
+            "1",
+            "1000000",
+            "[aa]",
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?:x+x+)+(?=y)/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?:x+x+)+(?=y)/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?:x+x+)+(?=y)/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "1",
+            "1000000",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^(?:(x+)x+)+\\1[^x]/",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "1",
+            "1000000",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "a",
+            "1",
+            "0",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "a",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "b",
+            "1",
+            "0",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "b",
+            "1",
+            "1",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "b",
+            "1",
+            "1000000",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "",
+            "1",
+            "0",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "",
+            "1",
+            "1",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "",
+            "1",
+            "1000000",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "xxxxa",
+            "1",
+            "0",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "xxxxa",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/",
+            "xxxxa",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^a/",
+            "b",
+            "1",
+            "0",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^a/",
+            "b",
+            "1",
+            "1",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^a/",
+            "b",
+            "1",
+            "1000000",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "//",
+            "abc",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "//",
+            "abc",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "//",
+            "abc",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "//",
+            "",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "//",
+            "",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "//",
+            "",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^/",
+            "",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^/",
+            "",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^/",
+            "",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/$/",
+            "a",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/$/",
+            "a",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/$/",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?=a)/",
+            "a",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?=a)/",
+            "a",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?=a)/",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/\\Ga/",
+            "a",
+            "1",
+            "0",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/\\Ga/",
+            "a",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/\\Ga/",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/A",
+            "a",
+            "1",
+            "0",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/A",
+            "a",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a/A",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[^a]b/",
+            "ab",
+            "1",
+            "0",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[^a]b/",
+            "ab",
+            "1",
+            "1",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[^a]b/",
+            "ab",
+            "1",
+            "1000000",
+            0,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/./u",
+            "é",
+            "1",
+            "0",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/./u",
+            "é",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/./u",
+            "é",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a+/",
+            "a",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a+/",
+            "a",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a+/",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a*/",
+            "a",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a*/",
+            "a",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a*/",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a?/",
+            "a",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a?/",
+            "a",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a?/",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a?b/",
+            "b",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a?b/",
+            "b",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a?b/",
+            "b",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a++/",
+            "a",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a++/",
+            "a",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a++/",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a+?b/",
+            "aab",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a+?b/",
+            "aab",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a+?b/",
+            "aab",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a+b/",
+            "aab",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a+b/",
+            "aab",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a+b/",
+            "aab",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a{2}/",
+            "aa",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a{2}/",
+            "aa",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a{2}/",
+            "aa",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a{2,}/",
+            "aaaa",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a{2,}/",
+            "aaaa",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a{2,}/",
+            "aaaa",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[^=]+/",
+            "rel",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/[^=]+/",
+            "rel",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[^=]+/",
+            "rel",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/([^=]+)/",
+            "rel",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/([^=]+)/",
+            "rel",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/([^=]+)/",
+            "rel",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(a)+/",
+            "aa",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(a)+/",
+            "aa",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(a)+/",
+            "aa",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(a)/",
+            "a",
+            "1",
+            "0",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(a)/",
+            "a",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(a)/",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a|b/",
+            "b",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a|b/",
+            "b",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a|b/",
+            "b",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?:a|bc)d/",
+            "bcd",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?:a|bc)d/",
+            "bcd",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?:a|bc)d/",
+            "bcd",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[ab]/",
+            "b",
+            "1",
+            "0",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[ab]/",
+            "b",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[ab]/",
+            "b",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/\\d*x/",
+            "12x",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/\\d*x/",
+            "12x",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/\\d*x/",
+            "12x",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/.*/",
+            "abc",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/.*/",
+            "abc",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/.*/",
+            "abc",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/.*c/s",
+            "abc",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/.*c/s",
+            "abc",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/.*c/s",
+            "abc",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^=*x/",
+            "x",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/^=*x/",
+            "x",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/^=*x/",
+            "x",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/x=*/",
+            "x",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/x=*/",
+            "x",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/x=*/",
+            "x",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a(?:b)?/",
+            "ab",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a(?:b)?/",
+            "ab",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a(?:b)?/",
+            "ab",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?>a+)b/",
+            "aab",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?>a+)b/",
+            "aab",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?>a+)b/",
+            "aab",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/\\s*,\\s*/",
+            "a , b",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/\\s*,\\s*/",
+            "a , b",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/\\s*,\\s*/",
+            "a , b",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/é+/u",
+            "éé",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/é+/u",
+            "éé",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/é+/u",
+            "éé",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/[a-z]+@[a-z]+/",
+            "foo@bar",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/[a-z]+@[a-z]+/",
+            "foo@bar",
+            "1",
+            "1",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/[a-z]+@[a-z]+/",
+            "foo@bar",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?=a+)a/",
+            "a",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/(?=a+)a/",
+            "a",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/(?=a+)a/",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a|b+/",
+            "a",
+            "1",
+            "0",
+            false,
+            2,
+            "Backtrack limit exhausted"
+        ],
+        [
+            "preg_match",
+            "/a|b+/",
+            "a",
+            "1",
+            "1",
+            1,
+            0,
+            "No error"
+        ],
+        [
+            "preg_match",
+            "/a|b+/",
+            "a",
+            "1",
+            "1000000",
+            1,
+            0,
+            "No error"
+        ]
+    ]
+}

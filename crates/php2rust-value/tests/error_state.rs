@@ -14,7 +14,7 @@ use std::rc::Rc;
 use php2rust_value::error_handler::{
     self, E_ALL, E_COMPILE_ERROR, E_COMPILE_WARNING, E_CORE_ERROR, E_CORE_WARNING, E_DEPRECATED,
     E_ERROR, E_NOTICE, E_PARSE, E_RECOVERABLE_ERROR, E_USER_DEPRECATED, E_USER_ERROR,
-    E_USER_NOTICE, E_USER_WARNING, E_WARNING, Error, Handler, UNHANDLED_USER_ERROR,
+    E_USER_NOTICE, E_USER_WARNING, E_WARNING, Error, ErrorLevel, Handler, TriggerError,
     error_clear_last, error_get_last, error_reporting, restore_error_handler, set_error_handler,
     set_error_reporting, silence, trigger_error,
 };
@@ -59,8 +59,11 @@ fn note_last() {
 /// `trigger_error()` under the recorder's `attempt()`.
 fn attempt(message: &str, level: i64) -> Json {
     match trigger_error(message, level) {
-        Ok(result) => json!(result),
-        Err(thrown) => json!([thrown.class, thrown.message.to_string_lossy()]),
+        Ok(()) => json!(true),
+        Err(TriggerError::Thrown(thrown)) => {
+            json!([thrown.class, thrown.message.to_string_lossy()])
+        }
+        Err(TriggerError::ScriptEnd(error)) => panic!("the script ended: {error:?}"),
     }
 }
 
@@ -368,17 +371,65 @@ fn scenario_like_php(#[case] name: &str, #[case] steps: fn()) {
     );
 }
 
-/// PHP ends the script; the port throws a class PHP does not have.
-#[test]
-fn unhandled_user_error_is_thrown() {
+/// `trigger_error('e', E_USER_ERROR)` as the recorder's processes run it:
+/// a script that ends prints nothing more and exits with 255, past its
+/// `catch (\Throwable)`.
+#[rstest]
+#[case("no handler", None, E_ALL)]
+#[case("silenced", None, E_ALL)]
+#[case("handler answers false", Some(Ok(false)), E_ALL)]
+#[case("mask without the level", Some(Ok(true)), E_USER_WARNING)]
+#[case("handler answers true", Some(Ok(true)), E_ALL)]
+#[case("handler throws", Some(Err("LogicException")), E_ALL)]
+fn user_error_ends_the_script_like_php(
+    #[case] name: &str,
+    #[case] answer: Option<Result<bool, &'static str>>,
+    #[case] levels: i64,
+) {
+    if let Some(answer) = answer {
+        set_error_handler(
+            Some(Rc::new(move |error| match answer {
+                Ok(answer) => Ok(answer),
+                // The recorder's handler leaves the deprecation alone
+                Err(_) if error.level != ErrorLevel::UserError => Ok(true),
+                Err(class) => Err(Thrown::new(class, error.message.clone(), 0)),
+            })),
+            levels,
+        );
+    }
+    let result = if name == "silenced" {
+        silence(|| trigger_error("e", E_USER_ERROR))
+    } else {
+        trigger_error("e", E_USER_ERROR)
+    };
+    let (output, status) = match &result {
+        Ok(()) => ("after".to_owned(), 0),
+        Err(TriggerError::Thrown(thrown)) => (format!("caught {}", thrown.class), 0),
+        Err(TriggerError::ScriptEnd(error)) => {
+            assert_eq!(
+                (ErrorLevel::UserError, "e"),
+                (error.level, &*text(error)),
+                "{name}"
+            );
+            (String::new(), 255)
+        }
+    };
+    let last = error_get_last().map(|e| json!([e.level.constant(), text(&e)]));
+    let output = format!("{output}|{}", last.unwrap_or(Json::Null));
     assert_eq!(
-        json!([r#"[256,"e"]"#]),
-        recorded()["scenarios"]["an unhandled E_USER_ERROR ends the script"]
+        json!([output, status]),
+        recorded()["script_ends"][name],
+        "{name}"
     );
-    let thrown = trigger_error("e", E_USER_ERROR).unwrap_err();
-    assert_eq!(UNHANDLED_USER_ERROR, thrown.class);
-    let last = error_get_last().unwrap();
-    assert_eq!((E_USER_ERROR, "e"), (last.level.constant(), &*text(&last)));
+}
+
+/// Not PHP: `trigger()` cannot say that the script ends, so it refuses.
+#[test]
+fn trigger_refuses_a_user_error() {
+    set_error_handler(Some(handler("h", true)), E_ALL);
+    let thrown = error_handler::trigger(ErrorLevel::UserError, "e").unwrap_err();
+    assert_eq!("LogicException", thrown.class);
+    assert!(LOG.take().is_empty());
 }
 
 #[test]
