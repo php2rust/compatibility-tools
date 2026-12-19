@@ -54,7 +54,7 @@ use std::{env, fmt, mem, process, str};
 use crate::array::{Key, PhpArray};
 use crate::dateparse::Unsupported;
 use crate::error_handler::{self, ErrorLevel};
-use crate::stream_wrapper::{self, Located, UserStream, undefined};
+use crate::stream_wrapper::{self, Answer, Located, MethodError, UserStream, undefined};
 use crate::string::PhpString;
 use crate::value::{Thrown, Value};
 use crate::{base64, path, url};
@@ -1627,49 +1627,197 @@ pub fn stream_set_blocking(stream: &Resource, enable: bool) -> Result<bool, Thro
 /// How long [`stream_select()`] sleeps between looks at several streams.
 const SELECT_PAUSE: Duration = Duration::from_millis(1);
 
+/// How many wrappers' `stream_cast()` may give each other's streams.
+const MAX_CASTS: usize = 64;
+
+/// What [`stream_select()`] can wait for in a stream.
+enum Descriptor {
+    /// The stream itself.
+    Own,
+    Memory,
+    /// What `stream_cast()` of a wrapper of `class` gave.
+    Cast {
+        class: String,
+        answer: Answer<Option<Resource>>,
+    },
+    /// Not asked, as an exception is on its way.
+    Skipped,
+}
+
+/// A `stream_select()` call: what was thrown does not end it, but nothing is
+/// raised and no wrapper is asked from then on, as in PHP.
+#[derive(Default)]
+struct Select {
+    thrown: Option<Thrown>,
+}
+
+impl Select {
+    fn warn(&mut self, message: String) {
+        if self.thrown.is_none() {
+            self.thrown = raise(ErrorLevel::Warning, message).err();
+        }
+    }
+
+    fn cannot(&mut self, kind: &str) {
+        self.warn(format!(
+            "stream_select(): Cannot represent a stream of type {kind} as a select()able descriptor"
+        ));
+    }
+
+    /// The stream that stands for `stream`, with PHP's warnings when there
+    /// is none.
+    fn descriptor(&mut self, stream: &Resource, casts: usize) -> Option<Resource> {
+        let skip = self.thrown.is_some();
+        let descriptor = stream.dispatch(
+            "stream_select",
+            |_| Ok(Descriptor::Own),
+            |u| {
+                Ok(if skip {
+                    Descriptor::Skipped
+                } else {
+                    let (class, answer) = u.cast();
+                    Descriptor::Cast { class, answer }
+                })
+            },
+            |s| {
+                Ok(if s.kind == Kind::Memory {
+                    Descriptor::Memory
+                } else {
+                    Descriptor::Own
+                })
+            },
+        );
+        match descriptor {
+            Ok(Descriptor::Own) => return Some(stream.clone()),
+            Ok(Descriptor::Memory) => {
+                self.cannot("MEMORY");
+                return None;
+            }
+            Ok(Descriptor::Skipped) => return None,
+            Ok(Descriptor::Cast { class, answer }) => match answer {
+                Ok(Some(other)) if other.same(stream) => {
+                    self.warn(format!(
+                        "stream_select(): {class}::stream_cast must not return itself"
+                    ));
+                }
+                Ok(Some(_)) if casts == MAX_CASTS => {
+                    self.thrown = Some(undefined(
+                        "stream_select",
+                        "stream_cast() methods give each other's streams without end",
+                    ));
+                }
+                Ok(Some(other)) => {
+                    let found = self.descriptor(&other, casts + 1);
+                    if found.is_some() {
+                        return found;
+                    }
+                }
+                Ok(None) => {}
+                Err(MethodError::NotImplemented) => {
+                    self.warn(format!(
+                        "stream_select(): {class}::stream_cast is not implemented!"
+                    ));
+                }
+                Err(MethodError::Thrown(thrown)) => self.thrown = Some(thrown),
+            },
+            Err(thrown) => self.thrown = Some(thrown),
+        }
+        self.cannot("user-space");
+        None
+    }
+
+    /// The streams of `descriptors` that a read would not wait for, once
+    /// there is one or `wait` is over.
+    fn ready(descriptors: &[Resource], wait: Option<Duration>) -> Result<Vec<Resource>, Thrown> {
+        let started = Instant::now();
+        // One stream can wait itself; several are looked at in turn.
+        let each = if descriptors.len() == 1 {
+            wait
+        } else {
+            Some(Duration::ZERO)
+        };
+        loop {
+            let mut ready = Vec::new();
+            for stream in descriptors {
+                if readable(stream, each)? {
+                    ready.push(stream.clone());
+                }
+            }
+            if !ready.is_empty()
+                || descriptors.len() == 1
+                || wait.is_some_and(|wait| started.elapsed() >= wait)
+            {
+                return Ok(ready);
+            }
+            thread::sleep(SELECT_PAUSE);
+        }
+    }
+}
+
 /// `stream_select($read, $write, $except, $seconds, $microseconds)` with
 /// `$read` alone: leaves the streams in `read` that a read would not wait
-/// for and gives their number. `seconds` `None` waits without limit. Only
-/// for streams of a [`CustomStream`] that answers it.
+/// for and gives their number. `seconds` `None` waits without limit.
+///
+/// A user wrapper's `stream_cast()` gives the stream to wait for; PHP asks
+/// it before and after the wait, and a stream counts but is not left in
+/// `read` when it gives another one the second time.
 ///
 /// # Errors
 ///
-/// PHP's `TypeError` for a closed stream, and a `LogicException` for any
-/// other stream.
+/// PHP's `ValueError` when there is no stream to wait for, its `TypeError`
+/// for a closed stream, what `stream_cast()` or an error handler throws
+/// (`read` has then changed too, as in PHP), and a `LogicException` for a
+/// [`CustomStream`] that does not answer it.
 pub fn stream_select(
     read: &mut Vec<Resource>,
     seconds: Option<i64>,
     microseconds: i64,
 ) -> Result<usize, Thrown> {
-    let wait = seconds.and_then(|seconds| time(seconds, microseconds));
-    let started = Instant::now();
-    loop {
-        // One stream can wait itself; several are looked at in turn.
-        let each = if read.len() == 1 {
-            wait
-        } else {
-            Some(Duration::ZERO)
-        };
-        let ready = read
-            .iter()
-            .map(|stream| readable(stream, each))
-            .collect::<Result<Vec<_>, _>>()?;
-        let count = ready.iter().filter(|&&ready| ready).count();
-        if count > 0 || read.len() == 1 || wait.is_some_and(|wait| started.elapsed() >= wait) {
-            let mut ready = ready.into_iter();
-            read.retain(|_| ready.next().unwrap_or(false));
-            return Ok(count);
+    let mut select = Select::default();
+    let mut descriptors: Vec<Resource> = Vec::new();
+    for stream in &*read {
+        if let Some(descriptor) = select.descriptor(stream, 0)
+            && !descriptors.iter().any(|other| other.same(&descriptor))
+        {
+            descriptors.push(descriptor);
         }
-        thread::sleep(SELECT_PAUSE);
     }
+    if descriptors.is_empty() {
+        return Err(Thrown::new("ValueError", "No stream arrays were passed", 0));
+    }
+    // Bytes that were read ahead are there without a look at the others.
+    if read.iter().any(has_buffer) {
+        read.retain(has_buffer);
+        return select.thrown.map_or(Ok(read.len()), Err);
+    }
+    let wait = seconds.and_then(|seconds| time(seconds, microseconds));
+    let ready = Select::ready(&descriptors, wait)?;
+    read.retain(|stream| {
+        select
+            .descriptor(stream, 0)
+            .is_some_and(|descriptor| ready.iter().any(|other| other.same(&descriptor)))
+    });
+    select.thrown.map_or(Ok(ready.len()), Err)
+}
+
+/// Whether a user wrapper's stream has bytes that were read ahead.
+fn has_buffer(stream: &Resource) -> bool {
+    stream
+        .dispatch(
+            "stream_select",
+            |_| Ok(false),
+            |u| Ok(u.has_buffer()),
+            |_| Ok(false),
+        )
+        .unwrap_or(false)
 }
 
 fn readable(stream: &Resource, timeout: Option<Duration>) -> Result<bool, Thrown> {
     stream.dispatch(
         "stream_select",
         |c| c.readable(timeout),
-        |_| Err(unsupported_stream("stream_select")),
-        |_| Err(unsupported_stream("stream_select")),
+        |_| Ok(true),
+        |_| Ok(true),
     )
 }
 

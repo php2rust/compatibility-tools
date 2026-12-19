@@ -39,6 +39,7 @@ mod sprintf_g;
 mod stream_contexts;
 mod stream_lines;
 mod stream_reentry;
+mod stream_select;
 mod stream_wrappers;
 mod streams;
 mod unserialize_options;
