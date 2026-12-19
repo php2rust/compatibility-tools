@@ -91,12 +91,11 @@ pub struct Pcre {
     utf8: bool,
     /// The backtracking limit `regex` was built with.
     limit: u64,
-    /// `pcre.jit` when the pattern was compiled: a later change does not
-    /// reach a compiled pattern.
-    jit: bool,
-    /// Every match repeats an item: a `*`, `+` or `?` outside any group,
-    /// and no alternative to it.
-    always_repeats: bool,
+    /// The highest `pcre.backtrack_limit` every match is known to exhaust
+    /// in PHP: 1 without the JIT; with it 0, if every match repeats an item
+    /// (a `*`, `+` or `?` outside any group, and no alternative to it).
+    /// `pcre.jit` counts when the pattern is compiled, not when it runs.
+    exhausts: Option<u64>,
     translated: String,
     /// The named groups: their number and name, in pattern order.
     names: Vec<(usize, Vec<u8>)>,
@@ -175,7 +174,11 @@ impl Pcre {
         if anchored {
             t.out.push(')');
         }
-        let always_repeats = t.top_level_repeat && !t.top_level_alternation;
+        let exhausts = if ini::jit() {
+            (t.top_level_repeat && !t.top_level_alternation).then_some(0)
+        } else {
+            Some(1)
+        };
         let names = t.names;
         let translated = t.out;
         let limit = ini::backtrack_limit().max(DEFAULT_BACKTRACK_LIMIT);
@@ -185,8 +188,7 @@ impl Pcre {
             not_empty: OnceLock::new(),
             utf8,
             limit,
-            jit: ini::jit(),
-            always_repeats,
+            exhausts,
             translated,
             names,
         })
@@ -244,12 +246,11 @@ impl Pcre {
             .get_or_init(|| self.build_not_empty(self.limit))
             .as_ref()
             .map_err(|e| MatchError(e.clone()))?;
-        match regex {
-            Some(regex) => self.captures_with(regex, true, subject, offset),
-            None => {
-                ini::set_last_error(PREG_NO_ERROR);
-                Ok(None)
-            }
+        if let Some(regex) = regex {
+            self.captures_with(regex, true, subject, offset)
+        } else {
+            ini::set_last_error(PREG_NO_ERROR);
+            Ok(None)
         }
     }
 
@@ -396,12 +397,7 @@ impl Pcre {
     /// PHP is known to exhaust the limit, that error; PCRE's count for any
     /// other search is its own, so the search is refused.
     fn lowered_limit_error(&self, limit: u64, matches: bool) -> MatchError {
-        let exhausted = if self.jit {
-            limit == 0 && self.always_repeats
-        } else {
-            limit <= 1
-        };
-        if matches && exhausted {
+        if matches && self.exhausts.is_some_and(|known| limit <= known) {
             MatchError::from_code(PREG_BACKTRACK_LIMIT_ERROR)
         } else {
             MatchError(format!(
