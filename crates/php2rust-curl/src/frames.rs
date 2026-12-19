@@ -10,6 +10,7 @@
 
 use std::any::Any;
 use std::cell::RefCell;
+use std::mem;
 use std::panic::{self, AssertUnwindSafe};
 
 use php2rust_value::{Thrown, error_handler};
@@ -24,11 +25,37 @@ thread_local! {
     static FRAMES: RefCell<Vec<Frame>> = const { RefCell::new(Vec::new()) };
 }
 
+/// The frame of a running function, removed also when the function panics
+/// outside of libcurl (in an error handler).
+struct Entered;
+
+impl Entered {
+    fn new() -> Self {
+        FRAMES.with_borrow_mut(|frames| frames.push(Frame::default()));
+        Self
+    }
+
+    /// What was thrown into the frame.
+    fn finish(self) -> Frame {
+        let frame = FRAMES.with_borrow_mut(|frames| frames.last_mut().map(mem::take));
+        drop(self);
+        frame.unwrap_or_default()
+    }
+}
+
+impl Drop for Entered {
+    fn drop(&mut self) {
+        // Dropped after the borrow: an exception may own anything
+        let frame = FRAMES.with_borrow_mut(Vec::pop);
+        drop(frame);
+    }
+}
+
 /// Runs `f`, which calls libcurl; gives what a callback threw meanwhile.
 pub fn run<T>(f: impl FnOnce() -> T) -> Result<T, Thrown> {
-    FRAMES.with_borrow_mut(|frames| frames.push(Frame::default()));
+    let entered = Entered::new();
     let result = f();
-    let frame = FRAMES.with_borrow_mut(Vec::pop).unwrap_or_default();
+    let frame = entered.finish();
     if let Some(panic) = frame.panic {
         panic::resume_unwind(panic);
     }

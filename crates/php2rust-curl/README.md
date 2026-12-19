@@ -52,7 +52,7 @@ PHP with another libcurl.
 
 This is the only crate of the workspace with `unsafe` code; every other one
 forbids it. It is in `src/ffi.rs` (the calls into libcurl behind owned Rust
-types) and `src/trampolines.rs` (the functions libcurl calls), and in two
+types) and `src/trampolines.rs` (the functions libcurl calls), and in three
 calls in `easy.rs` and `multi.rs` that hand libcurl a pointer to a handle.
 Each `unsafe` block is one operation with the reason why it is sound. The
 module documentation says who owns the handles, lists and callbacks, how

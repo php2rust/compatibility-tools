@@ -41,15 +41,14 @@ pub enum Callback {
     Prereq,
 }
 
-/// Installs a callback with its user data.
+/// Sets the user data of a callback, and leaves its function as it is.
 ///
 /// # Safety
 ///
 /// `object` is the object that owns `easy`, or will own it when libcurl is
 /// called next; it does not move, and it is alive and locked by the running
 /// thread whenever libcurl runs callbacks of `easy`.
-pub unsafe fn set(easy: &Easy, callback: Callback, object: *const EasyObject) {
-    let raw = easy.raw();
+pub unsafe fn set_data(easy: &Easy, callback: Callback, object: *const EasyObject) {
     let data = object.cast_mut().cast::<c_void>();
     let data_option = match callback {
         Callback::Write => curl_sys::CURLOPT_WRITEDATA,
@@ -61,7 +60,18 @@ pub unsafe fn set(easy: &Easy, callback: Callback, object: *const EasyObject) {
     };
     // SAFETY: the handle is valid and the option takes a pointer that only
     // the callbacks below use, which the caller keeps valid for them.
-    unsafe { curl_sys::curl_easy_setopt(raw, data_option, data) };
+    unsafe { curl_sys::curl_easy_setopt(easy.raw(), data_option, data) };
+}
+
+/// Installs a callback with its user data.
+///
+/// # Safety
+///
+/// As for [`set_data`].
+pub unsafe fn set(easy: &Easy, callback: Callback, object: *const EasyObject) {
+    let raw = easy.raw();
+    // SAFETY: the caller's promise.
+    unsafe { set_data(easy, callback, object) };
     match callback {
         Callback::Write => {
             let function: curl_sys::curl_write_callback = write;

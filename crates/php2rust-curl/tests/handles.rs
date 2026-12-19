@@ -5,9 +5,9 @@ use std::panic::{self, AssertUnwindSafe};
 use std::thread;
 
 use php2rust_curl::constants::{
-    CURL_LOCK_DATA_COOKIE, CURL_LOCK_DATA_DNS, CURLOPT_COOKIEFILE, CURLOPT_POSTFIELDS,
-    CURLOPT_PRIVATE, CURLOPT_RETURNTRANSFER, CURLOPT_SHARE, CURLOPT_URL, CURLOPT_WRITEFUNCTION,
-    CURLSHOPT_SHARE,
+    CURL_LOCK_DATA_COOKIE, CURL_LOCK_DATA_DNS, CURLOPT_COOKIEFILE, CURLOPT_NOPROGRESS,
+    CURLOPT_POSTFIELDS, CURLOPT_PREREQFUNCTION, CURLOPT_PRIVATE, CURLOPT_RETURNTRANSFER,
+    CURLOPT_SHARE, CURLOPT_URL, CURLOPT_WRITEFUNCTION, CURLOPT_XFERINFOFUNCTION, CURLSHOPT_SHARE,
 };
 use php2rust_curl::{
     CurlHandle, curl_copy_handle, curl_errno, curl_exec, curl_init, curl_multi_add_handle,
@@ -180,6 +180,22 @@ fn copies_and_removed_handles(port: &u16) {
     for handle in [handle, copy] {
         assert!(curl_exec(&handle).unwrap().identical(&Value::from("ok")));
     }
+}
+
+/// The copy of a handle whose hooks were set and removed does not use the
+/// first handle.
+#[rstest]
+fn copy_outlives_removed_hooks(port: &u16) {
+    let first = handle(*port, "chunks");
+    curl_setopt(&first, CURLOPT_NOPROGRESS, &Value::Bool(false)).unwrap();
+    for option in [CURLOPT_XFERINFOFUNCTION, CURLOPT_PREREQFUNCTION] {
+        let callback = Closure::object(|_| Value::Int(0));
+        curl_setopt(&first, option, &callback).unwrap();
+        curl_setopt(&first, option, &Value::Null).unwrap();
+    }
+    let copy = curl_copy_handle(&first).unwrap();
+    drop(first);
+    assert!(curl_exec(&copy).unwrap().identical(&Value::from("onetwothree")));
 }
 
 /// A handle in its own option lives on, as in PHP until its cycle collector
