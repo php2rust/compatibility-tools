@@ -18,6 +18,8 @@ path = "tests/main.rs"
 vectors = ["dep:serde_json"]
 
 [dependencies]
+# random_bytes() and random_int(): the system's random numbers.
+getrandom = "0.4.3"
 serde_json = { version = "1.0.154", optional = true }
 # IANA time zones from the bundled tzdb (the same as php2rust-date), for
 # named `TimeZone`s and the default time zone.
