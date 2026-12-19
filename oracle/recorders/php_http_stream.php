@@ -7,8 +7,10 @@
 // gives the context, the calls made on the open stream and the steps of the
 // server; the recording adds the requests the server got, what fopen() and
 // each call answered, and every warning and notification in the order they
-// came. {port} and {dir} stand for the server's port and the directory of
-// the certificates, which are made anew for each recording.
+// came. A case with `enable_crypto` uses stream_socket_enable_crypto() on an
+// open socket in place of fopen(), without notifications. {port} and {dir}
+// stand for the server's port and the directory of the certificates, which are
+// made anew for each recording.
 //
 // Run by `scripts/record.sh http-stream`.
 
@@ -149,12 +151,13 @@ foreach ($cases as $case) {
         fgets($pipes[1]);
     }
     $events = [];
-    $context = stream_context_create(fill($case['options'] ?? []), ['notification' => static function (int $code, int $severity, ?string $message, int $messageCode, int $transferred, int $max) use (&$events, $case) {
+    $parameters = ['notification' => static function (int $code, int $severity, ?string $message, int $messageCode, int $transferred, int $max) use (&$events, $case) {
         $events[] = ['notification', $code, $severity, out($message), $messageCode, $transferred, $max];
         if (($case['throw_at'] ?? null) === $code) {
             throw new RuntimeException('thrown by the callback', 7);
         }
-    }]);
+    }];
+    $context = stream_context_create(fill($case['options'] ?? []), ($case['enable_crypto'] ?? false) ? [] : $parameters);
     set_error_handler(static function (int $type, string $message) use (&$events) {
         $events[] = ['error', $type, out($message)];
 
@@ -166,8 +169,16 @@ foreach ($cases as $case) {
     $started = microtime(true);
     $h = null;
     try {
-        $h = fopen(fill($case['url'] ?? 'http://127.0.0.1:{port}/'), $case['mode'] ?? 'r', false, $context);
-        $events[] = ['fopen', (bool) $h];
+        if ($case['enable_crypto'] ?? false) {
+            // TLS on an open socket, after a line from the server
+            $h = stream_socket_client('tcp://127.0.0.1:'.PORT, $code, $message, 5, \STREAM_CLIENT_CONNECT, $context);
+            $events[] = ['line', out(fgets($h))];
+            $events[] = ['enable_crypto', stream_socket_enable_crypto($h, true, \STREAM_CRYPTO_METHOD_ANY_CLIENT)];
+            $h = end($events)[1] ? $h : null;
+        } else {
+            $h = fopen(fill($case['url'] ?? 'http://127.0.0.1:{port}/'), $case['mode'] ?? 'r', false, $context);
+            $events[] = ['fopen', (bool) $h];
+        }
     } catch (Throwable $e) {
         $events[] = ['thrown', $e::class, out($e->getMessage()), $e->getCode()];
     }

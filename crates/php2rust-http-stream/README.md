@@ -22,6 +22,9 @@ rustls, so TLS is not the same library; see below for what that changes.
 | The context parameter `notification` (`Notifier`): every call with its arguments, in order with the warnings, and exceptions from it | the same cases |
 | `fread()`, `fwrite()`, `stream_get_contents()`, `stream_get_line()`, `stream_get_meta_data()`, `stream_set_timeout()`, `stream_set_blocking()`, `stream_select()`, `feof()`, `ftell()`, `fseek()`, `rewind()`, `fflush()`, `fstat()` and `fclose()` on the stream | the same cases |
 | The `ssl` options `verify_peer`, `verify_peer_name`, `peer_name`, `peer_fingerprint`, `allow_self_signed`, `verify_depth`, `cafile`, `capath`, `local_cert`, `local_pk`, `passphrase`, `ciphers`, `security_level`, `SNI_enabled`, `capture_peer_cert`, `capture_peer_cert_chain`, `crypto_method`, `min_proto_version` and `max_proto_version`, with PHP's warnings, as far as "TLS" below says | the same cases; the versions that the last three leave also in `src/tls.rs`, the file names in a `capath` in `src/certificate.rs` |
+| `enable_crypto()`: `stream_socket_enable_crypto()` on an open socket, with the same options and checks; reads, writes and `is_ready()` on it | the cases with `enable_crypto` |
+| The option `ciphers`: OpenSSL's cipher lists, the suites and their order | `src/ciphers.rs`: the lists of `oracle/recorders/php_openssl_ciphers.json` with the `ClientHello` that PHP sends for each, recorded by `oracle/recorders/php_openssl_ciphers.php` |
+| `Certificate`: `parse()`, `is_valid_at()`, `authority()` (basicConstraints), `may_sign()` (keyUsage) | unit tests in `src/certificate.rs`; no PHP function, RFC 5280 |
 | `register()`: php2rust-value's `fopen()` and `fopen_with_context()` open such URLs | not tested |
 
 ## TLS
@@ -34,7 +37,7 @@ TLS library. The price:
 |---|---|---|
 | Versions | TLS 1.0 to 1.3 | 1.2 and 1.3. Options that leave only 1.0 or 1.1 are refused; with others the older versions are not offered |
 | `security_level` | 0 to 5 | Every connection has what level 2 asks for, also with a lower level. Higher ones are refused |
-| `ciphers` | OpenSSL's cipher strings | The exact name of one suite (`ECDHE-RSA-AES128-GCM-SHA256`); others are refused |
+| `ciphers` | OpenSSL's cipher lists over all its suites | The same lists over the six suites of TLS 1.2 that rustls has (ECDHE with AES-GCM or ChaCha20). Names of OpenSSL's other suites change nothing. Refused: a name that OpenSSL does not know, which it passes over, `SUITEB…`, `@SECLEVEL` above 2, and a list that leaves none of the six |
 | `local_pk` with a `passphrase` | any PEM | PKCS #8; other encrypted keys are refused |
 | Error texts | OpenSSL's, with codes | OpenSSL's text for the causes that were recorded: a certificate that is not trusted, expired or too deep, a server without TLS, no shared cipher, no shared version. For others PHP's warning has rustls's reason, without a code |
 | Server name (SNI) | any `peer_name` | hosts only, not addresses |
@@ -44,8 +47,8 @@ No option may make the check of the other side weaker than PHP's. What is ours i
 alternative names, `verify_depth`, `allow_self_signed`, the hashed file names
 of `capath`, and that an authority is valid, may sign and is for servers, which
 webpki does not look at. What cannot be read counts as a failure. Stricter than
-PHP: certificates of X.509 version 1, RSA keys below 2048 bits, and in a `capath`
- names with other types of text than UTF-8, printable and IA5 strings.
+PHP: certificates of X.509 version 1, RSA keys below 2048 bits, and in a
+`capath` names with other types of text than UTF-8, printable and IA5 strings.
 
 The recordings that this crate refuses are still in
 `tests/data/http_stream.json`, with the reason in `refused`.
@@ -72,5 +75,8 @@ The keys in `tests/data` are for the tests only. ring does not make RSA keys.
   functions are not here.
 - `no_ticket` and `disable_compression` have no effect: there are neither
   resumed sessions nor compression. `alpn_protocols` is ignored.
+- `enable_crypto()` takes a `TcpStream` and is for clients. Reading from its
+  `TlsStream` is an error when the connection ends without TLS's closing
+  message; PHP reads an end.
 - `stream_select()` on several of these streams does not look at PHP's order
   of buffered streams first; only one stream was recorded.

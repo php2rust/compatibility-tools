@@ -94,7 +94,10 @@ impl Link {
         self.prepare(Wait::Forever)?;
         match self {
             Self::Plain(socket) => socket.write_all(data),
-            Self::Tls(tls) => tls.write_all(data),
+            Self::Tls(tls) => {
+                tls.write_all(data)?;
+                tls.flush()
+            }
         }
     }
 

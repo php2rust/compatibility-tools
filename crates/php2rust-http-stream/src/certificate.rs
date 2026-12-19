@@ -9,7 +9,8 @@ use php2rust_hash::{Output, hash};
 use php2rust_value::{PhpArray, PhpObject, Value};
 use x509_parser::asn1_rs::Tag;
 use x509_parser::certificate::X509Certificate;
-use x509_parser::extensions::GeneralName;
+use x509_parser::extensions::{GeneralName, ParsedExtension};
+use x509_parser::oid_registry::OID_X509_EXT_BASIC_CONSTRAINTS;
 use x509_parser::prelude::FromDer as _;
 use x509_parser::time::ASN1Time;
 use x509_parser::x509::{RelativeDistinguishedName, X509Name};
@@ -53,17 +54,19 @@ pub enum AlternativeName<'a> {
     Unreadable,
 }
 
-/// A certificate that has been read.
+/// A certificate that has been read, for checks of one's own.
+#[derive(Debug)]
 pub struct Certificate<'a>(X509Certificate<'a>);
 
 impl<'a> Certificate<'a> {
+    /// Reads a certificate in DER; `None` for other bytes, also after it.
     pub fn parse(der: &'a [u8]) -> Option<Self> {
         let (rest, certificate) = X509Certificate::from_der(der).ok()?;
         rest.is_empty().then_some(Self(certificate))
     }
 
     /// The hosts and addresses among the alternative names.
-    pub fn alternative_names(&self) -> Vec<AlternativeName<'_>> {
+    pub(crate) fn alternative_names(&self) -> Vec<AlternativeName<'_>> {
         let names = match self.0.subject_alternative_name() {
             Ok(Some(extension)) => &extension.value.general_names,
             Ok(None) => return Vec::new(),
@@ -79,60 +82,81 @@ impl<'a> Certificate<'a> {
     }
 
     /// The first common name of the subject.
-    pub fn common_name(&self) -> Option<&[u8]> {
+    pub(crate) fn common_name(&self) -> Option<&[u8]> {
         let mut names = self.0.subject().iter_common_name();
         names.next().map(|name| name.as_slice())
     }
 
-    /// Whether the dates include `now`, in seconds.
+    /// Whether the dates include `now`, in seconds since 1970.
     pub fn is_valid_at(&self, now: i64) -> bool {
         ASN1Time::from_timestamp(now).is_ok_and(|now| self.0.validity().is_valid_at(now))
     }
 
-    pub fn is_expired_at(&self, now: i64) -> bool {
+    pub(crate) fn is_expired_at(&self, now: i64) -> bool {
         self.0.validity().not_after.timestamp() < now
     }
 
     /// Whether the certificate names itself as its issuer.
-    pub fn is_self_issued(&self) -> bool {
+    pub(crate) fn is_self_issued(&self) -> bool {
         self.0.subject().as_raw() == self.0.issuer().as_raw()
     }
 
     /// Whether its own key has signed the certificate.
-    pub fn is_self_signed(&self) -> bool {
+    pub(crate) fn is_self_signed(&self) -> bool {
         self.is_self_issued() && self.0.verify_signature(None).is_ok()
     }
 
     /// Whether a server may use it.
-    pub fn is_for_servers(&self) -> bool {
+    pub(crate) fn is_for_servers(&self) -> bool {
         self.0
             .extended_key_usage()
             .is_ok_and(|usage| usage.is_none_or(|usage| usage.value.server_auth || usage.value.any))
     }
 
+    /// Whether the extension basicConstraints calls it an authority; `None`
+    /// without the extension, and not an authority when that cannot be read.
+    pub fn authority(&self) -> Option<bool> {
+        // x509-parser's basic_constraints() answers "none" for one that it
+        // cannot read
+        match self.0.get_extension_unique(&OID_X509_EXT_BASIC_CONSTRAINTS) {
+            Ok(None) => None,
+            Ok(Some(extension)) => Some(matches!(
+                extension.parsed_extension(),
+                ParsedExtension::BasicConstraints(constraints) if constraints.ca
+            )),
+            Err(_) => Some(false),
+        }
+    }
+
+    /// Whether the extension keyUsage lets its key sign certificates: there is
+    /// none, or it says so. One that cannot be read does not.
+    pub fn may_sign(&self) -> bool {
+        self.0
+            .key_usage()
+            .is_ok_and(|usage| usage.is_none_or(|usage| usage.value.key_cert_sign()))
+    }
+
     /// Whether it may sign the certificates of servers at `now`.
-    pub fn is_authority_at(&self, now: i64) -> bool {
-        let constraints = self.0.basic_constraints();
-        let usage = self.0.key_usage();
-        constraints.is_ok_and(|constraints| constraints.is_some_and(|c| c.value.ca))
-            && usage.is_ok_and(|usage| usage.is_none_or(|usage| usage.value.key_cert_sign()))
+    pub(crate) fn is_authority_at(&self, now: i64) -> bool {
+        self.authority() == Some(true)
+            && self.may_sign()
             && self.is_for_servers()
             && self.is_valid_at(now)
     }
 
     /// How many other authorities may be below this one.
-    pub fn path_length(&self) -> Option<u32> {
+    pub(crate) fn path_length(&self) -> Option<u32> {
         let constraints = self.0.basic_constraints().ok().flatten()?;
         constraints.value.path_len_constraint
     }
 
     /// The public key, as `SubjectPublicKeyInfo`.
-    pub fn public_key(&self) -> &[u8] {
+    pub(crate) fn public_key(&self) -> &[u8] {
         self.0.public_key().raw
     }
 
     /// The name of its file in a `capath`, without the number after the dot.
-    pub fn file_stem(&self) -> Option<String> {
+    pub(crate) fn file_stem(&self) -> Option<String> {
         subject_hash(self.0.subject()).map(|hash| format!("{hash:08x}"))
     }
 }
@@ -219,7 +243,10 @@ pub fn has_fingerprint(der: &[u8], algorithm: &str, expected: &[u8]) -> bool {
     reason = "test helpers; a panic is a test failure"
 )]
 mod tests {
-    use rcgen::{CertificateParams, DistinguishedName, DnType, KeyPair};
+    use rcgen::{
+        BasicConstraints, CertificateParams, CustomExtension, DistinguishedName, DnType, IsCa,
+        KeyPair, KeyUsagePurpose,
+    };
     use rstest::rstest;
 
     use super::Certificate;
@@ -244,5 +271,62 @@ mod tests {
         let certificate = params.self_signed(&KeyPair::generate().unwrap()).unwrap();
         let certificate = Certificate::parse(certificate.der()).unwrap();
         assert_eq!(certificate.file_stem().as_deref(), Some(expected));
+    }
+
+    const BASIC_CONSTRAINTS: [u64; 4] = [2, 5, 29, 19];
+    const KEY_USAGE: [u64; 4] = [2, 5, 29, 15];
+
+    fn authority() -> CertificateParams {
+        let mut params = CertificateParams::default();
+        params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+        params
+    }
+
+    fn with_usage(mut params: CertificateParams, usage: KeyUsagePurpose) -> CertificateParams {
+        params.key_usages.push(usage);
+        params
+    }
+
+    /// With an extension that is no DER.
+    fn with_broken(mut params: CertificateParams, oid: [u64; 4]) -> CertificateParams {
+        let extension = CustomExtension::from_oid_content(&oid, vec![0xff]);
+        params.custom_extensions.push(extension);
+        params
+    }
+
+    #[rstest]
+    #[case::no_extension(CertificateParams::default(), None, true)]
+    #[case::authority(authority(), Some(true), true)]
+    #[case::no_authority(
+        { let mut params = authority(); params.is_ca = IsCa::ExplicitNoCa; params },
+        Some(false),
+        true
+    )]
+    #[case::unreadable_constraints(
+        with_broken(CertificateParams::default(), BASIC_CONSTRAINTS),
+        Some(false),
+        true
+    )]
+    #[case::two_constraints(with_broken(authority(), BASIC_CONSTRAINTS), Some(false), true)]
+    #[case::signs(
+        with_usage(authority(), KeyUsagePurpose::KeyCertSign),
+        Some(true),
+        true
+    )]
+    #[case::signs_no_certificates(
+        with_usage(authority(), KeyUsagePurpose::CrlSign),
+        Some(true),
+        false
+    )]
+    #[case::unreadable_usage(with_broken(authority(), KEY_USAGE), Some(true), false)]
+    fn rights(
+        #[case] params: CertificateParams,
+        #[case] is_authority: Option<bool>,
+        #[case] may_sign: bool,
+    ) {
+        let certificate = params.self_signed(&KeyPair::generate().unwrap()).unwrap();
+        let certificate = Certificate::parse(certificate.der()).unwrap();
+        assert_eq!(certificate.authority(), is_authority);
+        assert_eq!(certificate.may_sign(), may_sign);
     }
 }

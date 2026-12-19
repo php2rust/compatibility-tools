@@ -60,7 +60,7 @@
 #   scripts/record.sh regex-backtrack-limit crates/php2rust-regex/tests/data/backtrack_limit.json
 #   scripts/record.sh regex-backtrack-limit-held-out crates/php2rust-regex/tests/data/backtrack_limit_held_out.json
 #   scripts/record.sh curl         crates/php2rust-curl/tests/data/{constants,setopt,replay}.json, src/constants.rs (the php-curl service: libcurl 8.22.0)
-#   scripts/record.sh http-stream  crates/php2rust-http-stream/tests/data/http_stream.json
+#   scripts/record.sh http-stream  crates/php2rust-http-stream/tests/data/{http_stream,ciphers}.json
 #   scripts/record.sh all          all of the above
 #
 # The dom targets also read Symfony's XML test fixtures and call Symfony's
@@ -404,6 +404,7 @@ dom_schema() {
 
 http_stream() {
     record oracle php_http_stream.php crates/php2rust-http-stream/tests/data/http_stream.json 'len(d["cases"]), "scripts"'
+    record oracle php_openssl_ciphers.php crates/php2rust-http-stream/tests/data/ciphers.json 'len(d["cases"]), "cipher lists"'
 }
 
 curl() {

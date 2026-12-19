@@ -1,6 +1,7 @@
 //! The cases of `oracle/recorders/php_http_stream_cases.json`: the requests,
 //! the answers of `fopen()` and of every call, and the notifications and
-//! warnings in their order are PHP's (`tests/data/http_stream.json`).
+//! warnings in their order are PHP's (`tests/data/http_stream.json`). Cases
+//! with `enable_crypto` open a socket and encrypt it in place of `fopen()`.
 
 #![allow(
     clippy::unwrap_used,
@@ -8,14 +9,17 @@
 )]
 
 use std::cell::RefCell;
-use std::net::{Ipv4Addr, TcpListener};
+use std::io::{Read as _, Write as _};
+use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 use std::{str, thread};
 
-use php2rust_http_stream::{Ini, Notification, Notifier, OpenSslCertificate, fopen, set_ini};
+use php2rust_http_stream::{
+    Ini, Notification, Notifier, OpenSslCertificate, TlsStream, enable_crypto, fopen, set_ini,
+};
 use php2rust_value::error_handler::{self, E_ALL};
 use php2rust_value::ops::to_float;
 use php2rust_value::stream::{self, Resource, StreamError};
@@ -224,7 +228,11 @@ fn check(case: &Json, certificates: &Certificates) -> Option<String> {
 
     set_ini(ini(&case["ini"]));
     let started = Instant::now();
-    let is_refused = client(&filled, &recorder);
+    let is_refused = if case["enable_crypto"] == true {
+        encrypt(&filled, &recorder)
+    } else {
+        client(&filled, &recorder)
+    };
     let elapsed = started.elapsed();
     let events = Json::Array(EVENTS.take());
 
@@ -287,6 +295,70 @@ fn observe(observations: &Receiver<Observed>, case: &Json, recorder: &Recorder) 
     }
     seen["requests"] = Json::Array(requests);
     seen
+}
+
+/// A case with `enable_crypto`; whether the crate refused the options.
+fn encrypt(case: &Json, recorder: &Recorder) -> bool {
+    let context = stream::stream_context_create(&array(&case["options"])).unwrap();
+    let port: u16 = recorder.port.parse().unwrap();
+    let mut socket = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
+    let mut line = Vec::new();
+    while !line.ends_with(b"\n") {
+        let mut byte = [0];
+        socket.read_exact(&mut byte).unwrap();
+        line.extend(byte);
+    }
+    record(json!(["line", recorder.text(&line)]));
+
+    let timeout = Some(Duration::from_secs(5));
+    let function = "stream_socket_enable_crypto";
+    let encrypted =
+        recorder.handle(|| enable_crypto(socket, b"127.0.0.1", &context, timeout, function));
+    let encrypted = match encrypted {
+        Ok(encrypted) => encrypted,
+        Err(StreamError::Unsupported(_)) => return true,
+        Err(StreamError::Thrown(thrown)) => panic!("{thrown:?}"),
+    };
+    record(json!(["enable_crypto", encrypted.is_some()]));
+    if let Some(mut tls) = encrypted {
+        for call in case["calls"].as_array().unwrap() {
+            record(json!([call[0], call_encrypted(&mut tls, call, recorder)]));
+        }
+    }
+    false
+}
+
+fn call_encrypted(tls: &mut TlsStream<TcpStream>, call: &Json, recorder: &Recorder) -> Json {
+    match call[0].as_str().unwrap() {
+        "write" => {
+            let data = call[1].as_str().unwrap().as_bytes();
+            tls.write_all(data).unwrap();
+            tls.flush().unwrap();
+            json!(data.len())
+        }
+        "select" => json!(i32::from(tls.is_ready())),
+        "sleep" => {
+            thread::sleep(Duration::from_millis(call[1].as_u64().unwrap()));
+            Json::Null
+        }
+        "fread" => {
+            let mut buffer = vec![0; usize::try_from(call[1].as_u64().unwrap()).unwrap()];
+            let count = tls.read(&mut buffer).unwrap();
+            recorder.text(&buffer[..count])
+        }
+        "contents" => {
+            let mut contents = Vec::new();
+            tls.read_to_end(&mut contents).unwrap();
+            recorder.text(&contents)
+        }
+        other => panic!("{other}"),
+    }
+}
+
+#[test]
+fn encrypted_streams_go_to_other_threads() {
+    const fn is_send<T: Send>() {}
+    is_send::<TlsStream<TcpStream>>();
 }
 
 /// The recorder's calls; whether the crate refused the URL.

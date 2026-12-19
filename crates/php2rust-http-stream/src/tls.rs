@@ -10,16 +10,19 @@
 )]
 
 use std::collections::BTreeSet;
-use std::io::{self, BufRead as _, Write as _};
-use std::net::{IpAddr, Ipv4Addr};
+use std::io::{self, BufRead as _, Read, Write};
+use std::net::{IpAddr, Ipv4Addr, TcpStream};
 use std::path::Path;
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use std::{fs, ptr, str};
 
+use php2rust_value::dateparse::Unsupported;
 use php2rust_value::ops::to_int;
 use php2rust_value::path::to_path;
-use php2rust_value::stream::{Resource, WrapperOrOptions, stream_context_set_option};
+use php2rust_value::stream::{
+    Resource, StreamError, WrapperOrOptions, stream_context_get_options, stream_context_set_option,
+};
 use php2rust_value::{PhpArray, PhpString, Thrown, Value};
 use pkcs8::{EncryptedPrivateKeyInfoRef, SecretDocument};
 use rustls::client::Resumption;
@@ -45,6 +48,7 @@ use webpki::{
 use crate::certificate::{
     AlternativeName, Certificate, OpenSslCertificate, has_fingerprint, is_digest,
 };
+use crate::ciphers::chosen;
 use crate::context::{Options, Wait};
 use crate::failure::{warn, warn_in};
 use crate::ini::ini;
@@ -165,13 +169,77 @@ pub struct Crypto {
     pub cipher_bits: i64,
 }
 
-/// An encrypted connection.
+/// PHP's `stream_socket_enable_crypto($socket, true)` for a client, as after
+/// SMTP's `STARTTLS`: encrypts `socket` and checks the other side, with the
+/// options `ssl` of `context`. `stream_socket_client('ssl://...')` is this on
+/// a new connection.
+///
+/// `host` is the name that the certificate has to have when there is no option
+/// `peer_name`. The handshake takes at most `timeout`. `None` stands for PHP's
+/// `false`: the reason went to the error handler, in warnings that name the
+/// PHP function `function`. Captured certificates are put into `context`.
+///
+/// # Errors
+///
+/// What an error handler throws, and [`StreamError::Unsupported`] for options
+/// that rustls cannot follow.
+pub fn enable_crypto(
+    socket: TcpStream,
+    host: &[u8],
+    context: &Resource,
+    timeout: Option<Duration>,
+    function: &str,
+) -> Result<Option<TlsStream<TcpStream>>, StreamError> {
+    let options = stream_context_get_options(context)?;
+    let tls = Tls {
+        context,
+        ssl: Options::new(&options, "ssl"),
+        host,
+        method: None,
+        wait: Wait::from_duration(timeout),
+        function,
+    };
+    match tls.connect(socket) {
+        Ok(stream) => {
+            // A socket that is broken tells so with the next read
+            let _ = stream.socket.set_wait(Wait::Forever);
+            Ok(Some(*stream))
+        }
+        Err(Refused::Failed) => Ok(None),
+        Err(Refused::Thrown(thrown)) => Err(thrown.into()),
+        Err(Refused::Unsupported(what)) => Err(Unsupported(what).into()),
+    }
+}
+
+/// An encrypted connection, from [`enable_crypto()`].
+///
+/// Reads and writes wait without limit, unless [`socket()`](Self::socket) is
+/// given a limit. A read gives bytes of one record. A connection that ends
+/// without TLS's closing message is an
+/// [`UnexpectedEof`](io::ErrorKind::UnexpectedEof), where PHP reads an end.
 #[derive(Debug)]
 pub struct TlsStream<S> {
     connection: ClientConnection,
     socket: S,
     /// Whether the next read has an answer without the socket.
     is_pending: bool,
+}
+
+impl TlsStream<TcpStream> {
+    /// Whether bytes or the end can be read without waiting.
+    ///
+    /// The socket is one that waits afterwards; its limits stay.
+    pub fn is_ready(&mut self) -> bool {
+        if self.is_pending {
+            return true;
+        }
+        if self.socket.set_nonblocking(true).is_err() {
+            return true;
+        }
+        // An error is for the next read
+        let is_ready = !self.fill().is_err_and(|error| is_nothing(&error));
+        self.socket.set_nonblocking(false).is_err() || is_ready
+    }
 }
 
 impl<S: Socket> TlsStream<S> {
@@ -185,38 +253,21 @@ impl<S: Socket> TlsStream<S> {
         this
     }
 
+    /// The socket below, for its time limits and addresses.
     pub const fn socket(&self) -> &S {
         &self.socket
     }
 
-    pub const fn is_pending(&self) -> bool {
+    pub(crate) const fn is_pending(&self) -> bool {
         self.is_pending
     }
 
-    /// Reads from one record, as OpenSSL does; 0 at the end.
-    pub fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
-        self.fill()?;
-        let mut reader = self.connection.reader();
-        let record = reader.fill_buf()?;
-        let count = record.len().min(buffer.len());
-        buffer[..count].copy_from_slice(&record[..count]);
-        reader.consume(count);
-        self.look();
-        Ok(count)
-    }
-
     /// Whether there is something to read, or the end.
-    pub fn peek(&mut self) -> io::Result<bool> {
+    pub(crate) fn peek(&mut self) -> io::Result<bool> {
         self.fill()
     }
 
-    pub fn write_all(&mut self, data: &[u8]) -> io::Result<()> {
-        let mut stream = Stream::new(&mut self.connection, &mut self.socket);
-        stream.write_all(data)?;
-        stream.flush()
-    }
-
-    /// Sends the closing message, which may not arrive any more.
+    /// Sends TLS's closing message, which may not arrive any more.
     pub fn shutdown(&mut self) {
         self.connection.send_close_notify();
         while self.connection.wants_write() {
@@ -226,7 +277,7 @@ impl<S: Socket> TlsStream<S> {
         }
     }
 
-    pub fn crypto(&self) -> Option<Crypto> {
+    pub(crate) fn crypto(&self) -> Option<Crypto> {
         let suite = self.connection.negotiated_cipher_suite()?.suite();
         let (_, cipher_name, cipher_bits) = CIPHERS.into_iter().find(|(s, ..)| *s == suite)?;
         let protocol = match self.connection.protocol_version()? {
@@ -263,6 +314,30 @@ impl<S: Socket> TlsStream<S> {
     /// The certificates of the other side in DER, its own first.
     fn certificates(&self) -> &[CertificateDer<'static>] {
         self.connection.peer_certificates().unwrap_or_default()
+    }
+}
+
+impl<S: Socket> Read for TlsStream<S> {
+    /// Reads from one record, as OpenSSL does; 0 at the end.
+    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+        self.fill()?;
+        let mut reader = self.connection.reader();
+        let record = reader.fill_buf()?;
+        let count = record.len().min(buffer.len());
+        buffer[..count].copy_from_slice(&record[..count]);
+        reader.consume(count);
+        self.look();
+        Ok(count)
+    }
+}
+
+impl<S: Socket> Write for TlsStream<S> {
+    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+        Stream::new(&mut self.connection, &mut self.socket).write(data)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Stream::new(&mut self.connection, &mut self.socket).flush()
     }
 }
 
@@ -375,8 +450,8 @@ impl Tls<'_> {
         Ok(versions)
     }
 
-    /// The cryptography, with the suites of the option `ciphers`: the exact
-    /// name of one. As with OpenSSL, those of TLS 1.3 stay.
+    /// The cryptography, with the suites of the option `ciphers`. As with
+    /// OpenSSL, those of TLS 1.3 stay.
     fn provider(self) -> Result<CryptoProvider, Refused> {
         #[expect(
             deprecated,
@@ -384,19 +459,20 @@ impl Tls<'_> {
                       OpenSSL 3.0 has none either"
         )]
         let mut provider = crypto::ring::default_provider();
-        let only = self.ssl.text("ciphers")?;
-        let only = only.as_ref().map(PhpString::as_bytes);
-        let is_given = |name: &str| !name.starts_with("TLS_") && only == Some(name.as_bytes());
-        if let Some(only) = only
-            && !CIPHERS.iter().any(|(_, name, _)| is_given(name))
-        {
-            let only = String::from_utf8_lossy(only);
-            return unsupported(format!("the option ciphers of '{only}'"));
+        let all = CIPHERS.iter().map(|(_, name, _)| *name);
+        let (mut names, tls12): (Vec<_>, Vec<_>) = all.partition(|name| name.starts_with("TLS_"));
+        match self.ssl.text("ciphers")? {
+            None => names.extend(tls12),
+            Some(list) => {
+                let list = list.to_string_lossy();
+                match chosen(&list) {
+                    Ok(chosen) => names.extend(chosen),
+                    Err(why) => return unsupported(format!("the option ciphers '{list}': {why}")),
+                }
+            }
         }
-        let suites = CIPHERS
-            .iter()
-            .filter(|(_, name, _)| only.is_none() || name.starts_with("TLS_") || is_given(name));
-        let suites = suites.filter_map(|(suite, ..)| {
+        let suites = names.into_iter().filter_map(|name| {
+            let (suite, ..) = CIPHERS.iter().find(|(_, known, _)| *known == name)?;
             let mut known = provider.cipher_suites.iter();
             known.find(|known| known.suite() == *suite).copied()
         });
