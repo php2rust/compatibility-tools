@@ -48,7 +48,7 @@ use webpki::{
 use crate::certificate::{
     AlternativeName, Certificate, OpenSslCertificate, has_fingerprint, is_digest,
 };
-use crate::ciphers::chosen;
+use crate::ciphers::{Refusal, chosen};
 use crate::context::{Options, Wait};
 use crate::failure::{warn, warn_in};
 use crate::ini::ini;
@@ -467,7 +467,10 @@ impl Tls<'_> {
                 let list = list.to_string_lossy();
                 match chosen(&list) {
                     Ok(chosen) => names.extend(chosen),
-                    Err(why) => return unsupported(format!("the option ciphers '{list}': {why}")),
+                    Err(Refusal::Rejected) => return Err(Refused::Failed),
+                    Err(Refusal::Unsupported(why)) => {
+                        return unsupported(format!("the option ciphers '{list}': {why}"));
+                    }
                 }
             }
         }

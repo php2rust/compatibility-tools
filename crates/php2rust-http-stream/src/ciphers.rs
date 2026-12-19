@@ -1,9 +1,8 @@
 //! The option `ciphers`: OpenSSL's cipher lists over the suites of rustls.
 //!
-//! A list names suites of TLS 1.2; those of TLS 1.3 stay whatever it says. A
-//! word that OpenSSL knows and that fits no suite of rustls changes nothing,
-//! as in OpenSSL a word without a suite. Any other word is refused, though
-//! OpenSSL passes over it: it may stand for what was to be left out.
+//! A list names suites of TLS 1.2; those of TLS 1.3 stay whatever it says. As
+//! in OpenSSL, a name that it knows can stand for suites that are not there,
+//! and one that it does not know is passed over, up to the next separator.
 
 /// The suites of TLS 1.2 that rustls has, in the order of OpenSSL's `ALL`.
 const SUITES: [&str; 6] = [
@@ -21,8 +20,8 @@ const EVERY: [&str; 8] = [
 ];
 
 /// OpenSSL's words for other suites. `SHA256` and `SHA384` are about the MAC,
-/// which the suites here do not have; `DEFAULT` counts at the start only.
-const OTHERS: &str = "DEFAULT COMPLEMENTOFDEFAULT COMPLEMENTOFALL MEDIUM LOW EXP EXPORT \
+/// which the suites here do not have.
+const OTHERS: &str = "COMPLEMENTOFDEFAULT COMPLEMENTOFALL MEDIUM LOW EXP EXPORT \
     eNULL NULL aNULL kRSA RSA kDHE kEDH DH DHE EDH ADH AECDH aDSS DSS aDH aECDH kECDHr kECDHe \
     TLSv1 TLSv1.0 TLSv1.3 SSLv2 SSLv3 AESCCM AESCCM8 ARIA ARIA128 ARIA256 \
     CAMELLIA CAMELLIA128 CAMELLIA256 3DES DES RC2 RC4 IDEA SEED MD5 SHA SHA1 SHA256 SHA384 \
@@ -31,72 +30,158 @@ const OTHERS: &str = "DEFAULT COMPLEMENTOFDEFAULT COMPLEMENTOFALL MEDIUM LOW EXP
 /// OpenSSL's names of all suites before TLS 1.3, from its command `ciphers`.
 const OPENSSL_SUITES: &str = include_str!("openssl_suites.txt");
 
-/// The suites of TLS 1.2 that `list` chooses, in its order; the error says
-/// what is refused.
-pub fn chosen(list: &str) -> Result<Vec<&'static str>, String> {
-    let (mut active, mut inactive, list) = match list.strip_prefix("DEFAULT") {
-        Some(rest) => (SUITES.to_vec(), Vec::new(), rest),
-        None => (Vec::new(), SUITES.to_vec(), list),
-    };
-    let elements = list.split([':', ' ', ';', ',']);
-    for element in elements.filter(|element| !element.is_empty()) {
-        let (words, command) = match element.split_once('@') {
-            Some((words, command)) => (words, Some(command)),
-            None => (element, None),
-        };
-        if !words.is_empty() {
-            let (operator, words) = match words.split_at_checked(1) {
-                Some((operator @ ("!" | "-" | "+"), words)) => (operator, words),
-                _ => ("", words),
-            };
-            let fitting = fitting(words)?;
-            let fits = |suite: &&str| fitting.contains(suite);
-            match operator {
-                "!" => {
-                    active.retain(|suite| !fits(suite));
-                    inactive.retain(|suite| !fits(suite));
-                }
-                "-" => {
-                    let (mut removed, rest): (Vec<_>, _) = active.into_iter().partition(fits);
-                    removed.append(&mut inactive);
-                    (active, inactive) = (rest, removed);
-                }
-                "+" => {
-                    let (last, mut first): (Vec<_>, Vec<_>) = active.into_iter().partition(fits);
-                    first.extend(last);
-                    active = first;
-                }
-                _ => {
-                    let (added, rest): (Vec<_>, _) = inactive.into_iter().partition(fits);
-                    active.extend(added);
-                    inactive = rest;
-                }
-            }
-        }
-        match command {
-            // Every connection here has what level 2 asks for
-            None | Some("SECLEVEL=0" | "SECLEVEL=1" | "SECLEVEL=2") => {}
-            // Those with 256 bits first
-            Some("STRENGTH") => active.sort_by_key(|suite| suite.contains("AES128")),
-            Some(command) => return Err(format!("'@{command}'")),
-        }
-    }
-    if active.is_empty() {
-        return Err("no cipher suite that rustls has".to_owned());
-    }
-    Ok(active)
+const SEPARATORS: [char; 4] = [':', ' ', ';', ','];
+
+/// Why a list chooses nothing.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Refusal {
+    /// OpenSSL takes no such list either, and PHP has no warning of its own.
+    Rejected,
+    /// OpenSSL may take it.
+    Unsupported(String),
 }
 
-/// The suites that all of `words`, joined by `+`, fit.
-fn fitting(words: &str) -> Result<Vec<&'static str>, String> {
+/// The suites of TLS 1.2 that `list` chooses, in its order.
+pub fn chosen(list: &str) -> Result<Vec<&'static str>, Refusal> {
+    if ["SUITEB128", "SUITEB192"]
+        .iter()
+        .any(|name| list.starts_with(name))
+    {
+        return Err(Refusal::Unsupported("Suite B".to_owned()));
+    }
+    let (mut suites, mut rest) = match list.strip_prefix("DEFAULT") {
+        Some(rest) => (Suites::new(SUITES.to_vec(), Vec::new()), rest),
+        None => (Suites::new(Vec::new(), SUITES.to_vec()), list),
+    };
+    loop {
+        rest = rest.trim_start_matches(SEPARATORS);
+        let (operator, after) = match rest.split_at_checked(1) {
+            None if rest.is_empty() => break,
+            Some((operator @ ("!" | "-" | "+" | "@"), after)) => (operator, after),
+            _ => ("", rest),
+        };
+        rest = if operator == "@" {
+            let (command, after) = name(after)?;
+            suites.command(command)?;
+            after_element(after)
+        } else {
+            match fitting(after)? {
+                (None, after) => after_element(after),
+                (Some(fitting), after) => {
+                    suites.apply(operator, &fitting);
+                    after
+                }
+            }
+        };
+    }
+    suites.active()
+}
+
+/// The suites while a list is read.
+struct Suites {
+    active: Vec<&'static str>,
+    inactive: Vec<&'static str>,
+    /// Whether the list has added anything, be it suites that are not here.
+    has_added: bool,
+}
+
+impl Suites {
+    const fn new(active: Vec<&'static str>, inactive: Vec<&'static str>) -> Self {
+        let has_added = !active.is_empty();
+        Self {
+            active,
+            inactive,
+            has_added,
+        }
+    }
+
+    /// `!` removes for good, `-` until they are added again, `+` moves to the
+    /// end, and no operator adds.
+    fn apply(&mut self, operator: &str, fitting: &[&str]) {
+        let fits = |suite: &&str| fitting.contains(suite);
+        let from = if operator.is_empty() {
+            &mut self.inactive
+        } else {
+            &mut self.active
+        };
+        let (mut taken, kept): (Vec<_>, Vec<_>) = from.drain(..).partition(fits);
+        *from = kept;
+        match operator {
+            "!" => self.inactive.retain(|suite| !fits(suite)),
+            "-" => {
+                taken.append(&mut self.inactive);
+                self.inactive = taken;
+            }
+            _ => self.active.append(&mut taken),
+        }
+        self.has_added |= operator.is_empty();
+    }
+
+    fn command(&mut self, command: &str) -> Result<(), Refusal> {
+        match command {
+            // Those with 256 bits first
+            "STRENGTH" => self.active.sort_by_key(|suite| suite.contains("AES128")),
+            // Every connection here has what level 2 asks for
+            "SECLEVEL=0" | "SECLEVEL=1" | "SECLEVEL=2" => {}
+            "SECLEVEL=3" | "SECLEVEL=4" | "SECLEVEL=5" => {
+                return Err(Refusal::Unsupported(format!("@{command}")));
+            }
+            _ => return Err(Refusal::Rejected),
+        }
+        Ok(())
+    }
+
+    fn active(self) -> Result<Vec<&'static str>, Refusal> {
+        if !self.active.is_empty() {
+            return Ok(self.active);
+        }
+        if self.has_added {
+            let what = "no cipher suite that rustls has";
+            return Err(Refusal::Unsupported(what.to_owned()));
+        }
+        Err(Refusal::Rejected)
+    }
+}
+
+/// The name at the start of `text`, and what comes after it.
+fn name(text: &str) -> Result<(&str, &str), Refusal> {
+    let is_in_name = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '.' | '=');
+    let end = text.find(|c: char| !is_in_name(c)).unwrap_or(text.len());
+    match text.split_at(end) {
+        ("", _) => Err(Refusal::Rejected),
+        found => Ok(found),
+    }
+}
+
+/// From the next separator on.
+fn after_element(text: &str) -> &str {
+    text.trim_start_matches(|c: char| !SEPARATORS.contains(&c))
+}
+
+/// The suites that all names joined by `+` at the start of `text` fit, and
+/// what comes after the names; `None` after a name that is not known.
+fn fitting(text: &str) -> Result<(Option<Vec<&'static str>>, &str), Refusal> {
     let mut fitting = SUITES.to_vec();
-    for word in words.split('+') {
+    let (mut word, mut after) = name(text)?;
+    let mut is_joined = false;
+    loop {
         if !is_known(word) {
-            return Err(format!("the unknown name '{word}'"));
+            return Ok((None, after));
         }
         fitting.retain(|suite| is_in(suite, word));
+        let Some(next) = after.strip_prefix('+') else {
+            break;
+        };
+        (word, after) = name(next)?;
+        is_joined = true;
     }
-    Ok(fitting)
+    // Names that exclude each other are passed over like an unknown one, but
+    // not others without a suite
+    let is_at_end = after.is_empty() || after.starts_with(SEPARATORS);
+    if is_joined && fitting.is_empty() && !is_at_end {
+        return Err(Refusal::Unsupported(format!("'{text}'")));
+    }
+    Ok((Some(fitting), after))
 }
 
 fn is_known(word: &str) -> bool {
@@ -123,36 +208,24 @@ fn is_in(suite: &str, word: &str) -> bool {
 mod tests {
     use serde_json::Value as Json;
 
-    use super::{OPENSSL_SUITES, chosen};
+    use super::{OPENSSL_SUITES, Refusal, chosen};
 
-    /// Lists that PHP takes and this crate does not: with a name that OpenSSL
-    /// does not know, its Suite B, and levels above 2.
-    const REFUSED: [&str; 21] = [
+    /// Lists that PHP takes and this crate does not.
+    const UNSUPPORTED: [&str; 11] = [
         "SUITEB128",
         "SUITEB128ONLY",
         "SUITEB192",
-        "ALL:!SUITEB128",
-        "ALL:!SUITEB128ONLY",
-        "ALL:!SUITEB192",
-        "ALL:!POLY1305",
-        "ALL:!CHACHA20-POLY1305",
-        "ALL:!GCM",
-        "ALL:!AESGCM128",
-        "ALL:!STRENGTH",
-        "NONSENSE:AES128",
-        "ALL:!NONSENSE",
-        "ALL:-NONSENSE",
-        "ALL:+NONSENSE",
-        "ALL:TLS_AES_128_GCM_SHA256",
-        "DEFAULTX",
         "ALL:@SECLEVEL=3",
         "ALL:@SECLEVEL=4",
         "ALL:@SECLEVEL=5",
-        "ALL:!AES128+NONSENSE",
+        "SUITEB128:AES128",
+        "SUITEB128X:AES128",
+        "ALL:!aNULL+AES128!AES128",
+        "ALL:!DH+ECDHE!AES128",
+        "SUITEB192ONLY",
     ];
 
-    /// The suites are those of PHP's `ClientHello`, in its order. Lists that
-    /// leave none of rustls's suites are refused.
+    /// The suites are those of PHP's `ClientHello`, in its order.
     #[test]
     fn recorded_lists() {
         let recorded: Json =
@@ -160,25 +233,27 @@ mod tests {
         let names: Vec<&str> = OPENSSL_SUITES.lines().collect();
         assert_eq!(recorded["names"], Json::from(names));
 
-        let mut refused = Vec::new();
+        let mut unsupported = Vec::new();
         for case in recorded["cases"].as_array().unwrap() {
             // Without the option
             let Some(list) = case["ciphers"].as_str() else {
                 continue;
             };
-            let suites = case["suites"].as_array().filter(|s| !s.is_empty());
-            match (chosen(list), suites) {
-                (Ok(chosen), suites) => {
-                    assert_eq!(
-                        Some(&Json::from(chosen)),
-                        suites.map(|_| &case["suites"]),
-                        "{list}"
-                    );
+            match chosen(list) {
+                Ok(suites) => assert_eq!(Json::from(suites), case["suites"], "{list}"),
+                Err(Refusal::Rejected) => {
+                    let is_silent = case["suites"].is_null() && case["errors"].is_null();
+                    assert!(is_silent, "{list}");
                 }
-                (Err(_), Some(_)) => refused.push(list),
-                (Err(_), None) => {}
+                // None of the suites of rustls, or one of those above
+                Err(Refusal::Unsupported(_)) => {
+                    let suites = case["suites"].as_array();
+                    if suites.is_some_and(|suites| !suites.is_empty()) {
+                        unsupported.push(list);
+                    }
+                }
             }
         }
-        assert_eq!(refused, REFUSED);
+        assert_eq!(unsupported, UNSUPPORTED);
     }
 }

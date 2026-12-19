@@ -37,7 +37,7 @@ TLS library. The price:
 |---|---|---|
 | Versions | TLS 1.0 to 1.3 | 1.2 and 1.3. Options that leave only 1.0 or 1.1 are refused; with others the older versions are not offered |
 | `security_level` | 0 to 5 | Every connection has what level 2 asks for, also with a lower level. Higher ones are refused |
-| `ciphers` | OpenSSL's cipher lists over all its suites | The same lists over the six suites of TLS 1.2 that rustls has (ECDHE with AES-GCM or ChaCha20). Names of OpenSSL's other suites change nothing. Refused: a name that OpenSSL does not know, which it passes over, `SUITEB…`, `@SECLEVEL` above 2, and a list that leaves none of the six |
+| `ciphers` | OpenSSL's cipher lists over all its suites | The same lists over the six suites of TLS 1.2 that rustls has (ECDHE with AES-GCM or ChaCha20). Names of OpenSSL's other suites change nothing, and a name that OpenSSL does not know is passed over, as it does, also after `!`. Refused: `SUITEB…`, `@SECLEVEL` above 2, and a list that leaves none of the six but may leave OpenSSL others |
 | `local_pk` with a `passphrase` | any PEM | PKCS #8; other encrypted keys are refused |
 | Error texts | OpenSSL's, with codes | OpenSSL's text for the causes that were recorded: a certificate that is not trusted, expired or too deep, a server without TLS, no shared cipher, no shared version. For others PHP's warning has rustls's reason, without a code |
 | Server name (SNI) | any `peer_name` | hosts only, not addresses |
