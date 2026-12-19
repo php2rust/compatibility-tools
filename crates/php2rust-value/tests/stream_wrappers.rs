@@ -635,7 +635,7 @@ fn fopen_calls_no_handler(recorded: Json, #[case] name: &str, #[case] message: &
     SCRIPT.set(json!({"open": "fail"}));
     assert!(fopen(name.as_bytes(), b"r").unwrap().is_none());
     assert_eq!(stream::take_warnings(), [message]);
-    assert!(ERRORS.take().is_empty());
+    assert_eq!(Json::Array(ERRORS.take()), json!([]));
 }
 
 #[rstest]
