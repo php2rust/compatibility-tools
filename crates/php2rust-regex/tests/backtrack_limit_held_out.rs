@@ -7,8 +7,6 @@
 //! Upstream: none
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::collections::BTreeMap;
-
 use php2rust_regex::{PREG_BACKTRACK_LIMIT_ERROR, Pcre, ini_set};
 use serde_json::Value as Json;
 
@@ -30,36 +28,24 @@ fn outcome(jit: &str, limit: &str, column: usize) -> Outcome {
     ini_set("pcre.jit", jit).unwrap();
     ini_set("pcre.backtrack_limit", limit).unwrap();
     let mut outcome = Outcome::default();
-    let mut answered_by_source = BTreeMap::new();
     for case in document["cases"].as_array().unwrap() {
         let pattern = case[1].as_str().unwrap();
         let subject = case[2].as_str().unwrap();
         // A pattern this crate does not translate has no answer either
-        let compiled = match Pcre::new(pattern.as_bytes()) {
-            Ok(compiled) => compiled,
-            Err(e) => {
-                println!("jit={jit} limit={limit} {pattern}: {e}");
-                outcome.refused += 1;
-                continue;
-            }
+        let Ok(compiled) = Pcre::new(pattern.as_bytes()) else {
+            outcome.refused += 1;
+            continue;
         };
         let code = compiled.is_match(subject.as_bytes()).unwrap_err().code();
         if code != PREG_BACKTRACK_LIMIT_ERROR {
-            if jit == "0" {
-                println!("jit=0 limit={limit} {pattern} {subject:?}: no match here");
-            }
             outcome.refused += 1;
             continue;
         }
         outcome.answered += 1;
-        *answered_by_source
-            .entry(case[0].as_str().unwrap())
-            .or_insert(0) += 1;
         if case[column].as_i64().unwrap() != -code {
             outcome.wrong.push(format!("{pattern} {subject:?}"));
         }
     }
-    println!("jit={jit} limit={limit} answered {answered_by_source:?}");
     outcome
 }
 

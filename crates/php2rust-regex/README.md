@@ -27,6 +27,8 @@ and systematic ones (`tests/backtrack_limit_held_out.rs`).
 | Without the JIT, limit 0 | 1879 | 0 | 20 |
 | Without the JIT, limit 1 | 1879 | 0 | 20 |
 
+The 20 are patterns this crate does not translate.
+
 Any other search under a limit below 1000000 is refused with a
 `MatchError` ("... is not supported by this port ..."), because PCRE's
 count cannot be reproduced: PHP may return a result there. From the
