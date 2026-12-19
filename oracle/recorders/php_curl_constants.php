@@ -4,7 +4,6 @@
 // Run on PHP 8.4.27 with curl-sys's libcurl 8.22.0 (curl.Dockerfile).
 
 $constants = get_defined_constants(true)['curl'];
-ksort($constants);
 $errors = static fn (string $function, int $last) => array_map($function, range(-1, $last));
 echo json_encode([
     'constants' => $constants,

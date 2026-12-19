@@ -28,14 +28,14 @@ def table(name: str, doc: str, constants: dict[str, int], prefix: str) -> str:
     for constant, value in constants.items():
         if constant.startswith(prefix):
             names.setdefault(value, constant)
-    rows = "".join(f'    ({v}, "{n}"),\n' for v, n in sorted(names.items()))
+    rows = "".join(f'    ({v:_}, "{n}"),\n' for v, n in sorted(names.items()))
     return f"\n/// {doc}\npub(crate) const {name}: &[(i64, &str)] = &[\n{rows}];\n"
 
 
 def main() -> None:
     constants = json.loads((CRATE / "tests/data/constants.json").read_text("utf-8"))["constants"]
     lines = [HEADER]
-    lines += [f"pub const {name}: i64 = {value};\n" for name, value in sorted(constants.items())]
+    lines += [f"pub const {name}: i64 = {value:_};\n" for name, value in sorted(constants.items())]
     doc = "The options of `curl_setopt()` and the first name of each."
     lines.append(table("OPTIONS", doc, constants, "CURLOPT_"))
     doc = "The arguments of `curl_getinfo()` and the first name of each."
