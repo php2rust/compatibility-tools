@@ -485,7 +485,11 @@ fn contexts_like_php(recorded: Json) {
     not_array.insert("a", Value::Int(5));
     let memory = fopen(b"php://memory", b"r").unwrap();
     let created = |options: &PhpArray| Ok(shown_options(&stream_context_create(options)?));
-    let opened = |context| Ok(json!(fopen_with_context(b"full://x", b"r", context)?.is_some()));
+    let opened = |context| {
+        Ok(json!(
+            fopen_with_context(b"full://x", b"r", context)?.is_some()
+        ))
+    };
     let contents = |context| {
         stream_wrapper::file_get_contents(b"full://x", context, 0, None).map(string_or_false)
     };
@@ -617,8 +621,14 @@ fn errors_reach_the_handler_like_php(recorded: Json) {
 
 /// `fopen()` cannot say what a handler throws: its errors go to the list.
 #[rstest]
-#[case::a_missing_file("/no/such", "fopen(/no/such): Failed to open stream: No such file or directory")]
-#[case::a_wrapper("full://x", "fopen(full://x): Failed to open stream: \"Full::stream_open\" call failed")]
+#[case::a_missing_file(
+    "/no/such",
+    "fopen(/no/such): Failed to open stream: No such file or directory"
+)]
+#[case::a_wrapper(
+    "full://x",
+    "fopen(full://x): Failed to open stream: \"Full::stream_open\" call failed"
+)]
 fn fopen_calls_no_handler(recorded: Json, #[case] name: &str, #[case] message: &str) {
     drop(recorded);
     THROWING.set(true);

@@ -8,7 +8,7 @@
 //! 8192 bytes at a time into a buffer, asks `stream_eof()` after each read,
 //! seeks inside the buffer without a call, and flushes on close only after
 //! a write. The rules come from sequences of calls recorded at random from
-//! PHP 8.4.27 (tests/data/stream_wrappers.json,
+//! PHP 8.4.27 (`tests/data/stream_wrappers.json`,
 //! `oracle/recorders/php_value_stream_wrappers.php`): observed, not
 //! documented PHP behaviour.
 //!
@@ -298,7 +298,9 @@ pub fn stream_wrapper_restore(protocol: &str) -> Result<bool, Thrown> {
     if !changed {
         raise(
             ErrorLevel::Notice,
-            format!("stream_wrapper_restore(): {protocol}:// was never changed, nothing to restore"),
+            format!(
+                "stream_wrapper_restore(): {protocol}:// was never changed, nothing to restore"
+            ),
         )?;
     }
     Ok(true)
@@ -400,6 +402,10 @@ impl UserClass {
 }
 
 /// A stream of a user wrapper, with PHP's read buffer.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "PHP keeps these apart, and the recorded sequences reach nearly every combination"
+)]
 pub(crate) struct UserStream {
     wrapper: Box<dyn StreamWrapper>,
     class: String,
@@ -581,12 +587,7 @@ impl UserStream {
     }
 
     /// `fseek()`.
-    pub(crate) fn seek(
-        &mut self,
-        function: &str,
-        offset: i64,
-        whence: i64,
-    ) -> Result<i64, Thrown> {
+    pub(crate) fn seek(&mut self, function: &str, offset: i64, whence: i64) -> Result<i64, Thrown> {
         let target = match whence {
             SEEK_SET => Some(offset),
             SEEK_CUR => Some(self.position.saturating_add(offset)),
@@ -618,9 +619,9 @@ impl UserStream {
             if self.seekable {
                 return Ok(-1);
             }
+            // PHP only reads forward once it knows that it cannot seek.
             self.buffer = buffer;
-        }
-        if whence == SEEK_CUR && offset >= 0 {
+        } else if whence == SEEK_CUR && offset >= 0 {
             if !self.skip(function, offset)? {
                 return Ok(-1);
             }

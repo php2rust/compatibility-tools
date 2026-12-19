@@ -556,6 +556,10 @@ impl Stream {
 
 /// `fstat()` of a file.
 #[cfg(unix)]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the version for other systems answers an error"
+)]
 fn file_stat(file: &File) -> Result<Option<PhpArray>, Thrown> {
     use std::os::unix::fs::MetadataExt;
 
