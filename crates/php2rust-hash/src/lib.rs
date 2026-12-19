@@ -260,7 +260,7 @@ pub fn hash_hmac(
             let checksum = [&b"adler32"[..], b"crc32", b"fnv", b"joaat", b"murmur", b"xxh"]
                 .iter()
                 .any(|prefix| name.starts_with(prefix));
-            let name = if checksum { b"" } else { name };
+            let name = if checksum { &b""[..] } else { name };
             return Err(refused(
                 FUNCTION,
                 name,
