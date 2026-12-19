@@ -177,6 +177,16 @@ struct Data {
     next: Next,
 }
 
+/// `$case` of `array_change_key_case()`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum KeyCase {
+    /// `CASE_LOWER`.
+    #[default]
+    Lower,
+    /// `CASE_UPPER`.
+    Upper,
+}
+
 /// A PHP array.
 #[derive(Clone, Default)]
 pub struct PhpArray(Arc<Data>);
@@ -244,7 +254,8 @@ impl PhpArray {
         match self.0.next {
             Next::Start => Some(0),
             Next::At(n) => Some(n),
-            Next::Occupied => None,
+            // Until `PHP_INT_MAX` is removed again.
+            Next::Occupied => (!self.contains_key(&Key::Int(i64::MAX))).then_some(i64::MAX),
         }
     }
 
@@ -267,6 +278,107 @@ impl PhpArray {
             }
         }
         Some(value)
+    }
+
+    /// `array_pop($array)`: the last entry's value, `None` for an empty
+    /// array. The key of the next `[]` is lowered only when the entry had
+    /// the one before it.
+    pub fn pop(&mut self) -> Option<Value> {
+        let (key, _) = self.last()?;
+        let key = key.clone();
+        let value = self.remove(&key);
+        if let Key::Int(i) = key {
+            let data = self.data();
+            let is_last_given = match data.next {
+                Next::Start => false,
+                Next::At(next) => i.checked_add(1) == Some(next),
+                Next::Occupied => i == i64::MAX - 1,
+            };
+            if is_last_given {
+                data.next = match i {
+                    i64::MIN => Next::Start,
+                    i => Next::At(i),
+                };
+            }
+        }
+        value
+    }
+
+    /// `array_slice($array, $offset, $length, $preserve_keys)`: string keys
+    /// are always kept.
+    #[must_use]
+    pub fn slice(&self, offset: i64, length: Option<i64>, preserve_keys: bool) -> Self {
+        // A negative number counts from the end.
+        let bounded = |position: i64, len: usize| match usize::try_from(position) {
+            Ok(position) => position.min(len),
+            Err(_) => {
+                len.saturating_sub(usize::try_from(position.unsigned_abs()).unwrap_or(usize::MAX))
+            }
+        };
+        let entries = &self.0.entries[bounded(offset, self.len())..];
+        let length = length.map_or(entries.len(), |length| bounded(length, entries.len()));
+        let mut slice = Self::new();
+        for (key, value) in &entries[..length] {
+            if preserve_keys {
+                slice.insert(key.clone(), value.clone());
+            } else {
+                slice.append(key, value);
+            }
+        }
+        slice
+    }
+
+    /// `array_merge(...$arrays)`: int keys are numbered again, and a later
+    /// string key replaces an earlier one in its place.
+    #[must_use]
+    pub fn merge(arrays: &[&Self]) -> Self {
+        // Of two arrays with an empty one, PHP returns the other as it is
+        // when its keys would stay the same. This shows in the key of the
+        // next `[]`.
+        if let [a, b] = arrays
+            && let Some(other) = if a.is_empty() {
+                Some(b)
+            } else {
+                b.is_empty().then_some(a)
+            }
+            && (other.is_list() || other.keys().all(|key| matches!(key, Key::Str(_))))
+        {
+            return (*other).clone();
+        }
+        let mut merged = Self::new();
+        for (key, value) in arrays.iter().flat_map(|array| array.iter()) {
+            merged.append(key, value);
+        }
+        merged
+    }
+
+    /// Adds an entry under its string key, or else under the next key.
+    fn append(&mut self, key: &Key, value: &Value) {
+        match key {
+            Key::Str(_) => self.insert(key.clone(), value.clone()),
+            Key::Int(_) => {
+                // Numbered from 0: there is always a next key.
+                let _ = self.push(value.clone());
+            }
+        }
+    }
+
+    /// `array_change_key_case($array, $case)`: ASCII letters only, and the
+    /// last of the keys that become equal gives the value.
+    #[must_use]
+    pub fn change_key_case(&self, case: KeyCase) -> Self {
+        self.iter()
+            .map(|(key, value)| {
+                let key = match key {
+                    Key::Int(i) => Key::Int(*i),
+                    Key::Str(s) => Key::from(PhpString::from(match case {
+                        KeyCase::Lower => s.as_bytes().to_ascii_lowercase(),
+                        KeyCase::Upper => s.as_bytes().to_ascii_uppercase(),
+                    })),
+                };
+                (key, value.clone())
+            })
+            .collect()
     }
 
     pub fn iter(&self) -> impl Iterator<Item = (&Key, &Value)> {

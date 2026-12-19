@@ -22,6 +22,7 @@ pub mod datetime;
 pub mod deep_clone;
 pub mod error_handler;
 pub mod filter;
+pub mod functions;
 pub mod handle;
 pub mod hash_context;
 pub mod html;
@@ -49,7 +50,7 @@ pub mod vars;
 pub mod vectors;
 pub mod version;
 
-pub use array::{Key, NextElementOccupied, PhpArray};
+pub use array::{Key, KeyCase, NextElementOccupied, PhpArray};
 pub use handle::Handle;
 pub use numeric::Number;
 pub use string::PhpString;
