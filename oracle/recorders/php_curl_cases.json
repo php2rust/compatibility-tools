@@ -1,0 +1,1555 @@
+{
+  "write callback returns null": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {"returns": null}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback returns true": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {"returns": true}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback returns false": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {"returns": false}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback returns zero": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {"returns": 0}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback returns minus one": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {"returns": -1}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback returns text": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {"returns": "abc"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback returns number as text": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {"returns": "2"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback returns float": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {"returns": 2.5}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback returns array": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {"returns": [1]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback returns object": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {"returns": {"object": 0}}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback": [
+    ["c=curl_init", "@/chunks"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback throws": [
+    ["c=curl_init", "@/chunks"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {"throws": "x"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_HTTP_CODE"]
+  ],
+  "write callback pauses": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_TIMEOUT_MS", 300], ["#CURLOPT_WRITEFUNCTION", {"callback": {"returns": 268435457}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback returns null": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"returns": null}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback returns true": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"returns": true}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback returns false": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"returns": false}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback returns zero": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"returns": 0}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback returns minus one": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"returns": -1}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback returns text": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"returns": "abc"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback returns number as text": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"returns": "2"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback returns float": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"returns": 2.5}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback returns array": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"returns": [1]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback returns object": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"returns": {"object": 0}}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "header callback throws": [
+    ["c=curl_init", "@/chunks"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"throws": "x"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_HTTP_CODE"]
+  ],
+  "header callback pauses": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_TIMEOUT_MS", 300], ["#CURLOPT_HEADERFUNCTION", {"callback": {"returns": 268435457}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "write callback as a method": [
+    ["o=curl_init"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", [{"callback": {}}, "other"]]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "no callback after one threw": [
+    ["c=curl_init", "@/chunks"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_HEADERFUNCTION", {"callback": {"throws": "h"}}], ["#CURLOPT_WRITEFUNCTION", {"callback": {}}], ["#CURLOPT_XFERINFOFUNCTION", {"callback": {"silent": true, "throws": "p"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "PROGRESSFUNCTION returns null": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_PROGRESSFUNCTION", {"callback": {"silent": true, "returns": null}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "PROGRESSFUNCTION returns 0": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_PROGRESSFUNCTION", {"callback": {"silent": true, "returns": 0}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "PROGRESSFUNCTION returns 1": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_PROGRESSFUNCTION", {"callback": {"silent": true, "returns": 1}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "PROGRESSFUNCTION returns false": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_PROGRESSFUNCTION", {"callback": {"silent": true, "returns": false}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "PROGRESSFUNCTION returns true": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_PROGRESSFUNCTION", {"callback": {"silent": true, "returns": true}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "PROGRESSFUNCTION returns text": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_PROGRESSFUNCTION", {"callback": {"silent": true, "returns": "x"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "PROGRESSFUNCTION returns continue": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_PROGRESSFUNCTION", {"callback": {"silent": true, "returns": 268435457}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "PROGRESSFUNCTION throws": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_PROGRESSFUNCTION", {"callback": {"silent": true, "throws": "p"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "PROGRESSFUNCTION null": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false]]}],
+    ["curl_setopt", "$c", "#CURLOPT_PROGRESSFUNCTION", {"callback": {"returns": 1}}],
+    ["curl_setopt", "$c", "#CURLOPT_PROGRESSFUNCTION", null],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "XFERINFOFUNCTION returns null": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_XFERINFOFUNCTION", {"callback": {"silent": true, "returns": null}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "XFERINFOFUNCTION returns 0": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_XFERINFOFUNCTION", {"callback": {"silent": true, "returns": 0}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "XFERINFOFUNCTION returns 1": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_XFERINFOFUNCTION", {"callback": {"silent": true, "returns": 1}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "XFERINFOFUNCTION returns false": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_XFERINFOFUNCTION", {"callback": {"silent": true, "returns": false}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "XFERINFOFUNCTION returns true": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_XFERINFOFUNCTION", {"callback": {"silent": true, "returns": true}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "XFERINFOFUNCTION returns text": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_XFERINFOFUNCTION", {"callback": {"silent": true, "returns": "x"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "XFERINFOFUNCTION returns continue": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_XFERINFOFUNCTION", {"callback": {"silent": true, "returns": 268435457}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "XFERINFOFUNCTION throws": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_XFERINFOFUNCTION", {"callback": {"silent": true, "throws": "p"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "XFERINFOFUNCTION null": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_NOPROGRESS", false]]}],
+    ["curl_setopt", "$c", "#CURLOPT_XFERINFOFUNCTION", {"callback": {"returns": 1}}],
+    ["curl_setopt", "$c", "#CURLOPT_XFERINFOFUNCTION", null],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback returns text": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_HTTPHEADER", ["Expect:"]], ["#CURLOPT_TIMEOUT_MS", 400], ["#CURLOPT_READFUNCTION", {"callback": {"each": ["abc", ""]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback returns parts": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_HTTPHEADER", ["Expect:"]], ["#CURLOPT_TIMEOUT_MS", 400], ["#CURLOPT_READFUNCTION", {"callback": {"each": ["a", "bc", ""]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback returns empty text": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_HTTPHEADER", ["Expect:"]], ["#CURLOPT_TIMEOUT_MS", 400], ["#CURLOPT_READFUNCTION", {"callback": {"each": [""]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback returns null": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_HTTPHEADER", ["Expect:"]], ["#CURLOPT_TIMEOUT_MS", 400], ["#CURLOPT_READFUNCTION", {"callback": {"each": [null]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback returns abort": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_HTTPHEADER", ["Expect:"]], ["#CURLOPT_TIMEOUT_MS", 400], ["#CURLOPT_READFUNCTION", {"callback": {"each": [268435456]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback returns true": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_HTTPHEADER", ["Expect:"]], ["#CURLOPT_TIMEOUT_MS", 400], ["#CURLOPT_READFUNCTION", {"callback": {"each": [true]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback returns false": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_HTTPHEADER", ["Expect:"]], ["#CURLOPT_TIMEOUT_MS", 400], ["#CURLOPT_READFUNCTION", {"callback": {"each": [false]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback returns array": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_HTTPHEADER", ["Expect:"]], ["#CURLOPT_TIMEOUT_MS", 400], ["#CURLOPT_READFUNCTION", {"callback": {"each": [[1]]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback returns float": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_HTTPHEADER", ["Expect:"]], ["#CURLOPT_TIMEOUT_MS", 400], ["#CURLOPT_READFUNCTION", {"callback": {"each": [1.5]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback returns too much": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_TIMEOUT_MS", 400], ["#CURLOPT_READFUNCTION", {"callback": {"repeat": 10}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback of an unknown size": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_READFUNCTION", {"callback": {"each": ["abc", "de", ""]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback throws": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_READFUNCTION", {"callback": {"throws": "r"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback and a rewind": [
+    ["c=curl_init", "@/redirect307"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_FOLLOWLOCATION", true], ["#CURLOPT_READFUNCTION", {"callback": {"each": ["abc", ""]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "read callback with a stream": [
+    ["f=fopen", "php://temp", "w+"],
+    ["fwrite", "$f", "xyz"],
+    ["rewind", "$f"],
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_INFILE", "$f"], ["#CURLOPT_READFUNCTION", {"callback": {"each": ["abc", ""]}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_READFUNCTION", null],
+    ["curl_exec", "$c"]
+  ],
+  "INFILE": [
+    ["f=fopen", "php://temp", "w+"],
+    ["fwrite", "$f", "xyz"],
+    ["rewind", "$f"],
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_INFILE", "$f"]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "INFILE of an unknown size": [
+    ["f=fopen", "php://temp", "w+"],
+    ["fwrite", "$f", "xyz"],
+    ["rewind", "$f"],
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILE", "$f"]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "INFILE closed": [
+    ["f=fopen", "php://temp", "w+"],
+    ["fwrite", "$f", "xyz"],
+    ["rewind", "$f"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILE", "$f"]]}],
+    ["fclose", "$f"],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "upload without a source": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "FILE and WRITEHEADER": [
+    ["f=fopen", "php://temp", "w+"],
+    ["h=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FILE", "$f"], ["#CURLOPT_WRITEHEADER", "$h"]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["contents", "$f"],
+    ["contents", "$h"],
+    ["curl_multi_getcontent", "$c"]
+  ],
+  "RETURNTRANSFER after FILE": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FILE", "$f"]]}],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", 1],
+    ["curl_exec", "$c"],
+    ["contents", "$f"]
+  ],
+  "WRITEHEADER closed": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEHEADER", "$f"]]}],
+    ["fclose", "$f"],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "STDERR closed": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_STDERR", "$f"]]}],
+    ["fclose", "$f"],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_exec", "$c"]
+  ],
+  "FILE closed after a write callback": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FILE", "$f"]]}],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", {"callback": {}}],
+    ["fclose", "$f"],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "standard output": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": []}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_multi_getcontent", "$c"]
+  ],
+  "standard output after FILE": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FILE", "$f"]]}],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", 0],
+    ["curl_exec", "$c"],
+    ["contents", "$f"]
+  ],
+  "standard output after a write callback": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", null],
+    ["curl_exec", "$c"]
+  ],
+  "FILE closed": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FILE", "$f"]]}],
+    ["fclose", "$f"],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_exec", "$c"]
+  ],
+  "FILE closed after RETURNTRANSFER": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FILE", "$f"]]}],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", true],
+    ["fclose", "$f"],
+    ["curl_exec", "$c"],
+    ["curl_exec", "$c"]
+  ],
+  "FILE closed after a write callback and null": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FILE", "$f"]]}],
+    ["curl_setopt", "$c", "#CURLOPT_FILE", null],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", true],
+    ["fclose", "$f"],
+    ["curl_exec", "$c"]
+  ],
+  "FILE closed and copied": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FILE", "$f"]]}],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", true],
+    ["d=curl_copy_handle", "$c"],
+    ["fclose", "$f"],
+    ["curl_exec", "$d"]
+  ],
+  "WRITEHEADER closed after a header callback": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEHEADER", "$f"], ["#CURLOPT_HEADERFUNCTION", {"callback": {}}]]}],
+    ["fclose", "$f"],
+    ["curl_exec", "$c"],
+    ["curl_exec", "$c"]
+  ],
+  "WRITEHEADER after a header callback": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {}}], ["#CURLOPT_WRITEHEADER", "$f"]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["contents", "$f"],
+    ["curl_setopt", "$c", "#CURLOPT_HEADERFUNCTION", null],
+    ["curl_exec", "$c"],
+    ["contents", "$f"]
+  ],
+  "INFILE closed after a read callback": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_INFILE", "$f"], ["#CURLOPT_READFUNCTION", {"callback": {"each": ["abc", ""]}}]]}],
+    ["fclose", "$f"],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "FILE closed after a reset": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FILE", "$f"]]}],
+    ["curl_reset", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_URL", "@/ok"],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", true],
+    ["fclose", "$f"],
+    ["curl_exec", "$c"]
+  ],
+  "HEADER": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "empty body": [
+    ["c=curl_init", "@/cookie"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_multi_getcontent", "$c"]
+  ],
+  "RETURNTRANSFER after a write callback": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEFUNCTION", {"callback": {}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", true],
+    ["curl_exec", "$c"]
+  ],
+  "handle inside its callback": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["d=curl_init", "@/ok"],
+    ["curl_setopt", "$d", "#CURLOPT_RETURNTRANSFER", 1],
+    ["curl_setopt", "$c", "#CURLOPT_HEADERFUNCTION", {"callback": {"silent": true, "steps": [["curl_getinfo", "$c", "#CURLINFO_HTTP_CODE"], ["curl_setopt", "$c", "#CURLOPT_FORBID_REUSE", true], ["curl_exec", "$c"], ["state", "$c"], ["curl_reset", "$c"], ["curl_close", "$c"], ["curl_copy_handle", "$c"], ["curl_exec", "$d"], ["curl_pause", "$c", 0]]}}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "prereq callback returns 0": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_PREREQFUNCTION", {"callback": {"silent": true, "returns": 0}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "prereq callback returns 1": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_PREREQFUNCTION", {"callback": {"silent": true, "returns": 1}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "prereq callback returns 2": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_PREREQFUNCTION", {"callback": {"silent": true, "returns": 2}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "prereq callback returns null": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_PREREQFUNCTION", {"callback": {"silent": true, "returns": null}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "prereq callback returns true": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_PREREQFUNCTION", {"callback": {"silent": true, "returns": true}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "prereq callback returns text": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_PREREQFUNCTION", {"callback": {"silent": true, "returns": "x"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "prereq callback throws": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_PREREQFUNCTION", {"callback": {"silent": true, "throws": "q"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "prereq callback null": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_setopt", "$c", "#CURLOPT_PREREQFUNCTION", {"callback": {"returns": 1}}],
+    ["curl_setopt", "$c", "#CURLOPT_PREREQFUNCTION", null],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "debug callback": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_VERBOSE", true], ["#CURLOPT_DEBUGFUNCTION", {"callback": {}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "debug callback throws": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_VERBOSE", true], ["#CURLOPT_DEBUGFUNCTION", {"callback": {"silent": true, "throws": "q"}}]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "debug callback null": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_VERBOSE", true], ["#CURLOPT_STDERR", "$f"], ["#CURLOPT_DEBUGFUNCTION", null]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["contents", "$f"]
+  ],
+  "STDERR": [
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_VERBOSE", true], ["#CURLOPT_STDERR", "$f"], ["#CURLOPT_POSTFIELDS", "body"]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["contents", "$f"]
+  ],
+  "HEADER_OUT": [
+    ["c=curl_init", "@/redirect"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FOLLOWLOCATION", true], ["#CURLINFO_HEADER_OUT", true]]}],
+    ["curl_getinfo", "$c", "#CURLINFO_HEADER_OUT"],
+    ["curl_exec", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_HEADER_OUT"],
+    ["info", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_VERBOSE", true],
+    ["curl_setopt", "$c", "#CURLINFO_HEADER_OUT", 0],
+    ["curl_getinfo", "$c", "#CURLINFO_HEADER_OUT"],
+    ["curl_setopt", "$c", "#CURLINFO_HEADER_OUT", 1],
+    ["curl_setopt", "$c", "#CURLOPT_DEBUGFUNCTION", {"callback": {}}],
+    ["curl_getinfo", "$c", "#CURLINFO_HEADER_OUT"],
+    ["curl_setopt", "$c", "#CURLINFO_HEADER_OUT", 0],
+    ["curl_setopt", "$c", "#CURLINFO_HEADER_OUT", 1]
+  ],
+  "HEADER_OUT after a debug callback": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_DEBUGFUNCTION", {"callback": {}}]]}],
+    ["curl_setopt", "$c", "#CURLINFO_HEADER_OUT", 1],
+    ["curl_setopt_array", "$c", {"map": [["#CURLINFO_HEADER_OUT", 1]]}],
+    ["curl_setopt", "$c", "#CURLOPT_DEBUGFUNCTION", null],
+    ["curl_setopt", "$c", "#CURLINFO_HEADER_OUT", 1]
+  ],
+  "callbacks that cannot be called": [
+    ["c=curl_init"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", 1],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", "no_function"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", "a::b"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", "::b"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", "a::"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", "::"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", "a::b::c"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", "a:b"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", "\\a::b"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", "a\u0000::b"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", "a::b\u0000"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", "a\u0000b"],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", ""],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", []],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", [1]],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", [1, 2]],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", ["Missing", "x"]],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", ["Missing", 5]],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", [{"callback": {}}, "missing"]],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", [{"callback": {}}, 5]],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", [{"callback": {}}, "other", 1]],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", {"map": [["a", {"callback": {}}], ["b", "other"]]}],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", {"map": [[0, {"callback": {}}], [5, "other"]]}],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", {"map": [[1, "other"], [2, {"callback": {}}]]}],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", {"map": [[1, "missing"], [0, {"callback": {}}]]}],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", ["Missing", "a::b"]],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", ["", "b"]],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", ["Miss\u0000ing", "b"]],
+    ["curl_setopt", "$c", "#CURLOPT_WRITEFUNCTION", {"object": 0}]
+  ],
+  "errors that curl_setopt throws": [
+    ["c=curl_init", "a"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_setopt", "$c", "#CURLOPT_URL", {"object": 0}],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"],
+    ["curl_setopt", "$c", "#CURLOPT_URL", "b"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_setopt", "$c", "#CURLOPT_INTERFACE", {"object": 0}],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_URL", {"object": 0}], ["#CURLOPT_PORT", 5]]}],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_setopt", "$c", "#CURLOPT_DEBUGFUNCTION", {"callback": {}}],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_setopt", "$c", "#CURLINFO_HEADER_OUT", true],
+    ["state", "$c"]
+  ],
+  "a request whose options were not converted": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", true],
+    ["curl_setopt", "$c", "#CURLOPT_POSTFIELDS", "abc"],
+    ["curl_setopt", "$c", "#CURLOPT_USERAGENT", "agent"],
+    ["curl_setopt", "$c", "#CURLOPT_REFERER", "from"],
+    ["curl_setopt", "$c", "#CURLOPT_POSTFIELDS", {"object": 0}],
+    ["curl_setopt", "$c", "#CURLOPT_USERAGENT", {"object": 0}],
+    ["curl_exec", "$c"]
+  ],
+  "callbacks in an array": [
+    ["c=curl_init"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_WRITEFUNCTION", "no_function"]]}],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_HEADERFUNCTION", 1]]}],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_FILE", "x"]]}],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_HTTPHEADER", "x"]]}],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_SSL_VERIFYHOST", 1]]}],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_SAFE_UPLOAD", 0]]}],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_URL", "a\u0000"]]}]
+  ],
+  "getinfo of a new handle": [
+    ["c=curl_init"],
+    ["info", "$c"],
+    ["each_info", "$c"],
+    ["curl_getinfo", "$c", 12345],
+    ["curl_getinfo", "$c", 0],
+    ["curl_getinfo", "$c", -1],
+    ["curl_getinfo", "$c", 1049077]
+  ],
+  "getinfo after a transfer": [
+    ["c=curl_init", "@/redirect"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FOLLOWLOCATION", true], ["#CURLOPT_CERTINFO", true], ["#CURLOPT_FILETIME", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["info", "$c"],
+    ["each_info", "$c"]
+  ],
+  "getinfo after an error": [
+    ["c=curl_init", "@/close"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["info", "$c"],
+    ["state", "$c"]
+  ],
+  "PRIVATE": [
+    ["c=curl_init"],
+    ["curl_getinfo", "$c", "#CURLINFO_PRIVATE"],
+    ["o=curl_init"],
+    ["curl_setopt", "$c", "#CURLOPT_PRIVATE", "$o"],
+    ["curl_getinfo", "$c", "#CURLINFO_PRIVATE"],
+    ["d=curl_copy_handle", "$c"],
+    ["curl_getinfo", "$d", "#CURLINFO_PRIVATE"],
+    ["curl_reset", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_PRIVATE"],
+    ["curl_setopt", "$c", "#CURLOPT_PRIVATE", null],
+    ["curl_getinfo", "$c", "#CURLINFO_PRIVATE"],
+    ["curl_setopt", "$c", "#CURLOPT_PRIVATE", [1]],
+    ["curl_getinfo", "$c", "#CURLINFO_PRIVATE"]
+  ],
+  "curl_init": [
+    ["curl_init", "a\u0000b"],
+    ["c=curl_init", ""],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["c=curl_init"],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["c=curl_init", null],
+    ["curl_exec", "$c"]
+  ],
+  "curl_exec @/close": [
+    ["c=curl_init", "@/close"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"]
+  ],
+  "curl_exec @/short": [
+    ["c=curl_init", "@/short"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"]
+  ],
+  "curl_exec http://127.0.0.1:1/": [
+    ["c=curl_init", "http://127.0.0.1:1/"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"]
+  ],
+  "curl_exec foo://x": [
+    ["c=curl_init", "@/foo://x"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"]
+  ],
+  "curl_exec http://[::1": [
+    ["c=curl_init", "http://[::1"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"]
+  ],
+  "curl_exec http://a b/": [
+    ["c=curl_init", "http://a b/"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"]
+  ],
+  "curl_exec @/404": [
+    ["c=curl_init", "@/404"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"]
+  ],
+  "curl_exec ftp://127.0.0.1/": [
+    ["c=curl_init", "@/ftp://127.0.0.1/"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"]
+  ],
+  "FAILONERROR": [
+    ["c=curl_init", "@/404"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_FAILONERROR", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "timeout": [
+    ["c=curl_init", "@/slow"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_TIMEOUT_MS", 100]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "what clears curl_errno": [
+    ["c=curl_init"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", 5],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["info", "$c"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_escape", "$c", "a"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_getinfo", "$c", "#CURLINFO_HTTP_CODE"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_reset", "$c"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["d=curl_copy_handle", "$c"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_setopt", "$c", "#CURLOPT_PRIVATE", 1],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_setopt", "$c", "#CURLOPT_HTTPHEADER", []],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_upkeep", "$c"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_pause", "$c", 0],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_setopt", "$c", "#CURLOPT_URL", "a\u0000"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["curl_setopt", "$c", "#CURLOPT_SHARE", null],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["d=curl_copy_handle", "$c"],
+    ["state", "$d"]
+  ],
+  "error texts": [
+    ["c=curl_init"],
+    ["curl_setopt", "$c", "#CURLOPT_SSL_FALSESTART", 1],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PROTOCOLS_STR", "nope"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_FTPPORT", "x"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_ISSUERCERT_BLOB", ""],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_QUOTE", ["x"]],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_IPRESOLVE", 9],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_HTTP_VERSION", 99],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_REDIR_PROTOCOLS_STR", "x"],
+    ["state", "$c"]
+  ],
+  "error text of an earlier transfer": [
+    ["c=curl_init", "http://127.0.0.1:1/"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_URL", "@/ok"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", -1],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_PORT", 0],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "curl_setopt_array": [
+    ["c=curl_init"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_PORT", -1], ["#CURLOPT_URL", "a"]]}],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"],
+    ["curl_setopt_array", "$c", {"map": [["x", 1]]}],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"],
+    ["curl_setopt_array", "$c", {"map": [[99999, 1]]}],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_URL", "b"], ["#CURLOPT_HTTPHEADER", "s"]]}],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_URL", "c"], [99999, 1]]}],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"],
+    ["curl_setopt_array", "$c", []],
+    ["state", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_EFFECTIVE_URL"]
+  ],
+  "reset": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_USERAGENT", "x"], ["#CURLOPT_POSTFIELDS", "a"]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_reset", "$c"],
+    ["curl_multi_getcontent", "$c"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_URL", "@/echo"],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", true],
+    ["curl_exec", "$c"],
+    ["curl_getinfo", "$c", "#CURLINFO_NUM_CONNECTS"]
+  ],
+  "copy": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HTTPHEADER", ["X-B: 2"]], ["#CURLOPT_POSTFIELDS", "a\u0000b"], ["#CURLOPT_HEADERFUNCTION", {"callback": {}}]]}],
+    ["d=curl_copy_handle", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_HTTPHEADER", ["X-B: 3"]],
+    ["unset", "$c"],
+    ["curl_exec", "$d"],
+    ["curl_multi_getcontent", "$d"]
+  ],
+  "copy with callbacks": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_UPLOAD", true], ["#CURLOPT_INFILESIZE", 3], ["#CURLOPT_NOPROGRESS", false], ["#CURLOPT_READFUNCTION", {"callback": {"each": ["abc", ""]}}], ["#CURLOPT_XFERINFOFUNCTION", {"callback": {"silent": true, "throws": "p"}}]]}],
+    ["d=curl_copy_handle", "$c"],
+    ["unset", "$c"],
+    ["curl_exec", "$d"],
+    ["state", "$d"]
+  ],
+  "copy after a transfer": [
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["d=curl_copy_handle", "$c"],
+    ["curl_multi_getcontent", "$d"],
+    ["curl_getinfo", "$d", "#CURLINFO_HTTP_CODE"],
+    ["curl_multi_getcontent", "$c"]
+  ],
+  "curl_multi_getcontent": [
+    ["c=curl_init", "@/ok"],
+    ["curl_multi_getcontent", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", 1],
+    ["curl_multi_getcontent", "$c"],
+    ["curl_exec", "$c"],
+    ["curl_multi_getcontent", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", 0],
+    ["curl_multi_getcontent", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", 1],
+    ["curl_setopt", "$c", "#CURLOPT_URL", "@/close"],
+    ["curl_exec", "$c"],
+    ["curl_multi_getcontent", "$c"]
+  ],
+  "escape": [
+    ["c=curl_init"],
+    ["curl_escape", "$c", "a b/é~\u0000x"],
+    ["curl_escape", "$c", ""],
+    ["curl_unescape", "$c", "a%20b%00c%zz+%C3"],
+    ["curl_unescape", "$c", ""]
+  ],
+  "pause and upkeep": [
+    ["c=curl_init"],
+    ["curl_pause", "$c", 0],
+    ["curl_pause", "$c", 5],
+    ["curl_upkeep", "$c"],
+    ["curl_close", "$c"]
+  ],
+  "HTTPHEADER values": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HTTPHEADER", ["X-B: 2", 5, null, "X-C: a\u0000b", "X-D;", "Accept:", {"text": "X-E: s"}]]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "HTTPHEADER with an object": [
+    ["c=curl_init"],
+    ["curl_setopt", "$c", "#CURLOPT_HTTPHEADER", ["a: b", {"object": 0}]],
+    ["state", "$c"]
+  ],
+  "HTTPHEADER replaced": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HTTPHEADER", ["X-B: 2"]]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_HTTPHEADER", ["X-B: 3"]],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_HTTPHEADER", []],
+    ["curl_exec", "$c"]
+  ],
+  "POSTFIELDS text": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_POSTFIELDS", "a=1"]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "POSTFIELDS empty text": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_POSTFIELDS", ""]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "POSTFIELDS null": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_POSTFIELDS", null]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "POSTFIELDS empty array": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_POSTFIELDS", []]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "POSTFIELDS null byte": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_POSTFIELDS", "x\u0000y"]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "POSTFIELDS int": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_POSTFIELDS", 5]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "POSTFIELDS and a redirect": [
+    ["c=curl_init", "@/redirect307"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_POSTFIELDS", "a=1"], ["#CURLOPT_FOLLOWLOCATION", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "USERAGENT": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_setopt", "$c", "#CURLOPT_USERAGENT", "v"],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_USERAGENT", ""],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_USERAGENT", null],
+    ["curl_exec", "$c"]
+  ],
+  "COOKIE": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_setopt", "$c", "#CURLOPT_COOKIE", "v"],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_COOKIE", ""],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_COOKIE", null],
+    ["curl_exec", "$c"]
+  ],
+  "REFERER": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_setopt", "$c", "#CURLOPT_REFERER", "v"],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_REFERER", ""],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_REFERER", null],
+    ["curl_exec", "$c"]
+  ],
+  "RANGE": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_setopt", "$c", "#CURLOPT_RANGE", "v"],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_RANGE", ""],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_RANGE", null],
+    ["curl_exec", "$c"]
+  ],
+  "CUSTOMREQUEST": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_setopt", "$c", "#CURLOPT_CUSTOMREQUEST", "v"],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_CUSTOMREQUEST", ""],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_CUSTOMREQUEST", null],
+    ["curl_exec", "$c"]
+  ],
+  "USERPWD": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_setopt", "$c", "#CURLOPT_USERPWD", "v"],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_USERPWD", ""],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_USERPWD", null],
+    ["curl_exec", "$c"]
+  ],
+  "ENCODING": [
+    ["c=curl_init", "@/echo"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_setopt", "$c", "#CURLOPT_ENCODING", "v"],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_ENCODING", ""],
+    ["curl_exec", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_ENCODING", null],
+    ["curl_exec", "$c"]
+  ],
+  "multi": [
+    ["m=curl_multi_init"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["d=curl_init", "@/404"],
+    ["curl_setopt_array", "$d", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["e=curl_init", "@/close"],
+    ["curl_setopt_array", "$e", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["curl_multi_add_handle", "$m", "$d"],
+    ["curl_multi_add_handle", "$m", "$e"],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["curl_multi_errno", "$m"],
+    ["run", "$m"],
+    ["curl_multi_errno", "$m"],
+    ["state", "$e"],
+    ["infos", "$m"],
+    ["curl_multi_info_read", "$m"],
+    ["curl_multi_getcontent", "$c"],
+    ["state", "$c"],
+    ["curl_multi_remove_handle", "$m", "$c"],
+    ["curl_multi_remove_handle", "$m", "$c"],
+    ["state", "$c"],
+    ["curl_multi_getcontent", "$d"],
+    ["state", "$d"],
+    ["curl_multi_remove_handle", "$m", "$d"],
+    ["curl_multi_remove_handle", "$m", "$d"],
+    ["state", "$d"],
+    ["curl_multi_getcontent", "$e"],
+    ["state", "$e"],
+    ["curl_multi_remove_handle", "$m", "$e"],
+    ["curl_multi_remove_handle", "$m", "$e"],
+    ["state", "$e"]
+  ],
+  "multi message": [
+    ["m=curl_multi_init"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["run", "$m"],
+    ["curl_multi_info_read", "$m"]
+  ],
+  "multi handle of another": [
+    ["m=curl_multi_init"],
+    ["n=curl_multi_init"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["curl_multi_add_handle", "$n", "$c"],
+    ["curl_multi_errno", "$n"],
+    ["curl_multi_remove_handle", "$n", "$c"],
+    ["curl_multi_errno", "$n"],
+    ["curl_exec", "$c"],
+    ["state", "$c"]
+  ],
+  "multi callback throws": [
+    ["m=curl_multi_init"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"throws": "x"}}]]}],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["run", "$m"],
+    ["state", "$c"],
+    ["curl_multi_getcontent", "$c"]
+  ],
+  "multi callbacks throw": [
+    ["m=curl_multi_init"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"silent": true, "throws": "x"}}]]}],
+    ["d=curl_init", "@/ok"],
+    ["curl_setopt_array", "$d", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_HEADERFUNCTION", {"callback": {"silent": true, "throws": "y"}}]]}],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["run", "$m"],
+    ["curl_multi_add_handle", "$m", "$d"],
+    ["run", "$m"],
+    ["state", "$c"],
+    ["state", "$d"],
+    ["infos", "$m"]
+  ],
+  "multi handle inside a callback": [
+    ["m=curl_multi_init"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["d=curl_init", "@/ok"],
+    ["curl_setopt", "$c", "#CURLOPT_HEADERFUNCTION", {"callback": {"silent": true, "steps": [["curl_multi_exec", "$m"], ["curl_multi_add_handle", "$m", "$d"], ["curl_multi_remove_handle", "$m", "$c"], ["curl_multi_errno", "$m"], ["curl_multi_select", "$m", 0.0], ["curl_multi_info_read", "$m"], ["curl_multi_setopt", "$m", "#CURLMOPT_MAXCONNECTS", 4], ["curl_exec", "$c"], ["curl_multi_close", "$m"]]}}],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["run", "$m"],
+    ["curl_multi_getcontent", "$c"]
+  ],
+  "multi select": [
+    ["m=curl_multi_init"],
+    ["curl_multi_select", "$m", 0.01],
+    ["curl_multi_select", "$m", 0.0],
+    ["curl_multi_select", "$m", -1.0],
+    ["curl_multi_select", "$m", -0.0001],
+    ["curl_multi_select", "$m", 2147484.5],
+    ["curl_multi_select", "$m", 10000000000.0]
+  ],
+  "multi options": [
+    ["m=curl_multi_init"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CHUNK_LENGTH_PENALTY_SIZE", 5],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CHUNK_LENGTH_PENALTY_SIZE", -1],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CHUNK_LENGTH_PENALTY_SIZE", "a"],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CHUNK_LENGTH_PENALTY_SIZE", null],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CHUNK_LENGTH_PENALTY_SIZE", []],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CHUNK_LENGTH_PENALTY_SIZE", {"object": 0}],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CONTENT_LENGTH_PENALTY_SIZE", 5],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CONTENT_LENGTH_PENALTY_SIZE", -1],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CONTENT_LENGTH_PENALTY_SIZE", "a"],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CONTENT_LENGTH_PENALTY_SIZE", null],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CONTENT_LENGTH_PENALTY_SIZE", []],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_CONTENT_LENGTH_PENALTY_SIZE", {"object": 0}],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAXCONNECTS", 5],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAXCONNECTS", -1],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAXCONNECTS", "a"],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAXCONNECTS", null],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAXCONNECTS", []],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAXCONNECTS", {"object": 0}],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_CONCURRENT_STREAMS", 5],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_CONCURRENT_STREAMS", -1],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_CONCURRENT_STREAMS", "a"],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_CONCURRENT_STREAMS", null],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_CONCURRENT_STREAMS", []],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_CONCURRENT_STREAMS", {"object": 0}],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_HOST_CONNECTIONS", 5],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_HOST_CONNECTIONS", -1],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_HOST_CONNECTIONS", "a"],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_HOST_CONNECTIONS", null],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_HOST_CONNECTIONS", []],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_HOST_CONNECTIONS", {"object": 0}],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_PIPELINE_LENGTH", 5],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_PIPELINE_LENGTH", -1],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_PIPELINE_LENGTH", "a"],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_PIPELINE_LENGTH", null],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_PIPELINE_LENGTH", []],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_PIPELINE_LENGTH", {"object": 0}],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_TOTAL_CONNECTIONS", 5],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_TOTAL_CONNECTIONS", -1],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_TOTAL_CONNECTIONS", "a"],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_TOTAL_CONNECTIONS", null],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_TOTAL_CONNECTIONS", []],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_MAX_TOTAL_CONNECTIONS", {"object": 0}],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PIPELINING", 5],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PIPELINING", -1],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PIPELINING", "a"],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PIPELINING", null],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PIPELINING", []],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PIPELINING", {"object": 0}],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PUSHFUNCTION", 5],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PUSHFUNCTION", -1],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PUSHFUNCTION", "a"],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PUSHFUNCTION", null],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PUSHFUNCTION", []],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PUSHFUNCTION", {"object": 0}],
+    ["curl_multi_errno", "$m"],
+    ["curl_multi_setopt", "$m", 777, 1],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PIPELINING", 1],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PIPELINING", 3],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PIPELINING", 2],
+    ["curl_multi_setopt", "$m", "#CURLMOPT_PIPELINING", 0]
+  ],
+  "multi close": [
+    ["m=curl_multi_init"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["curl_multi_close", "$m"],
+    ["curl_exec", "$c"],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["curl_multi_close", "$m"],
+    ["curl_multi_remove_handle", "$m", "$c"]
+  ],
+  "multi content": [
+    ["m=curl_multi_init"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["curl_multi_getcontent", "$c"],
+    ["run", "$m"],
+    ["curl_multi_getcontent", "$c"],
+    ["curl_multi_remove_handle", "$m", "$c"],
+    ["curl_multi_getcontent", "$c"],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["curl_multi_getcontent", "$c"],
+    ["run", "$m"],
+    ["curl_multi_getcontent", "$c"]
+  ],
+  "multi without a running handle": [
+    ["m=curl_multi_init"],
+    ["curl_multi_exec", "$m"],
+    ["c=curl_init", "@/slow"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["curl_multi_exec", "$m"],
+    ["curl_multi_remove_handle", "$m", "$c"],
+    ["state", "$c"],
+    ["curl_multi_exec", "$m"]
+  ],
+  "multi with a closed stream": [
+    ["m=curl_multi_init"],
+    ["f=fopen", "php://temp", "w+"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_WRITEHEADER", "$f"]]}],
+    ["fclose", "$f"],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["run", "$m"],
+    ["state", "$c"]
+  ],
+  "multi and curl_setopt": [
+    ["m=curl_multi_init"],
+    ["c=curl_init", "@/ok"],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["curl_setopt", "$c", "#CURLOPT_RETURNTRANSFER", 1],
+    ["curl_setopt", "$c", "#CURLOPT_URL", "@/404"],
+    ["run", "$m"],
+    ["curl_multi_getcontent", "$c"],
+    ["s=curl_share_init"],
+    ["curl_setopt", "$c", "#CURLOPT_SHARE", "$s"],
+    ["state", "$c"]
+  ],
+  "multi dropped before its handles": [
+    ["m=curl_multi_init"],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true]]}],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["run", "$m"],
+    ["unset", "$m"],
+    ["curl_exec", "$c"],
+    ["m=curl_multi_init"],
+    ["curl_multi_add_handle", "$m", "$c"],
+    ["run", "$m"]
+  ],
+  "share options": [
+    ["s=curl_share_init"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 0],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 1],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 2],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 3],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 4],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 5],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 6],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 7],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 8],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 99],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", -1],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", "2"],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", "x"],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", null],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", true],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 2.0],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", [2]],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_UNSHARE", 2],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_UNSHARE", 9],
+    ["curl_share_errno", "$s"],
+    ["curl_share_setopt", "$s", 0, 2],
+    ["curl_share_setopt", "$s", 3, 2],
+    ["curl_share_setopt", "$s", 5, 2],
+    ["curl_share_setopt", "$s", 99, 2],
+    ["curl_share_close", "$s"]
+  ],
+  "share in use": [
+    ["s=curl_share_init"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 3],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_SHARE", "$s"]]}],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 2],
+    ["curl_share_errno", "$s"],
+    ["curl_exec", "$c"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 2],
+    ["curl_share_errno", "$s"],
+    ["curl_setopt", "$c", "#CURLOPT_SHARE", null],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 2],
+    ["curl_reset", "$c"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 2],
+    ["unset", "$c"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 2],
+    ["curl_share_errno", "$s"]
+  ],
+  "share of a copy": [
+    ["s=curl_share_init"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 3],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_SHARE", "$s"]]}],
+    ["d=curl_copy_handle", "$c"],
+    ["unset", "$c"],
+    ["curl_exec", "$d"]
+  ],
+  "shared cookies": [
+    ["s=curl_share_init"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 2],
+    ["c=curl_init", "@/cookie"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_SHARE", "$s"], ["#CURLOPT_COOKIEFILE", ""]]}],
+    ["curl_exec", "$c"],
+    ["state", "$c"],
+    ["d=curl_init", "@/echo"],
+    ["curl_setopt_array", "$d", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_SHARE", "$s"], ["#CURLOPT_COOKIEFILE", ""]]}],
+    ["curl_exec", "$d"],
+    ["curl_getinfo", "$d", "#CURLINFO_COOKIELIST"]
+  ],
+  "shared handle is kept": [
+    ["s=curl_share_init"],
+    ["curl_share_setopt", "$s", "#CURLSHOPT_SHARE", 2],
+    ["c=curl_init", "@/ok"],
+    ["curl_setopt_array", "$c", {"map": [["#CURLOPT_RETURNTRANSFER", true], ["#CURLOPT_SHARE", "$s"]]}],
+    ["unset", "$s"],
+    ["curl_exec", "$c"]
+  ],
+  "SHARE of another type": [
+    ["c=curl_init"],
+    ["curl_setopt", "$c", "#CURLOPT_SHARE", 1],
+    ["curl_setopt", "$c", "#CURLOPT_SHARE", "x"],
+    ["curl_setopt", "$c", "#CURLOPT_SHARE", {"object": 0}],
+    ["curl_setopt", "$c", "#CURLOPT_SHARE", "$c"]
+  ]
+}

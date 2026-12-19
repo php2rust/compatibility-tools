@@ -1,7 +1,8 @@
 use std::cmp::Ordering;
 use std::{iter, str};
 
-use super::math::php_round;
+use php2rust_value::numeric::round as php_round;
+
 use super::{bool_arg, float_arg, int_arg, str_arg};
 use crate::context::Context;
 use crate::error::{PhpError, PhpResult};

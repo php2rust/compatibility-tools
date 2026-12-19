@@ -12,6 +12,7 @@
 #   scripts/record.sh value-streams crates/php2rust-value/tests/data/streams.json
 #   scripts/record.sh value-stream-contexts crates/php2rust-value/tests/data/stream_contexts.json
 #   scripts/record.sh value-args   crates/php2rust-value/tests/data/named_args.json
+#   scripts/record.sh value-functions crates/php2rust-value/tests/data/functions.json
 #   scripts/record.sh value-enums  crates/php2rust-value/tests/data/enums.json
 #   scripts/record.sh value-spl    crates/php2rust-value/tests/data/spl.json
 #   scripts/record.sh value-error-handler crates/php2rust-value/tests/data/error_handler.json
@@ -33,6 +34,7 @@
 #   scripts/record.sh date-period  crates/php2rust-date/tests/data/period.json
 #   scripts/record.sh date-diff-objects crates/php2rust-date/tests/data/diff_objects.json
 #   scripts/record.sh intl         crates/php2rust-intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
+#   scripts/record.sh intl-idn     crates/php2rust-intl/tests/data/idn.json (the php service: ICU 72.1)
 #   scripts/record.sh intl-timezone-locale   crates/php2rust-intl/tests/data/timezone_locale.json, data/icu_timezone_ids.txt (php-icu78)
 #   scripts/record.sh intl-format-number   crates/php2rust-intl-format/tests/data/number.json, data/number_*.tsv, data/currency_*.tsv (php-icu78)
 #   scripts/record.sh intl-format-getters  crates/php2rust-intl-format/tests/data/getters.json, data/date_actual.tsv, data/number_approximately.tsv (php-icu78)
@@ -49,10 +51,12 @@
 #   scripts/record.sh dom-modern   crates/php2rust-dom/tests/data/modern.json
 #   scripts/record.sh dom-html     crates/php2rust-dom-html/tests/data/load_html.json
 #   scripts/record.sh dom-html-bytes crates/php2rust-dom-html/tests/data/attribute_bytes.json
+#   scripts/record.sh hash crates/php2rust-hash/tests/data/hash.json
 #   scripts/record.sh regex-offset crates/php2rust-regex/tests/data/offset.json
 #   scripts/record.sh regex-match-all crates/php2rust-regex/tests/data/match_all.json
 #   scripts/record.sh regex-backtrack-limit crates/php2rust-regex/tests/data/backtrack_limit.json
 #   scripts/record.sh regex-backtrack-limit-held-out crates/php2rust-regex/tests/data/backtrack_limit_held_out.json
+#   scripts/record.sh curl         crates/php2rust-curl/tests/data/{constants,setopt,replay}.json, src/constants.rs (the php-curl service: libcurl 8.22.0)
 #   scripts/record.sh all          all of the above
 #
 # The dom targets also read Symfony's XML test fixtures and call Symfony's
@@ -68,6 +72,7 @@ export MSYS_NO_PATHCONV=1
 oracle() { docker compose -f oracle/compose.yaml build php >&2 && docker compose -f oracle/compose.yaml run --rm -T php "$@"; }
 oracle_icu78() { docker compose -f oracle/compose.yaml build php-icu78 >&2 && docker compose -f oracle/compose.yaml run --rm -T php-icu78 "$@"; }
 oracle_symfony() { docker compose -f oracle/compose.yaml build php-symfony >&2 && docker compose -f oracle/compose.yaml run --rm -T php-symfony "$@"; }
+oracle_curl() { docker compose -f oracle/compose.yaml build php-curl >&2 && docker compose -f oracle/compose.yaml run --rm -T php-curl "$@"; }
 
 # record RUNNER RECORDER OUT CHECK: run RECORDER, check the JSON with the
 # Python expression CHECK (d is the decoded document), then move it to OUT.
@@ -186,6 +191,10 @@ value_lazy_properties() {
     record oracle php_value_lazy_properties.php "$value_dir/lazy_properties.json" 'len(d), "lazy-property steps"'
 }
 
+value_functions() {
+    record oracle php_value_functions.php "$value_dir/functions.json" 'len(d["arrays"]), "array calls,", len(d["round"]), "round() calls,", len(d["arguments"]), "argument types"'
+}
+
 value_enums() {
     record oracle php_value_enums.php "$value_dir/enums.json" 'len(d["cases"]), "enum cases"'
 }
@@ -208,6 +217,10 @@ value_serialize_refused() {
 
 value_base64_strict() {
     record oracle php_value_base64_strict.php "$value_dir/base64_strict.json" 'len(d["cases"]), "base64_decode() strict cases"'
+}
+
+hash_functions() {
+    record oracle php_hash.php crates/php2rust-hash/tests/data/hash.json 'len(d["hash"]), "lengths,", len(d["hmac"]), "hash_hmac(),", len(d["parts"]), "in parts,", len(d["names"]), "names"'
 }
 
 regex_offset() {
@@ -236,6 +249,10 @@ value_deep_clone() {
 
 intl() {
     record oracle_icu78 php_intl.php crates/php2rust-intl/tests/data/intl.json 'd["icu"], "ICU,", len(d["parse"]), "locale_parse() cases,", len(d["asort"]), "collators"'
+}
+
+intl_idn() {
+    record oracle intl_idn.php crates/php2rust-intl/tests/data/idn.json 'd["icu"], "ICU,", len(d["cases"]), "idn_to_ascii()/idn_to_utf8() cases"'
 }
 
 php_date() {
@@ -365,6 +382,14 @@ dom_schema() {
     record oracle_symfony php_dom_schema.php "$dom_dir/schema.json" '"DOMDocument::schemaValidateSource() answers"'
 }
 
+curl() {
+    local dir=crates/php2rust-curl/tests/data
+    record oracle_curl php_curl_constants.php "$dir/constants.json" 'len(d["constants"]), "constants"'
+    python scripts/curl_constants.py
+    record oracle_curl php_curl_setopt.php "$dir/setopt.json" 'sum(len(g["options"]) for g in d), "options"'
+    record oracle_curl php_curl.php "$dir/replay.json" 'len(d["cases"]), "scripts"'
+}
+
 case "${1:-}" in
     value) value ;;
     value-decode) value_decode ;;
@@ -389,11 +414,13 @@ case "${1:-}" in
     value-filter-address) value_filter_address ;;
     value-magic-properties) value_magic_properties ;;
     value-args) value_args ;;
+    value-functions) value_functions ;;
     value-enums) value_enums ;;
     value-serialize-refs) value_serialize_refs ;;
     value-serialize-refused) value_serialize_refused ;;
     value-unserialize-options) value_unserialize_options ;;
     value-base64-strict) value_base64_strict ;;
+    hash) hash_functions ;;
     regex-offset) regex_offset ;;
     regex-match-all) regex_match_all ;;
     regex-backtrack-limit) regex_backtrack_limit ;;
@@ -410,6 +437,7 @@ case "${1:-}" in
     date-diff-objects) date_diff_objects ;;
     intl-timezone-locale) intl_timezone_locale ;;
     intl) intl ;;
+    intl-idn) intl_idn ;;
     intl-format-number) intl_format_number ;;
     intl-format-getters) intl_format_getters ;;
     intl-format-date) intl_format_date ;;
@@ -432,6 +460,7 @@ case "${1:-}" in
     dom-length) dom_length ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_stream_wrappers; value_stream_reentry; value_format_hour; value_exception_chain; value_iteration; value_mt_rand; value_hash_context; value_spl; value_sprintf_g; value_error_handler; value_error_state; value_filter_address; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; regex_offset; regex_match_all; regex_backtrack_limit; regex_backtrack_limit_held_out; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; date_diff_objects; intl; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; intl_format_date_proleptic; intl_format_date_roc; intl_format_time_zone; intl_format_message; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
-    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-stream-contexts|value-stream-wrappers|value-format-hour|value-exception-chain|value-iteration|value-mt-rand|value-hash-context|value-spl|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|date-zones|date-relative|date-period|date-diff-objects|intl|intl-timezone-locale|intl-format-number|intl-format-getters|intl-format-date|intl-format-parse|intl-format-date-parse|intl-format-date-setters|intl-format-date-proleptic|intl-format-date-roc|intl-format-time-zone|intl-format-message|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
+    curl) curl ;;
+    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_stream_wrappers; value_stream_reentry; value_format_hour; value_exception_chain; value_iteration; value_mt_rand; value_hash_context; value_spl; value_sprintf_g; value_error_handler; value_error_state; value_filter_address; value_magic_properties; value_args; value_functions; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; hash_functions; regex_offset; regex_match_all; regex_backtrack_limit; regex_backtrack_limit_held_out; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; date_diff_objects; intl; intl_idn; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; intl_format_date_proleptic; intl_format_date_roc; intl_format_time_zone; intl_format_message; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice; curl ;;
+    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-stream-contexts|value-stream-wrappers|value-format-hour|value-exception-chain|value-iteration|value-mt-rand|value-hash-context|value-spl|value-sprintf-g|value-args|value-functions|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|hash|date|date-list-identifiers|date-zones|date-relative|date-period|date-diff-objects|intl|intl-idn|intl-timezone-locale|intl-format-number|intl-format-getters|intl-format-date|intl-format-parse|intl-format-date-parse|intl-format-date-setters|intl-format-date-proleptic|intl-format-date-roc|intl-format-time-zone|intl-format-message|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|curl|all" >&2; exit 2 ;;
 esac

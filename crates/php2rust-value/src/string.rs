@@ -148,6 +148,49 @@ pub fn trim(s: &[u8]) -> &[u8] {
     &s[start..end]
 }
 
+/// `ucfirst($string)`: an ASCII letter only.
+#[must_use]
+pub fn ucfirst(s: &[u8]) -> Vec<u8> {
+    let mut s = s.to_vec();
+    if let Some(first) = s.first_mut() {
+        first.make_ascii_uppercase();
+    }
+    s
+}
+
+/// `lcfirst($string)`: an ASCII letter only.
+#[must_use]
+pub fn lcfirst(s: &[u8]) -> Vec<u8> {
+    let mut s = s.to_vec();
+    if let Some(first) = s.first_mut() {
+        first.make_ascii_lowercase();
+    }
+    s
+}
+
+/// The default `$separators` of [`ucwords`].
+pub const WORD_SEPARATORS: &[u8] = b" \t\r\n\x0c\x0b";
+
+/// `ucwords($string, $separators)`: the first byte and each byte after a
+/// separator, ASCII letters only. A separator that was itself made upper
+/// case counts as what it became. PHP's ranges (`"a..z"`) are not read as
+/// such: their bytes are separators themselves.
+#[must_use]
+pub fn ucwords(s: &[u8], separators: &[u8]) -> Vec<u8> {
+    let mut starts = true;
+    s.iter()
+        .map(|byte| {
+            let upper = if starts {
+                byte.to_ascii_uppercase()
+            } else {
+                *byte
+            };
+            starts = separators.contains(&upper);
+            upper
+        })
+        .collect()
+}
+
 /// PHP string truthiness: only the empty string and `0` are false.
 pub fn truthy(s: &[u8]) -> bool {
     !(s.is_empty() || s == b"0")

@@ -20,11 +20,16 @@
 //!
 //! The state is per thread, as each PHP request has its own.
 //!
+//! `random_bytes()` and `random_int()` take the operating system's secure
+//! random numbers instead, and no seed has an effect on them.
+//!
 //! Upstream: none
 
 use std::cell::RefCell;
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};
+
+use crate::value::Thrown;
 
 const N: usize = 624;
 const M: usize = 397;
@@ -185,4 +190,72 @@ pub fn shuffle<T>(values: &mut [T]) {
             values.swap(n, j);
         }
     });
+}
+
+/// `random_bytes(N)`, for a length known when the program is built.
+///
+/// # Errors
+///
+/// `Random\RandomException` when the system gives no random numbers.
+pub fn random_array<const N: usize>() -> Result<[u8; N], Thrown> {
+    let mut bytes = [0; N];
+    fill(&mut bytes)?;
+    Ok(bytes)
+}
+
+/// `random_bytes($length)`.
+///
+/// # Errors
+///
+/// PHP's `ValueError` for a length below 1, and
+/// `Random\RandomException` when the system gives no random numbers.
+pub fn random_bytes(length: i64) -> Result<Vec<u8>, Thrown> {
+    let length = usize::try_from(length)
+        .ok()
+        .filter(|length| *length > 0)
+        .ok_or_else(|| {
+            let message = "random_bytes(): Argument #1 ($length) must be greater than 0";
+            Thrown::new("ValueError", message, 0)
+        })?;
+    let mut bytes = vec![0; length];
+    fill(&mut bytes)?;
+    Ok(bytes)
+}
+
+/// `random_int($min, $max)`: every value is equally likely.
+///
+/// # Errors
+///
+/// PHP's `ValueError` when `$min` is above `$max`, and
+/// `Random\RandomException` when the system gives no random numbers.
+pub fn random_int(min: i64, max: i64) -> Result<i64, Thrown> {
+    if min > max {
+        return Err(Thrown::new(
+            "ValueError",
+            "random_int(): Argument #1 ($min) must be less than or equal to argument #2 ($max)",
+            0,
+        ));
+    }
+    let Some(count) = max.abs_diff(min).checked_add(1) else {
+        // Every integer.
+        return random_array().map(i64::from_ne_bytes);
+    };
+    // The draws above the last whole multiple of `count` are dropped.
+    let limit = u64::MAX - u64::MAX % count;
+    loop {
+        let drawn = random_array().map(u64::from_ne_bytes)?;
+        if drawn < limit {
+            return Ok(min.wrapping_add_unsigned(drawn % count));
+        }
+    }
+}
+
+fn fill(bytes: &mut [u8]) -> Result<(), Thrown> {
+    getrandom::fill(bytes).map_err(|_| {
+        Thrown::new(
+            "Random\\RandomException",
+            "Failed to retrieve randomness from the operating system",
+            0,
+        )
+    })
 }

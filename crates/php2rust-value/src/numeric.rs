@@ -80,6 +80,65 @@ fn numeric_prefix(s: &[u8]) -> Option<(usize, usize, bool)> {
     Some((start, i, integer))
 }
 
+/// `round($num, $precision)` of a float: half away from zero.
+///
+/// PHP 8.4 scales the number, takes the nearest integer and moves it by one
+/// when the float is on the other side of the halfway point, scaled back.
+/// So `1.005` with two digits is `1.01`, although the float is a little less
+/// than that. All of it is float arithmetic, which shows for numbers with 15
+/// or more digits: `round(659770957603897.0, 1)` is `659770957603897.1`.
+pub fn round(num: f64, precision: i64) -> f64 {
+    /// From here on a scaled number is taken as whole already.
+    const PRECISE: f64 = 1e16;
+    /// The largest power of ten that a float holds exactly.
+    const MAX_EXACT_POWER: u64 = 22;
+
+    if num == 0.0 || !num.is_finite() {
+        return num;
+    }
+    if precision == 0 {
+        return num.round();
+    }
+    let digits = precision.unsigned_abs();
+    let power = power_of_ten(digits);
+    let scale = |num: f64, up: bool| if up { num * power } else { num / power };
+    let magnitude = num.abs();
+    let scaled = scale(magnitude, precision > 0);
+    if scaled >= PRECISE {
+        return num;
+    }
+    let mut whole = (scaled + 0.5).floor();
+    if magnitude >= scale(whole + 0.5, precision < 0) {
+        whole += 1.0;
+    } else if whole > scaled && magnitude < scale(whole - 0.5, precision < 0) {
+        whole -= 1.0;
+    }
+    let rounded = if digits <= MAX_EXACT_POWER {
+        scale(whole, precision < 0)
+    } else if whole == 0.0 {
+        // Without the sign.
+        return 0.0;
+    } else {
+        parse_float(format!("{whole}e{}", precision.saturating_neg()).as_bytes())
+    };
+    if rounded.is_finite() {
+        rounded.copysign(num)
+    } else {
+        num
+    }
+}
+
+/// `pow(10.0, $exponent)` as PHP's C library has it: the nearest float,
+/// except for two exponents (of 0 to 308, all recorded).
+fn power_of_ten(exponent: u64) -> f64 {
+    let nearest = parse_float(format!("1e{exponent}").as_bytes());
+    if matches!(exponent, 23 | 210) {
+        nearest.next_up()
+    } else {
+        nearest
+    }
+}
+
 /// `is_numeric($string)`.
 pub fn is_numeric(s: &[u8]) -> bool {
     match numeric_prefix(s) {
