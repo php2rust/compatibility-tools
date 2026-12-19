@@ -118,9 +118,8 @@ pub const fn pi(_args: &[Value], _ctx: &mut Context) -> PhpResult<Value> {
 
 #[cfg(test)]
 mod tests {
-    use rstest::rstest;
-
     use php2rust_value::numeric::round as php_round;
+    use rstest::rstest;
 
     #[rstest]
     #[case::two_places(1.23456, 2, 1.23)]

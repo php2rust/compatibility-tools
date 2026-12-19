@@ -27,9 +27,9 @@ pub fn array_merge(arrays: &[Value]) -> Result<PhpArray, Thrown> {
         .iter()
         .enumerate()
         .map(|(index, array)| {
-            array
-                .as_array()
-                .ok_or_else(|| type_error("array_merge", &format!("#{}", index + 1), "array", array))
+            array.as_array().ok_or_else(|| {
+                type_error("array_merge", &format!("#{}", index + 1), "array", array)
+            })
         })
         .collect::<Result<Vec<_>, _>>()?;
     Ok(PhpArray::merge(&arrays))
@@ -103,7 +103,9 @@ fn string_argument(function: &str, value: &Value) -> Result<PhpString, Thrown> {
 fn null_deprecation(function: &str, parameter: &str, types: &str) -> Result<(), Thrown> {
     error_handler::trigger(
         ErrorLevel::Deprecated,
-        format!("{function}(): Passing null to parameter {parameter} of type {types} is deprecated"),
+        format!(
+            "{function}(): Passing null to parameter {parameter} of type {types} is deprecated"
+        ),
     )
 }
 

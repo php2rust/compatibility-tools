@@ -7,12 +7,14 @@
 use std::sync::LazyLock;
 
 use php2rust_value::constants::Registry;
-use php2rust_value::error_handler;
 use php2rust_value::functions::{
     array_change_key_case, array_merge, array_pop, array_slice, round, strtolower, strtoupper,
 };
 use php2rust_value::serialize::{Classes, serialize, unserialize};
-use php2rust_value::{Key, KeyCase, PhpArray, PhpObject, PhpString, Thrown, Value, numeric};
+use php2rust_value::url::{bin2hex, hex2bin};
+use php2rust_value::{
+    Key, KeyCase, PhpArray, PhpObject, PhpString, Thrown, Value, error_handler, numeric,
+};
 use serde_json::{Value as Json, json};
 
 static DATA: LazyLock<Json> =
@@ -42,15 +44,11 @@ fn cases(name: &str) -> &'static Vec<Json> {
 }
 
 fn bytes(hex: &Json) -> Vec<u8> {
-    let hex = hex.as_str().unwrap();
-    (0..hex.len())
-        .step_by(2)
-        .map(|at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap())
-        .collect()
+    hex2bin(hex.as_str().unwrap().as_bytes()).unwrap()
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+    String::from_utf8(bin2hex(bytes)).unwrap()
 }
 
 fn float(hex: &Json) -> f64 {
@@ -222,7 +220,9 @@ fn rounds() {
         let got = numeric::round(num, precision);
         let is_same = got.to_bits() == expected.to_bits() || (got.is_nan() && expected.is_nan());
         if !is_same {
-            failures.push(format!("round({num:?}, {precision}): {got:?}, PHP {expected:?}"));
+            failures.push(format!(
+                "round({num:?}, {precision}): {got:?}, PHP {expected:?}"
+            ));
         }
     }
     assert!(
