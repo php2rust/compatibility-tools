@@ -24,3 +24,12 @@ services:
     image: php2rust-oracle:8.4.27-icu78.3
     volumes:
       - ..:/work:ro
+  # PHP 8.4.27 on curl-sys's libcurl 8.22.0 (curl.Dockerfile), for
+  # php2rust-curl.
+  php-curl:
+    build:
+      context: .
+      dockerfile: curl.Dockerfile
+    image: php2rust-oracle:8.4.27-curl8.22.0
+    volumes:
+      - ..:/work:ro

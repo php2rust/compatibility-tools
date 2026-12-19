@@ -36,8 +36,8 @@ These crates copy PHP's runtime behaviour in Rust. Rules:
   (a recorder in `oracle/recorders/`, a target in `scripts/record.sh`) and
   a row in the crate README's contract table. Nothing outside the table is
   claimed.
-- No `unsafe`. No `unwrap`/`expect` on input; return an error. Prefer fewer
-  dependencies.
+- No `unsafe`, except in php2rust-curl, which wraps libcurl. No
+  `unwrap`/`expect` on input; return an error. Prefer fewer dependencies.
 - Keep `publish = false` until the owner decides to publish.
 - Run `python scripts/port_check.py` before a push (see "Port check"
   below). There is no hosted CI; do not add GitHub workflows.

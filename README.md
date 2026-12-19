@@ -45,6 +45,7 @@ history.
 | [php2rust-intl-format](crates/php2rust-intl-format) | `IntlDateFormatter` (`format()`, `parse()`), `NumberFormatter` (`format()`, `formatCurrency()`, `parse()`) and `IntlCalendar` as they work on ICU 78.3, on ICU4X; from php2rust/twigphp--Twig-rs's `ext/intl` (BSD-3-Clause) |
 | [php2rust-dom](crates/php2rust-dom) | A part of the DOM extension (`DOMDocument::loadXML()`, the read API, `schemaValidateSource()`, a `DOMXPath::evaluate()` subset) with libxml's diagnostics |
 | [php2rust-dom-html](crates/php2rust-dom-html) | `DOMDocument::loadHTML()` and `saveHTML()` on libxml2 2.9.14: libxml's HTML 4 parser and its tree, the HTML serializer (`saveHTML()`, `saveHTML($node)`); from php2rust/twigphp--Twig-rs's `ext/dom` |
+| [php2rust-curl](crates/php2rust-curl) | The curl extension: `curl_*`, `curl_multi_*` and `curl_share_*` with their callbacks, over the libcurl 8.22.0 that the crate `curl-sys` bundles; the only crate with `unsafe` code |
 | [php2rust-runtime](crates/php2rust-runtime) | The runtime for Rust code that the php2rust converter generates: `Value` with type juggling, copy-on-write `PhpArray`, byte strings, `<=>` and number rules, a per-request `Context`, and string, array and math built-ins |
 | [php2rust-test-support](crates/php2rust-test-support) | Not a PHP runtime crate: test helpers for the ports (recorded vectors, PHPUnit's `assertSame`/`expectException` rules, locks for process-wide state), without a dependency on the other crates |
 
