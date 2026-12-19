@@ -49,6 +49,7 @@
 #   scripts/record.sh regex-offset crates/php2rust-regex/tests/data/offset.json
 #   scripts/record.sh regex-match-all crates/php2rust-regex/tests/data/match_all.json
 #   scripts/record.sh regex-backtrack-limit crates/php2rust-regex/tests/data/backtrack_limit.json
+#   scripts/record.sh regex-backtrack-limit-held-out crates/php2rust-regex/tests/data/backtrack_limit_held_out.json
 #   scripts/record.sh all          all of the above
 #
 # The dom targets also read Symfony's XML test fixtures and call Symfony's
@@ -204,6 +205,10 @@ regex_match_all() {
 
 regex_backtrack_limit() {
     record oracle php_regex_backtrack_limit.php crates/php2rust-regex/tests/data/backtrack_limit.json 'len(d["cases"]), "pcre.backtrack_limit cases"'
+}
+
+regex_backtrack_limit_held_out() {
+    record oracle php_regex_backtrack_limit_held_out.php crates/php2rust-regex/tests/data/backtrack_limit_held_out.json 'len(d["cases"]), "held-out pcre.backtrack_limit cases"'
 }
 
 value_unserialize_options() {
@@ -374,6 +379,7 @@ case "${1:-}" in
     regex-offset) regex_offset ;;
     regex-match-all) regex_match_all ;;
     regex-backtrack-limit) regex_backtrack_limit ;;
+    regex-backtrack-limit-held-out) regex_backtrack_limit_held_out ;;
     value-reflection) value_reflection ;;
     value-lazy-properties) value_lazy_properties ;;
     value-var-dump) value_var_dump ;;
@@ -408,6 +414,6 @@ case "${1:-}" in
     dom-length) dom_length ;;
     dom-boolean) dom_boolean ;;
     dom-nested-choice) dom_nested_choice ;;
-    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_format_hour; value_exception_chain; value_iteration; value_mt_rand; value_hash_context; value_spl; value_sprintf_g; value_error_handler; value_filter_address; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; regex_offset; regex_match_all; regex_backtrack_limit; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; date_diff_objects; intl; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; intl_format_date_proleptic; intl_format_date_roc; intl_format_time_zone; intl_format_message; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
+    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_format_hour; value_exception_chain; value_iteration; value_mt_rand; value_hash_context; value_spl; value_sprintf_g; value_error_handler; value_filter_address; value_magic_properties; value_args; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; regex_offset; regex_match_all; regex_backtrack_limit; regex_backtrack_limit_held_out; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; date_diff_objects; intl; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; intl_format_date_proleptic; intl_format_date_roc; intl_format_time_zone; intl_format_message; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice ;;
     *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-stream-contexts|value-format-hour|value-exception-chain|value-iteration|value-mt-rand|value-hash-context|value-spl|value-sprintf-g|value-args|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|date|date-list-identifiers|date-zones|date-relative|date-period|date-diff-objects|intl|intl-timezone-locale|intl-format-number|intl-format-getters|intl-format-date|intl-format-parse|intl-format-date-parse|intl-format-date-setters|intl-format-date-proleptic|intl-format-date-roc|intl-format-time-zone|intl-format-message|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|all" >&2; exit 2 ;;
 esac
