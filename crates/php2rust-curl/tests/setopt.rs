@@ -1,5 +1,7 @@
 //! `curl_setopt()` with values of every type for every option.
 
+#![allow(clippy::unwrap_used, reason = "recorded test vectors")]
+
 use std::collections::BTreeMap;
 
 use php2rust_curl::constants::CURLOPT_PORT;
@@ -13,7 +15,7 @@ use php2rust_value::{PhpArray, Value, error_handler};
 use serde::Deserialize;
 use serde_json::{Value as Json, json};
 
-/// What PHP gave (oracle/recorders/php_curl_setopt.php).
+/// What PHP gave (`oracle/recorders/php_curl_setopt.php`).
 #[derive(Deserialize)]
 struct Recorded {
     /// The numbers that the resources and handles had, by kind.

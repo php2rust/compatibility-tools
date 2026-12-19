@@ -1,5 +1,7 @@
-//! The scripts of oracle/recorders/php_curl_cases.json: every step gives what
+//! The scripts of `oracle/recorders/php_curl_cases.json`: every step gives what
 //! PHP gave.
+
+#![allow(clippy::unwrap_used, reason = "recorded test vectors")]
 
 use std::collections::BTreeMap;
 use std::io::{self, Write as _};
@@ -14,7 +16,7 @@ use crate::{script, server};
 
 type Scripts = BTreeMap<String, Vec<Json>>;
 
-/// What PHP gave (oracle/recorders/php_curl.php).
+/// What PHP gave (`oracle/recorders/php_curl.php`).
 #[derive(Deserialize)]
 struct Recorded {
     /// The outcome of each step.

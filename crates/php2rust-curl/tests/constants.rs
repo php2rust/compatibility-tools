@@ -1,16 +1,19 @@
 //! The constants, `curl_version()` and the error texts.
 
+#![allow(clippy::unwrap_used, reason = "recorded test vectors")]
+
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 use php2rust_curl as curl;
+use php2rust_curl::constants::CURLOPT_URL;
 use php2rust_value::{Key, PhpString, Value};
 use rstest::rstest;
 use serde_json::Value as Json;
 
 use crate::script::describe;
 
-/// oracle/recorders/php_curl_constants.php
+/// `oracle/recorders/php_curl_constants.php`
 static RECORDED: LazyLock<Json> =
     LazyLock::new(|| serde_json::from_str(include_str!("data/constants.json")).unwrap());
 
@@ -20,7 +23,7 @@ pub static CONSTANTS: LazyLock<BTreeMap<String, i64>> =
 
 #[test]
 fn constants() {
-    assert_eq!(CONSTANTS["CURLOPT_URL"], curl::constants::CURLOPT_URL);
+    assert_eq!(CONSTANTS["CURLOPT_URL"], CURLOPT_URL);
     assert_eq!(CONSTANTS.len(), 679);
 }
 

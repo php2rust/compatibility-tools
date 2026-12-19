@@ -43,6 +43,9 @@ PHP with another libcurl.
   certificates as the crate openssl-probe finds them; PHP's are fixed when
   libcurl is built, or come from `curl.cainfo` in php.ini. `CURLINFO_CAINFO`
   and `CURLINFO_CAPATH` give the same two paths.
+- The bundled libcurl has no NTLM: libcurl 8.22.0 leaves it out unless its
+  build asks for it, and `curl-sys` 0.4.91 does not ask, even with its feature
+  `ntlm`. `curl_version()` says so; the recorded PHP has it.
 - libcurl here has HTTP, HTTPS, HTTP/2, WebSocket, MQTT and `file`; no FTP,
   SSH, IDN, public suffix list, brotli or zstd. Options for them give
   libcurl's error. `CURLOPT_FNMATCH_FUNCTION` and

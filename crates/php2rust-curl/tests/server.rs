@@ -1,5 +1,10 @@
-//! The HTTP server of the recordings: oracle/recorders/lib/curl_server.php in
+//! The HTTP server of the recordings: `oracle/recorders/lib/curl_server.php` in
 //! Rust.
+
+#![allow(
+    clippy::unwrap_used,
+    reason = "a server that cannot start fails the test"
+)]
 
 use std::io::{self, BufRead as _, BufReader, Read as _, Write as _};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};

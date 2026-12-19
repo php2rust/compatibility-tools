@@ -1,6 +1,11 @@
 //! What PHP does not have: threads, panics, and handles that go while
 //! libcurl still knows them.
 
+#![allow(
+    clippy::unwrap_used,
+    reason = "a handle that cannot be made fails the test"
+)]
+
 use std::panic::{self, AssertUnwindSafe};
 use std::thread;
 

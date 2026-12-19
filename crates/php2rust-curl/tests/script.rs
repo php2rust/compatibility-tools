@@ -1,5 +1,7 @@
-//! Runs the scripts of oracle/recorders/php_curl_cases.json and describes
-//! their steps, as oracle/recorders/php_curl.php does in PHP.
+//! Runs the scripts of `oracle/recorders/php_curl_cases.json` and describes
+//! their steps, as `oracle/recorders/php_curl.php` does in PHP.
+
+#![allow(clippy::unwrap_used, reason = "recorded test vectors")]
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
