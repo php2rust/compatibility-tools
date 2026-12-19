@@ -33,9 +33,8 @@ PHP with another libcurl.
   `CURLFile`) and `CURLMOPT_PUSHFUNCTION` are refused with a
   `LogicException`.
 - There is no table of PHP functions and classes, so a callback given by the
-  name of a function or a static method is "not found". Closures, `[$object, 'method']` and objects with
-  `__invoke()` work. A callback that throws has to be an object with a
-  `call_method()`: php2rust-value's `Closure` cannot throw.
+  name of a function or a static method is "not found". Closures,
+  `[$object, 'method']` and objects with `__invoke()` work.
 - Without `CURLOPT_RETURNTRANSFER`, `CURLOPT_FILE` or a write callback the
   body goes to the process's standard output. There is no output buffering
   (`ob_start()`).

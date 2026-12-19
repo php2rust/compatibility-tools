@@ -231,8 +231,14 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
     }
 }
 
-/// An exception a PHP method threw: its class, message and code.
-#[derive(Debug, Clone, PartialEq)]
+/// An exception that PHP code threw: its class, message and code, and the
+/// exception object itself when there is one.
+///
+/// PHP's caller catches the very object that was thrown. A port whose
+/// exceptions are objects gives it along ([`Thrown::from_object`],
+/// [`Thrown::with_object`]), and the one that catches takes
+/// [`Thrown::object`] in place of building another.
+#[derive(Debug, Clone)]
 pub struct Thrown {
     pub class: String,
     pub message: PhpString,
@@ -243,6 +249,21 @@ pub struct Thrown {
     /// `OptimisticLockException::getEntity()` reads its entity from here.
     /// This is empty for most exceptions.
     pub properties: PhpArray,
+    /// The exception object. The other fields do not follow it: they stay
+    /// as they were when the object was given.
+    pub object: Option<Object>,
+}
+
+/// Two exceptions are equal when they say the same. Whether they are the
+/// same object (PHP's `===`) is not compared: ask [`Thrown::object`].
+impl PartialEq for Thrown {
+    fn eq(&self, other: &Self) -> bool {
+        self.class == other.class
+            && self.message == other.message
+            && self.code == other.code
+            && self.previous == other.previous
+            && self.properties == other.properties
+    }
 }
 
 /// The property values compare with `===`. A `NAN` float property is the
@@ -258,7 +279,38 @@ impl Thrown {
             code,
             previous: None,
             properties: PhpArray::new(),
+            object: None,
         }
+    }
+
+    /// `throw $object`: the class, and what `getMessage()`, `getCode()` and
+    /// `getPrevious()` of the object give. A method that it does not have
+    /// gives an empty message, the code 0 and no previous exception, and so
+    /// does a code that is no int (`PDOException`). [`Self::properties`]
+    /// stays empty: they are the object's.
+    pub fn from_object(object: Object) -> Self {
+        let get = |name| object.call_method(name, &[]).and_then(Result::ok);
+        let message = get("getMessage").and_then(|message| message.to_php_string());
+        let code = match get("getCode") {
+            Some(Value::Int(code)) => code,
+            _ => 0,
+        };
+        let previous = match get("getPrevious") {
+            Some(Value::Object(previous)) => Some(Box::new(Self::from_object(previous))),
+            _ => None,
+        };
+        Self {
+            previous,
+            ..Self::new(object.class(), message.unwrap_or_default(), code)
+        }
+        .with_object(object)
+    }
+
+    /// Gives the exception its object.
+    #[must_use]
+    pub fn with_object(mut self, object: Object) -> Self {
+        self.object = Some(object);
+        self
     }
 
     /// Sets the property `name` of the exception object to `value`.
@@ -275,7 +327,8 @@ impl Thrown {
 
     /// Appends a distinct exception at the end of this exception's chain.
     /// This models PHP throwing a new exception from a `finally` block
-    /// while a different exception is already being propagated.
+    /// while a different exception is already being propagated. An exception
+    /// object does not learn of it: its `getPrevious()` stays.
     #[must_use]
     pub fn append_previous(mut self, previous: Self) -> Self {
         let mut tail = &mut self;

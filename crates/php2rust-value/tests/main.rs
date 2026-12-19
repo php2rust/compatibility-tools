@@ -40,6 +40,7 @@ mod stream_contexts;
 mod stream_reentry;
 mod stream_wrappers;
 mod streams;
+mod throwing_closures;
 mod unserialize_options;
 mod var_dump;
 mod version_compare;

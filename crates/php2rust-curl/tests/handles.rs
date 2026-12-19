@@ -19,8 +19,8 @@ use php2rust_curl::{
     curl_multi_exec, curl_multi_getcontent, curl_multi_init, curl_multi_remove_handle,
     curl_multi_select, curl_setopt, curl_share_init, curl_share_setopt,
 };
-use php2rust_value::object::Closure;
-use php2rust_value::{PhpArray, Value};
+use php2rust_value::object::{Closure, StdClass};
+use php2rust_value::{PhpArray, Thrown, Value};
 use rstest::{fixture, rstest};
 
 use crate::server;
@@ -141,6 +141,21 @@ fn panic_in_a_callback(port: &u16) {
 
     curl_setopt(&handle, CURLOPT_RETURNTRANSFER, &Value::Bool(true)).unwrap();
     assert!(curl_exec(&handle).unwrap().identical(&Value::from("ok")));
+}
+
+/// The exception of a closure comes out of `curl_exec()` with its object.
+#[rstest]
+fn exception_of_a_closure(port: &u16) {
+    let handle = handle(*port, "ok");
+    let exception = StdClass::object(PhpArray::new());
+    let object = exception.as_object().unwrap().clone();
+    let callback = Closure::throwing_object(move |_| {
+        Err(Thrown::new("RuntimeException", "x", 3).with_object(object.clone()))
+    });
+    curl_setopt(&handle, CURLOPT_WRITEFUNCTION, &callback).unwrap();
+    let thrown = curl_exec(&handle).unwrap_err();
+    assert_eq!(thrown, Thrown::new("RuntimeException", "x", 3));
+    assert!(Value::Object(thrown.object.unwrap()).identical(&exception));
 }
 
 /// Dropping the handles in the middle of a transfer, in both orders.
