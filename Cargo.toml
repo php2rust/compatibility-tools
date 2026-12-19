@@ -8,6 +8,7 @@ members = [
     "crates/php2rust-intl",
     "crates/php2rust-intl-format",
     "crates/php2rust-runtime",
+    "crates/php2rust-curl",
     "crates/php2rust-test-support",
 ]
 resolver = "3"
@@ -20,7 +21,8 @@ resolver = "3"
 # #when-and-how-to-write-documentation
 # missing_docs = "warn"  # TODO: 216 warnings in this repo, not enabled yet (see PR);
 # php2rust-runtime keeps it on with `#![warn(missing_docs)]` in its lib.rs.
-# #unsafe-code: nothing in this project needs unsafe code.
+# #unsafe-code: only php2rust-curl, which wraps libcurl, has unsafe code (it has
+# its own copy of these lints).
 unsafe_code = "forbid"
 # #no-unstable-features
 unstable_features = "deny"
