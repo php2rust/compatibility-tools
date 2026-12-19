@@ -25,7 +25,11 @@ static CODE_POINTS: LazyLock<BTreeMap<char, String>> = LazyLock::new(|| {
     for (kind, is_valid) in [("valid", true), ("ignored", false)] {
         for range in recorded[kind].as_array().expect("ranges") {
             all.extend((character(&range[0])..=character(&range[1])).map(|c| {
-                let result = if is_valid { c.to_string() } else { String::new() };
+                let result = if is_valid {
+                    c.to_string()
+                } else {
+                    String::new()
+                };
                 (c, result)
             }));
         }

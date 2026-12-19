@@ -11,7 +11,9 @@
 //! allowed since ICU 72 are allowed here.
 
 use icu_normalizer::uts46::Uts46MapperBorrowed;
-use icu_properties::props::{BidiClass, GeneralCategory, GeneralCategoryGroup, JoiningType, Script};
+use icu_properties::props::{
+    BidiClass, GeneralCategory, GeneralCategoryGroup, JoiningType, Script,
+};
 use icu_properties::{CodePointMapData, CodePointMapDataBorrowed};
 use idna::punycode;
 use php2rust_value::{PhpArray, Thrown, Value};
@@ -292,9 +294,7 @@ impl Processing {
     /// their own, so it sees an empty domain after them, where it takes
     /// "ü.\u{AD}" for "ü." with the root's label.
     fn ends_in_ignored(self, domain: &str) -> bool {
-        let ascii = domain
-            .find(|c: char| !c.is_ascii())
-            .unwrap_or(domain.len());
+        let ascii = domain.find(|c: char| !c.is_ascii()).unwrap_or(domain.len());
         let Some(dot) = domain[..ascii].rfind('.') else {
             return false;
         };
@@ -309,7 +309,7 @@ impl Processing {
     /// Whether [`IDNA_USE_STD3_RULES`] denies an allowed character. `≠`,
     /// `≮` and `≯` are denied for the ASCII characters they decompose to,
     /// as Unicode had it up to version 15.0.
-    fn is_denied(self, c: char) -> bool {
+    const fn is_denied(self, c: char) -> bool {
         self.has(IDNA_USE_STD3_RULES)
             && match c {
                 '-' | '.' | '0'..='9' | 'a'..='z' | 'A'..='Z' => false,
@@ -360,7 +360,7 @@ impl Processing {
 
         let characters: Vec<char> = text.chars().collect();
         let bidi = bidi(&characters);
-        *is_bidi |= bidi.is_right_to_left;
+        *is_bidi |= bidi.direction == Direction::RightToLeft;
         *is_bidi_valid &= bidi.is_valid;
         if self.has(IDNA_CHECK_CONTEXTJ) && !are_joiners_valid(&characters) {
             errors |= IDNA_ERROR_CONTEXTJ;
@@ -388,9 +388,7 @@ impl Processing {
     /// An `xn--` label with an error: not decoded, and marked with a
     /// `U+FFFD`, unless characters that cannot be in such a label show it.
     fn undecoded(self, label: &str, errors: i64) -> Label {
-        let is_plain = label
-            .chars()
-            .all(|c| c == '-' || c.is_ascii_alphanumeric());
+        let is_plain = label.chars().all(|c| c == '-' || c.is_ascii_alphanumeric());
         Label {
             text: if is_plain {
                 format!("{label}\u{FFFD}")
@@ -426,7 +424,9 @@ fn decode(label: &str) -> Result<String, i64> {
     // The mapping must leave it as it is.
     let is_valid = !decoded.is_ascii()
         && !decoded.contains('\u{FFFD}')
-        && MAPPER.normalize_validate(decoded.chars()).eq(decoded.chars());
+        && MAPPER
+            .normalize_validate(decoded.chars())
+            .eq(decoded.chars());
     if is_valid {
         Ok(decoded)
     } else {
@@ -434,8 +434,15 @@ fn decode(label: &str) -> Result<String, i64> {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Direction {
+    LeftToRight,
+    /// With a right-to-left letter or an Arabic digit.
+    RightToLeft,
+}
+
 struct Bidi {
-    is_right_to_left: bool,
+    direction: Direction,
     /// RFC 5893, section 2.
     is_valid: bool,
 }
@@ -474,7 +481,11 @@ fn bidi(label: &[char]) -> Bidi {
             .all(|class| is_neutral(*class) || allowed.contains(class))
     };
     Bidi {
-        is_right_to_left: has(R) || has(AL) || has(AN),
+        direction: if has(R) || has(AL) || has(AN) {
+            Direction::RightToLeft
+        } else {
+            Direction::LeftToRight
+        },
         is_valid: if first == L {
             [L, EN].contains(&last) && all_in(&[L])
         } else {
