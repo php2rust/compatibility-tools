@@ -6,6 +6,8 @@
 //!
 //! Upstream: none
 
+#![expect(clippy::expect_used, reason = "test code; a panic is a test failure")]
+
 use std::sync::{OnceLock, Weak};
 
 use php2rust_value::json::{EncodeFailure, JsonError, encode};
@@ -71,7 +73,7 @@ fn itself() -> Value {
 }
 
 fn list(values: impl IntoIterator<Item = Value>) -> Value {
-    Value::Array(PhpArray::list(values.into_iter().collect::<Vec<_>>()))
+    Value::Array(PhpArray::list(values))
 }
 
 fn invalid() -> Value {

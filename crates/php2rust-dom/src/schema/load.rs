@@ -9,7 +9,7 @@
 //! `maxOccurs` 1 or `unbounded`, `unique`/`key`/`keyref`), `attribute`
 //! (`name`/`ref`, `type`, `use` optional or required, `default`, `fixed`),
 //! `attributeGroup`, `group`, `sequence`, `choice`, `any`, `anyAttribute`,
-//! `complexType` (mixed, simpleContent extension, empty complexContent extension), `simpleType`
+//! `complexType` (mixed, simpleContent extension, complexContent extension), `simpleType`
 //! (`restriction` with `enumeration`, `pattern`, `minInclusive`,
 //! `maxInclusive`, and `minLength`/`maxLength` on string types; `list`;
 //! `union`), and `annotation` (ignored).
@@ -612,7 +612,8 @@ impl B<'_> {
     }
 
     /// `<xs:extension>` of the complex type `base` (`complexContent`): the
-    /// base's content, then the extension's; the attributes of both.
+    /// base's content, then the extension's; the extension's attributes,
+    /// then the base's (the order in which missing ones are reported).
     fn extend(&mut self, src: Src, base: ComplexType) -> R<ComplexType> {
         let kids = self.kids(src)?;
         let mut rest: &[NodeId] = &kids;
@@ -646,9 +647,8 @@ impl B<'_> {
                 ));
             }
         };
-        let (uses, wildcard) = self.attributes(src.0, rest)?;
-        let mut attr_uses = base.attr_uses;
-        for u in uses {
+        let (mut attr_uses, wildcard) = self.attributes(src.0, rest)?;
+        for u in base.attr_uses {
             self.add_use(src, &mut attr_uses, u)?;
         }
         let wildcard = match (base.wildcard, wildcard) {
