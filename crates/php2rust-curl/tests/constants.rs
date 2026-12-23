@@ -77,8 +77,14 @@ fn features() {
     };
     let recorded = RECORDED["version"]["feature_list"].as_object().unwrap();
     assert_eq!(features.len(), recorded.len());
+    // Windows' own TLS and authentication (Schannel and SSPI)
+    let sspi = ["SPNEGO", "SSPI", "KERBEROS5"];
     for (name, value) in features.iter() {
         let name = describe_key(name);
+        if cfg!(windows) && sspi.contains(&name) {
+            assert_eq!(describe(value), true, "{name}");
+            continue;
+        }
         assert_eq!(describe(value), recorded[name], "{name}");
     }
 }

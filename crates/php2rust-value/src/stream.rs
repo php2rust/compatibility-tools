@@ -1021,6 +1021,10 @@ fn open_file(filename: &[u8], path: &[u8], mode: &[u8]) -> Result<Option<Resourc
                 ErrorKind::AlreadyExists => "File exists".to_owned(),
                 ErrorKind::PermissionDenied => "Permission denied".to_owned(),
                 ErrorKind::IsADirectory => "Is a directory".to_owned(),
+                // ERROR_INVALID_NAME (`x-none://abc`), PHP's ENOENT
+                ErrorKind::InvalidFilename if cfg!(windows) => {
+                    "No such file or directory".to_owned()
+                }
                 _ => return Err(unsupported(filename)),
             };
             warn(format!("fopen({name}): Failed to open stream: {reason}"));
