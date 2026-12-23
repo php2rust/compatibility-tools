@@ -19,9 +19,10 @@
 )]
 
 use std::borrow::Cow;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, hash_map};
 use std::sync::Arc;
-use std::{cmp, error, fmt, iter, slice, str};
+use std::{cmp, error, fmt, iter, mem, slice, str};
 
 use crate::numeric;
 use crate::string::PhpString;
@@ -175,6 +176,52 @@ struct Data {
     entries: Vec<(Key, Value)>,
     index: HashMap<Key, usize>,
     next: Next,
+}
+
+/// How deep drops of nested arrays (and of objects with array properties)
+/// call each other. Values below it wait until the outer ones are gone, so
+/// deep data, as `unserialize()` can give, does not overflow the stack.
+const MAX_NESTED_DROPS: usize = 64;
+
+thread_local! {
+    static NESTED_DROPS: Cell<usize> = const { Cell::new(0) };
+    static WAITING: RefCell<Vec<Vec<(Key, Value)>>> = const { RefCell::new(Vec::new()) };
+}
+
+impl Drop for Data {
+    fn drop(&mut self) {
+        /// Counts the drop it lives in, also when a value's drop panics.
+        struct Nested(usize);
+
+        impl Drop for Nested {
+            fn drop(&mut self) {
+                let _ = NESTED_DROPS.try_with(|nested| nested.set(self.0));
+            }
+        }
+
+        let nests = |(_, value): &(Key, Value)| matches!(value, Value::Array(_) | Value::Object(_));
+        if !self.entries.iter().any(nests) {
+            return;
+        }
+        // Without the thread's locals (it ends) the entries are dropped as
+        // any other field
+        let Ok(depth) = NESTED_DROPS.try_with(Cell::get) else {
+            return;
+        };
+        let entries = mem::take(&mut self.entries);
+        if depth >= MAX_NESTED_DROPS {
+            let _ = WAITING.try_with(|waiting| waiting.borrow_mut().push(entries));
+            return;
+        }
+        let _nested = Nested(depth);
+        NESTED_DROPS.set(depth + 1);
+        drop(entries);
+        if depth == 0 {
+            while let Some(entries) = WAITING.with(|waiting| waiting.borrow_mut().pop()) {
+                drop(entries);
+            }
+        }
+    }
 }
 
 /// `$case` of `array_change_key_case()`.
@@ -499,6 +546,25 @@ impl PartialEq for PhpArray {
 impl fmt::Debug for PhpArray {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_map().entries(self.iter()).finish()
+    }
+}
+
+#[cfg(test)]
+mod drop_tests {
+    use super::*;
+    use crate::object::StdClass;
+
+    #[test]
+    fn deep_values_do_not_overflow_the_stack() {
+        for wrap in [Value::Array, StdClass::object] {
+            let mut value = Value::Null;
+            for _ in 0..200_000 {
+                value = wrap(PhpArray::list([value]));
+            }
+            drop(value);
+            assert_eq!(NESTED_DROPS.get(), 0);
+            assert!(WAITING.with_borrow(Vec::is_empty));
+        }
     }
 }
 
