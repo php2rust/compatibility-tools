@@ -104,6 +104,58 @@ fn answer(option: i64, value: &Value) -> Json {
     Json::Array(answer)
 }
 
+/// The options that libcurl has with OpenSSL (the recorded PHP), but not
+/// with Schannel, and `CURLOPT_TCP_FASTOPEN`, which it has not on Windows.
+const NOT_ON_WINDOWS: [&str; 15] = [
+    "CURLOPT_CAPATH",
+    "CURLOPT_CRLFILE",
+    "CURLOPT_DOH_SSL_VERIFYSTATUS",
+    "CURLOPT_ISSUERCERT",
+    "CURLOPT_ISSUERCERT_BLOB",
+    "CURLOPT_PROXY_CAPATH",
+    "CURLOPT_PROXY_CRLFILE",
+    "CURLOPT_PROXY_ISSUERCERT",
+    "CURLOPT_PROXY_ISSUERCERT_BLOB",
+    "CURLOPT_PROXY_TLS13_CIPHERS",
+    "CURLOPT_SSLENGINE_DEFAULT",
+    "CURLOPT_SSL_EC_CURVES",
+    "CURLOPT_SSL_VERIFYSTATUS",
+    "CURLOPT_TCP_FASTOPEN",
+    "CURLOPT_TLS13_CIPHERS",
+];
+
+/// The options that libcurl has with SSPI, which the recorded one has not.
+const ONLY_ON_WINDOWS: [&str; 2] = ["CURLOPT_GSSAPI_DELEGATION", "CURLOPT_SOCKS5_GSSAPI_NEC"];
+
+/// The recorded answer as libcurl gives it on Windows.
+fn on_windows(name: &str, option: i64, kind: &str, mut recorded: Json) -> Json {
+    let code = recorded[0].as_str().map_or(1, |_| 2);
+    if NOT_ON_WINDOWS.contains(&name) {
+        // An exception before the call of libcurl leaves the earlier 43
+        if code == 1 {
+            recorded[0] = json!(false);
+        }
+        if code == 1 || recorded[code] != 43 {
+            recorded[code] = json!(4);
+        }
+    } else if name == "CURLOPT_SSLENGINE" {
+        // "Not found" is "not built in" there; no engine is no error
+        if recorded[code] == 53 {
+            recorded[code] = json!(4);
+        }
+    } else if ONLY_ON_WINDOWS.contains(&name) {
+        recorded[0] = json!(true);
+        recorded[code] = json!(0);
+    } else if kind == "big" && (1..10_000).contains(&option) {
+        // A long has 32 bits, so PHP passes 0
+        return answer(option, &Value::Int(0));
+    } else if kind == "negative" && name == "CURLOPT_ADDRESS_SCOPE" {
+        // -1 is more than an unsigned int only as a long of 64 bits
+        return json!([true, 0]);
+    }
+    recorded
+}
+
 /// The values that give PHP a multipart/form-data body.
 const MULTIPART: [&str; 3] = ["array", "array with a null byte", "nested array"];
 
@@ -128,9 +180,17 @@ fn every_type_for_every_option() {
                     continue;
                 }
                 let is = answer(*option, value);
-                let should = number
-                    .as_ref()
-                    .map_or_else(|| answers[*kind].clone(), |number| answer(*option, number));
+                let should = number.as_ref().map_or_else(
+                    || {
+                        let recorded = answers[*kind].clone();
+                        if cfg!(windows) {
+                            on_windows(name, *option, kind, recorded)
+                        } else {
+                            recorded
+                        }
+                    },
+                    |number| answer(*option, number),
+                );
                 if is != should {
                     wrong.push(format!("{name} {kind}: {is}, PHP: {should}"));
                 }

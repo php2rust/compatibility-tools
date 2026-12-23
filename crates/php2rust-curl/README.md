@@ -61,6 +61,12 @@ PHP with another libcurl.
   SSH, IDN, public suffix list, brotli or zstd. Options for them give
   libcurl's error. `CURLOPT_FNMATCH_FUNCTION` and
   `CURLOPT_SSH_HOSTKEYFUNCTION` are accepted and never called.
+- On Windows this libcurl uses the system's TLS (Schannel); PHP's builds for
+  Windows use OpenSSL. `CURLOPT_CAPATH`, `CURLOPT_CRLFILE`,
+  `CURLOPT_ISSUERCERT`, `CURLOPT_ISSUERCERT_BLOB`, `CURLOPT_SSLENGINE`,
+  `CURLOPT_SSL_EC_CURVES`, `CURLOPT_SSL_VERIFYSTATUS`,
+  `CURLOPT_TLS13_CIPHERS` and the same options for the proxy and DNS over
+  HTTPS fail there with `CURLE_NOT_BUILT_IN`; `tests/setopt.rs` has the list.
 - `serialize()` of a handle and `curl_multi_get_handles()` (PHP 8.5) are not
   there.
 
