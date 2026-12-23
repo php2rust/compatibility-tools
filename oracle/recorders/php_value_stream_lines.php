@@ -1,6 +1,6 @@
 <?php
-// stream_get_line(), stream_set_timeout(), stream_set_blocking() and
-// stream_select() on the streams of php-value
+// stream_get_line(), fgets(), stream_set_timeout(), stream_set_blocking()
+// and stream_select() on the streams of php-value
 // (crates/php2rust-value/src/stream.rs), for
 // crates/php2rust-value/tests/data/stream_lines.json (scripts/record.sh
 // value-stream-lines). Each case opens a stream, "file" for a file with the
@@ -63,6 +63,30 @@ for ($i = 0; $i < 400; ++$i) {
     }
     $cases[] = [$kinds[$i % 4], $data, $calls];
 }
+// fgets(), after the cases above so that they keep their random numbers.
+foreach ($kinds as $kind) {
+    $cases[] = [$kind, "a\nb", [['gets'], ['gets', 0], ['gets', -1], ['gets', 1], ['gets', 2], ['gets'], ['gets']]];
+}
+for ($i = 0; $i < 200; ++$i) {
+    $data = '';
+    for ($n = mt_rand(0, 14); $n > 0; --$n) {
+        $data .= ['a', 'b', "\n", "\r\n", 'ab'][mt_rand(0, 4)];
+    }
+    if (0 === $i % 20) {
+        $data = str_repeat('x', mt_rand(8185, 8200)).$data;
+    }
+    $calls = [];
+    for ($n = mt_rand(1, 6); $n > 0; --$n) {
+        $calls[] = match (mt_rand(0, 6)) {
+            0 => ['read', mt_rand(1, 4)],
+            1 => ['seek', mt_rand(0, 6)],
+            2 => ['line', 3, "\n"],
+            3 => ['gets'],
+            default => ['gets', [1, 2, 3, 4, 5, 8192, 9000][mt_rand(0, 6)]],
+        };
+    }
+    $cases[] = [$kinds[$i % 4], $data, $calls];
+}
 
 $recorded = [];
 foreach ($cases as [$kind, $data, $calls]) {
@@ -74,6 +98,7 @@ foreach ($cases as [$kind, $data, $calls]) {
         try {
             $answer = match ($call[0]) {
                 'line' => stream_get_line($h, ...$a),
+                'gets' => fgets($h, ...$a),
                 'timeout' => stream_set_timeout($h, ...$a),
                 'blocking' => stream_set_blocking($h, ...$a),
                 'read' => fread($h, ...$a),
