@@ -891,9 +891,15 @@ impl Trust {
             Ok(_) => Ok(()),
             Err(ChainError::UnknownIssuer) => Err(CertificateError::UnknownIssuer),
             Err(ChainError::CertExpired { .. }) => Err(CertificateError::Expired),
-            Err(ChainError::MaximumPathDepthExceeded) => {
-                Err(CertificateError::ApplicationVerificationFailure)
-            }
+            // Recorded as OpenSSL's "certificate verify failed": a chain too
+            // long, an authority as the server's certificate (also self-signed),
+            // and a certificate for clients only.
+            Err(
+                ChainError::MaximumPathDepthExceeded
+                | ChainError::CaUsedAsEndEntity
+                | ChainError::EndEntityUsedAsCa
+                | ChainError::RequiredEkuNotFoundContext(_),
+            ) => Err(CertificateError::ApplicationVerificationFailure),
             Err(_) => Err(CertificateError::BadEncoding),
         }
     }

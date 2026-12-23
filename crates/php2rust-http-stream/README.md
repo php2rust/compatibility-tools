@@ -39,7 +39,7 @@ TLS library. The price:
 | `security_level` | 0 to 5 | Every connection has what level 2 asks for, also with a lower level. Higher ones are refused |
 | `ciphers` | OpenSSL's cipher lists over all its suites | The same lists over the six suites of TLS 1.2 that rustls has (ECDHE with AES-GCM or ChaCha20). Names of OpenSSL's other suites change nothing, and a name that OpenSSL does not know is passed over, as it does, also after `!`. Refused: `SUITEB…`, `@SECLEVEL` above 2, and a list that leaves none of the six but may leave OpenSSL others |
 | `local_pk` with a `passphrase` | any PEM | PKCS #8; other encrypted keys are refused |
-| Error texts | OpenSSL's, with codes | OpenSSL's text for the causes that were recorded: a certificate that is not trusted, expired or too deep, a server without TLS, no shared cipher, no shared version. For others PHP's warning has rustls's reason, without a code |
+| Error texts | OpenSSL's, with codes | OpenSSL's text for the causes that were recorded: a certificate that is not trusted, expired or too deep, an authority or a certificate for clients only as the server's (recorded in symfony-rs's `tls_trust.json`), a server without TLS, no shared cipher, no shared version. For others PHP's warning has rustls's reason, without a code |
 | Server name (SNI) | any `peer_name` | hosts only, not addresses |
 
 No option may make the check of the other side weaker than PHP's. What is ours in it
