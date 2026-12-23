@@ -139,9 +139,9 @@ impl Reader {
         if self.state == State::Ended {
             return Got::End;
         }
-        self.state = State::Open;
         let got = match self.link.read(wait) {
             Received::Bytes(bytes) => {
+                self.state = State::Open;
                 let count = bytes.len();
                 match &mut self.dechunk {
                     Some(dechunk) => self.buffer.extend(dechunk.decode(&bytes)),
@@ -150,6 +150,9 @@ impl Reader {
                 self.advance(count);
                 return Got::Bytes;
             }
+            // A read that does not wait keeps `timed_out`: after a head
+            // that timed out, PHP's non-blocking `fread()` gives "" and
+            // `timed_out` stays (symfony-rs's `native_wrapper.json`).
             Received::Nothing => {
                 if wait != Wait::No {
                     self.state = State::TimedOut;
