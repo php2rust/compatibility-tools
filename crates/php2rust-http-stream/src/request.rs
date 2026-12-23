@@ -14,6 +14,10 @@ use crate::url::Target;
 
 /// What one request sends, from the context; a redirect changes it.
 #[derive(Debug, Clone)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the context option `request_fulluri` and whether a proxy is used"
+)]
 pub struct Request {
     pub method: Vec<u8>,
     pub content: Vec<u8>,
