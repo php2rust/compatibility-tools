@@ -208,7 +208,8 @@ These are refused (`Error::Unsupported`), never formatted differently:
 (`src/message_pattern.rs`) follows ICU's `MessageFormat` syntax with the
 default apostrophe mode (`DOUBLE_OPTIONAL`); the sub-formats are this
 crate's `NumberFormatter` and `IntlDateFormatter`; plural forms are
-ICU4X's plural rules (CLDR 48). `scripts/record.sh intl-format-message`
+ICU4X's plural rules (CLDR 48), with the rules of the languages ICU4X has
+none for in `src/plural_rules.rs`. `scripts/record.sh intl-format-message`
 records `tests/data/message_formatter.json` from the cases
 `scripts/intl_message_formatter_cases.py` writes.
 
@@ -218,7 +219,7 @@ records `tests/data/message_formatter.json` from the cases
 | Literal text with ICU's apostrophe rules (`''`, quoting before `{`, `}`, `#` in a plural and `\|` in a choice, an unclosed quote to the end), a top-level `}` as text, `#` in plural sub-messages, nested arguments | message_formatter.json: 27 text patterns, all equal |
 | Arguments by number and by name (array keys), white space in `{ 0 , number }`, `{name}` written back for a missing value, PHP's conversions: no type is a string (`(string)`, floats with 14 digits, an object without `__toString()` throws `Error`), `number` a float, `integer` a 32-bit int (with PHP's range errors), `date`/`time` seconds or a `DateTimeInterface` (else `The argument for key '...' cannot be used as a date or time`), a key the pattern does not name keeps its type; `Inconsistent types declared for an argument` | message_formatter.json: 37 values x 7 patterns, 78 argument patterns, all equal |
 | `{n,number}`, `integer`, `percent`, `currency` and number patterns; `{n,date}`, `{n,time}` with the four styles and date patterns, in the formatter's locale | message_formatter.json: 10 locales x 9 number styles x 14 numbers, 5 locales x 14 date styles x 8 instants: all equal but the refused |
-| `plural` (with `offset:`, `=n`, the keyword of the number as the default decimal format shows it), `selectordinal`, `select`, `choice` (`#`, `<`, `≤`); `U_INTERNAL_PROGRAM_ERROR` for a plural of NaN | message_formatter.json: 13 plural patterns x 22 counts x 8 locales, 45 select and 45 choice cases, all equal |
+| `plural` (with `offset:`, `=n`, the keyword of the number as the default decimal format shows it), `selectordinal`, `select`, `choice` (`#`, `<`, `≤`); `U_INTERNAL_PROGRAM_ERROR` for a plural of NaN | message_formatter.json: 13 plural patterns x 22 counts x 8 locales, the plural and ordinal keywords of 22 numbers in 374 locales (every ICU language, and every ICU locale name with a script), 45 select and 45 choice cases, all equal |
 
 Total: 5,457 cases, 4,624 equal, 833 refused, none different.
 

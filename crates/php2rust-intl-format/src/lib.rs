@@ -28,6 +28,7 @@ mod number_formatter;
 mod number_parse;
 mod number_pattern;
 mod parse_calendar;
+mod plural_rules;
 mod time_zone;
 mod week;
 mod zone_parse;
