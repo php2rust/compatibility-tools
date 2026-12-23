@@ -539,9 +539,6 @@ impl B<'_> {
                         return Err(self.no(es, "complexContent restriction"));
                     }
                     self.allow(es, &["base"])?;
-                    if !self.kids(es)?.is_empty() {
-                        return Err(self.no(es, "non-empty complexContent extension"));
-                    }
                     let Some(base) = attr(self.doc(src.0), ext, "base").map(str::to_owned) else {
                         return Err(self.no(es, "an extension without a base"));
                     };
@@ -549,25 +546,16 @@ impl B<'_> {
                     if self.complex_busy.contains(&name) {
                         return Err(self.no(es, "cyclic complexContent extension"));
                     }
-                    return match self.resolve_type(es, &name)? {
-                        Some(TypeRef::Complex(id)) => Ok(self.s.complex[id].clone()),
-                        _ => Err(self.no(es, format!("unresolved complex base '{base}'"))),
+                    let base = match self.resolve_type(es, &name)? {
+                        Some(TypeRef::Complex(id)) => self.s.complex[id].clone(),
+                        _ => return Err(self.no(es, format!("unresolved complex base '{base}'"))),
                     };
+                    return self.extend(es, base);
                 }
-                "all" => return Err(self.no((src.0, first), "all")),
                 _ => {}
             }
         }
-        let mut particle = None;
-        if let Some(&first) = rest.first()
-            && matches!(
-                local(self.doc(src.0), first),
-                "sequence" | "choice" | "group"
-            )
-        {
-            particle = self.particle((src.0, first))?;
-            rest = &rest[1..];
-        }
+        let particle = self.model(src.0, &mut rest)?;
         let (uses, wildcard) = self.attributes(src.0, rest)?;
         let content = match (particle, mixed) {
             (None, false) => Content::Empty,
@@ -576,6 +564,100 @@ impl B<'_> {
         Ok(ComplexType {
             content,
             attr_uses: uses,
+            wildcard,
+        })
+    }
+
+    /// The model group that `rest` starts with, if any; `rest` is then what
+    /// follows it.
+    fn model(&mut self, d: usize, rest: &mut &[NodeId]) -> R<Option<Particle>> {
+        let [first, after @ ..] = *rest else {
+            return Ok(None);
+        };
+        let particle = match local(self.doc(d), *first) {
+            "sequence" | "choice" | "group" => self.particle((d, *first))?,
+            "all" => self.all((d, *first))?,
+            _ => return Ok(None),
+        };
+        *rest = after;
+        Ok(particle)
+    }
+
+    /// `xs:all`: elements that occur at most once.
+    fn all(&mut self, src: Src) -> R<Option<Particle>> {
+        self.allow(src, &["minOccurs", "maxOccurs"])?;
+        let (min, max) = self.occurs(src)?;
+        if max != Max::One {
+            return Err(self.no(src, "a repeated 'all'"));
+        }
+        let mut children = Vec::new();
+        for c in self.kids(src)? {
+            let child = (src.0, c);
+            if local(self.doc(src.0), c) != "element" {
+                return Err(self.no(child, "a particle of 'all' that is no element"));
+            }
+            match self.particle(child)? {
+                Some(p) if p.max == Max::One => children.push(p),
+                _ => return Err(self.no(child, "a repeated element in 'all'")),
+            }
+        }
+        if children.is_empty() {
+            return Ok(None);
+        }
+        Ok(Some(Particle {
+            min,
+            max,
+            term: Term::All(children),
+        }))
+    }
+
+    /// `<xs:extension>` of the complex type `base` (`complexContent`): the
+    /// base's content, then the extension's; the attributes of both.
+    fn extend(&mut self, src: Src, base: ComplexType) -> R<ComplexType> {
+        let kids = self.kids(src)?;
+        let mut rest: &[NodeId] = &kids;
+        let particle = self.model(src.0, &mut rest)?;
+        let content = match (base.content, particle) {
+            (content, None) => content,
+            (Content::Empty, Some(particle)) => Content::Elements {
+                particle: Some(particle),
+                mixed: false,
+            },
+            (
+                Content::Elements {
+                    particle: Some(first),
+                    mixed: false,
+                },
+                Some(then),
+            ) if !matches!(first.term, Term::All(_)) && !matches!(then.term, Term::All(_)) => {
+                Content::Elements {
+                    particle: Some(Particle {
+                        min: 1,
+                        max: Max::One,
+                        term: Term::Sequence(vec![first, then]),
+                    }),
+                    mixed: false,
+                }
+            }
+            _ => {
+                return Err(self.no(
+                    src,
+                    "an extension with content of a simple, mixed or 'all' base",
+                ));
+            }
+        };
+        let (uses, wildcard) = self.attributes(src.0, rest)?;
+        let mut attr_uses = base.attr_uses;
+        for u in uses {
+            self.add_use(src, &mut attr_uses, u)?;
+        }
+        let wildcard = match (base.wildcard, wildcard) {
+            (base, Some(own)) => Some(self.merge_wildcard(src, base, own)?),
+            (base, None) => base,
+        };
+        Ok(ComplexType {
+            content,
+            attr_uses,
             wildcard,
         })
     }

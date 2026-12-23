@@ -11,6 +11,7 @@
 mod modern;
 mod parse;
 mod schema;
+mod schema_all_extension;
 mod schema_boolean;
 mod schema_extension;
 mod schema_integer;

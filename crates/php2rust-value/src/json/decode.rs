@@ -55,6 +55,8 @@ pub enum JsonError {
     InvalidPropertyName,
     /// `JSON_ERROR_UTF16`.
     Utf16,
+    /// `JSON_ERROR_RECURSION` (`json_encode()` of an object inside itself).
+    Recursion,
     /// `JSON_ERROR_NON_BACKED_ENUM` (`json_encode()`).
     NonBackedEnum,
     /// `JSON_ERROR_UNSUPPORTED_TYPE` (`json_encode()` of a resource).
@@ -70,6 +72,7 @@ impl JsonError {
             Self::CtrlChar => 3,
             Self::Syntax => 4,
             Self::Utf8 => 5,
+            Self::Recursion => 6,
             Self::InfOrNan => 7,
             Self::InvalidPropertyName => 9,
             Self::Utf16 => 10,
@@ -86,6 +89,7 @@ impl JsonError {
             Self::CtrlChar => "Control character error, possibly incorrectly encoded",
             Self::Syntax => "Syntax error",
             Self::Utf8 => "Malformed UTF-8 characters, possibly incorrectly encoded",
+            Self::Recursion => "Recursion detected",
             Self::InfOrNan => "Inf and NaN cannot be JSON encoded",
             Self::InvalidPropertyName => "The decoded property name is invalid",
             Self::Utf16 => "Single unpaired UTF-16 surrogate in unicode escape",

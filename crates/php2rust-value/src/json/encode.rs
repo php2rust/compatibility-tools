@@ -43,8 +43,12 @@
 //!   `null` (an invalid key `""`), INF, NAN and a unit case `0`, a level
 //!   too deep is written all the same, and the last error is reported.
 //!
-//! A [`Value`] cannot hold a reference cycle, so `JSON_ERROR_RECURSION`
-//! does not arise, nor `JSON_ERROR_UNSUPPORTED_TYPE` (no resources).
+//! - an object inside itself (through its properties, or what its
+//!   `jsonSerialize()` returns) is `JSON_ERROR_RECURSION`, and `null` in
+//!   partial output; a `jsonSerialize()` that returns its own object writes
+//!   the object's public properties. The same object twice side by side is
+//!   no recursion (`tests/data/json_recursion.json`,
+//!   `oracle/recorders/php_value_json_recursion.php`).
 //!
 //! Upstream: none
 
@@ -54,7 +58,8 @@ use std::{iter, str};
 use super::JsonError;
 use crate::numeric::{Number, json_float, numeric_value};
 use crate::object::EnumCase;
-use crate::{Key, PhpArray, Thrown, Value};
+use crate::value::spl_object_id;
+use crate::{Key, Object, PhpArray, Thrown, Value};
 
 pub const JSON_HEX_TAG: i64 = 1;
 pub const JSON_HEX_AMP: i64 = 2;
@@ -108,6 +113,8 @@ struct Encoder {
     depth: usize,
     error: Option<JsonError>,
     out: String,
+    /// The objects being written, by id: one of them again is a recursion.
+    open: Vec<i64>,
 }
 
 /// A piece of a string: a character, or bytes that are not UTF-8.
@@ -284,20 +291,37 @@ impl Encoder {
                         self.fail(JsonError::NonBackedEnum, true)
                     };
                 }
-                if let Some(serialized) = object.json_serialize() {
-                    return self.value(&serialized.map_err(Stop::Thrown)?);
+                let id = spl_object_id(object);
+                if self.open.contains(&id) {
+                    self.out.push_str("null");
+                    return self.fail(JsonError::Recursion, true);
                 }
-                // a name starting with NUL is a mangled (non-public) one
-                let mut properties = PhpArray::new();
-                for (name, property) in object.properties().iter() {
-                    if !matches!(name, Key::Str(s) if s.as_bytes().first() == Some(&0)) {
-                        properties.insert(name.clone(), property.clone());
-                    }
-                }
-                return self.members(&properties, false);
+                self.open.push(id);
+                let written = self.object(object, id);
+                self.open.pop();
+                return written;
             }
         }
         Ok(())
+    }
+
+    /// An object that is no enum case: what its `jsonSerialize()` returns,
+    /// or its public properties.
+    fn object(&mut self, object: &Object, id: i64) -> Result<(), Stop> {
+        if let Some(serialized) = object.json_serialize() {
+            let serialized = serialized.map_err(Stop::Thrown)?;
+            if !matches!(&serialized, Value::Object(same) if spl_object_id(same) == id) {
+                return self.value(&serialized);
+            }
+        }
+        // a name starting with NUL is a mangled (non-public) one
+        let mut properties = PhpArray::new();
+        for (name, property) in object.properties().iter() {
+            if !matches!(name, Key::Str(s) if s.as_bytes().first() == Some(&0)) {
+                properties.insert(name.clone(), property.clone());
+            }
+        }
+        self.members(&properties, false)
     }
 
     /// An array or object: a level deeper.
@@ -352,6 +376,7 @@ pub fn encode(value: &Value, flags: i64, depth: usize) -> Result<Encoded, Encode
         depth: 0,
         error: None,
         out: String::new(),
+        open: Vec::new(),
     };
     let partial = encoder.partial();
     let throw = !partial && flags & JSON_THROW_ON_ERROR != 0;
