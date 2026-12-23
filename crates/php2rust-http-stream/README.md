@@ -52,7 +52,10 @@ PHP: certificates of X.509 version 1, RSA keys below 2048 bits, and in a
 `capath` names with other types of text than UTF-8, printable and IA5 strings.
 
 The recordings that this crate refuses are still in
-`tests/data/http_stream.json`, with the reason in `refused`.
+`tests/data/http_stream.json`, with the reason in `refused`. A server that PHP
+trusts and this crate does not has the reason in `stricter`: the case `tls x509
+v1`, whose certificate (`tests/data/v1.crt`, made by `openssl x509 -req`) PHP
+8.4.27 with OpenSSL 3.0.22 accepts.
 
 `openssl` 0.10 was the alternative. It has the cipher strings, the security
 levels, TLS 1.0 and 1.1 and the error texts as PHP has them, but needs

@@ -251,6 +251,14 @@ fn check(case: &Json, certificates: &Certificates) -> Option<String> {
         let is_known = is_refused && refusal.is_some();
         return (!is_known).then(|| format!("refused: {is_refused}, expected: {refusal:?}"));
     }
+    // What PHP trusts and the crate does not has the reason in "stricter"
+    if case["stricter"].is_string() {
+        let is_untrusted = events
+            .as_array()
+            .unwrap()
+            .contains(&json!(["fopen", false]));
+        return (!is_untrusted).then(|| format!("trusted: {events}"));
+    }
     if events.to_string().contains(NO_ROUTE) {
         return None;
     }

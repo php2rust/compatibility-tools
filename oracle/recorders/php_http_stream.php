@@ -58,6 +58,12 @@ openssl_pkey_export($clientKey, $encrypted, 'secret', $config + ['encrypt_key' =
 file_put_contents("$dir/client-encrypted.key", $encrypted);
 file_put_contents("$dir/client-encrypted.pem", file_get_contents("$dir/client.crt").$encrypted);
 file_put_contents("$dir/garbage.pem", "garbage\n");
+// A certificate of X.509 version 1, without extensions, which
+// `openssl x509 -req` makes and rcgen cannot: kept in the crate's tests/data
+// with its authority, and the key of the server there.
+$data = __DIR__.'/../../crates/php2rust-http-stream/tests/data';
+copy("$data/v1-ca.crt", "$dir/v1-ca.crt");
+file_put_contents("$dir/v1.pem", file_get_contents("$data/v1.crt").file_get_contents("$data/server.key"));
 mkdir("$dir/capath");
 copy("$dir/ca.crt", "$dir/capath/".openssl_x509_parse(file_get_contents("$dir/ca.crt"))['hash'].'.0');
 mkdir("$dir/empty");

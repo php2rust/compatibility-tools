@@ -21,6 +21,10 @@ const SERVER_KEY: &str = include_str!("data/server.key");
 const CLIENT_KEY: &str = include_str!("data/client.key");
 /// The key of the client with the passphrase `secret`.
 const ENCRYPTED_KEY: &str = include_str!("data/client-encrypted.key");
+/// A certificate of X.509 version 1 for `localhost`, with the key
+/// `SERVER_KEY`, and its authority: rcgen makes only version 3.
+const V1: &str = include_str!("data/v1.crt");
+const V1_CA: &str = include_str!("data/v1-ca.crt");
 /// `openssl x509 -subject_hash` of "CN=Test CA".
 const CA_FILE: &str = "capath/3387b84d.0";
 
@@ -121,6 +125,8 @@ impl Certificates {
         self.write("client-encrypted.pem", &encrypted);
 
         self.write("garbage.pem", "garbage\n");
+        self.write("v1-ca.crt", V1_CA);
+        self.write("v1.pem", &(V1.to_owned() + SERVER_KEY));
         self.write(CA_FILE, &ca.certificate.pem());
         self.placeholders = fingerprints(server.certificate.der());
     }
