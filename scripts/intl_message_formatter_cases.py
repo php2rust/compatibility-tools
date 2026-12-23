@@ -157,6 +157,21 @@ for pattern in [
 for locale in ["", "xx", "en_US_POSIX", "root", "zh_Hant_TW", "sr_Latn", "de@currency=CHF", "invalid locale!!", "en-GB"]:
     case("{0,number} {0,date,short} {1}", pos(1234.5, "x"), locale)
 
+# Plural rules of each language, of the locales whose name has a script, and
+# of those whose region can have its own rules: ICU looks the rules up by
+# the name, cut from the right.
+KEYWORDS = "zero{z}one{o}two{t}few{f}many{m}other{x}"
+numbers = [0, 1, 2, 3, 5, 6, 8, 10, 11, 20, 21, 22, 40, 41, 80, 100, 102, 1000, 1000000, 0.1, 1.5, 2.0]
+kinds = ["plural", "selectordinal"]
+pattern = " ".join(f"{{{i},{kind},{KEYWORDS}}}" for kind in kinds for i in range(len(numbers)))
+gmt = ROOT / "crates" / "php2rust-intl-format" / "data" / "date_gmt.tsv"
+shipped = [line.split("\t")[0] for line in gmt.read_text(encoding="utf-8").splitlines()]
+scripts = [name for name in shipped if len((name.split("_") + [""])[1]) == 4]
+languages = [name for name in shipped if "_" not in name]
+languages += ["ak", "bh", "iw", "ji", "mo", "sh", "tl"]
+for locale in [*languages, *scripts, "pt_BR", "pt_PT", "pt_AO", "pt_Latn_PT", "pt-Latn-PT", "sr_Latn@numbers=latn", "it_CH", "fr_CA"]:
+    case(pattern, pos(*numbers), locale)
+
 out = ROOT / "oracle" / "recorders" / "intl_message_formatter_cases.json"
 out.write_text(json.dumps([c for c in cases], ensure_ascii=False, indent=0) + "\n", encoding="utf-8", newline="\n")
 print(len(cases), "cases")
