@@ -553,6 +553,8 @@ impl fmt::Debug for PhpArray {
 
 #[cfg(test)]
 mod drop_tests {
+    use std::thread;
+
     use super::*;
     use crate::object::StdClass;
 
@@ -578,7 +580,7 @@ mod drop_tests {
     /// reverse order of their first use, so `HELD` is used first here.
     #[test]
     fn nested_values_in_a_local_that_ends_late() {
-        std::thread::spawn(|| {
+        thread::spawn(|| {
             HELD.set(Some(Value::Array(PhpArray::list([Value::Array(
                 PhpArray::list([Value::Int(1)]),
             )]))));
