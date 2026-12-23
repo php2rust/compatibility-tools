@@ -268,7 +268,7 @@ fn addresses(
     host: &[u8],
     port: u16,
     events: &mut Events,
-) -> Result<impl Iterator<Item = SocketAddr>, Failure> {
+) -> Result<impl Iterator<Item = SocketAddr> + use<>, Failure> {
     let host = String::from_utf8_lossy(host);
     match (without_brackets(&host), port).to_socket_addrs() {
         Ok(addresses) => Ok(addresses),
