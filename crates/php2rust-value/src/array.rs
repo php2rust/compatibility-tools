@@ -217,9 +217,10 @@ impl Drop for Data {
         NESTED_DROPS.set(depth + 1);
         drop(entries);
         if depth == 0 {
-            // `WAITING` has a destructor, so a drop while the thread's
-            // locals end finds it gone: what it held is dropped with it.
-            while let Ok(Some(entries)) = WAITING.try_with(|waiting| waiting.borrow_mut().pop()) {
+            // At the end of the thread another local's value can be dropped
+            // after this list; nothing waits in it then.
+            let next = || WAITING.try_with(|waiting| waiting.borrow_mut().pop());
+            while let Ok(Some(entries)) = next() {
                 drop(entries);
             }
         }
@@ -571,25 +572,23 @@ mod drop_tests {
         }
     }
 
-    thread_local! {
-        static HELD: RefCell<Option<Value>> = const { RefCell::new(None) };
-    }
-
-    /// A thread's local that holds nested arrays may end after `WAITING`:
-    /// its drop must not touch the ended local. Locals mostly end in the
-    /// reverse order of their first use, so `HELD` is used first here.
     #[test]
-    fn nested_values_in_a_local_that_ends_late() {
-        thread::spawn(|| {
-            HELD.set(Some(Value::Array(PhpArray::list([Value::Array(
-                PhpArray::list([Value::Int(1)]),
-            )]))));
-            drop(Value::Array(PhpArray::list([
-                Value::Array(PhpArray::new()),
-            ])));
-        })
-        .join()
-        .unwrap();
+    fn a_thread_local_value_is_dropped_when_the_thread_ends() {
+        thread_local! {
+            static HELD: RefCell<Value> = const { RefCell::new(Value::Null) };
+        }
+        let nested = || Value::Array(PhpArray::list([Value::Array(PhpArray::new())]));
+        // The locals end in an order that depends on their first use.
+        for held_first in [true, false] {
+            let ended = thread::spawn(move || {
+                if held_first {
+                    HELD.set(nested());
+                }
+                drop(nested());
+                HELD.set(nested());
+            });
+            assert!(ended.join().is_ok());
+        }
     }
 }
 
