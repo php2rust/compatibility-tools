@@ -22,13 +22,13 @@ use std::collections::HashMap;
 use std::error;
 use std::fmt::{self, Display, Formatter, Write as _};
 
-use icu_locale_core::Locale;
-use icu_plurals::{PluralCategory, PluralRules};
+use icu_plurals::PluralCategory;
 use php_value::datetime::{DateTime, DateTimeImmutable};
 use php_value::numeric::{self, float_cast, int_cast};
 use php_value::{Key, PhpArray, Value};
 
 use crate::message_pattern::{ArgType, MessagePattern, Part, PartType, Status};
+use crate::plural_rules::PluralRules;
 use crate::{Error, IntlDateFormatter, Number, NumberFormatter};
 
 /// Why `new MessageFormatter()` or `format()` failed.
@@ -529,23 +529,9 @@ impl MessageFormatter {
         } else {
             &self.cardinal
         };
-        cell.get_or_init(|| {
-            let id = self
-                .locale
-                .split('@')
-                .next()
-                .unwrap_or_default()
-                .replace('_', "-");
-            let locale = Locale::try_from_str(&id).map_err(|e| format!("the locale {id}: {e}"))?;
-            let rules = if ordinal {
-                PluralRules::try_new_ordinal(locale.into())
-            } else {
-                PluralRules::try_new_cardinal(locale.into())
-            };
-            rules.map_err(|e| format!("the plural rules of {id}: {e}"))
-        })
-        .as_ref()
-        .map_err(|e| MessageError::Unsupported(e.clone()))
+        cell.get_or_init(|| PluralRules::new(&self.locale, ordinal))
+            .as_ref()
+            .map_err(|e| MessageError::Unsupported(e.clone()))
     }
 
     /// Formats a number or date with a sub-format; ICU fails on a type
@@ -864,8 +850,8 @@ impl MessageFormatter {
         let Some(n) = context.number.number() else {
             return Ok(Err(Status::ILLEGAL_ARGUMENT));
         };
-        let category = match formatter.plural_operands(n)? {
-            Some(operands) => self.rules(ordinal)?.category_for(operands),
+        let category = match formatter.plural_number(n)? {
+            Some(number) => self.rules(ordinal)?.category_for(&number),
             None => PluralCategory::Other,
         };
         Ok(Ok(match category {

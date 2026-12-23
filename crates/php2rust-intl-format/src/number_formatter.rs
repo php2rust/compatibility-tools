@@ -13,7 +13,6 @@ use std::cell::Cell;
 use std::iter;
 
 use fixed_decimal::{RoundingIncrement, UnsignedDecimal, UnsignedRoundingMode};
-use icu_plurals::PluralOperands;
 use icu_properties::CodePointMapData;
 use icu_properties::props::GeneralCategory;
 
@@ -968,12 +967,12 @@ impl NumberFormatter {
         self.decorate(negative, text, currency)
     }
 
-    /// The plural operands of a number as this formatter shows it: scaled
+    /// The number that selects a plural form, as this formatter shows it: scaled
     /// and rounded, with the fraction digits it shows (ICU's
     /// `DecimalFormat::formatToDecimalQuantity()`, which `MessageFormat`
     /// selects plural forms with). `None` for NaN and the infinities,
     /// which are always `other`.
-    pub(crate) fn plural_operands(&self, number: Number) -> Result<Option<PluralOperands>, Error> {
+    pub(crate) fn plural_number(&self, number: Number) -> Result<Option<UnsignedDecimal>, Error> {
         let currency = self.currency_of(self.currency_code());
         Ok(match self.rounded(number, &currency)? {
             Rounded::NaN | Rounded::Infinite { .. } => None,
@@ -984,7 +983,7 @@ impl NumberFormatter {
             } => {
                 value.trim_end();
                 value.pad_end(position(-min_frac));
-                Some(PluralOperands::from(&value))
+                Some(value)
             }
         })
     }
