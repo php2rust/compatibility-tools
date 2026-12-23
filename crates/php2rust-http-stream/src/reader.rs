@@ -84,6 +84,11 @@ impl Reader {
         self.buffer.len()
     }
 
+    /// Whether the body is decoded from chunks.
+    pub const fn is_dechunked(&self) -> bool {
+        self.dechunk.is_some()
+    }
+
     /// Decodes the body from here on.
     pub fn dechunk(&mut self) {
         let mut dechunk = Dechunk::new();
@@ -205,7 +210,9 @@ impl Reader {
         self.finish(data)
     }
 
-    /// `stream_get_line()`.
+    /// `stream_get_line()`: the line in the buffer, else reads; a chunked
+    /// body is read up to `length` bytes or the end before the line is
+    /// looked for again.
     pub fn line(
         &mut self,
         length: usize,
@@ -229,7 +236,9 @@ impl Reader {
                 count(taken, data.len());
                 return (!data.is_empty()).then_some(data);
             }
-            if self.receive(self.wait()) == Got::Nothing {
+            // A chunked body is read ahead as for `fread()`: up to `length`
+            // bytes or the end, after the line too.
+            if self.receive_chunks(length) == Got::Nothing {
                 return None;
             }
         }

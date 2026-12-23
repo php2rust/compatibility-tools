@@ -131,7 +131,9 @@ impl CustomStream for HttpStream {
     fn meta_data(&mut self) -> PhpArray {
         let reader = &self.reader;
         let unread = reader.buffered();
-        let is_at_end = reader.state() == State::Ended && unread == 0;
+        // A chunked body that is read to its end is at the end, whatever is
+        // left in the buffer.
+        let is_at_end = reader.state() == State::Ended && (unread == 0 || reader.is_dechunked());
         let text = |bytes: &[u8]| Value::String(bytes.into());
         let wrapper_data = PhpArray::list(self.wrapper_data.iter().map(|line| text(line)));
         let mut data = PhpArray::new();
