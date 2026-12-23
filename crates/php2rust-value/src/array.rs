@@ -217,7 +217,9 @@ impl Drop for Data {
         NESTED_DROPS.set(depth + 1);
         drop(entries);
         if depth == 0 {
-            while let Some(entries) = WAITING.with(|waiting| waiting.borrow_mut().pop()) {
+            // `WAITING` has a destructor, so a drop while the thread's
+            // locals end finds it gone: what it held is dropped with it.
+            while let Ok(Some(entries)) = WAITING.try_with(|waiting| waiting.borrow_mut().pop()) {
                 drop(entries);
             }
         }
@@ -565,6 +567,27 @@ mod drop_tests {
             assert_eq!(NESTED_DROPS.get(), 0);
             assert!(WAITING.with_borrow(Vec::is_empty));
         }
+    }
+
+    thread_local! {
+        static HELD: RefCell<Option<Value>> = const { RefCell::new(None) };
+    }
+
+    /// A thread's local that holds nested arrays may end after `WAITING`:
+    /// its drop must not touch the ended local. Locals mostly end in the
+    /// reverse order of their first use, so `HELD` is used first here.
+    #[test]
+    fn nested_values_in_a_local_that_ends_late() {
+        std::thread::spawn(|| {
+            HELD.set(Some(Value::Array(PhpArray::list([Value::Array(
+                PhpArray::list([Value::Int(1)]),
+            )]))));
+            drop(Value::Array(PhpArray::list([
+                Value::Array(PhpArray::new()),
+            ])));
+        })
+        .join()
+        .unwrap();
     }
 }
 
