@@ -1,0 +1,14 @@
+[package]
+name="align-app"
+version="0.1.0"
+edition="2024"
+[workspace]
+[dependencies]
+symfony-validator = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-framework-bundle = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-doctrine-bridge = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-twig-bundle = { git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+php2rust-twig = { git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
+php2rust-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", branch = "main" }
+php2rust-doctrine-dbal = { git = "https://github.com/php2rust/doctrine--dbal-rs", branch = "main" }
+php2rust-value = { git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
