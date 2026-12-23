@@ -217,7 +217,10 @@ impl Drop for Data {
         NESTED_DROPS.set(depth + 1);
         drop(entries);
         if depth == 0 {
-            while let Some(entries) = WAITING.with(|waiting| waiting.borrow_mut().pop()) {
+            // At the end of the thread another local's value can be dropped
+            // after this list; nothing waits in it then.
+            let next = || WAITING.try_with(|waiting| waiting.borrow_mut().pop());
+            while let Ok(Some(entries)) = next() {
                 drop(entries);
             }
         }
@@ -551,6 +554,8 @@ impl fmt::Debug for PhpArray {
 
 #[cfg(test)]
 mod drop_tests {
+    use std::thread;
+
     use super::*;
     use crate::object::StdClass;
 
@@ -564,6 +569,25 @@ mod drop_tests {
             drop(value);
             assert_eq!(NESTED_DROPS.get(), 0);
             assert!(WAITING.with_borrow(Vec::is_empty));
+        }
+    }
+
+    #[test]
+    fn a_thread_local_value_is_dropped_when_the_thread_ends() {
+        thread_local! {
+            static HELD: RefCell<Value> = const { RefCell::new(Value::Null) };
+        }
+        let nested = || Value::Array(PhpArray::list([Value::Array(PhpArray::new())]));
+        // The locals end in an order that depends on their first use.
+        for held_first in [true, false] {
+            let ended = thread::spawn(move || {
+                if held_first {
+                    HELD.set(nested());
+                }
+                drop(nested());
+                HELD.set(nested());
+            });
+            assert!(ended.join().is_ok());
         }
     }
 }
