@@ -14,9 +14,14 @@
 //!   name was changed by a lossy conversion. [`from_path`] replaces a name
 //!   that is not Unicode with U+FFFD, as only such a name can be shown.
 //!
+//! On Windows, `basename()` and `dirname()` read both `/` and `\` as
+//! separators, as the PHP manual says for that system. [`realpath`] gives
+//! `/`, the separator the crates show on every system.
+//!
 //! Upstream: none
 
 use std::ffi::{OsStr, OsString};
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::str;
 
@@ -86,16 +91,56 @@ pub fn from_os_string(s: OsString) -> Vec<u8> {
     }
 }
 
-/// PHP's `basename($path)` (no suffix), `/` being the separator: the part
-/// after the last `/`, trailing `/` ignored. `basename('/')` is `''`.
-pub fn basename(path: &[u8]) -> &[u8] {
-    let end = path.iter().rposition(|&c| c != b'/').map_or(0, |i| i + 1);
-    let trimmed = &path[..end];
-    let start = trimmed
+/// PHP's `realpath($path)`: the absolute path of an existing file without
+/// links, `.` or `..`; `None` for PHP's `false`. As in PHP, `''` is the
+/// current directory.
+///
+/// Windows' canonical paths start with `\\?\` (`\\?\UNC\` for a share).
+/// PHP's do not, and Windows reads no `/` after that prefix, so it is
+/// removed.
+pub fn realpath(path: &[u8]) -> Option<Vec<u8>> {
+    let path = if path.is_empty() { b"." } else { path };
+    let real = from_os_string(to_path(path)?.canonicalize().ok()?.into_os_string());
+    if !cfg!(windows) {
+        return Some(real);
+    }
+    let mut shown = if let Some(share) = real.strip_prefix(br"\\?\UNC\") {
+        [br"\\", share].concat()
+    } else {
+        real.strip_prefix(br"\\?\").unwrap_or(&real).to_vec()
+    };
+    for c in &mut shown {
+        if *c == b'\\' {
+            *c = b'/';
+        }
+    }
+    Some(shown)
+}
+
+/// Whether PHP's path functions read this byte as a directory separator:
+/// `/`, and on Windows also `\`.
+pub const fn is_separator(c: u8) -> bool {
+    c == b'/' || (cfg!(windows) && c == b'\\')
+}
+
+/// The bytes of [`basename`] in the path.
+fn basename_range(path: &[u8]) -> Range<usize> {
+    let end = path
         .iter()
-        .rposition(|&c| c == b'/')
+        .rposition(|&c| !is_separator(c))
         .map_or(0, |i| i + 1);
-    &trimmed[start..]
+    let start = path[..end]
+        .iter()
+        .rposition(|&c| is_separator(c))
+        .map_or(0, |i| i + 1);
+    start..end
+}
+
+/// PHP's `basename($path)` (no suffix): the part after the last separator
+/// ([`is_separator`]), trailing separators ignored. `basename('/')` is
+/// `''`.
+pub fn basename(path: &[u8]) -> &[u8] {
+    &path[basename_range(path)]
 }
 
 /// PHP extension of a basename, including leading dots.
@@ -110,51 +155,48 @@ pub fn pathinfo_extension(path: &[u8]) -> &[u8] {
     basename_extension(basename(path))
 }
 
-/// [`basename`] of a UTF-8 path. The result is UTF-8, as `/` is ASCII.
+/// [`basename`] of a UTF-8 path. The result is UTF-8, as separators are
+/// ASCII.
 pub fn basename_str(path: &str) -> &str {
-    let end = path.trim_end_matches('/').len();
-    let start = path[..end].rfind('/').map_or(0, |i| i + 1);
-    &path[start..end]
+    &path[basename_range(path.as_bytes())]
 }
 
-/// PHP's `dirname($path)` (one level), `/` being the separator: the path
-/// without its last part and the `/` before it. `'.'` when no `/` is
-/// left, `'/'` for a path at the root, and `''` for `''`.
+/// The length of a Windows drive (`C:`) at the start of the path, else 0.
+const fn drive_len(path: &[u8]) -> usize {
+    match path {
+        [letter, b':', ..] if cfg!(windows) && letter.is_ascii_alphabetic() => 2,
+        _ => 0,
+    }
+}
+
+/// PHP's `dirname($path)` (one level): the path without its last part and
+/// the separator ([`is_separator`]) before it. `'.'` when no separator is
+/// left, the separator for a path at the root, and `''` for `''`. On
+/// Windows the drive stays: `C:/` for `C:/x` and for `C:/`.
 pub fn dirname(path: &[u8]) -> Vec<u8> {
+    let (drive, path) = path.split_at(drive_len(path));
     if path.is_empty() {
-        return Vec::new();
+        return drive.to_vec();
     }
-    let mut end = path.len();
-    while end > 1 && path[end - 1] == b'/' {
-        end -= 1;
-    }
-    let trimmed = &path[..end];
-    match trimmed.iter().rposition(|&c| c == b'/') {
-        None => {
-            if path[0] == b'/' {
-                b"/".to_vec()
-            } else {
-                b".".to_vec()
-            }
-        }
-        Some(at) => {
-            let mut stop = at;
-            while stop > 0 && trimmed[stop - 1] == b'/' {
-                stop -= 1;
-            }
-            if stop == 0 {
-                b"/".to_vec()
-            } else {
-                trimmed[..stop].to_vec()
-            }
-        }
-    }
+    let name = basename_range(path);
+    let dir = &path[..name.start];
+    let end = dir
+        .iter()
+        .rposition(|&c| !is_separator(c))
+        .map_or(0, |i| i + 1);
+    let dir: &[u8] = match (end, path[0]) {
+        (0, first) if is_separator(first) => &path[..1],
+        (0, _) => b".",
+        _ => &path[..end],
+    };
+    [drive, dir].concat()
 }
 
-/// [`dirname`] of a UTF-8 path. The result is UTF-8, as `/` is ASCII.
+/// [`dirname`] of a UTF-8 path. The result is UTF-8, as separators are
+/// ASCII.
 pub fn dirname_str(path: &str) -> String {
     let dir = dirname(path.as_bytes());
-    // `dir` is a prefix of `path` cut before a `/`, or "/" or "."
+    // `dir` is a prefix of `path` cut before a separator, and "/" or "."
     String::from_utf8(dir).unwrap_or_default()
 }
 
@@ -180,13 +222,12 @@ mod tests {
         ("a/b//", "b", "a"),
         (".", ".", "."),
         ("..", "..", "."),
-        ("a\\b", "a\\b", "."),
         ("/é/ü", "ü", "/é"),
     ];
 
     #[test]
     fn basename_and_dirname() {
-        for &(path, base, dir) in CASES {
+        for &(path, base, dir) in CASES.iter().chain(SYSTEM_CASES) {
             assert_eq!(
                 base.as_bytes(),
                 basename(path.as_bytes()),
@@ -200,6 +241,43 @@ mod tests {
             );
             assert_eq!(dir, dirname_str(path), "dirname({path:?})");
         }
+    }
+
+    // The same columns where the systems differ. Windows: the PHP manual
+    // ("both slash (/) and backslash (\) are used as directory separator
+    // character"); the oracle is Linux and cannot record it.
+    #[cfg(unix)]
+    const SYSTEM_CASES: &[(&str, &str, &str)] = &[
+        (r"a\b", r"a\b", "."),
+        (r"C:\a\b", r"C:\a\b", "."),
+        ("C:/a", "a", "C:"),
+    ];
+    #[cfg(windows)]
+    const SYSTEM_CASES: &[(&str, &str, &str)] = &[
+        (r"a\b", "b", "a"),
+        (r"C:\a\b", "b", r"C:\a"),
+        (r"C:\a/b\", "b", r"C:\a"),
+        ("C:/a", "a", "C:/"),
+        (r"C:\a", "a", r"C:\"),
+    ];
+
+    #[cfg(windows)]
+    #[test]
+    fn dirname_of_a_drive_is_the_drive() {
+        assert_eq!("C:/", dirname_str("C:/"));
+        assert_eq!(r"C:\", dirname_str(r"C:\"));
+    }
+
+    #[test]
+    fn realpath_has_no_verbatim_prefix() {
+        let here = realpath(b"").unwrap_or_default();
+        assert_ne!(b"".as_slice(), here);
+        assert!(!here.starts_with(br"\"), "{}", here.escape_ascii());
+        assert_eq!(Some(here.clone()), realpath(b"."));
+        // a part added with `/` names the file
+        let manifest = [here.as_slice(), b"/Cargo.toml"].concat();
+        assert_eq!(Some(manifest.clone()), realpath(&manifest));
+        assert_eq!(None, realpath(b"no/such/file"));
     }
 
     #[test]
