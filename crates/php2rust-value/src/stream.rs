@@ -358,6 +358,18 @@ pub trait CustomStream: Send {
         Err(unanswered("stream_get_line"))
     }
 
+    /// `fgets($stream, $length)`: a line with its `"\n"`, of at most `max`
+    /// bytes (`None` without limit); `None` for PHP's `false`.
+    ///
+    /// # Errors
+    ///
+    /// What the wrapper throws, or a `LogicException` unless the
+    /// implementation answers it.
+    fn gets(&mut self, max: Option<usize>) -> Result<Option<Vec<u8>>, Thrown> {
+        let _ = max;
+        Err(unanswered("fgets"))
+    }
+
     /// `stream_set_timeout($stream, ...)`: how long a read waits, `None`
     /// without limit.
     ///
@@ -576,6 +588,34 @@ impl Stream {
         self.position = start.saturating_add(i64::try_from(line + ending).unwrap_or(i64::MAX));
         // A `php://temp` or `data:` stream is at its end as soon as its last
         // byte is read, the others when a read finds nothing.
+        self.eof = match self.kind {
+            Kind::Temp | Kind::Data { .. } => self.position >= self.size(),
+            Kind::Memory | Kind::File | Kind::Custom => at_end,
+        };
+        rest.truncate(line);
+        (line > 0 || !at_end).then_some(rest)
+    }
+
+    /// `fgets()`: `None` for PHP's `false`.
+    fn gets(&mut self, max: Option<usize>) -> Option<Vec<u8>> {
+        // `fgets($stream, 1)` reads nothing and is false.
+        if !self.access.readable() || max == Some(0) {
+            return None;
+        }
+        let start = self.position;
+        let mut rest = Vec::new();
+        let (line, at_end) = loop {
+            if let Some(line) = find_gets(&rest, max) {
+                break (line, false);
+            }
+            let more = self.read(CHUNK)?;
+            if more.is_empty() {
+                break (rest.len(), true);
+            }
+            rest.extend(more);
+        };
+        self.position = start.saturating_add(i64::try_from(line).unwrap_or(i64::MAX));
+        // As for `stream_get_line()`.
         self.eof = match self.kind {
             Kind::Temp | Kind::Data { .. } => self.position >= self.size(),
             Kind::Memory | Kind::File | Kind::Custom => at_end,
@@ -1579,6 +1619,46 @@ pub fn stream_get_line(
         |_| Err(unsupported_stream("stream_get_line")),
         |s| Ok(s.line(length, ending).map(PhpString::from)),
     )
+}
+
+/// `fgets($stream, $length)`: a line with its `"\n"`, of at most
+/// `$length - 1` bytes; `Ok(None)` for PHP's `false`.
+///
+/// # Errors
+///
+/// PHP's `ValueError` for a length below 1, its `TypeError` for a closed
+/// stream, and a `LogicException` for a user wrapper's stream or a
+/// [`CustomStream`] that does not answer it.
+pub fn fgets(stream: &Resource, length: Option<i64>) -> Result<Option<PhpString>, Thrown> {
+    let max = match length {
+        None => None,
+        Some(length) if length > 0 => Some(usize::try_from(length - 1).unwrap_or(usize::MAX)),
+        Some(_) => {
+            return Err(Thrown::new(
+                "ValueError",
+                "fgets(): Argument #2 ($length) must be greater than 0",
+                0,
+            ));
+        }
+    };
+    stream.dispatch(
+        "fgets",
+        |c| Ok(c.gets(max)?.map(PhpString::from)),
+        |_| Err(unsupported_stream("fgets")),
+        |s| Ok(s.gets(max).map(PhpString::from)),
+    )
+}
+
+/// What `fgets()` takes from `buffered` bytes: up to and with the first
+/// `"\n"`, or `max` bytes. `None` when more bytes could make the line
+/// longer.
+pub fn find_gets(buffered: &[u8], max: Option<usize>) -> Option<usize> {
+    let limit = max.unwrap_or(usize::MAX);
+    let window = &buffered[..limit.min(buffered.len())];
+    match window.iter().position(|&byte| byte == b'\n') {
+        Some(at) => Some(at + 1),
+        None => (buffered.len() >= limit).then_some(limit),
+    }
 }
 
 /// `stream_set_timeout($stream, $seconds, $microseconds)`: false for the

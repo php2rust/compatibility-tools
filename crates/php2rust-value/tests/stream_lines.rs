@@ -1,4 +1,4 @@
-//! `stream_get_line()`, `stream_set_timeout()` and `stream_set_blocking()`
+//! `stream_get_line()`, `fgets()`, `stream_set_timeout()` and `stream_set_blocking()`
 //! in `php2rust_value::stream` against the answers PHP 8.4.27 gave in the
 //! oracle (`tests/data/stream_lines.json`,
 //! `oracle/recorders/php_value_stream_lines.php`): the same calls on the
@@ -58,6 +58,7 @@ fn run(opened: &Resource, call: &Json) -> Result<Json, Thrown> {
             let ending = call[2].as_str().unwrap().as_bytes();
             text(stream::stream_get_line(opened, int(1), ending)?.as_ref())
         }
+        "gets" => text(stream::fgets(opened, call.get(1).and_then(Json::as_i64))?.as_ref()),
         "timeout" => json!(stream::stream_set_timeout(opened, int(1), int(2))?),
         "blocking" => {
             json!(stream::stream_set_blocking(
