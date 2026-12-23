@@ -8,7 +8,7 @@ use php2rust_value::ops::to_int;
 use php2rust_value::path::to_path;
 use php2rust_value::stream::{
     Resource, StreamError, register_context_opener, stream_context_get_default,
-    stream_context_get_options,
+    stream_context_get_options, stream_context_set_options,
 };
 use php2rust_value::{PhpArray, Thrown};
 
@@ -65,7 +65,12 @@ pub fn fopen(
         return Err(StreamError::Thrown(thrown));
     }
     match opened {
-        Ok(stream) => Ok(Some(Resource::custom(stream))),
+        Ok(stream) => {
+            // PHP gives the stream the context it was opened with.
+            let resource = Resource::custom(stream);
+            stream_context_set_options(&resource, &options).map_err(StreamError::Thrown)?;
+            Ok(Some(resource))
+        }
         Err(Failure::Reason(reason)) => {
             let message = [
                 b"fopen(".as_slice(),

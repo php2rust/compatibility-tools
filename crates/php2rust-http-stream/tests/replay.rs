@@ -421,6 +421,7 @@ fn run(
     let int_or_false = |count: Option<i64>| count.map_or(Json::Bool(false), Json::from);
     Ok(match call[0].as_str().unwrap() {
         "meta" => recorder.array(&stream::stream_get_meta_data(opened)?),
+        "context" => recorder.array(&stream::stream_context_get_options(opened)?),
         "fread" => recorder.text_or_false(stream::fread(opened, int(1).unwrap())?.as_ref()),
         "line" => {
             let ending = call[2].as_str().unwrap_or_default().as_bytes();

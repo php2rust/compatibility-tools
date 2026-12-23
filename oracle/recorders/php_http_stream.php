@@ -195,6 +195,7 @@ foreach ($cases as $case) {
             try {
                 $result = match ($call[0]) {
                     'meta' => stream_get_meta_data($h),
+                    'context' => stream_context_get_options($h),
                     'fread' => fread($h, ...$a),
                     'line' => stream_get_line($h, ...$a),
                     'contents' => stream_get_contents($h, ...$a),

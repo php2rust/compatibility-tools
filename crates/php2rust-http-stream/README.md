@@ -25,6 +25,7 @@ rustls, so TLS is not the same library; see below for what that changes.
 | `enable_crypto()`: `stream_socket_enable_crypto()` on an open socket, with the same options and checks; reads, writes and `is_ready()` on it | the cases with `enable_crypto` |
 | The option `ciphers`: OpenSSL's cipher lists, the suites and their order | `src/ciphers.rs`: the lists of `oracle/recorders/php_openssl_ciphers.json` with the `ClientHello` that PHP sends for each, recorded by `oracle/recorders/php_openssl_ciphers.php` |
 | `Certificate`: `parse()`, `is_valid_at()`, `authority()` (basicConstraints), `may_sign()` (keyUsage) | unit tests in `src/certificate.rs`; no PHP function, RFC 5280 |
+| `stream_context_get_options()` of the stream: the options of the context it was opened with | the cases "context of the stream" |
 | `register()`: php2rust-value's `fopen()` and `fopen_with_context()` open such URLs | not tested |
 
 ## TLS
