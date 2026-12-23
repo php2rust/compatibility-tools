@@ -24,16 +24,15 @@ PHPUnit's `assertEquals` on such values, stay in php2rust-value
 
 ## Use
 
-A git dev-dependency pinned to a commit; nothing else to set up:
+A git dev-dependency on the `main` branch; nothing else to set up:
 
 ```toml
 [dev-dependencies]
-php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", rev = "<commit>" }
+php2rust-test-support = { git = "https://github.com/php2rust/compatibility-tools", branch = "main" }
 ```
 
-Because it has no dependency on php2rust-value, a repository whose other
-compatibility-tools dependencies are pinned to an older commit can still
-use it. Prefer one commit for all of them when the repository can move.
+It has no dependency on php2rust-value, so a repository can use it without
+the PHP value types.
 
 ```rust
 use php2rust_test_support::vectors::{self, provider};

@@ -13,9 +13,8 @@ autotests = false
 name = "integration"
 path = "tests/main.rs"
 
-# Keep this crate free of the other compatibility-tools crates: a repo that
-# pins php2rust-value at another rev can still use it as a dev-dependency
-# without two copies of php2rust-value in one build.
+# Keep this crate free of the other compatibility-tools crates: a repository
+# can then use it as a dev-dependency without the PHP value types.
 [dependencies]
 serde_json = "1.0.154"
 
