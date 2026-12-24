@@ -10,12 +10,15 @@
 //! Upstream: none
 
 use std::cell::RefCell;
+use std::cmp::Ordering;
 use std::fmt::Write;
 use std::sync::{Mutex, PoisonError};
 
 use jiff::civil;
 use jiff::tz::{AmbiguousOffset, Offset, TimeZone as JiffZone};
 
+#[cfg(feature = "date")]
+use crate::date::object as date_object;
 use crate::value::array::PhpArray;
 use crate::value::clock;
 use crate::value::value::{PhpObject, Value};
@@ -506,6 +509,23 @@ impl DateTimeImmutable {
     }
 }
 
+/// The instant of a date object: PHP compares dates of both classes, and of
+/// classes that extend them, by their instants, whatever their zones are.
+fn instant(object: &dyn PhpObject) -> Option<(i64, u32)> {
+    let date = object
+        .downcast_ref::<DateTimeImmutable>()
+        .cloned()
+        .or_else(|| object.downcast_ref::<DateTime>().map(DateTime::get));
+    let instant_of_value = date.map(|date| (date.timestamp, date.microsecond));
+    // The date classes of [`crate::date`] are the same PHP classes.
+    #[cfg(feature = "date")]
+    let instant_of_value = instant_of_value.or_else(|| {
+        let date = date_object::date_of_object(object)?;
+        Some((date.get_timestamp(), date.get_microsecond()))
+    });
+    instant_of_value.or_else(|| object.internal_parent().and_then(instant))
+}
+
 /// What `var_dump()` and `(array)` show for a date: `date`,
 /// `timezone_type`, `timezone`.
 fn date_properties(date: &DateTimeImmutable) -> PhpArray {
@@ -529,6 +549,10 @@ impl PhpObject for DateTimeImmutable {
 
     fn properties(&self) -> PhpArray {
         date_properties(self)
+    }
+
+    fn compare_to(&self, other: &dyn PhpObject) -> Option<Ordering> {
+        Some(instant(self)?.cmp(&instant(other)?))
     }
 }
 
@@ -597,11 +621,18 @@ impl PhpObject for DateTime {
     fn properties(&self) -> PhpArray {
         date_properties(&self.get())
     }
+
+    fn compare_to(&self, other: &dyn PhpObject) -> Option<Ordering> {
+        Some(instant(self)?.cmp(&instant(other)?))
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(feature = "date")]
+    use crate::date;
+    use crate::value::ops;
 
     fn at(year: i64, month: i64, day: i64, zone: TimeZone) -> DateTimeImmutable {
         DateTimeImmutable::from_fields(
@@ -643,5 +674,29 @@ mod tests {
             t.format("Y-m-d\\TH:i:s.vP T Z e"),
             "2001-12-14T21:59:43.100-05:00 GMT-0500 -18000 -05:00"
         );
+    }
+
+    #[test]
+    fn dates_compare_by_their_instants() {
+        let noon = |offset, microsecond| {
+            DateTimeImmutable::from_timestamp(1_714_978_800, microsecond, TimeZone::Offset(offset))
+        };
+        let date = DateTime::object(noon(7200, 5));
+        let same = noon(0, 5).object();
+        let later = DateTime::object(noon(0, 6));
+        assert_eq!(ops::compare(&date, &same), Ordering::Equal);
+        assert_eq!(ops::compare(&same, &date), Ordering::Equal);
+        assert_eq!(ops::compare(&date, &later), Ordering::Less);
+        assert_eq!(ops::compare(&later, &same), Ordering::Greater);
+    }
+
+    #[cfg(feature = "date")]
+    #[test]
+    fn dates_of_both_modules_compare() {
+        let date = DateTime::object(DateTimeImmutable::from_timestamp(60, 0, TimeZone::Utc));
+        let same = date::DateTimeImmutable::create_from_timestamp(60).unwrap();
+        let same = Value::new_object(same);
+        assert_eq!(ops::compare(&date, &same), Ordering::Equal);
+        assert_eq!(ops::compare(&same, &date), Ordering::Equal);
     }
 }
