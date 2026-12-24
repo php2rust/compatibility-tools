@@ -1,6 +1,6 @@
 <?php
 // IntlDateFormatter on ICU 78.3 (the php-icu78 service), for
-// crates/php2rust-intl-format/tests/data/date.json (scripts/record.sh intl-format-date):
+// crates/php2rs-compatibility-tools/tests/intl_format/data/date.json (scripts/record.sh intl-format-date):
 //
 // - styles: per locale ICU ships (ResourceBundle::getLocales('')), the
 //   pattern of every date type x time type (NONE, FULL, LONG, MEDIUM,

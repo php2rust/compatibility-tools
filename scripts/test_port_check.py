@@ -16,6 +16,8 @@ class PortCheckTest(unittest.TestCase):
             (sys.executable, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"),
             ("cargo", "+nightly", "fmt", "--all", "--check"),
             ("cargo", "clippy", "--locked", "--workspace", "--all-targets", "--", "-D", "warnings"),
+            *(("cargo", "check", "--locked", "-p", "php2rs-compatibility-tools",
+               "--features", feature) for feature in port_check.FEATURES),
             ("cargo", "clippy", "--locked", "--workspace", "--all-targets", "--all-features",
              "--", "-D", "warnings"),
             ("cargo", "test", "--locked", "--workspace", "--all-features", "--no-fail-fast"),
@@ -26,7 +28,7 @@ class PortCheckTest(unittest.TestCase):
         with patch.object(sys, "argv", ["port_check.py"]), \
                 patch.object(port_check, "run", side_effect=error) as run:
             self.assertEqual(port_check.main(), 1)
-        self.assertEqual(run.call_count, 5)
+        self.assertEqual(run.call_count, 5 + len(port_check.FEATURES))
 
 
 if __name__ == "__main__":

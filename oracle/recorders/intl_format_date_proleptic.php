@@ -3,7 +3,7 @@
 // IntlGregorianCalendar whose Gregorian change is -PHP_FLOAT_MAX (the
 // proleptic Gregorian calendar, as symfony/form's
 // DateTimeToLocalizedStringTransformer makes it), on ICU 78.3
-// (crates/php2rust-intl-format/tests/data/date_proleptic.json,
+// (crates/php2rs-compatibility-tools/tests/intl_format/data/date_proleptic.json,
 // scripts/record.sh intl-format-date-proleptic, the php-icu78 service).
 //
 // Each case is a locale, a zone and a pattern, with what format() writes

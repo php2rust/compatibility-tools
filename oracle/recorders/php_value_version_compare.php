@@ -1,6 +1,6 @@
 <?php
 // version_compare() results (scripts/record.sh value-version-compare) for
-// php2rust-value's version module.
+// php2rs_compatibility_tools::value's version module.
 //
 //   php php_value_version_compare.php
 

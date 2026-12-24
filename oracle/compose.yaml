@@ -15,7 +15,7 @@ services:
     volumes:
       - ${SYMFONY_RS:-../../symfony-rs}/upstream:/upstream:ro
       - ${SYMFONY_DEMO:-../../symfony-demo}:/demo:ro
-  # PHP 8.4.27 on ICU 78.3 (icu78.Dockerfile), for php2rust-intl: the ICU
+  # PHP 8.4.27 on ICU 78.3 (icu78.Dockerfile), for php2rs_compatibility_tools::intl: the ICU
   # symfony/intl's data comes from and the CLDR ICU4X 2.3 ships.
   php-icu78:
     build:
@@ -25,7 +25,7 @@ services:
     volumes:
       - ..:/work:ro
   # PHP 8.4.27 on curl-sys's libcurl 8.22.0 (curl.Dockerfile), for
-  # php2rust-curl.
+  # php2rs_compatibility_tools::curl.
   php-curl:
     build:
       context: .

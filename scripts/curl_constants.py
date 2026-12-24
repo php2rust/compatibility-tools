@@ -1,14 +1,14 @@
-"""Write php2rust-curl's src/constants.rs from the recorded constants.
+"""Write php2rs_compatibility_tools::curl's src/constants.rs from the recorded constants.
 
     python scripts/curl_constants.py
 
-Reads crates/php2rust-curl/tests/data/constants.json (scripts/record.sh curl).
+Reads crates/php2rs-compatibility-tools/tests/curl/data/constants.json (scripts/record.sh curl).
 """
 
 import json
 from pathlib import Path
 
-CRATE = Path(__file__).resolve().parent.parent / "crates/php2rust-curl"
+CRATE = Path(__file__).resolve().parent.parent / "crates/php2rs-compatibility-tools"
 
 HEADER = """\
 //! The constants of PHP's curl extension, as PHP 8.4.27 defines them when it
@@ -33,7 +33,7 @@ def table(name: str, doc: str, constants: dict[str, int], prefix: str) -> str:
 
 
 def main() -> None:
-    constants = json.loads((CRATE / "tests/data/constants.json").read_text("utf-8"))["constants"]
+    constants = json.loads((CRATE / "tests/curl/data/constants.json").read_text("utf-8"))["constants"]
     lines = [HEADER]
     lines += [f"pub const {name}: i64 = {value:_};\n" for name, value in sorted(constants.items())]
     doc = "The options of `curl_setopt()` and the first name of each."
@@ -42,7 +42,7 @@ def main() -> None:
     lines.append(table("INFOS", doc, constants, "CURLINFO_"))
     doc = "The options of `curl_multi_setopt()`."
     lines.append(table("MULTI_OPTIONS", doc, constants, "CURLMOPT_"))
-    (CRATE / "src/constants.rs").write_text("".join(lines), "utf-8", newline="\n")
+    (CRATE / "src/curl/constants.rs").write_text("".join(lines), "utf-8", newline="\n")
 
 
 if __name__ == "__main__":

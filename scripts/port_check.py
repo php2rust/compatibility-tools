@@ -24,6 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # rustfmt.toml's unstable options need a nightly rustfmt.
 FMT_TOOLCHAIN = "nightly"
 
+# The features of php2rs-compatibility-tools, one for each module.
+FEATURES = ("value", "vectors", "regex", "hash", "date", "intl", "intl-format",
+            "dom", "dom-html", "curl", "runtime", "test-support")
+
 
 def run(*args: str) -> None:
     print("+", shlex.join(args), flush=True)
@@ -53,7 +57,9 @@ def commands() -> list[tuple[str, ...]]:
         (sys.executable, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"),
         ("cargo", f"+{FMT_TOOLCHAIN}", "fmt", "--all", "--check"),
         ("cargo", "clippy", "--locked", "--workspace", "--all-targets", "--", "-D", "warnings"),
-        # php2rust-value's `vectors` feature builds and runs too.
+        # Each module builds without the others' features.
+        *(("cargo", "check", "--locked", "-p", "php2rs-compatibility-tools", "--features", feature)
+          for feature in FEATURES),
         ("cargo", "clippy", "--locked", "--workspace", "--all-targets", "--all-features",
          "--", "-D", "warnings"),
         ("cargo", "test", "--locked", "--workspace", "--all-features", "--no-fail-fast"),

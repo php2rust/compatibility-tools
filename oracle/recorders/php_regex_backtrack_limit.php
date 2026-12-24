@@ -1,6 +1,6 @@
 <?php
 // pcre.backtrack_limit and preg_last_error(), for
-// crates/php2rust-regex/tests/data/backtrack_limit.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/regex/data/backtrack_limit.json (scripts/record.sh
 // regex-backtrack-limit). Each case: the function, pattern, subject,
 // pcre.jit, pcre.backtrack_limit, then the result, preg_last_error() and
 // preg_last_error_msg().

@@ -1,6 +1,6 @@
 <?php
 // Named time zones in php-value's DateTimeImmutable, for
-// crates/php2rust-value/tests/data/named_zones.json
+// crates/php2rs-compatibility-tools/tests/value/data/named_zones.json
 // (scripts/record.sh value-named-zones):
 // - construct: new DateTimeImmutable($local, new DateTimeZone($zone)),
 //   local times in and around DST gaps and folds;

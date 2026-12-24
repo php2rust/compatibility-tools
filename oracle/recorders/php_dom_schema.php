@@ -1,6 +1,6 @@
 <?php
 // What libxml (through PHP's DOM extension) answers when a document is
-// validated against an XML Schema, for crates/php2rust-dom/tests/data/schema.json
+// validated against an XML Schema, for crates/php2rs-compatibility-tools/tests/dom/data/schema.json
 // (scripts/record.sh dom-schema).
 //
 // Every document is loaded as XmlUtils::parse() loads it (validateOnParse,

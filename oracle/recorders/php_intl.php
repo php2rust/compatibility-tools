@@ -1,6 +1,6 @@
 <?php
 // What PHP's intl extension (on ICU 78.3, the php-icu78 service) answers,
-// for crates/php2rust-intl/tests/data/intl.json (scripts/record.sh intl):
+// for crates/php2rs-compatibility-tools/tests/intl/data/intl.json (scripts/record.sh intl):
 //
 // - default: Locale::getDefault() of a fresh `php` under each environment
 //   (LC_ALL, LC_MESSAGES, LANG), and after Locale::setDefault() (run

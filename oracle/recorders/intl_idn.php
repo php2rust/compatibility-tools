@@ -1,7 +1,7 @@
 <?php
 
 // Records idn_to_ascii() and idn_to_utf8() of PHP's intl, for tests/idn.rs
-// in php2rust-intl: random domains put together from the characters that
+// in php2rs_compatibility_tools::intl: random domains put together from the characters that
 // the rules of UTS 46 treat apart, with random options, and what becomes
 // of every code point on its own.
 

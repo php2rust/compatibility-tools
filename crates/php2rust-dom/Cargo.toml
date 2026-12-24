@@ -4,20 +4,10 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "The subset of PHP's DOM extension Symfony's XML loaders use, with libxml's parse diagnostics, written from PHP's observed behaviour"
-# The integration tests build as one binary (tests/main.rs) instead of one
-# per file: one link and one set of build artifacts.
-autotests = false
-
-[[test]]
-name = "integration"
-path = "tests/main.rs"
+description = "The old name of php2rs-compatibility-tools' module dom; use that crate instead"
 
 [dependencies]
-
-[dev-dependencies]
-php2rust-value = { path = "../php2rust-value" }
-serde_json = "1.0.154"
+php2rs-compatibility-tools = { path = "../php2rs-compatibility-tools", features = ["dom"] }
 
 [lints]
 workspace = true

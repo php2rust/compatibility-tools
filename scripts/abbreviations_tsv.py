@@ -1,4 +1,4 @@
-"""Writes php2rust-date's data/abbreviations.tsv from the recorded zone
+"""Writes php2rs_compatibility_tools::date's data/abbreviations.tsv from the recorded zone
 answers (tests/data/zones.json): one line per key of
 DateTimeZone::listAbbreviations(), with the name new DateTimeZone($key)
 gives, its UTC offset in seconds (DST included) and its DST flag.

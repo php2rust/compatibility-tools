@@ -1,6 +1,6 @@
 <?php
 // html_entity_decode($string) answers (PHP's default flags) for
-// crates/php2rust-value/tests/data/html_entity_decode.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/value/data/html_entity_decode.json (scripts/record.sh
 // value-decode): every named entity of the translation table, with and
 // without its ";" and in other cases; every numeric reference from 0 to
 // 0x10FFFF in steps that cover each boundary, decimal and hex, with

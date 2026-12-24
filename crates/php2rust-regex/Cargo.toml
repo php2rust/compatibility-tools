@@ -4,13 +4,10 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "PHP's preg_* patterns translated to fancy-regex, written from PHP's and PCRE2's documentation"
+description = "The old name of php2rs-compatibility-tools' module regex; use that crate instead"
 
 [dependencies]
-fancy-regex = "0.20.2"
+php2rs-compatibility-tools = { path = "../php2rs-compatibility-tools", features = ["regex"] }
 
 [lints]
 workspace = true
-
-[dev-dependencies]
-serde_json = "1.0.154"

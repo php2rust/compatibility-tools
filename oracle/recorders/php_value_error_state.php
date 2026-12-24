@@ -1,7 +1,7 @@
 <?php
 // error_reporting(), the @ operator, set_error_handler() and
 // restore_error_handler() as a stack, trigger_error() and error_get_last(),
-// for crates/php2rust-value/tests/data/error_state.json (scripts/record.sh
+// for crates/php2rs-compatibility-tools/tests/value/data/error_state.json (scripts/record.sh
 // value-error-state). Each scenario is a list of what it logged, in order;
 // tests/error_state.rs runs the same steps. "error" entries are
 // error_get_last() without its file and line.

@@ -1,5 +1,7 @@
 [workspace]
 members = [
+    "crates/php2rs-compatibility-tools",
+    # The old names, forwarding to the crate above.
     "crates/php2rust-value",
     "crates/php2rust-regex",
     "crates/php2rust-hash",
@@ -21,10 +23,12 @@ resolver = "3"
 [workspace.lints.rust]
 # #when-and-how-to-write-documentation
 # missing_docs = "warn"  # TODO: 216 warnings in this repo, not enabled yet (see PR);
-# php2rust-runtime keeps it on with `#![warn(missing_docs)]` in its lib.rs.
-# #unsafe-code: only php2rust-curl, which wraps libcurl, has unsafe code (it has
-# its own copy of these lints).
-unsafe_code = "forbid"
+# the module `runtime` keeps it on with `#![warn(missing_docs)]` in its mod.rs.
+# #unsafe-code: only the module `curl`, which wraps libcurl, has unsafe code:
+# its `ffi.rs` and `trampolines.rs` expect it, with the reason there. The
+# crate's lib.rs forbids it in every other module.
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
 # #no-unstable-features
 unstable_features = "deny"
 
@@ -33,6 +37,9 @@ unstable_features = "deny"
 broken_intra_doc_links = "warn"
 
 [workspace.lints.clippy]
+# Every unsafe block is one operation with its SAFETY comment.
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
 # The default groups (correctness, suspicious, style, complexity, perf) cover the
 # lints the guide names: ptr_arg, borrowed_box, should_implement_trait,
 # new_without_default, len_without_is_empty and wrong_self_convention, plus the

@@ -1,7 +1,7 @@
 <?php
-// What the SPL classes php2rust-value's spl.rs (and the flags of its
+// What the SPL classes php2rs_compatibility_tools::value's spl.rs (and the flags of its
 // ArrayObject and ArrayIterator) copy answer, for
-// crates/php2rust-value/tests/data/spl.json (scripts/record.sh value-spl):
+// crates/php2rs-compatibility-tools/tests/value/data/spl.json (scripts/record.sh value-spl):
 //
 // (Maps keep their keys in sorted order, as serde_json reads them.)
 // - array_object: for each flags value, getFlags(), (array) $o,

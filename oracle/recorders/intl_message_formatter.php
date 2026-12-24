@@ -1,5 +1,5 @@
 <?php
-// ext/intl's MessageFormatter on ICU 78.3 (crates/php2rust-intl-format/tests/data/message_formatter.json,
+// ext/intl's MessageFormatter on ICU 78.3 (crates/php2rs-compatibility-tools/tests/intl_format/data/message_formatter.json,
 // scripts/record.sh intl-format-message, the php-icu78 service):
 //
 // - cases: [locale, pattern, arguments]; for each, what the constructor

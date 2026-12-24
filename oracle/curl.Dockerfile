@@ -1,4 +1,4 @@
-# The PHP oracle for php2rust-curl: PHP 8.4.27 whose curl extension is built
+# The PHP oracle for php2rs_compatibility_tools::curl: PHP 8.4.27 whose curl extension is built
 # against the libcurl that the crate curl-sys bundles (8.22.0), with the
 # protocols and features that its build.rs chooses. php:8.4.27-cli-bookworm
 # itself has Debian's libcurl 7.88.1, whose options, error texts and getinfo

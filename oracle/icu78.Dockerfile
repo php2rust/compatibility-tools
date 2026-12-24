@@ -1,4 +1,4 @@
-# The PHP oracle for php2rust-intl: PHP 8.4.27 with ext-intl
+# The PHP oracle for php2rs_compatibility_tools::intl: PHP 8.4.27 with ext-intl
 # built against ICU 78.3, the ICU release symfony/intl v8.1.5's data comes
 # from (Resources/data/version.txt, git-info.txt: release-78.3, 21d1eb0f).
 # The Rust side collates with ICU4X on the same CLDR (48), so the recorded

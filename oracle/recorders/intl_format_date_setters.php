@@ -1,6 +1,6 @@
 <?php
 // IntlDateFormatter's setters as symfony/form's DateType calls them, on
-// ICU 78.3 (crates/php2rust-intl-format/tests/data/date_setters.json,
+// ICU 78.3 (crates/php2rs-compatibility-tools/tests/intl_format/data/date_setters.json,
 // scripts/record.sh intl-format-date-setters, the php-icu78 service):
 // setPattern(), setTimeZone(), setLenient()/isLenient() and parse()
 // without an offset, each followed by what the formatter then writes and

@@ -1,7 +1,7 @@
 <?php
 // The getters and setters of ext/intl's NumberFormatter and
 // IntlDateFormatter, and IntlCalendar, on ICU 78.3 (the php-icu78
-// service), for crates/php2rust-intl-format/tests/data/getters.json (scripts/record.sh
+// service), for crates/php2rs-compatibility-tools/tests/intl_format/data/getters.json (scripts/record.sh
 // intl-getters). They are what twig/intl-extra reads from and writes to
 // its prototype formatters (`new IntlExtension($dateFormatterPrototype,
 // $numberFormatterPrototype)`).

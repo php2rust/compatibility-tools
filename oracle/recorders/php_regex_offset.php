@@ -1,6 +1,6 @@
 <?php
 // preg_match($pattern, $subject, $m, PREG_OFFSET_CAPTURE, $offset), for
-// crates/php2rust-regex/tests/data/offset.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/regex/data/offset.json (scripts/record.sh
 // regex-offset): what `\G`, `^`, `\A`, `\b` and look-behinds see when the
 // match starts at an offset, and where `/A` anchors. Each case: pattern, subject, offset, and the
 // whole match as [text, byte offset], or null where nothing matches.

@@ -1,7 +1,7 @@
 <?php
 // preg_match_all($pattern, $subject, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)
 // and preg_replace($pattern, '[$0]', $subject), for
-// crates/php2rust-regex/tests/data/match_all.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/regex/data/match_all.json (scripts/record.sh
 // regex-match-all): after an empty match PCRE tries again at the same
 // offset for a non-empty match before it moves on one character, and `\K`
 // moves the reported start of a match; under `/A` each

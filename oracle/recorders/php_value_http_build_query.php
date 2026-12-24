@@ -1,6 +1,6 @@
 <?php
 // http_build_query($data, '', $separator, $encoding) answers for
-// crates/php2rust-value/tests/data/http_build_query.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/value/data/http_build_query.json (scripts/record.sh
 // value): hand-picked arrays (scalars of every type, floats, nested
 // and empty arrays, int and special-character keys), then generated ones,
 // each with both encodings. An entry is [data, separator (base64),

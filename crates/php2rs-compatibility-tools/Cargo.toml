@@ -1,0 +1,191 @@
+[package]
+name = "php2rs-compatibility-tools"
+version = "0.1.0"
+edition = "2024"
+# MIT, except: intl_format (BSD-3-Clause, its date parser Unicode-3.0) and
+# intl's zend_sort.rs (Zend-2.0). dom_html keeps libxml2's MIT notice.
+license = "MIT AND BSD-3-Clause AND Unicode-3.0 AND Zend-2.0"
+description = "PHP's runtime behaviour in Rust, for code ported from PHP: values, preg_*, dates, intl, DOM, hash and curl, each an optional feature"
+repository = "https://github.com/php2rust/compatibility-tools"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "porting", "compatibility"]
+categories = ["development-tools", "encoding"]
+# Not published before the owner's decision.
+publish = false
+# The tests and their recorded vectors (about 80 MB) stay in the repository.
+include = ["/src", "/data", "/docs", "/README.md", "/LICENSE*"]
+autotests = false
+
+[features]
+default = []
+# One feature for each module.
+value = ["dep:getrandom", "dep:jiff"]
+regex = ["dep:fancy-regex"]
+hash = [
+    "value",
+    "dep:crc32fast",
+    "dep:hmac",
+    "dep:md-5",
+    "dep:sha1",
+    "dep:sha2",
+    "dep:subtle",
+    "dep:twox-hash",
+]
+date = ["value"]
+intl = [
+    "value",
+    "dep:icu_collator",
+    "dep:icu_locale_core",
+    "dep:icu_normalizer",
+    "dep:icu_properties",
+    "dep:idna",
+]
+intl-format = [
+    "date",
+    "intl",
+    "dep:fixed_decimal",
+    "dep:icu_calendar",
+    "dep:icu_datetime",
+    "dep:icu_decimal",
+    "dep:icu_locale",
+    "dep:icu_plurals",
+    "dep:icu_time",
+    "dep:writeable",
+]
+dom = []
+dom-html = []
+curl = ["value", "dep:curl", "dep:curl-sys", "dep:openssl-probe", "dep:parking_lot"]
+runtime = ["value", "dep:indexmap"]
+# Test helpers; free of the PHP value types.
+test-support = ["dep:serde_json"]
+# Reading values recorded from PHP, for tests (src/value/vectors.rs).
+vectors = ["value", "dep:serde_json"]
+
+[dependencies]
+# value: random_bytes() and random_int().
+getrandom = { version = "0.4.3", optional = true }
+# value, date, intl-format: IANA time zones from the bundled tzdb, so the
+# answers do not depend on the host's zoneinfo files (PHP bundles its own copy).
+jiff = { version = "1.0.3", default-features = false, features = ["std", "tzdb-bundle-always"], optional = true }
+# vectors, test-support.
+serde_json = { version = "1.0.154", optional = true }
+# regex.
+fancy-regex = { version = "0.20.2", optional = true }
+# hash.
+crc32fast = { version = "1.5.0", optional = true }
+hmac = { version = "0.13.0", optional = true }
+md-5 = { version = "0.11.0", default-features = false, optional = true }
+sha1 = { version = "0.11.0", default-features = false, optional = true }
+sha2 = { version = "0.11.2", default-features = false, optional = true }
+subtle = { version = "2.6.1", default-features = false, optional = true }
+twox-hash = { version = "2.1.5", default-features = false, features = ["alloc", "xxhash3_64", "xxhash3_128", "xxhash64"], optional = true }
+# intl, intl-format. ICU4X 2.3 ships CLDR 48.2, the CLDR of ICU 78.3 that the
+# oracle (and symfony/intl's data) use; 2.4 moves to CLDR 49.
+icu_calendar = { version = "~2.3", optional = true }
+icu_collator = { version = "~2.3", optional = true }
+icu_datetime = { version = "~2.3", optional = true }
+icu_decimal = { version = "~2.3", optional = true }
+icu_locale = { version = "~2.3", optional = true }
+icu_locale_core = { version = "~2.3", optional = true }
+icu_normalizer = { version = "~2.3", optional = true }
+icu_plurals = { version = "~2.3", optional = true }
+icu_properties = { version = "~2.3", optional = true }
+icu_time = { version = "~2.3", optional = true }
+fixed_decimal = { version = "0.7", optional = true }
+writeable = { version = "0.6", optional = true }
+# Only its Punycode: its UTS 46 processing has no transitional mode, always
+# checks the bidi and joiner rules, and does not say which error it found.
+idna = { version = "1.1.0", default-features = false, features = ["alloc", "compiled_data"], optional = true }
+# curl: the versions and features of php2rust/symfony--symfony-rs's
+# http-client, so a build has one curl-sys (the bundled libcurl 8.22.0).
+curl = { version = "0.4.51", default-features = false, features = ["ssl", "static-curl", "http2", "ntlm"], optional = true }
+# The feature only declares curl_easy_upkeep().
+curl-sys = { version = "0.4.91", default-features = false, features = ["upkeep_7_62_0"], optional = true }
+# A lock that a callback can take again on the thread of its transfer.
+parking_lot = { version = "0.12", optional = true }
+# runtime.
+indexmap = { version = "2.14.2", optional = true }
+
+[target.'cfg(all(unix, not(target_vendor = "apple")))'.dependencies]
+# Where the system keeps its CA certificates (the crate curl's own choice).
+openssl-probe = { version = "0.1.2", optional = true }
+
+[dev-dependencies]
+rstest = { version = "0.28.0", default-features = false }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order", "unbounded_depth"] }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true
+
+# One test binary for each module, so that the process-wide state of one
+# (time zone, error handler, pcre.backtrack_limit) cannot reach another.
+
+[[test]]
+name = "value"
+path = "tests/value/main.rs"
+required-features = ["value", "vectors"]
+
+[[test]]
+name = "regex_backtrack_limit"
+path = "tests/regex/backtrack_limit.rs"
+required-features = ["regex"]
+
+[[test]]
+name = "regex_backtrack_limit_held_out"
+path = "tests/regex/backtrack_limit_held_out.rs"
+required-features = ["regex"]
+
+[[test]]
+name = "regex_match_all"
+path = "tests/regex/match_all.rs"
+required-features = ["regex"]
+
+[[test]]
+name = "regex_offset"
+path = "tests/regex/offset.rs"
+required-features = ["regex"]
+
+[[test]]
+name = "hash"
+path = "tests/hash/hash.rs"
+required-features = ["hash", "vectors"]
+
+[[test]]
+name = "date"
+path = "tests/date/main.rs"
+required-features = ["date", "vectors"]
+
+[[test]]
+name = "intl"
+path = "tests/intl/main.rs"
+required-features = ["intl", "vectors"]
+
+[[test]]
+name = "intl_format"
+path = "tests/intl_format/main.rs"
+required-features = ["intl-format", "vectors"]
+
+[[test]]
+name = "dom"
+path = "tests/dom/main.rs"
+required-features = ["dom", "vectors"]
+
+[[test]]
+name = "dom_html"
+path = "tests/dom_html/main.rs"
+required-features = ["dom-html", "vectors"]
+
+[[test]]
+name = "curl"
+path = "tests/curl/main.rs"
+required-features = ["curl", "vectors"]
+
+[[test]]
+name = "test_support"
+path = "tests/test_support/main.rs"
+required-features = ["test-support", "vectors"]

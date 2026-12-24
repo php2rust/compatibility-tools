@@ -2,24 +2,12 @@
 name = "php2rust-test-support"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
 license = "MIT"
 publish = false
-description = "Test helpers for the php2rust ports: recorded PHP vectors, PHPUnit-style assertions and exception checks, and locks for process-wide state"
-# The integration tests build as one binary (tests/main.rs).
-autotests = false
+description = "The old name of php2rs-compatibility-tools' module test_support; use that crate instead"
 
-[[test]]
-name = "integration"
-path = "tests/main.rs"
-
-# Keep this crate free of the other compatibility-tools crates: a repository
-# can then use it as a dev-dependency without the PHP value types.
 [dependencies]
-serde_json = "1.0.154"
-
-[dev-dependencies]
-rstest = { version = "0.28.0", default-features = false }
+php2rs-compatibility-tools = { path = "../php2rs-compatibility-tools", features = ["test-support"] }
 
 [lints]
 workspace = true

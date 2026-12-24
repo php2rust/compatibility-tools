@@ -2,7 +2,7 @@
 // IntlDateFormatter::format() and parse() with the Republic of China
 // calendar (IntlCalendar::createInstance(null, 'zh_TW@calendar=roc'), as
 // symfony/form's DateTypeTest makes it), on ICU 78.3
-// (crates/php2rust-intl-format/tests/data/date_roc.json,
+// (crates/php2rs-compatibility-tools/tests/intl_format/data/date_roc.json,
 // scripts/record.sh intl-format-date-roc, the php-icu78 service).
 //
 // "format": a locale, a calendar locale, a zone and a pattern, with what

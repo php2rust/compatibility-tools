@@ -1,6 +1,6 @@
 <?php
 // The HTTP server of the curl recorders: it answers by path, in child
-// processes. php2rust-curl's tests/server.rs is the same server in Rust.
+// processes. php2rs_compatibility_tools::curl's tests/server.rs is the same server in Rust.
 
 /// Starts the server; gives its port.
 function start_server(): int

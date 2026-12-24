@@ -34,7 +34,7 @@ $closed = fopen('php://temp', 'w+');
 fclose($closed);
 $handle = $numbered(curl_init(...), spl_object_id(...), 3001);
 $multi = $numbered(curl_multi_init(...), spl_object_id(...), 4001);
-// php2rust-curl's tests/setopt.rs has the same values
+// php2rs_compatibility_tools::curl's tests/setopt.rs has the same values
 $values = [
     'null' => null,
     'true' => true,

@@ -1,6 +1,6 @@
 <?php
 // var_dump() of scalars and arrays, for
-// crates/php2rust-value/tests/data/var_dump.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/value/data/var_dump.json (scripts/record.sh
 // value-var-dump): each case is the typed arguments and the printed text.
 
 ini_set('display_errors', 'stderr');

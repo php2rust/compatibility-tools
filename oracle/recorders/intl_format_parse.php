@@ -1,6 +1,6 @@
 <?php
-// NumberFormatter::parse() on ICU 78.3 (crates/php2rust-intl-format/
-// tests/data/parse.json, scripts/record.sh intl-format-parse, the
+// NumberFormatter::parse() on ICU 78.3 (crates/php2rs-compatibility-tools/
+// tests/intl_format/data/parse.json, scripts/record.sh intl-format-parse, the
 // php-icu78 service).
 //
 // - numbers: per locale, per setting (grouping on or off, the fraction

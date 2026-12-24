@@ -2,7 +2,7 @@
 
 These crates copy PHP's runtime behaviour in Rust. Rules:
 
-- A crate belongs here only when packages of more than one repository use
+- A module belongs here only when packages of more than one repository use
   it (the owner's rule, 3 Dec 2026); code one port uses stays in that
   port's repository.
 - No PHP source code in this repository, under any licence (php-src
@@ -10,22 +10,22 @@ These crates copy PHP's runtime behaviour in Rust. Rules:
   running it (`oracle/`) and from its documentation, then written
   independently.
   One exception, by the owner's decision (4 Dec 2026):
-  `crates/php2rust-intl/src/zend_sort.rs` is ported from php-src's
+  `crates/php2rs-compatibility-tools/src/intl/zend_sort.rs` is ported from php-src's
   `Zend/zend_sort.c` (php-8.4.27), because PHP's sort is not stable and
   only its algorithm leaves equal values where PHP does. It keeps the Zend
-  Engine License 2.00 (`crates/php2rust-intl/src/LICENSE-Zend`). No other
+  Engine License 2.00 (`crates/php2rs-compatibility-tools/src/intl/LICENSE-Zend`). No other
   PHP source may be added.
   A second exception, by the owner's decision (3 Dec 2026, kept when the
-  crate moved here on 4 Dec 2026): `crates/php2rust-dom-html` is derived
+  crate moved here on 4 Dec 2026): the module `dom_html` is derived
   from libxml2 2.9.14's C sources (`HTMLparser.c`, `HTMLtree.c`, `SAX2.c`,
-  `entities.c`; MIT, `crates/php2rust-dom-html/LICENSE-libxml2`), because
+  `entities.c`; MIT, `crates/php2rs-compatibility-tools/LICENSE-libxml2`), because
   libxml's HTML repairs are too many to learn from the oracle alone; the
   libxml2 source itself is not committed.
   A third exception, by the owner's decision (15 Dec 2026):
-  `crates/php2rust-intl-format`'s date parsing (`src/date_parse.rs`,
+  the module `intl_format`'s date parsing (`src/date_parse.rs`,
   `src/parse_calendar.rs`, `src/zone_parse.rs`) is ported from ICU 78's C++
   sources (`smpdtfmt.cpp`, `calendar.cpp`, `gregocal.cpp`, `tzfmt.cpp`;
-  Unicode License V3, `crates/php2rust-intl-format/src/LICENSE-ICU`),
+  Unicode License V3, `crates/php2rs-compatibility-tools/src/intl_format/LICENSE-ICU`),
   because only ICU's exact rules parse every text as PHP does; the ICU
   source itself is not committed. No other crate takes code from libxml2,
   ICU or another C library.
@@ -36,9 +36,11 @@ These crates copy PHP's runtime behaviour in Rust. Rules:
   (a recorder in `oracle/recorders/`, a target in `scripts/record.sh`) and
   a row in the crate README's contract table. Nothing outside the table is
   claimed.
-- No `unsafe`, except in php2rust-curl, which wraps libcurl. No
+- No `unsafe`, except in the module `curl`, which wraps libcurl. No
   `unwrap`/`expect` on input; return an error. Prefer fewer dependencies.
 - Keep `publish = false` until the owner decides to publish.
+- The old crate names (`php2rust-value` and so on) only forward to the module
+  of `php2rs-compatibility-tools`. Put no code in them.
 - Run `python scripts/port_check.py` before a push (see "Port check"
   below). There is no hosted CI; do not add GitHub workflows.
 - Small commits; name the PHP function or area in the message.

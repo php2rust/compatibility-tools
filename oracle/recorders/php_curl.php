@@ -1,6 +1,6 @@
 <?php
 // Runs the scripts of php_curl_cases.json with PHP's curl extension and
-// prints what every step gives. php2rust-curl's tests/replay.rs runs the same
+// prints what every step gives. php2rs_compatibility_tools::curl's tests/replay.rs runs the same
 // scripts and describes them there.
 //
 // Run on PHP 8.4.27 with curl-sys's libcurl 8.22.0 (curl.Dockerfile).

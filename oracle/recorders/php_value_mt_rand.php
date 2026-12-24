@@ -1,6 +1,6 @@
 <?php
 // mt_srand(), mt_rand(), mt_rand($min, $max) and shuffle() answers for
-// crates/php2rust-value/tests/data/mt_rand.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/value/data/mt_rand.json (scripts/record.sh
 // value-mt-rand): for each seed, 20 draws of mt_rand(), then (seeded again)
 // 20 draws in each range, then (seeded again) shuffle() of lists of 1 to
 // 12 values.

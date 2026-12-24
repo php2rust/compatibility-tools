@@ -1,4 +1,4 @@
-"""Writes php2rust-intl's data/icu_timezone_ids.txt from the recorded
+"""Writes php2rs_compatibility_tools::intl's data/icu_timezone_ids.txt from the recorded
 answers (tests/data/timezone_locale.json): ICU's zone IDs
 (IntlTimeZone::createEnumeration()), one per line, in ICU's order.
 

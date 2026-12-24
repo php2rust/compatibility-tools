@@ -1,5 +1,5 @@
 <?php
-// PHP value behaviour for crates/php2rust-value/tests/data/php.json
+// PHP value behaviour for crates/php2rs-compatibility-tools/tests/value/data/php.json
 // (scripts/record.sh value). Floats travel as 16 hex digits of their
 // IEEE 754 bits; every other value as [type, value] from typed().
 

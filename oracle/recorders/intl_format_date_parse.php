@@ -1,6 +1,6 @@
 <?php
 // IntlDateFormatter::parse() on ICU 78.3, not lenient (crates/
-// php2rust-intl-format/tests/data/date_parse.json, scripts/record.sh
+// php2rs_compatibility_tools::intl-format/tests/data/date_parse.json, scripts/record.sh
 // intl-format-date-parse, the php-icu78 service).
 //
 // Each formatter is made from a locale, a date type and a time type or a

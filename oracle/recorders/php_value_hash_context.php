@@ -1,7 +1,7 @@
 <?php
 // hash_init('md5'), hash_update(), hash_final(), hash_copy() and the
 // HashContext's __serialize() answers for
-// crates/php2rust-value/tests/data/hash_context.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/value/data/hash_context.json (scripts/record.sh
 // value-hash-context): for each list of chunks, the serialized state after
 // each hash_update() (the buffer in hexadecimal), the digest, and what a
 // finalized context and another algorithm throw.

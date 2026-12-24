@@ -2,63 +2,63 @@
 # Record test vectors from real PHP (the oracle in oracle/, Docker) into the
 # crates' tests/data/ files.
 #
-#   scripts/record.sh value        crates/php2rust-value/tests/data/{php,filter,parse_str,parse_url,loose_equals,http_build_query}.json
-#   scripts/record.sh value-decode crates/php2rust-value/tests/data/{html_entity_decode,json_decode}.json
-#   scripts/record.sh value-json   crates/php2rust-value/tests/data/json_encode.json
-#   scripts/record.sh value-dates  crates/php2rust-value/tests/data/dates.json
-#   scripts/record.sh value-array-access crates/php2rust-value/tests/data/array_access.json
-#   scripts/record.sh value-version-compare crates/php2rust-value/tests/data/version_compare.json
-#   scripts/record.sh value-named-zones crates/php2rust-value/tests/data/named_zones.json
-#   scripts/record.sh value-streams crates/php2rust-value/tests/data/streams.json
-#   scripts/record.sh value-stream-contexts crates/php2rust-value/tests/data/stream_contexts.json
-#   scripts/record.sh value-args   crates/php2rust-value/tests/data/named_args.json
-#   scripts/record.sh value-functions crates/php2rust-value/tests/data/functions.json
-#   scripts/record.sh value-enums  crates/php2rust-value/tests/data/enums.json
-#   scripts/record.sh value-spl    crates/php2rust-value/tests/data/spl.json
-#   scripts/record.sh value-error-handler crates/php2rust-value/tests/data/error_handler.json
-#   scripts/record.sh value-error-state crates/php2rust-value/tests/data/error_state.json
-#   scripts/record.sh value-stream-wrappers crates/php2rust-value/tests/data/stream_wrappers.json
-#   scripts/record.sh value-stream-reentry crates/php2rust-value/tests/data/stream_reentry.json
-#   scripts/record.sh value-filter-address crates/php2rust-value/tests/data/filter_address.json
-#   scripts/record.sh value-magic-properties crates/php2rust-value/tests/data/magic_properties.json
-#   scripts/record.sh value-serialize-refs crates/php2rust-value/tests/data/serialize_refs.json
-#   scripts/record.sh value-serialize-refused crates/php2rust-value/tests/data/serialize_refused.json
-#   scripts/record.sh value-reflection crates/php2rust-value/tests/data/reflection.json
-#   scripts/record.sh value-mt-rand crates/php2rust-value/tests/data/mt_rand.json
-#   scripts/record.sh value-hash-context crates/php2rust-value/tests/data/hash_context.json
-#   scripts/record.sh value-deep-clone crates/php2rust-value/tests/data/deep_clone.json (the php-symfony service: the demo's vendor/)
-#   scripts/record.sh date         crates/php2rust-date/tests/data/php_date.json, objects.json, intervals.json
-#   scripts/record.sh date-list-identifiers  crates/php2rust-date/tests/data/list_identifiers.json, data/timezonedb.tsv
-#   scripts/record.sh date-zones   crates/php2rust-date/tests/data/zones.json, data/abbreviations.tsv
-#   scripts/record.sh date-relative crates/php2rust-date/tests/data/relative.json
-#   scripts/record.sh date-period  crates/php2rust-date/tests/data/period.json
-#   scripts/record.sh date-diff-objects crates/php2rust-date/tests/data/diff_objects.json
-#   scripts/record.sh intl         crates/php2rust-intl/tests/data/intl.json (the php-icu78 service: ICU 78.3)
-#   scripts/record.sh intl-idn     crates/php2rust-intl/tests/data/idn.json (the php service: ICU 72.1)
-#   scripts/record.sh intl-timezone-locale   crates/php2rust-intl/tests/data/timezone_locale.json, data/icu_timezone_ids.txt (php-icu78)
-#   scripts/record.sh intl-format-number   crates/php2rust-intl-format/tests/data/number.json, data/number_*.tsv, data/currency_*.tsv (php-icu78)
-#   scripts/record.sh intl-format-getters  crates/php2rust-intl-format/tests/data/getters.json, data/date_actual.tsv, data/number_approximately.tsv (php-icu78)
-#   scripts/record.sh intl-format-date     crates/php2rust-intl-format/tests/data/date.json, data/date_{patterns,gmt,names}.tsv (php-icu78)
-#   scripts/record.sh intl-format-parse    crates/php2rust-intl-format/tests/data/parse.json (NumberFormatter::parse(), php-icu78)
-#   scripts/record.sh intl-format-date-parse crates/php2rust-intl-format/tests/data/date_parse.json (IntlDateFormatter::parse(), php-icu78)
-#   scripts/record.sh intl-format-date-setters crates/php2rust-intl-format/tests/data/date_setters.json (IntlDateFormatter setters, php-icu78)
-#   scripts/record.sh intl-format-date-proleptic crates/php2rust-intl-format/tests/data/date_proleptic.json (format() before 1582, php-icu78)
-#   scripts/record.sh intl-format-date-roc crates/php2rust-intl-format/tests/data/date_roc.json (the roc calendar, php-icu78)
-#   scripts/record.sh intl-format-time-zone crates/php2rust-intl-format/tests/data/time_zone.json (IntlTimeZone rules, IntlCalendar getters, php-icu78)
-#   scripts/record.sh intl-format-message crates/php2rust-intl-format/tests/data/message_formatter.json (MessageFormatter, php-icu78)
-#   scripts/record.sh dom          crates/php2rust-dom/tests/data/parse.json
-#   scripts/record.sh dom-schema   crates/php2rust-dom/tests/data/schema.json
-#   scripts/record.sh dom-all-extension crates/php2rust-dom/tests/data/schema_all_extension.json
-#   scripts/record.sh dom-integer  crates/php2rust-dom/tests/data/schema_{integer,int}.json
-#   scripts/record.sh dom-modern   crates/php2rust-dom/tests/data/modern.json
-#   scripts/record.sh dom-html     crates/php2rust-dom-html/tests/data/load_html.json
-#   scripts/record.sh dom-html-bytes crates/php2rust-dom-html/tests/data/attribute_bytes.json
-#   scripts/record.sh hash crates/php2rust-hash/tests/data/hash.json
-#   scripts/record.sh regex-offset crates/php2rust-regex/tests/data/offset.json
-#   scripts/record.sh regex-match-all crates/php2rust-regex/tests/data/match_all.json
-#   scripts/record.sh regex-backtrack-limit crates/php2rust-regex/tests/data/backtrack_limit.json
-#   scripts/record.sh regex-backtrack-limit-held-out crates/php2rust-regex/tests/data/backtrack_limit_held_out.json
-#   scripts/record.sh curl         crates/php2rust-curl/tests/data/{constants,setopt,replay}.json, src/constants.rs (the php-curl service: libcurl 8.22.0)
+#   scripts/record.sh value        crates/php2rs-compatibility-tools/tests/value/data/{php,filter,parse_str,parse_url,loose_equals,http_build_query}.json
+#   scripts/record.sh value-decode crates/php2rs-compatibility-tools/tests/value/data/{html_entity_decode,json_decode}.json
+#   scripts/record.sh value-json   crates/php2rs-compatibility-tools/tests/value/data/json_encode.json
+#   scripts/record.sh value-dates  crates/php2rs-compatibility-tools/tests/value/data/dates.json
+#   scripts/record.sh value-array-access crates/php2rs-compatibility-tools/tests/value/data/array_access.json
+#   scripts/record.sh value-version-compare crates/php2rs-compatibility-tools/tests/value/data/version_compare.json
+#   scripts/record.sh value-named-zones crates/php2rs-compatibility-tools/tests/value/data/named_zones.json
+#   scripts/record.sh value-streams crates/php2rs-compatibility-tools/tests/value/data/streams.json
+#   scripts/record.sh value-stream-contexts crates/php2rs-compatibility-tools/tests/value/data/stream_contexts.json
+#   scripts/record.sh value-args   crates/php2rs-compatibility-tools/tests/value/data/named_args.json
+#   scripts/record.sh value-functions crates/php2rs-compatibility-tools/tests/value/data/functions.json
+#   scripts/record.sh value-enums  crates/php2rs-compatibility-tools/tests/value/data/enums.json
+#   scripts/record.sh value-spl    crates/php2rs-compatibility-tools/tests/value/data/spl.json
+#   scripts/record.sh value-error-handler crates/php2rs-compatibility-tools/tests/value/data/error_handler.json
+#   scripts/record.sh value-error-state crates/php2rs-compatibility-tools/tests/value/data/error_state.json
+#   scripts/record.sh value-stream-wrappers crates/php2rs-compatibility-tools/tests/value/data/stream_wrappers.json
+#   scripts/record.sh value-stream-reentry crates/php2rs-compatibility-tools/tests/value/data/stream_reentry.json
+#   scripts/record.sh value-filter-address crates/php2rs-compatibility-tools/tests/value/data/filter_address.json
+#   scripts/record.sh value-magic-properties crates/php2rs-compatibility-tools/tests/value/data/magic_properties.json
+#   scripts/record.sh value-serialize-refs crates/php2rs-compatibility-tools/tests/value/data/serialize_refs.json
+#   scripts/record.sh value-serialize-refused crates/php2rs-compatibility-tools/tests/value/data/serialize_refused.json
+#   scripts/record.sh value-reflection crates/php2rs-compatibility-tools/tests/value/data/reflection.json
+#   scripts/record.sh value-mt-rand crates/php2rs-compatibility-tools/tests/value/data/mt_rand.json
+#   scripts/record.sh value-hash-context crates/php2rs-compatibility-tools/tests/value/data/hash_context.json
+#   scripts/record.sh value-deep-clone crates/php2rs-compatibility-tools/tests/value/data/deep_clone.json (the php-symfony service: the demo's vendor/)
+#   scripts/record.sh date         crates/php2rs-compatibility-tools/tests/date/data/php_date.json, objects.json, intervals.json
+#   scripts/record.sh date-list-identifiers  crates/php2rs-compatibility-tools/tests/date/data/list_identifiers.json, data/timezonedb.tsv
+#   scripts/record.sh date-zones   crates/php2rs-compatibility-tools/tests/date/data/zones.json, data/abbreviations.tsv
+#   scripts/record.sh date-relative crates/php2rs-compatibility-tools/tests/date/data/relative.json
+#   scripts/record.sh date-period  crates/php2rs-compatibility-tools/tests/date/data/period.json
+#   scripts/record.sh date-diff-objects crates/php2rs-compatibility-tools/tests/date/data/diff_objects.json
+#   scripts/record.sh intl         crates/php2rs-compatibility-tools/tests/intl/data/intl.json (the php-icu78 service: ICU 78.3)
+#   scripts/record.sh intl-idn     crates/php2rs-compatibility-tools/tests/intl/data/idn.json (the php service: ICU 72.1)
+#   scripts/record.sh intl-timezone-locale   crates/php2rs-compatibility-tools/tests/intl/data/timezone_locale.json, data/icu_timezone_ids.txt (php-icu78)
+#   scripts/record.sh intl-format-number   crates/php2rs-compatibility-tools/tests/intl_format/data/number.json, data/number_*.tsv, data/currency_*.tsv (php-icu78)
+#   scripts/record.sh intl-format-getters  crates/php2rs-compatibility-tools/tests/intl_format/data/getters.json, data/date_actual.tsv, data/number_approximately.tsv (php-icu78)
+#   scripts/record.sh intl-format-date     crates/php2rs-compatibility-tools/tests/intl_format/data/date.json, data/date_{patterns,gmt,names}.tsv (php-icu78)
+#   scripts/record.sh intl-format-parse    crates/php2rs-compatibility-tools/tests/intl_format/data/parse.json (NumberFormatter::parse(), php-icu78)
+#   scripts/record.sh intl-format-date-parse crates/php2rs-compatibility-tools/tests/intl_format/data/date_parse.json (IntlDateFormatter::parse(), php-icu78)
+#   scripts/record.sh intl-format-date-setters crates/php2rs-compatibility-tools/tests/intl_format/data/date_setters.json (IntlDateFormatter setters, php-icu78)
+#   scripts/record.sh intl-format-date-proleptic crates/php2rs-compatibility-tools/tests/intl_format/data/date_proleptic.json (format() before 1582, php-icu78)
+#   scripts/record.sh intl-format-date-roc crates/php2rs-compatibility-tools/tests/intl_format/data/date_roc.json (the roc calendar, php-icu78)
+#   scripts/record.sh intl-format-time-zone crates/php2rs-compatibility-tools/tests/intl_format/data/time_zone.json (IntlTimeZone rules, IntlCalendar getters, php-icu78)
+#   scripts/record.sh intl-format-message crates/php2rs-compatibility-tools/tests/intl_format/data/message_formatter.json (MessageFormatter, php-icu78)
+#   scripts/record.sh dom          crates/php2rs-compatibility-tools/tests/dom/data/parse.json
+#   scripts/record.sh dom-schema   crates/php2rs-compatibility-tools/tests/dom/data/schema.json
+#   scripts/record.sh dom-all-extension crates/php2rs-compatibility-tools/tests/dom/data/schema_all_extension.json
+#   scripts/record.sh dom-integer  crates/php2rs-compatibility-tools/tests/dom/data/schema_{integer,int}.json
+#   scripts/record.sh dom-modern   crates/php2rs-compatibility-tools/tests/dom/data/modern.json
+#   scripts/record.sh dom-html     crates/php2rs-compatibility-tools/tests/dom_html/data/load_html.json
+#   scripts/record.sh dom-html-bytes crates/php2rs-compatibility-tools/tests/dom_html/data/attribute_bytes.json
+#   scripts/record.sh hash crates/php2rs-compatibility-tools/tests/hash/data/hash.json
+#   scripts/record.sh regex-offset crates/php2rs-compatibility-tools/tests/regex/data/offset.json
+#   scripts/record.sh regex-match-all crates/php2rs-compatibility-tools/tests/regex/data/match_all.json
+#   scripts/record.sh regex-backtrack-limit crates/php2rs-compatibility-tools/tests/regex/data/backtrack_limit.json
+#   scripts/record.sh regex-backtrack-limit-held-out crates/php2rs-compatibility-tools/tests/regex/data/backtrack_limit_held_out.json
+#   scripts/record.sh curl         crates/php2rs-compatibility-tools/tests/curl/data/{constants,setopt,replay}.json, src/constants.rs (the php-curl service: libcurl 8.22.0)
 #   scripts/record.sh all          all of the above
 #
 # The dom targets also read Symfony's XML test fixtures and call Symfony's
@@ -88,8 +88,8 @@ record() {
     echo "written to $out"
 }
 
-value_dir=crates/php2rust-value/tests/data
-dom_dir=crates/php2rust-dom/tests/data
+value_dir=crates/php2rs-compatibility-tools/tests/value/data
+dom_dir=crates/php2rs-compatibility-tools/tests/dom/data
 
 value() {
     record oracle php_value.php "$value_dir/php.json" '"PHP value vectors"'
@@ -226,23 +226,23 @@ value_base64_strict() {
 }
 
 hash_functions() {
-    record oracle php_hash.php crates/php2rust-hash/tests/data/hash.json 'len(d["hash"]), "lengths,", len(d["hmac"]), "hash_hmac(),", len(d["parts"]), "in parts,", len(d["names"]), "names"'
+    record oracle php_hash.php crates/php2rs-compatibility-tools/tests/hash/data/hash.json 'len(d["hash"]), "lengths,", len(d["hmac"]), "hash_hmac(),", len(d["parts"]), "in parts,", len(d["names"]), "names"'
 }
 
 regex_offset() {
-    record oracle php_regex_offset.php crates/php2rust-regex/tests/data/offset.json 'len(d["cases"]), "preg_match() offset cases"'
+    record oracle php_regex_offset.php crates/php2rs-compatibility-tools/tests/regex/data/offset.json 'len(d["cases"]), "preg_match() offset cases"'
 }
 
 regex_match_all() {
-    record oracle php_regex_match_all.php crates/php2rust-regex/tests/data/match_all.json 'len(d["cases"]), "preg_match_all() cases"'
+    record oracle php_regex_match_all.php crates/php2rs-compatibility-tools/tests/regex/data/match_all.json 'len(d["cases"]), "preg_match_all() cases"'
 }
 
 regex_backtrack_limit() {
-    record oracle php_regex_backtrack_limit.php crates/php2rust-regex/tests/data/backtrack_limit.json 'len(d["cases"]), "pcre.backtrack_limit cases"'
+    record oracle php_regex_backtrack_limit.php crates/php2rs-compatibility-tools/tests/regex/data/backtrack_limit.json 'len(d["cases"]), "pcre.backtrack_limit cases"'
 }
 
 regex_backtrack_limit_held_out() {
-    record oracle php_regex_backtrack_limit_held_out.php crates/php2rust-regex/tests/data/backtrack_limit_held_out.json 'len(d["cases"]), "held-out pcre.backtrack_limit cases"'
+    record oracle php_regex_backtrack_limit_held_out.php crates/php2rs-compatibility-tools/tests/regex/data/backtrack_limit_held_out.json 'len(d["cases"]), "held-out pcre.backtrack_limit cases"'
 }
 
 value_unserialize_options() {
@@ -254,47 +254,47 @@ value_deep_clone() {
 }
 
 intl() {
-    record oracle_icu78 php_intl.php crates/php2rust-intl/tests/data/intl.json 'd["icu"], "ICU,", len(d["parse"]), "locale_parse() cases,", len(d["asort"]), "collators"'
+    record oracle_icu78 php_intl.php crates/php2rs-compatibility-tools/tests/intl/data/intl.json 'd["icu"], "ICU,", len(d["parse"]), "locale_parse() cases,", len(d["asort"]), "collators"'
 }
 
 intl_idn() {
-    record oracle intl_idn.php crates/php2rust-intl/tests/data/idn.json 'd["icu"], "ICU,", len(d["cases"]), "idn_to_ascii()/idn_to_utf8() cases"'
+    record oracle intl_idn.php crates/php2rs-compatibility-tools/tests/intl/data/idn.json 'd["icu"], "ICU,", len(d["cases"]), "idn_to_ascii()/idn_to_utf8() cases"'
 }
 
 php_date() {
-    record oracle php_date.php crates/php2rust-date/tests/data/php_date.json 'len(d["parse"]), "date texts,", len(d["modify"]), "modify() calls"'
-    record oracle php_date_objects.php crates/php2rust-date/tests/data/objects.json 'len(d["compare"]), "date comparisons"'
-    record oracle php_date_intervals.php crates/php2rust-date/tests/data/intervals.json 'len(d["shift"]), "add()/sub() cases,", len(d["diff"]), "diff() cases"'
+    record oracle php_date.php crates/php2rs-compatibility-tools/tests/date/data/php_date.json 'len(d["parse"]), "date texts,", len(d["modify"]), "modify() calls"'
+    record oracle php_date_objects.php crates/php2rs-compatibility-tools/tests/date/data/objects.json 'len(d["compare"]), "date comparisons"'
+    record oracle php_date_intervals.php crates/php2rs-compatibility-tools/tests/date/data/intervals.json 'len(d["shift"]), "add()/sub() cases,", len(d["diff"]), "diff() cases"'
 }
 
 date_list_identifiers() {
-    record oracle php_date_list_identifiers.php crates/php2rust-date/tests/data/list_identifiers.json 'd["version"], len(d["all_with_bc"]), "identifiers,", len(d["countries"]), "countries"'
-    python scripts/timezonedb_tsv.py crates/php2rust-date/tests/data/list_identifiers.json crates/php2rust-date/data/timezonedb.tsv
+    record oracle php_date_list_identifiers.php crates/php2rs-compatibility-tools/tests/date/data/list_identifiers.json 'd["version"], len(d["all_with_bc"]), "identifiers,", len(d["countries"]), "countries"'
+    python scripts/timezonedb_tsv.py crates/php2rs-compatibility-tools/tests/date/data/list_identifiers.json crates/php2rs-compatibility-tools/data/date/timezonedb.tsv
 }
 
 date_zones() {
-    record oracle php_date_zones.php crates/php2rust-date/tests/data/zones.json 'len(d["abbreviations"]), "abbreviations,", len(d["parse"]), "texts,", len(d["transitions"]), "getTransitions() calls"'
-    python scripts/abbreviations_tsv.py crates/php2rust-date/tests/data/zones.json crates/php2rust-date/data/abbreviations.tsv
+    record oracle php_date_zones.php crates/php2rs-compatibility-tools/tests/date/data/zones.json 'len(d["abbreviations"]), "abbreviations,", len(d["parse"]), "texts,", len(d["transitions"]), "getTransitions() calls"'
+    python scripts/abbreviations_tsv.py crates/php2rs-compatibility-tools/tests/date/data/zones.json crates/php2rs-compatibility-tools/data/date/abbreviations.tsv
 }
 
 date_relative() {
-    record oracle php_date_relative.php crates/php2rust-date/tests/data/relative.json 'len(d["parse"]), "createFromDateString() texts,", len(d["period"]), "DatePeriod runs,", len(d["iso_period"]), "ISO DatePeriod runs"'
+    record oracle php_date_relative.php crates/php2rs-compatibility-tools/tests/date/data/relative.json 'len(d["parse"]), "createFromDateString() texts,", len(d["period"]), "DatePeriod runs,", len(d["iso_period"]), "ISO DatePeriod runs"'
 }
 
 date_period() {
-    record oracle php_date_period.php crates/php2rust-date/tests/data/period.json 'len(d["construct"]), "DatePeriod constructions"'
+    record oracle php_date_period.php crates/php2rs-compatibility-tools/tests/date/data/period.json 'len(d["construct"]), "DatePeriod constructions"'
 }
 
 date_diff_objects() {
-    record oracle php_date_diff_objects.php crates/php2rust-date/tests/data/diff_objects.json 'len(d), "diff() intervals"'
+    record oracle php_date_diff_objects.php crates/php2rs-compatibility-tools/tests/date/data/diff_objects.json 'len(d), "diff() intervals"'
 }
 
 intl_timezone_locale() {
-    record oracle_icu78 php_intl_timezone_locale.php crates/php2rust-intl/tests/data/timezone_locale.json 'len(d["time_zone_ids"]), "ICU zones,", len(d["create_time_zone"]), "createTimeZone() cases,", len(d["canonicalize"]), "canonicalize() cases"'
-    python scripts/icu_timezone_ids.py crates/php2rust-intl/tests/data/timezone_locale.json crates/php2rust-intl/data/icu_timezone_ids.txt
+    record oracle_icu78 php_intl_timezone_locale.php crates/php2rs-compatibility-tools/tests/intl/data/timezone_locale.json 'len(d["time_zone_ids"]), "ICU zones,", len(d["create_time_zone"]), "createTimeZone() cases,", len(d["canonicalize"]), "canonicalize() cases"'
+    python scripts/icu_timezone_ids.py crates/php2rs-compatibility-tools/tests/intl/data/timezone_locale.json crates/php2rs-compatibility-tools/data/intl/icu_timezone_ids.txt
 }
 
-intl_format_dir=crates/php2rust-intl-format/tests/data
+intl_format_dir=crates/php2rs-compatibility-tools/tests/intl_format/data
 intl_format_number() {
     record oracle_icu78 intl_format_number.php "$intl_format_dir/number.json" 'len(d["locales"]), "locales"'
     python scripts/intl_format_number_data.py
@@ -349,11 +349,11 @@ dom_modern() {
 }
 
 dom_html() {
-    record oracle php_dom_html.php crates/php2rust-dom-html/tests/data/load_html.json 'len(d["ascii"]), "loadHTML() inputs"'
+    record oracle php_dom_html.php crates/php2rs-compatibility-tools/tests/dom_html/data/load_html.json 'len(d["ascii"]), "loadHTML() inputs"'
 }
 
 dom_html_bytes() {
-    record oracle php_dom_html_bytes.php crates/php2rust-dom-html/tests/data/attribute_bytes.json 'len(d), "attribute byte cases"'
+    record oracle php_dom_html_bytes.php crates/php2rs-compatibility-tools/tests/dom_html/data/attribute_bytes.json 'len(d), "attribute byte cases"'
 }
 
 dom_token() {
@@ -394,7 +394,7 @@ dom_schema() {
 }
 
 curl() {
-    local dir=crates/php2rust-curl/tests/data
+    local dir=crates/php2rs-compatibility-tools/tests/curl/data
     record oracle_curl php_curl_constants.php "$dir/constants.json" 'len(d["constants"]), "constants"'
     python scripts/curl_constants.py
     record oracle_curl php_curl_setopt.php "$dir/setopt.json" 'sum(len(g["options"]) for g in d), "options"'

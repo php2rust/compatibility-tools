@@ -1,6 +1,6 @@
 <?php
 // Zone abbreviations and DateTimeZone::getTransitions(), for
-// crates/php2rust-date/tests/data/zones.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/date/data/zones.json (scripts/record.sh
 // date-zones), which also writes the crate's data/abbreviations.tsv:
 //
 // - abbreviations: for every key of DateTimeZone::listAbbreviations(),

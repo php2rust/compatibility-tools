@@ -2,7 +2,7 @@
 // The DateInterval object diff() returns (its properties and
 // __serialize(), with `days`), and a DatePeriod built on it (its
 // __serialize() and getDateInterval()), for
-// crates/php2rust-date/tests/data/diff_objects.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/date/data/diff_objects.json (scripts/record.sh
 // date-diff-objects).
 
 error_reporting(E_ALL);

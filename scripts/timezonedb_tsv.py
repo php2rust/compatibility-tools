@@ -1,4 +1,4 @@
-"""Writes php2rust-date's data/timezonedb.tsv from the recorded
+"""Writes php2rs_compatibility_tools::date's data/timezonedb.tsv from the recorded
 listIdentifiers() answers (tests/data/list_identifiers.json): one line per
 identifier of PHP's timezone index, in PHP's order, with "1" when
 listIdentifiers(ALL) lists it, the country PER_COUNTRY lists it under, and
