@@ -18,7 +18,7 @@ use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::ops::{spaceship, to_float, to_int};
 use php2rs_compatibility_tools::value::stream::{
     self, Resource, SEEK_CUR, SEEK_END, SEEK_SET, fclose, feof, fopen, fread, fseek, ftell, fwrite,
-    rewind, stream_get_contents, stream_get_meta_data, tmpfile,
+    rewind, stream_get_contents, stream_get_meta_data, stream_size, temp_stream, tmpfile,
 };
 use php2rs_compatibility_tools::value::{
     Key, PhpArray, PhpString, Thrown, Value, json, serialize, var_dump,
@@ -234,6 +234,18 @@ fn stream_scripts() {
         }
     }
     let _ = fs::remove_file(&file);
+}
+
+#[test]
+fn size_of_a_file_is_known_on_all_systems() {
+    let file = tmpfile().unwrap();
+    assert_eq!(stream_size(&file).unwrap(), Some(0));
+    fwrite(&file, b"some text").unwrap();
+    assert_eq!(stream_size(&file).unwrap(), Some(9));
+    let memory = temp_stream(b"text");
+    assert_eq!(stream_size(&memory).unwrap(), Some(4));
+    fclose(&file).unwrap();
+    assert_eq!(stream_size(&file).unwrap_err().class, "TypeError");
 }
 
 #[test]
