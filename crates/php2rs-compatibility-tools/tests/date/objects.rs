@@ -13,7 +13,7 @@ use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
 use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::deep_clone::deep_clone;
 use php2rs_compatibility_tools::value::value::same_object;
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, ops};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, datetime, ops};
 use serde_json::{Value as Json, json};
 
 fn data() -> Json {
@@ -210,5 +210,36 @@ fn deep_clone_copies_dates() {
             date_of(&copy).unwrap().format("Y-m-d H:i:s.u e"),
             "2020-01-02 03:04:05.500000 UTC"
         );
+    }
+}
+
+/// The objects of `value::datetime` have the same PHP classes.
+#[test]
+fn date_of_reads_the_date_objects_of_the_value_module() {
+    let zones = [
+        datetime::TimeZone::Utc,
+        datetime::TimeZone::Zulu,
+        datetime::TimeZone::Gmt,
+        datetime::TimeZone::Offset(19_800),
+        datetime::TimeZone::Offset(-12_600),
+        datetime::TimeZone::identifier("Europe/Berlin").unwrap(),
+    ];
+    for zone in zones {
+        let date = datetime::DateTimeImmutable::from_timestamp(1_720_000_000, 123_456, zone);
+        for value in [
+            datetime::DateTime::object(date.clone()),
+            date.clone().object(),
+        ] {
+            let read = date_of(&value).expect("a date");
+            for format in ["Y-m-d H:i:s.u P T e", "U"] {
+                assert_eq!(read.format(format), date.format(format));
+            }
+            assert_eq!(
+                i64::from(read.get_timezone().timezone_type()),
+                date.zone().timezone_type()
+            );
+            // `==` between the two modules' objects.
+            assert!(loose_equals(&Value::new_object(read), &value));
+        }
     }
 }

@@ -97,7 +97,9 @@ struct Date {
 impl Date {
     fn of(value: &Value) -> Option<Self> {
         let date = date_of(value)?;
-        let mutable = matches!(value, Value::Object(o) if o.instance_of("DateTime"));
+        let mutable = value
+            .as_object()
+            .is_some_and(|o| o.class() == "DateTime" || o.instance_of("DateTime"));
         Some(Self { date, mutable })
     }
 

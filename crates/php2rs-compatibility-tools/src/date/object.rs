@@ -21,7 +21,7 @@ use std::sync::{Mutex, PoisonError};
 use crate::date::{DateError, DateTimeImmutable, DateTimeZone};
 use crate::value::deep_clone::{DeepCloner, NotInstantiable};
 use crate::value::value::{Object, new_object};
-use crate::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use crate::value::{PhpArray, PhpObject, PhpString, Thrown, Value, datetime};
 
 /// A [`DateError`] as the exception PHP throws.
 pub fn thrown(error: &DateError) -> Thrown {
@@ -29,7 +29,9 @@ pub fn thrown(error: &DateError) -> Thrown {
 }
 
 /// The date a value holds, for a `DateTimeImmutable` or `DateTime` object
-/// (or an object of a class that extends one).
+/// (or an object of a class that extends one). The date objects of
+/// [`crate::value::datetime`], which Doctrine DBAL reads from a database,
+/// are dates of the same PHP classes.
 pub fn date_of(value: &Value) -> Option<DateTimeImmutable> {
     match value {
         Value::Object(o) => date_of_object(&**o),
@@ -42,7 +44,29 @@ fn date_of_object(object: &dyn PhpObject) -> Option<DateTimeImmutable> {
         .downcast_ref::<DateTimeImmutable>()
         .cloned()
         .or_else(|| object.downcast_ref::<DateTime>().map(DateTime::get))
+        .or_else(|| {
+            object
+                .downcast_ref::<datetime::DateTimeImmutable>()
+                .and_then(from_value_date)
+        })
+        .or_else(|| {
+            object
+                .downcast_ref::<datetime::DateTime>()
+                .and_then(|date| from_value_date(&date.get()))
+        })
         .or_else(|| object.internal_parent().and_then(date_of_object))
+}
+
+/// A date of [`crate::value::datetime`] as this module's type: the same
+/// instant in the zone of the same name. `None` when this module does not
+/// read the zone's name.
+fn from_value_date(date: &datetime::DateTimeImmutable) -> Option<DateTimeImmutable> {
+    let zone = DateTimeZone::new(&date.zone().name()).ok()?;
+    Some(DateTimeImmutable::from_parts(
+        date.timestamp(),
+        date.microsecond(),
+        zone,
+    ))
 }
 
 /// The zone a value holds, for a `DateTimeZone` object.
