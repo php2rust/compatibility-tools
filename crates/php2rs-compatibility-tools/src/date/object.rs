@@ -39,7 +39,7 @@ pub fn date_of(value: &Value) -> Option<DateTimeImmutable> {
     }
 }
 
-fn date_of_object(object: &dyn PhpObject) -> Option<DateTimeImmutable> {
+pub(crate) fn date_of_object(object: &dyn PhpObject) -> Option<DateTimeImmutable> {
     object
         .downcast_ref::<DateTimeImmutable>()
         .cloned()
