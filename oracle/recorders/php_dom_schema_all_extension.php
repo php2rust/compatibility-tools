@@ -1,7 +1,7 @@
 <?php
 // xs:all and complexContent extensions that add particles or attributes,
 // recorded from PHP 8.4.27/libxml for
-// crates/php2rust-dom/tests/data/schema_all_extension.json
+// crates/php2rs-compatibility-tools/tests/dom/data/schema_all_extension.json
 // (scripts/record.sh dom-all-extension). Each case is a schema, a document,
 // what schemaValidateSource() returned and libxml's errors.
 

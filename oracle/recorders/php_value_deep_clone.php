@@ -1,6 +1,6 @@
 <?php
 // var-exporter's DeepCloner (symfony/polyfill-deepclone), for
-// crates/php2rust-value/tests/data/deep_clone.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/value/data/deep_clone.json (scripts/record.sh
 // value-deep-clone): isStaticValue(), the copy (serialize() of it), whether
 // a copied object is a new instance, whether two references to one object
 // stay one object, and the exception for values that cannot be copied.

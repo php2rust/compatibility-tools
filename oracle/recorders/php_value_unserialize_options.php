@@ -1,6 +1,6 @@
 <?php
 // unserialize() with its options and the settings that change it, for
-// crates/php2rust-value/tests/data/unserialize_options.json
+// crates/php2rs-compatibility-tools/tests/value/data/unserialize_options.json
 // (scripts/record.sh value-unserialize-options): allowed_classes (true or
 // a list), max_depth, unserialize_callback_func, an autoloader that throws,
 // typed properties and __wakeup() that throw. For each case: the input (in

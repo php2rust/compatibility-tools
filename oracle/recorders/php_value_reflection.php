@@ -1,6 +1,6 @@
 <?php
 // Engine checks at a method call and a property access from global scope,
-// for crates/php2rust-value/tests/data/reflection.json
+// for crates/php2rs-compatibility-tools/tests/value/data/reflection.json
 // (scripts/record.sh value-reflection), in coercive mode (no strict_types).
 //
 // "types": per declared type, its canonical string ((string) of the

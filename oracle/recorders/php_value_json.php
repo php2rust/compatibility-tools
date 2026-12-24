@@ -1,6 +1,6 @@
 <?php
 // json_encode($value, $flags, $depth) and json_decode($json) (objects as
-// stdClass) answers, for crates/php2rust-value/tests/data/json_encode.json
+// stdClass) answers, for crates/php2rs-compatibility-tools/tests/value/data/json_encode.json
 // (scripts/record.sh value-json).
 //
 // "encode": hand-picked values (float layouts, every escape and flag,

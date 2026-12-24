@@ -1,6 +1,6 @@
 <?php
 // What PHP's date extension answers, for
-// crates/php2rust-date/tests/data/php_date.json (scripts/record.sh date):
+// crates/php2rs-compatibility-tools/tests/date/data/php_date.json (scripts/record.sh date):
 //
 // - timezones: new DateTimeZone($name): getName() and timezone_type, or
 //   the exception;

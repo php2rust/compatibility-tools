@@ -2,7 +2,7 @@
 
 // Records user stream wrappers (stream_wrapper_register()) in PHP: which
 // wrapper methods each stream function calls, its result, and the errors
-// an error handler gets, for tests/stream_wrappers.rs in php2rust-value.
+// an error handler gets, for tests/stream_wrappers.rs in php2rs_compatibility_tools::value.
 //
 // "sequences" are drawn at random (with fixed seeds) over wrappers that
 // answer normally, fail, answer short, or lack a method.

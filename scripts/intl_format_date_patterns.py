@@ -1,5 +1,5 @@
-"""Write crates/php2rust-intl-format/data/date_patterns.tsv and date_gmt.tsv from the
-recorded answers in crates/php2rust-intl-format/tests/data/date.json (scripts/record.sh
+"""Write crates/php2rs-compatibility-tools/data/intl_format/date_patterns.tsv and date_gmt.tsv from the
+recorded answers in crates/php2rs-compatibility-tools/tests/intl_format/data/date.json (scripts/record.sh
 intl-date).
 
 One line per locale ICU 78.3 ships, in ICU's order: the locale, then the
@@ -23,7 +23,7 @@ import json
 import os
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-data = json.load(open(os.path.join(root, 'crates/php2rust-intl-format/tests/data/date.json'), encoding='utf-8'))
+data = json.load(open(os.path.join(root, 'crates/php2rs-compatibility-tools/tests/intl_format/data/date.json'), encoding='utf-8'))
 rows = {s['locale']: s['patterns'] for s in data['styles']}
 
 
@@ -44,7 +44,7 @@ for s in data['styles']:
         lines.append(loc)
     else:
         lines.append('\t'.join([loc] + pats))
-out = os.path.join(root, 'crates/php2rust-intl-format/data/date_patterns.tsv')
+out = os.path.join(root, 'crates/php2rs-compatibility-tools/data/intl_format/date_patterns.tsv')
 os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, 'w', encoding='utf-8', newline='') as f:
     f.write('\n'.join(lines) + '\n')
@@ -57,7 +57,7 @@ for g in data['gmt']:
     row = gmt[loc]
     assert all(isinstance(v, str) and '\t' not in v and '\n' not in v for v in row), loc
     lines.append(loc if parent_row(loc, gmt) == row else '\t'.join([loc] + row))
-with open(os.path.join(root, 'crates/php2rust-intl-format/data/date_gmt.tsv'), 'w', encoding='utf-8', newline='') as f:
+with open(os.path.join(root, 'crates/php2rs-compatibility-tools/data/intl_format/date_gmt.tsv'), 'w', encoding='utf-8', newline='') as f:
     f.write('\n'.join(lines) + '\n')
 print(len(lines), 'locales,', sum(1 for l in lines if '\t' in l), 'with their own GMT formats')
 
@@ -68,6 +68,6 @@ for n in data['names']:
     row = names[loc]
     assert len(row) == 99 and all(isinstance(v, str) and '\t' not in v and '\n' not in v for v in row), loc
     lines.append(loc if parent_row(loc, names) == row else '\t'.join([loc] + row))
-with open(os.path.join(root, 'crates/php2rust-intl-format/data/date_names.tsv'), 'w', encoding='utf-8', newline='') as f:
+with open(os.path.join(root, 'crates/php2rs-compatibility-tools/data/intl_format/date_names.tsv'), 'w', encoding='utf-8', newline='') as f:
     f.write('\n'.join(lines) + '\n')
 print(len(lines), 'locales,', sum(1 for l in lines if '\t' in l), 'with their own names')

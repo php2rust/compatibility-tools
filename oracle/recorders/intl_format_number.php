@@ -1,5 +1,5 @@
 <?php
-// ext/intl's NumberFormatter on ICU 78.3 (crates/php2rust-intl-format/tests/data/number.json,
+// ext/intl's NumberFormatter on ICU 78.3 (crates/php2rs-compatibility-tools/tests/intl_format/data/number.json,
 // scripts/record.sh intl-format-number, the php-icu78 service):
 //
 // - locales: per locale ICU ships, the patterns of the DECIMAL, PERCENT,

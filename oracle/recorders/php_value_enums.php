@@ -1,5 +1,5 @@
 <?php
-// Enum cases as objects, for crates/php2rust-value/tests/data/enums.json
+// Enum cases as objects, for crates/php2rs-compatibility-tools/tests/value/data/enums.json
 // (scripts/record.sh value-enums): instanceof, (array), and the static
 // methods cases(), from() and tryFrom() called on a case.
 

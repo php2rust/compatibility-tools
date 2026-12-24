@@ -1,6 +1,6 @@
 <?php
 // serialize() of objects of the built-in classes that refuse it, for
-// crates/php2rust-value/tests/data/serialize_refused.json
+// crates/php2rs-compatibility-tools/tests/value/data/serialize_refused.json
 // (scripts/record.sh value-serialize-refused): each case by name, and what
 // serialize() threw (class and message), or its output in base64. The Rust
 // test builds stand-ins of the same classes.

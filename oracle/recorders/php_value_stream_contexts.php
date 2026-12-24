@@ -1,7 +1,7 @@
 <?php
 // Stream context options on stream resources in php-value
-// (crates/php2rust-value/src/stream.rs), for
-// crates/php2rust-value/tests/data/stream_contexts.json (scripts/record.sh
+// (crates/php2rs-compatibility-tools/src/value/stream.rs), for
+// crates/php2rs-compatibility-tools/tests/value/data/stream_contexts.json (scripts/record.sh
 // value-stream-contexts). Each case opens a stream, then runs a list of
 // steps; each step records its answer, the warnings and deprecations it
 // raised and any exception. Steps:

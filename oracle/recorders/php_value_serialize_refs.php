@@ -1,6 +1,6 @@
 <?php
 // serialize() of values that hold one object more than once, for
-// crates/php2rust-value/tests/data/serialize_refs.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/value/data/serialize_refs.json (scripts/record.sh
 // value-serialize-refs): each case by name, and serialize()'s output in
 // base64. The Rust test builds the same values. "reread" is
 // serialize(unserialize(...)) of that output: an `r:N;` back-reference takes

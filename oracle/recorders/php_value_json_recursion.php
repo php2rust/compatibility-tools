@@ -1,6 +1,6 @@
 <?php
 // json_encode() of values with reference cycles, for
-// crates/php2rust-value/tests/data/json_recursion.json
+// crates/php2rs-compatibility-tools/tests/value/data/json_recursion.json
 // (scripts/record.sh value-json-recursion). A cycle cannot be written as a
 // typed value, so each value has a name that the Rust test builds too. A
 // case is [name, flags, depth, result], with the results of

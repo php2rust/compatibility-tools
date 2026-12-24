@@ -1,6 +1,6 @@
 <?php
 // base64_decode($text, true), for
-// crates/php2rust-value/tests/data/base64_strict.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/value/data/base64_strict.json (scripts/record.sh
 // value-base64-strict): each input in base64, and the result in hex, or
 // null where PHP returns false. Covers whitespace, padding and bad bytes.
 

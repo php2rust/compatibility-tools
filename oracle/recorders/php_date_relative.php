@@ -1,6 +1,6 @@
 <?php
 // What DateInterval::createFromDateString() and DatePeriod answer, for
-// crates/php2rust-date/tests/data/relative.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/date/data/relative.json (scripts/record.sh
 // date-relative):
 //
 // - parse: for each text, the interval's y, m, d, h, i, s, f (in

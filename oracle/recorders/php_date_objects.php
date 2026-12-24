@@ -1,6 +1,6 @@
 <?php
 // The date classes as objects, for
-// crates/php2rust-date/tests/data/objects.json (scripts/record.sh date):
+// crates/php2rs-compatibility-tools/tests/date/data/objects.json (scripts/record.sh date):
 //
 // - dates: (array) $date, instanceof, and the read methods of
 //   DateTimeImmutable and DateTime objects in several zones;

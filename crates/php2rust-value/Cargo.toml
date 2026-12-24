@@ -4,31 +4,13 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "PHP values and engine behaviour (arrays, strings, number conversions), written from PHP's observed behaviour"
-# The integration tests build as one binary (tests/main.rs) instead of one
-# per file: one link and one set of build artifacts.
-autotests = false
-
-[[test]]
-name = "integration"
-path = "tests/main.rs"
+description = "The old name of php2rs-compatibility-tools' module value; use that crate instead"
 
 [features]
-# Reading values recorded from PHP, for tests (src/vectors.rs).
-vectors = ["dep:serde_json"]
+vectors = ["php2rs-compatibility-tools/vectors"]
 
 [dependencies]
-# random_bytes() and random_int(): the system's random numbers.
-getrandom = "0.4.3"
-serde_json = { version = "1.0.154", optional = true }
-# IANA time zones from the bundled tzdb (the same as php2rust-date), for
-# named `TimeZone`s and the default time zone.
-jiff = { version = "1.0.3", default-features = false, features = ["std", "tzdb-bundle-always"] }
-
-[dev-dependencies]
-php2rust-value = { path = ".", features = ["vectors"] }
-rstest = { version = "0.28.0", default-features = false }
-serde_json = { version = "1.0.154", features = ["unbounded_depth"] }
+php2rs-compatibility-tools = { path = "../php2rs-compatibility-tools", features = ["value"] }
 
 [lints]
 workspace = true

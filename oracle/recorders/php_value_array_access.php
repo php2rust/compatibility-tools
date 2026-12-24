@@ -1,6 +1,6 @@
 <?php
 // ArrayObject and ArrayIterator offsets for
-// crates/php2rust-value/tests/data/array_access.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/value/data/array_access.json (scripts/record.sh
 // value-array-access): for each class and key of one array with null,
 // false, 0 and "" entries, the method `offsetExists($key)`, `isset($o[$key])`
 // and `offsetGet($key)` (null for a missing key, without its warning).

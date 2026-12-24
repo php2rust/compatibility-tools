@@ -1,5 +1,5 @@
 <?php
-// `$a == $b` answers for crates/php2rust-value/tests/data/loose_equals.json
+// `$a == $b` answers for crates/php2rs-compatibility-tools/tests/value/data/loose_equals.json
 // (scripts/record.sh value): every ordered pair of a pool of values
 // (null, bools, ints, floats, numeric and other strings, arrays, objects
 // with and without __toString()). An entry is [a, b, a == b, warned],

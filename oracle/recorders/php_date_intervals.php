@@ -1,6 +1,6 @@
 <?php
 // What DateTimeImmutable::add(), sub() and diff() answer, for
-// crates/php2rust-date/tests/data/intervals.json (scripts/record.sh date):
+// crates/php2rs-compatibility-tools/tests/date/data/intervals.json (scripts/record.sh date):
 //
 // - shift: $date->add($interval) and $date->sub($interval) for dates from
 //   1906 to 2033 in identifier, offset and abbreviation zones, with

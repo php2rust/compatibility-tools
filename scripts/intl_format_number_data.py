@@ -1,6 +1,6 @@
-"""Write crates/php2rust-intl-format/data/number_formats.tsv, number_currencies.tsv and
+"""Write crates/php2rs-compatibility-tools/data/intl_format/number_formats.tsv, number_currencies.tsv and
 currency_digits.tsv from the recorded answers in
-crates/php2rust-intl-format/tests/data/number.json (scripts/record.sh intl-format-number).
+crates/php2rs-compatibility-tools/tests/intl_format/data/number.json (scripts/record.sh intl-format-number).
 
 number_formats.tsv: one line per locale ICU 78.3 ships, in ICU's order:
 the locale, the patterns of NumberFormatter's DECIMAL, PERCENT, CURRENCY
@@ -28,7 +28,7 @@ import json
 import os
 
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-data = json.load(open(os.path.join(root, 'crates/php2rust-intl-format/tests/data/number.json'), encoding='utf-8'))
+data = json.load(open(os.path.join(root, 'crates/php2rs-compatibility-tools/tests/intl_format/data/number.json'), encoding='utf-8'))
 
 
 def parent_row(locale, rows):
@@ -49,7 +49,7 @@ def write(name, order, rows, fields):
             values = fields(row)
             assert all('\t' not in v and '\n' not in v for v in values), loc
             lines.append('\t'.join([loc] + values) if values else loc + '\t')
-    with open(os.path.join(root, 'crates/php2rust-intl-format/data', name), 'w', encoding='utf-8', newline='') as f:
+    with open(os.path.join(root, 'crates/php2rs-compatibility-tools/data/intl_format', name), 'w', encoding='utf-8', newline='') as f:
         f.write('\n'.join(lines) + '\n')
     print(name, len(lines), 'locales,', sum(1 for l in lines if '\t' in l), 'with their own values')
 
@@ -74,6 +74,6 @@ for code, (digits, increment, _) in sorted(data['digits'].items()):
     assert increment == 0, code
     if digits != 2:
         lines.append(f'{code}\t{digits}')
-with open(os.path.join(root, 'crates/php2rust-intl-format/data/currency_digits.tsv'), 'w', encoding='utf-8', newline='') as f:
+with open(os.path.join(root, 'crates/php2rs-compatibility-tools/data/intl_format/currency_digits.tsv'), 'w', encoding='utf-8', newline='') as f:
     f.write('\n'.join(lines) + '\n')
 print('currency_digits.tsv', len(lines), 'codes')

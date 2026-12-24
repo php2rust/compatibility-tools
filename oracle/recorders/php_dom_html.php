@@ -1,6 +1,6 @@
 <?php
 // What DOMDocument::loadHTML() then saveHTML() give (PHP 8.4.27, libxml
-// 2.9.14), for crates/php2rust-dom-html/tests/data/load_html.json
+// 2.9.14), for crates/php2rs-compatibility-tools/tests/dom_html/data/load_html.json
 // (scripts/record.sh dom-html). Each input is loaded two ways, as the
 // php2rust ports call loadHTML():
 //

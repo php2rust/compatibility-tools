@@ -1,5 +1,5 @@
 <?php
-// Argument binding answers for crates/php2rust-value/tests/data/named_args.json
+// Argument binding answers for crates/php2rs-compatibility-tools/tests/value/data/named_args.json
 // (scripts/record.sh value-args): `$object->$method(...$arguments)` with int
 // and string keys (PHP 8.1 named arguments), for methods with required and
 // optional parameters. An entry is [signature, parameters, arguments,

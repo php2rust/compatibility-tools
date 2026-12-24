@@ -164,7 +164,7 @@ KEYWORDS = "zero{z}one{o}two{t}few{f}many{m}other{x}"
 numbers = [0, 1, 2, 3, 5, 6, 8, 10, 11, 20, 21, 22, 40, 41, 80, 100, 102, 1000, 1000000, 0.1, 1.5, 2.0]
 kinds = ["plural", "selectordinal"]
 pattern = " ".join(f"{{{i},{kind},{KEYWORDS}}}" for kind in kinds for i in range(len(numbers)))
-gmt = ROOT / "crates" / "php2rust-intl-format" / "data" / "date_gmt.tsv"
+gmt = ROOT / "crates" / "php2rs-compatibility-tools" / "data" / "intl_format" / "date_gmt.tsv"
 shipped = [line.split("\t")[0] for line in gmt.read_text(encoding="utf-8").splitlines()]
 scripts = [name for name in shipped if len((name.split("_") + [""])[1]) == 4]
 languages = [name for name in shipped if "_" not in name]

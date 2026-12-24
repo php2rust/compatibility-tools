@@ -742,127 +742,117 @@ dependencies = [
 ]
 
 [[package]]
-name = "php2rust-curl"
+name = "php2rs-compatibility-tools"
 version = "0.1.0"
 dependencies = [
+ "crc32fast",
  "curl",
  "curl-sys",
+ "fancy-regex",
+ "fixed_decimal",
+ "getrandom",
+ "hmac",
+ "icu_calendar",
+ "icu_collator",
+ "icu_datetime",
+ "icu_decimal",
+ "icu_locale",
+ "icu_locale_core",
+ "icu_normalizer",
+ "icu_plurals",
+ "icu_properties",
+ "icu_time",
+ "idna",
+ "indexmap",
+ "jiff",
+ "md-5",
  "openssl-probe",
  "parking_lot",
- "php2rust-value",
  "rstest",
  "serde",
  "serde_json",
+ "sha1",
+ "sha2",
+ "subtle",
+ "twox-hash",
+ "writeable",
+]
+
+[[package]]
+name = "php2rust-curl"
+version = "0.1.0"
+dependencies = [
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-date"
 version = "0.1.0"
 dependencies = [
- "jiff",
- "php2rust-value",
- "serde_json",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-dom"
 version = "0.1.0"
 dependencies = [
- "php2rust-value",
- "serde_json",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-dom-html"
 version = "0.1.0"
 dependencies = [
- "php2rust-value",
- "serde_json",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-hash"
 version = "0.1.0"
 dependencies = [
- "crc32fast",
- "hmac",
- "md-5",
- "php2rust-value",
- "serde_json",
- "sha1",
- "sha2",
- "subtle",
- "twox-hash",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-intl"
 version = "0.1.0"
 dependencies = [
- "icu_collator",
- "icu_locale_core",
- "icu_normalizer",
- "icu_properties",
- "idna",
- "php2rust-value",
- "serde_json",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-intl-format"
 version = "0.1.0"
 dependencies = [
- "fixed_decimal",
- "icu_calendar",
- "icu_datetime",
- "icu_decimal",
- "icu_locale",
- "icu_locale_core",
- "icu_plurals",
- "icu_properties",
- "icu_time",
- "jiff",
- "php2rust-date",
- "php2rust-intl",
- "php2rust-value",
- "serde_json",
- "writeable",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-regex"
 version = "0.1.0"
 dependencies = [
- "fancy-regex",
- "serde_json",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-runtime"
 version = "0.1.0"
 dependencies = [
- "indexmap",
- "php2rust-value",
- "rstest",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-test-support"
 version = "0.1.0"
 dependencies = [
- "rstest",
- "serde_json",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
 dependencies = [
- "getrandom",
- "jiff",
- "php2rust-value",
- "rstest",
- "serde_json",
+ "php2rs-compatibility-tools",
 ]
 
 [[package]]

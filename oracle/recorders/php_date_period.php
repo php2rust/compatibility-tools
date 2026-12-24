@@ -1,6 +1,6 @@
 <?php
 // What new DatePeriod($start, $interval, $end or $recurrences, $options)
-// gives, for crates/php2rust-date/tests/data/period.json
+// gives, for crates/php2rs-compatibility-tools/tests/date/data/period.json
 // (scripts/record.sh date-period):
 //
 // - construct: for each start, interval, end (a date) or recurrences (an

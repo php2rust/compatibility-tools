@@ -1,6 +1,6 @@
 <?php
 
-// Records the array and string functions of php2rust-value's `functions`
+// Records the array and string functions of php2rs_compatibility_tools::value's `functions`
 // module and round(), for tests/functions.rs. Values are written with
 // serialize(), in hex; floats as the hex of their bytes.
 

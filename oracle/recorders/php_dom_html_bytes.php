@@ -6,7 +6,7 @@
 // Content-Type meta, and the document, the document element and the <p>
 // are saved with formatOutput false and true.
 //
-// Output: crates/php2rust-dom-html/tests/data/attribute_bytes.json
+// Output: crates/php2rs-compatibility-tools/tests/dom_html/data/attribute_bytes.json
 // (scripts/record.sh dom-html-bytes); strings are base64.
 
 $values = [

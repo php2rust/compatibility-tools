@@ -3,7 +3,7 @@
 // Records user stream wrappers that use the stream they are called for, and
 // an error handler that does so for the wrapper's error, in PHP: what each
 // call answers, in which order the methods run, and the stream afterwards,
-// for tests/stream_reentry.rs in php2rust-value.
+// for tests/stream_reentry.rs in php2rs_compatibility_tools::value.
 //
 // A case runs operations on a stream. Its hook fires once: when the wrapper
 // method (or the error handler) named is entered for the nth time, or is

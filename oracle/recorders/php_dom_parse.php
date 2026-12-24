@@ -1,6 +1,6 @@
 <?php
 // What libxml (through PHP's DOM extension) answers for a corpus of valid
-// and malformed XML, for crates/php2rust-dom/tests/data/parse.json
+// and malformed XML, for crates/php2rs-compatibility-tools/tests/dom/data/parse.json
 // (scripts/record.sh dom). Each case is loaded three ways:
 //
 //   "utils"  Symfony's XmlUtils::parse(): the DOMDocument settings it uses

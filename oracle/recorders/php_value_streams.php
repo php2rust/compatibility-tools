@@ -1,6 +1,6 @@
 <?php
-// Stream resources in php-value (crates/php2rust-value/src/stream.rs), for
-// crates/php2rust-value/tests/data/streams.json (scripts/record.sh
+// Stream resources in php-value (crates/php2rs-compatibility-tools/src/value/stream.rs), for
+// crates/php2rs-compatibility-tools/tests/value/data/streams.json (scripts/record.sh
 // value-streams):
 // - streams: fopen($uri, $mode) (and tmpfile()) on php://memory,
 //   php://temp, data: URIs and a file, then one script of stream calls;

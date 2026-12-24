@@ -1,7 +1,7 @@
 <?php
 // What IntlTimeZone tells of its rules, and the IntlCalendar getters
 // var-dumper's IntlCaster reads, on ICU 78.3 (the php-icu78 service), for
-// crates/php2rust-intl-format/tests/data/time_zone.json (scripts/record.sh
+// crates/php2rs-compatibility-tools/tests/intl_format/data/time_zone.json (scripts/record.sh
 // intl-format-time-zone).
 //
 // - zones: per zone and locale, getDisplayName() (standard, long),

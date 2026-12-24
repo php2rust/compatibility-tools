@@ -1,8 +1,8 @@
 <?php
 // Searches that match, under pcre.backtrack_limit 0 and 1, for
-// crates/php2rust-regex/tests/data/backtrack_limit_held_out.json
+// crates/php2rs-compatibility-tools/tests/regex/data/backtrack_limit_held_out.json
 // (scripts/record.sh regex-backtrack-limit-held-out). They check the rules
-// php2rust-regex derived from php_regex_backtrack_limit.php's cases on
+// php2rs_compatibility_tools::regex derived from php_regex_backtrack_limit.php's cases on
 // patterns those rules were not derived from. Each case: where the pattern
 // is from, pattern, subject, then preg_match()'s result (or its
 // preg_last_error() as a negative number) with the JIT at limit 0, and

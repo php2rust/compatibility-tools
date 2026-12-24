@@ -1,6 +1,6 @@
 <?php
 // What DateTimeZone::listIdentifiers() answers on PHP 8.4.27's bundled
-// timezone database, for crates/php2rust-date/tests/data/list_identifiers.json
+// timezone database, for crates/php2rs-compatibility-tools/tests/date/data/list_identifiers.json
 // (scripts/record.sh date-list-identifiers), which also writes the
 // crate's data/timezonedb.tsv from it:
 //

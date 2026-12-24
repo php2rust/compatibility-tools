@@ -1,5 +1,5 @@
 <?php
-// filter_var() behaviour for crates/php2rust-value/tests/data/filter.json
+// filter_var() behaviour for crates/php2rs-compatibility-tools/tests/value/data/filter.json
 // (scripts/record.sh value). Each case is [value, filter, options,
 // result] in typed() form; options name their callback (see $callbacks)
 // instead of carrying a closure.

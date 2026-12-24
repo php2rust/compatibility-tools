@@ -1,6 +1,6 @@
 <?php
 // filter_var() with FILTER_VALIDATE_EMAIL and FILTER_VALIDATE_URL, for
-// crates/php2rust-value/tests/data/filter_address.json
+// crates/php2rs-compatibility-tools/tests/value/data/filter_address.json
 // (scripts/record.sh value-filter-address). "answered" holds the inputs
 // the Rust port answers, "refused" those it refuses (PHP's answer is
 // recorded for them too). Each case is [value, filter, options, result].
