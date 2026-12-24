@@ -1,6 +1,7 @@
 //! `strtotime()` and `DateTimeImmutable::createFromFormat(DATE_RFC2822)`
 //! for the texts Symfony's Cookie and `HeaderBag` read: HTTP and cookie
-//! dates, ISO dates, `@timestamp`, relative offsets and a few words.
+//! dates, ISO dates, digits alone, `@timestamp`, relative offsets and a few
+//! words.
 //!
 //! PHP's date parser accepts far more than this. Each function answers
 //! `Ok(Some(..))` for a text it reads as PHP does, `Ok(None)` where PHP
@@ -353,6 +354,9 @@ pub fn strtotime(text: &[u8], now: i64) -> Parsed<i64> {
     if trimmed.iter().all(u8::is_ascii_alphabetic) {
         return word_alone(trimmed, now);
     }
+    if trimmed.iter().all(u8::is_ascii_digit) {
+        return digits_alone(trimmed, now);
+    }
     if let Some(parsed) = relative(trimmed, now) {
         return Ok(Some(parsed));
     }
@@ -375,6 +379,46 @@ const fn midnight(fields: Fields) -> Fields {
         microsecond: 0,
         ..fields
     }
+}
+
+/// Digits without separators: `HHMM` (or `YYYY` when that is no time),
+/// `HHMMSS`, `YYYYDDD`, `YYYYMMDD`, `YYYYMMDDHHMM` and `YYYYMMDDHHMMSS`.
+/// PHP reads some other texts as several of these one after the other: they
+/// are refused.
+fn digits_alone(text: &[u8], now: i64) -> Parsed<i64> {
+    let part = |from: usize, length: usize| text.get(from..from + length).map_or(0, number);
+    let is_time =
+        |from: usize| part(from, 2) <= 24 && part(from + 2, 2) <= 59 && part(from + 4, 2) <= 60;
+    let now = now_fields(now);
+    let at_time = |date: Fields, from: usize| Fields {
+        hour: part(from, 2),
+        minute: part(from + 2, 2),
+        second: part(from + 4, 2),
+        ..date
+    };
+    let year = part(0, 4);
+    let fields = match text.len() {
+        4 | 6 if is_time(0) => at_time(now, 0),
+        4 => Fields { year, ..now },
+        7 if (1..=366).contains(&part(4, 3)) => Fields {
+            year,
+            month: 1,
+            day: part(4, 3),
+            ..Fields::default()
+        },
+        1..=3 | 5..=7 => return Ok(None),
+        8 | 12 | 14 if part(4, 2) <= 12 && part(6, 2) <= 31 && is_time(8) => {
+            let date = Fields {
+                year,
+                month: part(4, 2),
+                day: part(6, 2),
+                ..Fields::default()
+            };
+            at_time(date, 8)
+        }
+        _ => return unsupported(text),
+    };
+    Ok(Some(resolve(fields, TimeZone::Utc, None)))
 }
 
 fn word_alone(word: &[u8], now: i64) -> Parsed<i64> {
