@@ -81,24 +81,47 @@ fn numeric_prefix(s: &[u8]) -> Option<(usize, usize, bool)> {
     Some((start, i, integer))
 }
 
+/// `RoundingMode`: what `round()` does with a number between two results.
+/// `PHP_ROUND_HALF_UP`, `_DOWN`, `_EVEN` and `_ODD` are the first four.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub enum RoundingMode {
+    #[default]
+    HalfAwayFromZero,
+    HalfTowardsZero,
+    HalfEven,
+    HalfOdd,
+    TowardsZero,
+    AwayFromZero,
+    NegativeInfinity,
+    PositiveInfinity,
+}
+
 /// `round($num, $precision)` of a float: half away from zero.
 ///
-/// PHP 8.4 scales the number, takes the nearest integer and moves it by one
-/// when the float is on the other side of the halfway point, scaled back.
+/// As [`round_with_mode`].
+pub fn round(num: f64, precision: i64) -> f64 {
+    round_with_mode(num, precision, RoundingMode::HalfAwayFromZero)
+}
+
+/// `round($num, $precision, $mode)` of a float.
+///
+/// PHP 8.4 scales the number, takes the integer below it and compares the
+/// number with the halfway point (or that integer) scaled back.
 /// So `1.005` with two digits is `1.01`, although the float is a little less
 /// than that. All of it is float arithmetic, which shows for numbers with 15
 /// or more digits: `round(659770957603897.0, 1)` is `659770957603897.1`.
-pub fn round(num: f64, precision: i64) -> f64 {
+#[expect(
+    clippy::float_cmp,
+    reason = "PHP compares the scaled floats exactly, too"
+)]
+pub fn round_with_mode(num: f64, precision: i64, mode: RoundingMode) -> f64 {
     /// From here on a scaled number is taken as whole already.
     const PRECISE: f64 = 1e16;
     /// The largest power of ten that a float holds exactly.
     const MAX_EXACT_POWER: u64 = 22;
 
-    if num == 0.0 || !num.is_finite() {
+    if num == 0.0 || !num.is_finite() || (precision == 0 && num.fract() == 0.0) {
         return num;
-    }
-    if precision == 0 {
-        return num.round();
     }
     let digits = precision.unsigned_abs();
     let power = power_of_ten(digits);
@@ -108,11 +131,30 @@ pub fn round(num: f64, precision: i64) -> f64 {
     if scaled >= PRECISE {
         return num;
     }
-    let mut whole = (scaled + 0.5).floor();
-    if magnitude >= scale(whole + 0.5, precision < 0) {
+    if power.is_infinite() {
+        // No digit of a float is before that place.
+        return 0.0;
+    }
+    let mut whole = scaled.floor();
+    if magnitude >= scale(whole + 1.0, precision < 0) {
         whole += 1.0;
-    } else if whole > scaled && magnitude < scale(whole - 0.5, precision < 0) {
-        whole -= 1.0;
+    }
+    let half = scale(whole + 0.5, precision < 0);
+    let is_exact = magnitude <= scale(whole, precision < 0);
+    let is_away = match mode {
+        RoundingMode::HalfAwayFromZero => magnitude >= half,
+        RoundingMode::HalfEven if magnitude == half => whole % 2.0 != 0.0,
+        RoundingMode::HalfOdd if magnitude == half => whole % 2.0 == 0.0,
+        RoundingMode::HalfTowardsZero | RoundingMode::HalfEven | RoundingMode::HalfOdd => {
+            magnitude > half
+        }
+        RoundingMode::TowardsZero => false,
+        RoundingMode::AwayFromZero => !is_exact,
+        RoundingMode::NegativeInfinity => !is_exact && num < 0.0,
+        RoundingMode::PositiveInfinity => !is_exact && num > 0.0,
+    };
+    if is_away {
+        whole += 1.0;
     }
     let rounded = if digits <= MAX_EXACT_POWER {
         scale(whole, precision < 0)
