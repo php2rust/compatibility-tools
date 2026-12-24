@@ -248,13 +248,14 @@ pub(crate) enum Builtin {
     HexBinary,
     PositiveInteger,
     Integer,
+    Int,
     Boolean,
     DateTime,
     Language,
 }
 
 impl Builtin {
-    pub(crate) const ALL: [Self; 14] = [
+    pub(crate) const ALL: [Self; 15] = [
         Self::AnySimpleType,
         Self::String,
         Self::Token,
@@ -266,6 +267,7 @@ impl Builtin {
         Self::HexBinary,
         Self::PositiveInteger,
         Self::Integer,
+        Self::Int,
         Self::Boolean,
         Self::DateTime,
         Self::Language,
@@ -285,6 +287,7 @@ impl Builtin {
             Self::HexBinary => "hexBinary",
             Self::PositiveInteger => "positiveInteger",
             Self::Integer => "integer",
+            Self::Int => "int",
             Self::Boolean => "boolean",
             Self::DateTime => "dateTime",
             Self::Language => "language",

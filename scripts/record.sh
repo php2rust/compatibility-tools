@@ -49,6 +49,7 @@
 #   scripts/record.sh dom          crates/php2rust-dom/tests/data/parse.json
 #   scripts/record.sh dom-schema   crates/php2rust-dom/tests/data/schema.json
 #   scripts/record.sh dom-all-extension crates/php2rust-dom/tests/data/schema_all_extension.json
+#   scripts/record.sh dom-integer  crates/php2rust-dom/tests/data/schema_{integer,int}.json
 #   scripts/record.sh dom-modern   crates/php2rust-dom/tests/data/modern.json
 #   scripts/record.sh dom-html     crates/php2rust-dom-html/tests/data/load_html.json
 #   scripts/record.sh dom-html-bytes crates/php2rust-dom-html/tests/data/attribute_bytes.json
@@ -373,6 +374,7 @@ dom_namechar() {
 
 dom_integer() {
     record oracle php_dom_schema_integer.php "$dom_dir/schema_integer.json" 'len(d["cases"]), "xs:integer cases"'
+    record oracle php_dom_schema_int.php "$dom_dir/schema_int.json" 'len(d["cases"]), "xs:int cases"'
 }
 
 dom_length() {
