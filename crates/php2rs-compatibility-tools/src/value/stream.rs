@@ -1315,6 +1315,31 @@ pub fn fstat(stream: &Resource) -> Result<Option<PhpArray>, Thrown> {
     stream.dispatch("fstat", |c| c.stat(), |u| u.stat("fstat"), |s| s.stat())
 }
 
+/// `fstat($stream)['size']`: `Ok(None)` when PHP's `fstat()` gives `false` or
+/// an array without a size. It also answers for a file on systems for which
+/// [`fstat`] does not.
+///
+/// # Errors
+///
+/// As [`fstat`].
+pub fn stream_size(stream: &Resource) -> Result<Option<i64>, Thrown> {
+    fn size(stat: Option<PhpArray>) -> Option<i64> {
+        stat?.get(&Key::from("size")).map(super::ops::to_int)
+    }
+    stream.dispatch(
+        "fstat",
+        |c| c.stat().map(size),
+        |u| u.stat("fstat").map(size),
+        |s| match &s.backing {
+            Backing::File(file) => Ok(file
+                .metadata()
+                .ok()
+                .map(|metadata| i64::try_from(metadata.len()).unwrap_or(i64::MAX))),
+            _ => s.stat().map(size),
+        },
+    )
+}
+
 /// `fclose($stream)`.
 pub fn fclose(stream: &Resource) -> Result<bool, Thrown> {
     delivering(|| {
