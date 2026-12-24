@@ -20,6 +20,7 @@ mod hash_context;
 mod http_build_query;
 mod iteration;
 mod json_encode;
+mod json_recursion;
 mod lazy_properties;
 mod loose_equals;
 mod magic_properties;

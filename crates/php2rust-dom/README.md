@@ -25,6 +25,7 @@ refused (`LoadError::Refused`, with a line and column).
 | `Schema::parse(bytes, resolver)` and `Schema::validate(&doc, file)` = `schemaValidateSource()` after XmlUtils's `loadXML()`: the result and `libxml_get_errors()` (level, code, message, file, line, column), in libxml's order, for the schema features listed in the X2 stage log (those of the XLIFF 1.2/2.0/2.2, `xml.xsd` and constraint-mapping schemas) | 1,322 of 1,325 recorded documents against 65 schemas, 922 errors; the other 3 refused |
 | XML Schema token values and enumeration facets: collapse XML whitespace and preserve other Unicode whitespace | PHP 8.4.27 vectors (tests/schema_token.rs) |
 | Empty complexContent extension: inherit a complex base type without additional members | PHP 8.4.27 vectors (tests/schema_extension.rs) |
+| `xs:all` (a type's whole content model, elements at most once) and complexContent extensions that add particles after the base's (none of the two an `all` or mixed) or attributes, `xs:anyType` as the base included; other combinations are refused | 2,177 recorded documents against 21 schemas (tests/schema_all_extension.rs) |
 | XML Schema pattern escape for ASCII XML name characters; non-ASCII inputs requiring the escape are refused | PHP 8.4.27 vectors (tests/schema_namechar.rs) |
 | XML Schema integer lexical values and enumeration equality, including signed zero; integer bounds are refused | PHP 8.4.27 vectors (tests/schema_integer.rs) |
 | XML Schema boolean lexical values; boolean enumeration facets are refused | PHP 8.4.27 vectors (tests/schema_boolean.rs) |

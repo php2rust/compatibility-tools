@@ -29,11 +29,6 @@ const KNOWN: &[(&str, &str, &str)] = &[
         "refused: xsi:type is not modelled (libxml resolves the QName in the document)",
     ),
     (
-        "unsupported-all",
-        "valid",
-        "refused: xs:all is outside the schemas' feature set",
-    ),
-    (
         "unsupported-counts",
         "too few",
         "refused: occurrence bounds other than 0/1 and 1/unbounded (libxml's counters not modelled)",
@@ -194,7 +189,7 @@ fn unsupported_schema_constructs_are_refused() {
     for body in [
         r#"<xs:element name="r" type="xs:decimal"/>"#,
         r#"<xs:complexType name="t"><xs:complexContent><xs:extension base="t"/></xs:complexContent></xs:complexType>"#,
-        r#"<xs:complexType name="b"/><xs:complexType name="t"><xs:complexContent><xs:extension base="b"><xs:attribute name="x"/></xs:extension></xs:complexContent></xs:complexType>"#,
+        r#"<xs:complexType name="b"/><xs:complexType name="t"><xs:complexContent><xs:restriction base="b"/></xs:complexContent></xs:complexType>"#,
         r#"<xs:include schemaLocation="x.xsd"/>"#,
         r#"<xs:element name="r" nillable="true"/>"#,
         r#"<xs:element name="r" substitutionGroup="q"/>"#,

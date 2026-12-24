@@ -15,6 +15,11 @@
 //! - a repeatable choice with a branch that may be empty hides what was
 //!   listed before it: the list restarts after the choice.
 //!
+//! `xs:all` is a content model of its own (it cannot be nested): any of its
+//! elements not seen yet may come next. What is not seen yet is listed while
+//! a required element is missing, and nothing once none is
+//! (`oracle/recorders/php_dom_schema_all_extension.php`).
+//!
 //! Particles are limited, when the schema is read, to `minOccurs` 0 or 1
 //! and `maxOccurs` 1 or `unbounded`, and a repeatable choice's branches to
 //! elements, wildcards, and nested choices, the shapes these rules were observed on.
@@ -72,6 +77,8 @@ pub(crate) struct Cursor<'s> {
     schema: &'s Schema,
     root: Option<&'s Particle>,
     frames: Vec<Frame<'s>>,
+    /// The children of an `xs:all` root already consumed.
+    seen: Vec<usize>,
 }
 
 fn counted_choice(p: &Particle) -> bool {
@@ -85,7 +92,7 @@ fn nullable(p: &Particle) -> bool {
 fn term_nullable(t: &Term) -> bool {
     match t {
         Term::Element(_) | Term::Any(_) => false,
-        Term::Sequence(c) => c.iter().all(nullable),
+        Term::Sequence(c) | Term::All(c) => c.iter().all(nullable),
         Term::Choice(c) => c.iter().any(nullable),
     }
 }
@@ -118,6 +125,33 @@ impl<'s> Cursor<'s> {
             schema,
             root,
             frames: Vec::new(),
+            seen: Vec::new(),
+        }
+    }
+
+    /// The children of an `xs:all` root not consumed yet, when a required
+    /// one is among them.
+    fn missing(&self, children: &'s [Particle]) -> Vec<&'s Particle> {
+        let unseen: Vec<_> = children
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| !self.seen.contains(index))
+            .map(|(_, child)| child)
+            .collect();
+        if unseen.iter().all(|child| nullable(child)) {
+            return Vec::new();
+        }
+        unseen
+    }
+
+    fn push_all(&mut self, children: &'s [Particle], name: &QName) -> Option<Matched<'s>> {
+        let (index, child) = children.iter().enumerate().find(|(index, child)| {
+            !self.seen.contains(index) && self.leaf_matches(&child.term, name)
+        })?;
+        self.seen.push(index);
+        match &child.term {
+            Term::Element(e) => Some(Matched::Element(*e)),
+            _ => None,
         }
     }
 
@@ -158,6 +192,8 @@ impl<'s> Cursor<'s> {
                 }
                 None
             }
+            // Only a root, which `push()` handles.
+            Term::All(_) => None,
         }
     }
 
@@ -166,7 +202,7 @@ impl<'s> Cursor<'s> {
         let f = self.frames[k];
         let deeper = k + 1 >= self.frames.len() || self.complete(k + 1);
         match &f.p.term {
-            Term::Element(_) | Term::Any(_) => true,
+            Term::Element(_) | Term::Any(_) | Term::All(_) => true,
             Term::Sequence(children) => deeper && children[f.idx + 1..].iter().all(nullable),
             Term::Choice(_) => deeper,
         }
@@ -175,6 +211,13 @@ impl<'s> Cursor<'s> {
     /// Consumes a child element; `None` if the model does not allow it
     /// here (the cursor is then unchanged).
     pub(crate) fn push(&mut self, name: &QName) -> Option<Matched<'s>> {
+        if let Some(Particle {
+            term: Term::All(children),
+            ..
+        }) = self.root
+        {
+            return self.push_all(children, name);
+        }
         let found = self.advance(name)?;
         self.frames = found;
         let leaf = self.frames.last()?;
@@ -227,6 +270,11 @@ impl<'s> Cursor<'s> {
     pub(crate) fn can_end(&self) -> bool {
         match self.root {
             None => true,
+            Some(Particle {
+                min,
+                term: Term::All(children),
+                ..
+            }) => (*min == 0 && self.seen.is_empty()) || self.missing(children).is_empty(),
             Some(root) => {
                 if self.frames.is_empty() {
                     nullable(root)
@@ -259,6 +307,8 @@ impl<'s> Cursor<'s> {
                     self.first(b, out);
                 }
             }
+            // Only a root, which `expected()` handles.
+            Term::All(_) => {}
         }
     }
 
@@ -283,6 +333,12 @@ impl<'s> Cursor<'s> {
         let Some(root) = self.root else {
             return out.atoms;
         };
+        if let Term::All(children) = &root.term {
+            for child in self.missing(children) {
+                self.first(child, &mut out);
+            }
+            return out.atoms;
+        }
         if self.frames.is_empty() {
             self.first(root, &mut out);
             return out.atoms;

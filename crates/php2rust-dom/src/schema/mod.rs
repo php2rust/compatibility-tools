@@ -210,6 +210,9 @@ pub(crate) enum Term {
     Any(Wildcard),
     Sequence(Vec<Particle>),
     Choice(Vec<Particle>),
+    /// `xs:all`: elements that occur at most once, in any order; only the
+    /// whole content model of a type.
+    All(Vec<Particle>),
 }
 
 #[derive(Clone, Debug)]
