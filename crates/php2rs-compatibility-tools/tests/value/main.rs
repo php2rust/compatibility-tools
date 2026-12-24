@@ -33,6 +33,7 @@ mod parse_url;
 mod php;
 mod random;
 mod reflection;
+mod round_modes;
 mod serialize_refs;
 mod serialize_refused;
 mod spl;
