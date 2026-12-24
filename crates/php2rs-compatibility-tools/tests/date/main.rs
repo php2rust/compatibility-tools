@@ -10,5 +10,6 @@ mod list_identifiers;
 mod objects;
 mod period;
 mod php_date;
+mod ranges;
 mod relative;
 mod zones;

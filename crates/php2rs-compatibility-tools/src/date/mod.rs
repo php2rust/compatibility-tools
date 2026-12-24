@@ -54,9 +54,6 @@ pub fn date_parse(datetime: &str) -> Result<DateParse, DateError> {
         Some(message) => DateError::MalformedString(message),
         None => DateError::unsupported("date text", datetime),
     })?;
-    if p.has_day_name() {
-        return Err(DateError::unsupported("date text", datetime));
-    }
     Ok(DateParse {
         year: p.year,
         month: p.month,

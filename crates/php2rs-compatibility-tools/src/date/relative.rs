@@ -62,7 +62,7 @@ impl RelativeInterval {
             )));
         }
         // `today`, `midnight`: a time without a written time, not recorded.
-        if parsed.hour.is_some()
+        if (parsed.hour.is_some() && !parsed.day_name_time)
             || parsed.year.is_some()
             || parsed.month.is_some()
             || parsed.day.is_some()
