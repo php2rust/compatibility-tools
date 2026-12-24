@@ -1,28 +1,28 @@
 //! The date texts `new DateTimeImmutable($text)`, `modify($text)` and
-//! `date_parse($text)` read, as far as Clock needs them. Written from the
-//! PHP manual ("Supported Date and Time Formats") and from the answers
-//! PHP 8.4.27 gave in the oracle (tests/data/php.json,
-//! `scripts/record.sh clock`).
+//! `date_parse($text)` read. Written from the PHP manual ("Supported Date
+//! and Time Formats") and from the answers PHP 8.4.27 gave in the oracle
+//! (`tests/date/data/php_date.json`, `date_ranges.json`).
 //!
 //! Read: `now`, `today`, `midnight`, `noon`, `tomorrow`, `yesterday`;
 //! ISO dates `YYYY-MM-DD` and `YYYY-MM` (day 1); slash dates
-//! `YYYY/M[M]/D[D]`; pointed dates `D[D]-M[M]-YYYY` (also with `.`,
-//! and a tab after the day); textual dates `Month D[D][,] YYYY` (month names,
-//! their three-letter abbreviations and `Sept`, any case), also
-//! `Month D[D]` without a year; times `H:MM`,
-//! `HH:MM:SS` and `HH:MM:SS.frac`, also after `T`/`t` or as `tHH`,
-//! `tHHMM` and `tHHMMSS`; relative offsets `[+-]N unit` with `ago`
-//! (units from microseconds to years, weeks and fortnights), `next`,
-//! `last`, `previous` and `this` with a unit; `first day of` and
-//! `last day of`; `@seconds`
-//! with up to six decimals; the zones `UTC`, `GMT`, `Z`, IANA identifiers
-//! and `+HH:MM`, `+HHMM` or `+HH` after a time.
+//! `YYYY/M[M]/D[D]`; American dates `M[M]/D[D]/YYYY`; pointed dates
+//! `D[D]-M[M]-YYYY` (also with `.`, and a tab after the day); textual
+//! dates `Month D[D][,] YYYY`, `Month YYYY`, `D[D] Month YYYY` and `D[D]-Mon-YY` (month
+//! names, their three-letter abbreviations and `Sept`, any case), also
+//! without a year; times `H:MM`, `HH:MM:SS` and `HH:MM:SS.frac`, also
+//! after `T`/`t` or as `tHH`, `tHHMM` and `tHHMMSS`; relative offsets
+//! `[+-]N unit` with `ago` (units from microseconds to years, weeks and
+//! fortnights), `next`, `last`, `previous` and `this` with a unit; day
+//! names (`Mon, 15 Aug 2005`, `next monday`, `first monday of`);
+//! `first day of` and `last day of`; `@seconds` with up to six decimals;
+//! the zones `UTC`, `GMT`, `Z`, IANA identifiers, abbreviations, military
+//! letters and `+HH:MM`, `+HHMM` or `+HH` after a time.
 //!
-//! PHP reads much more (day names, other month-name forms, ordinals,
-//! week numbers, two-digit years, US dates, most abbreviations). Such a
-//! text is refused with [`ParseError::Unsupported`], never read another
-//! way. Malformed texts give PHP's message where the vectors pin it: an
-//! unknown word ("The timezone could not be found in the database"), a
+//! PHP reads more (ordinals, week numbers, 12-hour times). Such a text is
+//! refused with [`ParseError::Unsupported`], never read another way.
+//! Malformed texts give PHP's message where the vectors pin it: a month,
+//! day, hour, minute or second that is too high ("Unexpected character"),
+//! an unknown word ("The timezone could not be found in the database"), a
 //! second date or time ("Double date specification", "Double time
 //! specification") and a blank text ("Empty string").
 //!
@@ -116,13 +116,13 @@ pub(crate) struct Parsed {
     pub(crate) have_date: bool,
     pub(crate) have_time: bool,
     have_relative: bool,
+    /// The time is midnight because of a day name (`monday`), not written.
+    pub(crate) day_name_time: bool,
 }
 
 impl Parsed {
-    /// Whether the text names a day (`monday`, `first monday of`): only
-    /// `DateInterval::createFromDateString()` reads those; the
-    /// constructor and `modify()` refuse them.
-    pub(crate) const fn has_day_name(&self) -> bool {
+    /// Whether the text names a day (`monday`, `first monday of`).
+    const fn has_day_name(&self) -> bool {
         self.relative.weekday.is_some() || !matches!(self.relative.special, Special::None)
     }
 }
@@ -600,8 +600,19 @@ impl Parser<'_> {
         if let Some(parts) = self.pointed_date_parts(n) {
             return self.pointed_date(start, parts);
         }
+        if let Some(parts) = self.american_date_parts(n) {
+            return self.american_date(start, parts);
+        }
+        if let Some(error) = self.date_out_of_range(start) {
+            return Err(error);
+        }
         if (1..=2).contains(&n) && next == Some(b':') {
             return self.time(start);
+        }
+        if (1..=2).contains(&n)
+            && let Some((month, end)) = self.month_name_after(start + n)
+        {
+            return self.day_month_date(start, n, month, end);
         }
         if n <= 13 && self.unit_follows(start + n) {
             let value = self.digits(n)?;
@@ -656,7 +667,12 @@ impl Parser<'_> {
                         .take_while(|b| b.is_ascii_alphabetic())
                         .count();
                 let lower = self.s[at..end].to_ascii_lowercase();
+                // `15 Janx` is 15 January and the zone `x`.
+                let starts_with_month = lower
+                    .get(..3)
+                    .is_some_and(|start| month_number(start).is_some());
                 end > at
+                    && !starts_with_month
                     && self.s.get(end).is_none_or(|&b| is_space(b))
                     && !KEYWORDS.iter().any(|k| k.as_bytes() == lower.as_slice())
                     && !ABBREVIATIONS
@@ -678,19 +694,36 @@ impl Parser<'_> {
         if n > 2 {
             return Err(ParseError::Unsupported);
         }
+        // PHP reads one digit of a month above 12 or a day above 31, and
+        // stops at the next one.
+        let second_digit = self.pos + 1;
         let month = self.digits(n)?;
+        let month_error = self.malformed(second_digit, "Unexpected character");
         let day = if self.peek(0) == Some(b'-') {
             self.pos += 1;
             let n = self.digit_count();
             if !(1..=2).contains(&n) {
                 return Err(ParseError::Unsupported);
             }
-            self.digits(n)?
+            let second_digit = self.pos + 1;
+            let day = self.digits(n)?;
+            if month <= 12 && day > 31 {
+                return Err(if self.no_word_follows() {
+                    self.malformed(second_digit, "Unexpected character")
+                } else {
+                    ParseError::Unsupported
+                });
+            }
+            day
         } else {
             1
         };
-        if month > 12 || day > 31 {
-            return Err(ParseError::Unsupported);
+        if month > 12 {
+            return Err(if self.no_word_follows() {
+                month_error
+            } else {
+                ParseError::Unsupported
+            });
         }
         self.out.year = Some(year);
         self.out.month = Some(month);
@@ -703,6 +736,17 @@ impl Parser<'_> {
             return self.t_time(at);
         }
         self.expect_separator()
+    }
+
+    /// Whether the text ends here or goes on with a time: no word that a
+    /// digit before it could belong to (`2024-01-32 days` is the 3rd and
+    /// `2 days`).
+    fn no_word_follows(&self) -> bool {
+        match self.peek(0) {
+            None => true,
+            Some(b'T' | b't' | b' ') => self.peek(1).is_some_and(|b| b.is_ascii_digit()),
+            Some(_) => false,
+        }
     }
 
     /// `YYYY/M[M]/D[D]`. PHP reads a month above 12 or a missing day as
@@ -795,6 +839,132 @@ impl Parser<'_> {
         self.expect_separator()
     }
 
+    /// The digit counts of month and day when an American date
+    /// `M[M]/D[D]/YYYY` (or a year of two digits) starts here (`n` digits).
+    fn american_date_parts(&self, n: usize) -> Option<(usize, usize)> {
+        let at = |i: usize| self.peek(i).unwrap_or(0);
+        let digits = |from: usize| {
+            (from..from + 5)
+                .take_while(|&i| at(i).is_ascii_digit())
+                .count()
+        };
+        let month_ok = n == 1 || (n == 2 && (at(0) == b'0' || (at(0) == b'1' && at(1) <= b'2')));
+        if !month_ok || at(n) != b'/' {
+            return None;
+        }
+        let d = digits(n + 1);
+        let first = at(n + 1);
+        let day_ok = d == 1 || (d == 2 && (first <= b'2' || (first == b'3' && at(n + 2) <= b'1')));
+        (day_ok && at(n + d + 1) == b'/' && matches!(digits(n + d + 2), 2 | 4)).then_some((n, d))
+    }
+
+    /// `M[M]/D[D]/YYYY` or `M[M]/D[D]/YY`, then a separator or the end.
+    fn american_date(&mut self, start: usize, (n, d): (usize, usize)) -> Step {
+        let month = self.digits(n)?;
+        self.pos += 1;
+        let day = self.digits(d)?;
+        self.pos += 1;
+        let year = self.short_or_long_year()?;
+        self.set_date(start, Some(year), month, day)?;
+        self.expect_separator()
+    }
+
+    /// A year of four digits, or of two: 70 to 99 are 19xx, the rest 20xx.
+    fn short_or_long_year(&mut self) -> Result<i64, ParseError> {
+        match self.digit_count() {
+            4 => self.digits(4),
+            2 => self
+                .digits(2)
+                .map(|year| year + if year < 70 { 2000 } else { 1900 }),
+            _ => Err(ParseError::Unsupported),
+        }
+    }
+
+    fn set_date(&mut self, start: usize, year: Option<i64>, month: i64, day: i64) -> Step {
+        if self.out.have_date {
+            return Err(self.malformed(start, "Double date specification"));
+        }
+        if year.is_some() {
+            self.out.year = year;
+        }
+        self.out.month = Some(month);
+        self.out.day = Some(day);
+        self.out.have_date = true;
+        Ok(())
+    }
+
+    /// PHP's error for a text that is only a date of two, two and four
+    /// digits (`32.12.2024`, `13/13/2024`) with a day or a month that is
+    /// too high: it depends on what else PHP can read in those digits,
+    /// such as the time `01.13.20`.
+    fn date_out_of_range(&self, start: usize) -> Option<ParseError> {
+        let &[
+            a,
+            b,
+            separator @ (b'-' | b'.' | b'/'),
+            c,
+            d,
+            second,
+            ref year @ ..,
+        ] = &self.s[start..]
+        else {
+            return None;
+        };
+        let two = |a: u8, b: u8| {
+            (a.is_ascii_digit() && b.is_ascii_digit()).then(|| (a - b'0') * 10 + (b - b'0'))
+        };
+        let (left, right) = (two(a, b)?, two(c, d)?);
+        if start != 0
+            || second != separator
+            || year.len() != 4
+            || !year.iter().all(u8::is_ascii_digit)
+        {
+            return None;
+        }
+        let (at, message) = match (separator, left, right) {
+            (b'-', 32.., ..=12) | (b'.', ..=24, 13..=59) => (8, "Unexpected character"),
+            (b'.', ..=24, 60..) => (4, "Double time specification"),
+            (b'/', ..=12, 32..) => (4, "Double date specification"),
+            _ => (0, "Unexpected character"),
+        };
+        Some(self.malformed(at, message))
+    }
+
+    /// The month whose name follows `at` after spaces, dots and dashes,
+    /// and where the name ends.
+    fn month_name_after(&self, mut at: usize) -> Option<(i64, usize)> {
+        while matches!(self.s.get(at), Some(b' ' | b'\t' | b'.' | b'-')) {
+            at += 1;
+        }
+        let length = self.s[at..]
+            .iter()
+            .take_while(|b| b.is_ascii_alphabetic())
+            .count();
+        let month = month_number(&self.s[at..at + length].to_ascii_lowercase())?;
+        Some((month, at + length))
+    }
+
+    /// `D[D] Month YYYY`, `D[D]-Mon-YY` or `D[D] Month`: the day has `n`
+    /// digits and the month name ends at `end`.
+    fn day_month_date(&mut self, start: usize, n: usize, month: i64, end: usize) -> Step {
+        let day = self.digits(n)?;
+        if day > 31 {
+            return Err(self.malformed(start, "Unexpected character"));
+        }
+        self.pos = end;
+        while matches!(self.peek(0), Some(b' ' | b'\t' | b'.' | b'-')) {
+            self.pos += 1;
+        }
+        let year = if self.digit_count() == 0 {
+            self.pos = end;
+            None
+        } else {
+            Some(self.short_or_long_year()?)
+        };
+        self.expect_separator()?;
+        self.set_date(start, year, month, day)
+    }
+
     /// A day of one or two digits, as PHP reads it: two digits only when
     /// they make at most 31.
     fn day_of_month(&mut self) -> Result<i64, ParseError> {
@@ -833,8 +1003,13 @@ impl Parser<'_> {
         if n == 3 || (n == 2 && !in_range) {
             return Err(self.malformed(day_start, "Unexpected character"));
         }
+        if n == 4 {
+            // `March 2014`: the first day.
+            let year = self.digits(4)?;
+            self.expect_separator()?;
+            return self.set_date(start, Some(year), month, 1);
+        }
         if !in_range {
-            // `March 2014` (no day) and longer numbers.
             return Err(ParseError::Unsupported);
         }
         let day = self.digits(n)?;
@@ -883,27 +1058,52 @@ impl Parser<'_> {
         self.out.second = Some(s);
         self.out.fraction = fraction;
         self.out.have_time = true;
+        self.out.day_name_time = false;
         Ok(())
     }
 
-    /// `H:MM`, `HH:MM:SS` or `HH:MM:SS.frac`; a zone may follow at once.
+    /// `H:MM`, `HH:MM:SS` or `HH:MM:SS.frac` (minutes and seconds can have
+    /// one digit); a zone may follow at once. `start` is before a `T`.
+    ///
+    /// PHP reads one digit of a number that is too high. When the rest is
+    /// a time again (`12:61:30` is `12:6` and `1:30`), the error is a
+    /// second time, else an unexpected character.
     #[allow(clippy::many_single_char_names)]
     fn time(&mut self, start: usize) -> Step {
+        const UNEXPECTED: &str = "Unexpected character";
+        const DOUBLE: &str = "Double time specification";
+        let after_t = start != self.pos;
+        let hour_at = self.pos;
         let n = self.digit_count();
         let h = self.digits(n)?;
         self.pos += 1; // ':'
-        if self.digit_count() != 2 {
-            return Err(ParseError::Unsupported);
+        let minute_at = self.pos;
+        let i = self.one_or_two_digits()?;
+        if after_t && self.out.have_time {
+            return Err(self.malformed(start, DOUBLE));
         }
-        let i = self.digits(2)?;
+        if h > 24 {
+            return Err(if after_t {
+                self.malformed(hour_at + 1, DOUBLE)
+            } else {
+                self.malformed(hour_at, UNEXPECTED)
+            });
+        }
+        if self.out.have_time {
+            return Err(self.malformed(start, DOUBLE));
+        }
         let mut s = 0;
         let mut fraction = 0;
         if self.peek(0) == Some(b':') {
             self.pos += 1;
-            if self.digit_count() != 2 {
-                return Err(ParseError::Unsupported);
+            let second_at = self.pos;
+            s = self.one_or_two_digits()?;
+            if i > 59 {
+                return Err(self.malformed(minute_at + 1, DOUBLE));
             }
-            s = self.digits(2)?;
+            if s > 60 {
+                return Err(self.zone_or_end(second_at + 1, UNEXPECTED));
+            }
             if self.peek(0) == Some(b'.') {
                 self.pos += 1;
                 let n = self.digit_count();
@@ -917,6 +1117,9 @@ impl Parser<'_> {
                 self.pos += n;
             }
         }
+        if i > 59 {
+            return Err(self.zone_or_end(minute_at + 1, UNEXPECTED));
+        }
         self.set_time(start, h, i, s, Some(fraction))?;
         match self.peek(0) {
             None | Some(b'+' | b'-' | b'a'..=b'z' | b'A'..=b'Z') => Ok(()),
@@ -925,11 +1128,28 @@ impl Parser<'_> {
         }
     }
 
+    fn one_or_two_digits(&mut self) -> Result<i64, ParseError> {
+        match self.digit_count() {
+            n @ 1..=2 => self.digits(n),
+            _ => Err(ParseError::Unsupported),
+        }
+    }
+
+    /// The error at `position` when the text ends here, also after a `Z`;
+    /// before another text PHP can read the last digit with it.
+    fn zone_or_end(&self, position: usize, message: &'static str) -> ParseError {
+        if matches!(&self.s[self.pos..], [] | [b'Z' | b'z']) {
+            self.malformed(position, message)
+        } else {
+            ParseError::Unsupported
+        }
+    }
+
     /// `tHH`, `tHHMM`, `tHHMMSS` or `tHH:MM...`.
     fn t_time(&mut self, start: usize) -> Step {
         self.pos += 1;
         let n = self.digit_count();
-        if n == 2 && self.peek(2) == Some(b':') {
+        if matches!(n, 1 | 2) && self.peek(n) == Some(b':') {
             return self.time(start);
         }
         let (h, i, s, fraction) = match n {
@@ -1120,8 +1340,17 @@ impl Parser<'_> {
     }
 
     /// A day name: the day, and how a date on that day moves (a
-    /// Monday-based week stays one).
+    /// Monday-based week stays one). The time becomes midnight, but a
+    /// time after the day name is read.
     const fn set_weekday(&mut self, day: i64, behavior: u8) {
+        if self.out.hour.is_none() {
+            self.out.day_name_time = true;
+        }
+        self.out.hour = Some(0);
+        self.out.minute = Some(0);
+        self.out.second = Some(0);
+        self.out.fraction = Some(0);
+        self.out.have_time = false;
         let r = &mut self.out.relative;
         let behavior = match r.weekday {
             Some(Weekday { behavior: 2, .. }) => 2,
@@ -1219,6 +1448,7 @@ impl Parser<'_> {
         self.out.minute = Some(0);
         self.out.second = Some(0);
         self.out.fraction = Some(0);
+        self.out.day_name_time = false;
     }
 
     fn word(&mut self, start: usize) -> Step {
@@ -1327,9 +1557,7 @@ impl Parser<'_> {
         if KEYWORDS
             .iter()
             .any(|k| k.len() >= 3 && lower.starts_with(k.as_bytes()))
-            || is_keyword(lower)
-            // A military letter: not read here.
-            || lower.len() < 2
+            || (is_keyword(lower) && lower.len() > 1)
         {
             return Err(ParseError::Unsupported);
         }

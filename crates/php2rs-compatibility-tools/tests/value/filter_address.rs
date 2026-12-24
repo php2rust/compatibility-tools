@@ -1,5 +1,5 @@
-//! `filter_var()` with `FILTER_VALIDATE_EMAIL` and `FILTER_VALIDATE_URL`
-//! against PHP 8.4.27's answers recorded by
+//! `filter_var()` with `FILTER_VALIDATE_EMAIL`, `FILTER_VALIDATE_URL` and
+//! `FILTER_VALIDATE_IP` against PHP 8.4.27's answers recorded by
 //! `oracle/recorders/filter_var_address.php`
 //! (`scripts/record.sh value-filter-address`): the "answered" inputs give
 //! PHP's result, the "refused" ones `Unsupported`.

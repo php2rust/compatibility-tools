@@ -104,6 +104,23 @@ pub struct Pcre {
 /// Byte ranges of the groups of a match (index 0 is the whole match).
 pub type Groups = Vec<Option<(usize, usize)>>;
 
+/// A subject that was checked for its pattern.
+#[derive(Clone, Copy)]
+enum Subject<'s> {
+    /// UTF-8, for a pattern with `/u`.
+    Text(&'s str),
+    Bytes(&'s [u8]),
+}
+
+impl<'s> Subject<'s> {
+    const fn bytes(self) -> &'s [u8] {
+        match self {
+            Self::Text(text) => text.as_bytes(),
+            Self::Bytes(bytes) => bytes,
+        }
+    }
+}
+
 impl Pcre {
     /// Compiles a delimited pattern, e.g. `/\.php$/i`.
     pub fn new(pattern: &[u8]) -> Result<Self, PcreError> {
@@ -229,7 +246,7 @@ impl Pcre {
         subject: &[u8],
         offset: usize,
     ) -> Result<Option<Groups>, MatchError> {
-        self.captures_with(&self.regex, false, subject, offset)
+        self.next_captures(false, self.subject(subject)?, offset)
     }
 
     /// The groups of a non-empty match that starts its search at `offset`
@@ -241,17 +258,7 @@ impl Pcre {
         subject: &[u8],
         offset: usize,
     ) -> Result<Option<Groups>, MatchError> {
-        let regex = self
-            .not_empty
-            .get_or_init(|| self.build_not_empty(self.limit))
-            .as_ref()
-            .map_err(|e| MatchError(e.clone()))?;
-        if let Some(regex) = regex {
-            self.captures_with(regex, true, subject, offset)
-        } else {
-            ini::set_last_error(PREG_NO_ERROR);
-            Ok(None)
-        }
+        self.next_captures(true, self.subject(subject)?, offset)
     }
 
     /// The pattern as [`Self::captures_not_empty_at`] runs it, with a
@@ -276,14 +283,17 @@ impl Pcre {
     /// after an empty match the search tries again at the same offset for
     /// a non-empty match, and only then moves on one character.
     pub fn captures_all(&self, subject: &[u8]) -> Result<Vec<Groups>, MatchError> {
+        // Checked once: a check for each match makes a long subject slow.
+        let subject = self.subject(subject)?;
+        let bytes = subject.bytes();
         let mut found = Vec::new();
         let mut pos = 0;
         let mut not_empty = false;
-        while pos <= subject.len() {
+        while pos <= bytes.len() {
             let groups = if not_empty {
-                self.captures_not_empty_at(subject, pos)?
+                self.next_captures(true, subject, pos)?
             } else {
-                self.captures_from(subject, pos)?
+                self.next_captures(false, subject, pos)?
             };
             let Some((start, end)) = groups.as_ref().and_then(|g| g.first().copied().flatten())
             else {
@@ -293,11 +303,11 @@ impl Pcre {
                 // Nothing but the empty match here: move on one character
                 not_empty = false;
                 pos += if self.utf8 {
-                    subject[pos..]
+                    bytes[pos..]
                         .iter()
                         .skip(1)
                         .position(|b| b & 0xc0 != 0x80)
-                        .map_or(subject.len() - pos, |n| n + 1)
+                        .map_or(bytes.len() - pos, |n| n + 1)
                         .max(1)
                 } else {
                     1
@@ -311,16 +321,37 @@ impl Pcre {
         Ok(found)
     }
 
-    /// One search, as one `preg_*` call runs it under the current
-    /// `pcre.backtrack_limit`: `preg_last_error()` is set from its outcome.
-    fn captures_with(
+    /// The subject as a search takes it: under `/u` it must be UTF-8.
+    fn subject<'s>(&self, subject: &'s [u8]) -> Result<Subject<'s>, MatchError> {
+        if !self.utf8 {
+            return Ok(Subject::Bytes(subject));
+        }
+        str::from_utf8(subject).map(Subject::Text).map_err(|_| {
+            ini::set_last_error(PREG_BAD_UTF8_ERROR);
+            MatchError::from_code(PREG_BAD_UTF8_ERROR)
+        })
+    }
+
+    /// One search, which sets `preg_last_error()`. `not_empty` is the search
+    /// of [`Self::captures_not_empty_at`].
+    fn next_captures(
         &self,
-        regex: &fancy_regex::Regex,
         not_empty: bool,
-        subject: &[u8],
+        subject: Subject<'_>,
         offset: usize,
     ) -> Result<Option<Groups>, MatchError> {
-        let result = self.run(regex, not_empty, subject, offset);
+        let regex = if not_empty {
+            self.not_empty
+                .get_or_init(|| self.build_not_empty(self.limit))
+                .as_ref()
+                .map_err(|e| MatchError(e.clone()))?
+                .as_ref()
+        } else {
+            Some(&self.regex)
+        };
+        let result = regex.map_or(Ok(None), |regex| {
+            self.run(regex, not_empty, subject, offset)
+        });
         ini::set_last_error(
             result
                 .as_ref()
@@ -333,14 +364,9 @@ impl Pcre {
         &self,
         regex: &fancy_regex::Regex,
         not_empty: bool,
-        subject: &[u8],
+        subject: Subject<'_>,
         offset: usize,
     ) -> Result<Option<Groups>, MatchError> {
-        let text = if self.utf8 {
-            Some(str::from_utf8(subject).map_err(|_| MatchError::from_code(PREG_BAD_UTF8_ERROR))?)
-        } else {
-            None
-        };
         // A lowered limit still searches with the default one, to learn
         // whether PCRE has a match to reach
         let lowered = ini::backtrack_limit();
@@ -368,24 +394,25 @@ impl Pcre {
             }
             e => MatchError(e.to_string()),
         };
-        let groups = if let Some(text) = text {
-            regex
-                .captures_from_pos(text, offset)
+        let groups = match subject {
+            Subject::Text(text) => {
+                regex
+                    .captures_from_pos(text, offset)
+                    .map_err(runtime)?
+                    .map(|caps| {
+                        (0..caps.len())
+                            .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
+                            .collect()
+                    })
+            }
+            Subject::Bytes(bytes) => regex
+                .captures_from_pos(bytes, offset)
                 .map_err(runtime)?
                 .map(|caps| {
                     (0..caps.len())
                         .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
                         .collect()
-                })
-        } else {
-            regex
-                .captures_from_pos(subject, offset)
-                .map_err(runtime)?
-                .map(|caps| {
-                    (0..caps.len())
-                        .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
-                        .collect()
-                })
+                }),
         };
         if lowered < DEFAULT_BACKTRACK_LIMIT {
             return Err(self.lowered_limit_error(lowered, groups.is_some()));

@@ -146,9 +146,6 @@ impl DateTimeImmutable {
     ) -> Result<Self, DateError> {
         let text = if datetime.is_empty() { "now" } else { datetime };
         let parsed = parse(text).map_err(|e| parse_error(&e, text, ""))?;
-        if parsed.has_day_name() {
-            return Err(unsupported(text));
-        }
         let zone = parsed
             .zone
             .clone()
@@ -297,9 +294,6 @@ impl DateTimeImmutable {
     pub fn modify(&self, modifier: &str) -> Result<Self, DateError> {
         let parsed = parse(modifier)
             .map_err(|e| parse_error(&e, modifier, "DateTimeImmutable::modify(): "))?;
-        if parsed.has_day_name() {
-            return Err(unsupported(modifier));
-        }
         let info = self.zone_info();
         let mut f = Fields::from_local(self.local_seconds(&info), self.us);
         let zone = if parsed.timestamp {
