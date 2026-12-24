@@ -106,6 +106,14 @@ fn positive_integer(s: &str) -> bool {
     matches!(integer(s), Some((false, d)) if d != "0")
 }
 
+/// An `xs:int`: an integer from -2147483648 to 2147483647.
+fn int(s: &str) -> bool {
+    integer(s).is_some_and(|(negative, digits)| {
+        let limit = if negative { "2147483648" } else { "2147483647" };
+        cmp_digits(&digits, limit).is_le()
+    })
+}
+
 /// Compares two non-negative integers given as canonical digit strings.
 fn cmp_digits(a: &str, b: &str) -> cmp::Ordering {
     a.len().cmp(&b.len()).then_with(|| a.cmp(b))
@@ -230,6 +238,7 @@ fn lexical(prim: Builtin, v: &str) -> bool {
         Builtin::HexBinary => hex_binary(v),
         Builtin::PositiveInteger => positive_integer(v),
         Builtin::Integer => integer(v).is_some_and(|(_, digits)| digits.len() <= 24),
+        Builtin::Int => int(v),
         Builtin::Boolean => matches!(v, "true" | "false" | "1" | "0"),
         Builtin::DateTime => date_time(v),
         // A list type: never reached through `Variety::Atomic`.
@@ -243,7 +252,7 @@ fn equal(prim: Builtin, a: &str, b: &str) -> bool {
             (Some(a), Some(b)) => a == b,
             _ => false,
         },
-        Builtin::Integer => match (integer(a), integer(b)) {
+        Builtin::Integer | Builtin::Int => match (integer(a), integer(b)) {
             (Some((negative_a, a)), Some((negative_b, b))) => {
                 a == b && (a == "0" || negative_a == negative_b)
             }
@@ -289,7 +298,15 @@ impl Schema {
         match &t.variety {
             Variety::Atomic { primitive } => {
                 let prim = *primitive;
-                let norm = normalize(prim, raw);
+                // libxml collapses an xs:int only to look it up in an
+                // enumeration.
+                let norm = if prim == Builtin::Int
+                    && t.facets.iter().all(|facets| facets.enumeration.is_empty())
+                {
+                    raw.to_owned()
+                } else {
+                    normalize(prim, raw)
+                };
                 if !lexical(prim, &norm) {
                     if let Some(e) = errors {
                         let label = self.type_label(ty, "atomic");
@@ -306,11 +323,17 @@ impl Schema {
                                 .enumeration
                                 .iter()
                                 .map(|v| {
-                                    if matches!(prim, Builtin::Integer)
+                                    if matches!(prim, Builtin::Integer | Builtin::Int)
                                         && let Some((negative, digits)) = integer(v)
                                     {
-                                        let sign = if negative && digits != "0" { "-" } else { "" };
-                                        return format!("'{sign}{digits}'");
+                                        // libxml writes a negative zero of
+                                        // xs:int without its digit.
+                                        return match (prim, negative, digits.as_str()) {
+                                            (Builtin::Int, true, "0") => "'-'".to_owned(),
+                                            (_, true, "0") => "'0'".to_owned(),
+                                            (_, true, digits) => format!("'-{digits}'"),
+                                            (_, false, digits) => format!("'{digits}'"),
+                                        };
                                     }
                                     format!("'{v}'")
                                 })

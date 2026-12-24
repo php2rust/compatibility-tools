@@ -1,11 +1,20 @@
-//! XML Schema integer vectors recorded from PHP 8.4.27 and libxml.
+//! `xs:integer` and `xs:int` vectors recorded from PHP 8.4.27 and libxml.
 //! Upstream: none
 use php2rust_dom::{LoadOptions, Schema, load_xml};
 use serde_json::{Value, json};
 
 #[test]
 fn integer_values_match_php() {
-    let data: Value = serde_json::from_str(include_str!("data/schema_integer.json")).unwrap();
+    assert_cases(include_str!("data/schema_integer.json"));
+}
+
+#[test]
+fn int_values_match_php() {
+    assert_cases(include_str!("data/schema_int.json"));
+}
+
+fn assert_cases(data: &str) {
+    let data: Value = serde_json::from_str(data).unwrap();
     for case in data["cases"].as_array().unwrap() {
         let schema =
             Schema::parse(case["schema"].as_str().unwrap().as_bytes(), &mut |_| None).unwrap();

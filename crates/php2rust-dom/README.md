@@ -28,6 +28,7 @@ refused (`LoadError::Refused`, with a line and column).
 | `xs:all` (a type's whole content model, elements at most once) and complexContent extensions that add particles after the base's (none of the two an `all` or mixed) or attributes, `xs:anyType` as the base included; other combinations are refused | 2,177 recorded documents against 21 schemas (tests/schema_all_extension.rs) |
 | XML Schema pattern escape for ASCII XML name characters; non-ASCII inputs requiring the escape are refused | PHP 8.4.27 vectors (tests/schema_namechar.rs) |
 | XML Schema integer lexical values and enumeration equality, including signed zero; integer bounds are refused | PHP 8.4.27 vectors (tests/schema_integer.rs) |
+| `xs:int`: lexical values, bounds and enumerations of elements and attributes (no white space around a value but with an enumeration, as libxml) | 174 PHP 8.4.27 vectors (tests/schema_integer.rs) |
 | XML Schema boolean lexical values; boolean enumeration facets are refused | PHP 8.4.27 vectors (tests/schema_boolean.rs) |
 | Repeated XML Schema choices containing nested choices | PHP 8.4.27 vectors (tests/schema_nested_choice.rs) |
 | Schema errors libxml reports for a malformed schema (not well-formed, not a schema, duplicate global element, unresolved type or element reference, unknown top-level element) | Recorded |

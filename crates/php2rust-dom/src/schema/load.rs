@@ -400,7 +400,10 @@ impl B<'_> {
                             }
                         },
                         n @ ("minInclusive" | "maxInclusive") => {
-                            if !matches!(primitive, Builtin::PositiveInteger | Builtin::Integer) {
+                            if !matches!(
+                                primitive,
+                                Builtin::PositiveInteger | Builtin::Integer | Builtin::Int
+                            ) {
                                 return Err(self.no(cs, format!("{n} on a non-integer type")));
                             }
                             if n == "minInclusive" {
