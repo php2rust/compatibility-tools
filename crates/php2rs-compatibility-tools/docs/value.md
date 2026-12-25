@@ -81,7 +81,11 @@ behaviour and checked against vectors recorded in the oracle container
 | `serialize::try_serialize()`: `serialize($value)` with the `Exception` "Serialization of '%s' is not allowed" for an object of a class that refuses it (`serialize::NOT_SERIALIZABLE`: `Closure`, `Generator`, `Fiber`, `WeakMap`, `WeakReference`, `SplFileInfo`, Reflection, `PDO`, `SimpleXMLElement`, ... and their subclasses, by `PhpObject::instance_of()`), and "..., unless serialization methods are implemented in a subclass" for a DOM node without `__serialize()`; wherever the object is (a property, an array, the array of `__serialize()`). `serialize::refusal()` is the check for one object | 21 recorded values (`tests/value/data/serialize_refused.json`, oracle/recorders/php_value_serialize_refused.php) |
 
 Arrays have value semantics: a clone shares storage until one side is
-written (`Arc::make_mut`). Removing a key is O(n). Objects are handles
+written (`Arc::make_mut`). The entries are in one vector. A list (keys 0,
+1, 2, ... in order) finds an entry by its key, and an array of at most 12
+entries compares its keys one by one; only a larger array that is not a
+list has a hash index. Removing a key is O(n), except for the last entry.
+Objects are handles
 (`Arc<dyn PhpObject>`); concrete classes (stdClass, DateTimeImmutable,
 enum cases) and `serialize()`/`unserialize()` come with the components
 that need them.

@@ -11,6 +11,11 @@
 //!   -5 comes -4), or 0 if no int key was used; after `PHP_INT_MAX`,
 //!   appending fails.
 //!
+//! Storage: the entries are in one vector, in PHP's order. A list (keys 0,
+//! 1, 2, ... in order) finds an entry by its key, and an array of a few
+//! entries compares the keys one by one. Only a larger array that is not a
+//! list has a hash index, as PHP's packed and hash arrays.
+//!
 //! Upstream: none
 
 #![expect(
@@ -171,11 +176,64 @@ enum Next {
     Occupied,
 }
 
+/// The most entries that an array without list keys has before it gets an
+/// index. Up to this number, a comparison with each key was not slower than
+/// a hash of the key in measurements (for a key that is there and for a key
+/// that is not), and there is no index to fill and to copy.
+const MAX_SCANNED: usize = 12;
+
+/// How an array finds the entry of a key.
+#[derive(Clone, Default)]
+enum Lookup {
+    /// The keys are 0, 1, 2, ... in this order (also when there is no
+    /// entry), so a key is its own position.
+    #[default]
+    List,
+    /// At most [`MAX_SCANNED`] entries: the keys are compared one by one.
+    Scan,
+    /// The position of each key in the entries.
+    Index(HashMap<Key, usize>),
+}
+
 #[derive(Clone, Default)]
 struct Data {
     entries: Vec<(Key, Value)>,
-    index: HashMap<Key, usize>,
+    lookup: Lookup,
     next: Next,
+}
+
+impl Data {
+    /// The position of the entry of `key`.
+    fn position(&self, key: &Key) -> Option<usize> {
+        match &self.lookup {
+            Lookup::List => {
+                let position = usize::try_from(key.as_int()?).ok()?;
+                (position < self.entries.len()).then_some(position)
+            }
+            Lookup::Scan => self.entries.iter().position(|(held, _)| held == key),
+            Lookup::Index(index) => index.get(key).copied(),
+        }
+    }
+
+    /// The lookup for entries of which the keys are not those of a list.
+    fn scan_or_index(&self) -> Lookup {
+        if self.entries.len() <= MAX_SCANNED {
+            return Lookup::Scan;
+        }
+        let keys = self.entries.iter().map(|(key, _)| key.clone());
+        Lookup::Index(keys.zip(0..).collect())
+    }
+
+    /// Adds the entry of a key that the array does not have. The array has
+    /// no index.
+    fn add(&mut self, key: Key, value: Value) {
+        let continues_list = matches!(self.lookup, Lookup::List)
+            && i64::try_from(self.entries.len()).is_ok_and(|next| key == Key::Int(next));
+        self.entries.push((key, value));
+        if !continues_list {
+            self.lookup = self.scan_or_index();
+        }
+    }
 }
 
 /// How deep drops of nested arrays (and of objects with array properties)
@@ -246,14 +304,29 @@ impl PhpArray {
         Self::default()
     }
 
+    /// An empty array with room for `capacity` entries.
+    fn with_capacity(capacity: usize) -> Self {
+        Self(Arc::new(Data {
+            entries: Vec::with_capacity(capacity),
+            lookup: Lookup::List,
+            next: Next::Start,
+        }))
+    }
+
     /// `[$a, $b, ...]`.
     pub fn list(values: impl IntoIterator<Item = Value>) -> Self {
-        let mut array = Self::new();
-        for value in values {
-            // A fresh list cannot reach PHP_INT_MAX.
-            let _ = array.push(value);
-        }
-        array
+        let entries: Vec<_> = (0..).map(Key::Int).zip(values).collect();
+        let next = match i64::try_from(entries.len()) {
+            Ok(0) => Next::Start,
+            Ok(len) => Next::At(len),
+            // More entries than PHP has int keys.
+            Err(_) => Next::Occupied,
+        };
+        Self(Arc::new(Data {
+            entries,
+            lookup: Lookup::List,
+            next,
+        }))
     }
 
     fn data(&mut self) -> &mut Data {
@@ -269,11 +342,11 @@ impl PhpArray {
     }
 
     pub fn get(&self, key: &Key) -> Option<&Value> {
-        self.0.index.get(key).map(|&i| &self.0.entries[i].1)
+        self.0.position(key).map(|i| &self.0.entries[i].1)
     }
 
     pub fn contains_key(&self, key: &Key) -> bool {
-        self.0.index.contains_key(key)
+        self.0.position(key).is_some()
     }
 
     /// `$array[$key] = $value`.
@@ -287,14 +360,21 @@ impl PhpArray {
                 _ => i.checked_add(1).map_or(Next::Occupied, Next::At),
             };
         }
-        match data.index.entry(key) {
-            hash_map::Entry::Occupied(entry) => {
-                data.entries[*entry.get()].1 = value;
+        if let Lookup::Index(index) = &mut data.lookup {
+            // One hash of the key finds the entry, or the place of a new one.
+            match index.entry(key) {
+                hash_map::Entry::Occupied(entry) => {
+                    data.entries[*entry.get()].1 = value;
+                }
+                hash_map::Entry::Vacant(entry) => {
+                    data.entries.push((entry.key().clone(), value));
+                    entry.insert(data.entries.len() - 1);
+                }
             }
-            hash_map::Entry::Vacant(entry) => {
-                data.entries.push((entry.key().clone(), value));
-                entry.insert(data.entries.len() - 1);
-            }
+        } else if let Some(position) = data.position(&key) {
+            data.entries[position].1 = value;
+        } else {
+            data.add(key, value);
         }
     }
 
@@ -318,14 +398,23 @@ impl PhpArray {
 
     /// `unset($array[$key])`.
     pub fn remove(&mut self, key: &Key) -> Option<Value> {
-        let i = *self.0.index.get(key)?;
+        let position = self.0.position(key)?;
         let data = self.data();
-        let (_, value) = data.entries.remove(i);
-        data.index.remove(key);
-        for position in data.index.values_mut() {
-            if *position > i {
-                *position -= 1;
+        let (_, value) = data.entries.remove(position);
+        // The entries before the last one keep their positions.
+        let was_last = position == data.entries.len();
+        if let Lookup::Index(index) = &mut data.lookup {
+            index.remove(key);
+            if !was_last {
+                for held in index.values_mut().filter(|held| **held > position) {
+                    *held -= 1;
+                }
             }
+        } else if !was_last && matches!(data.lookup, Lookup::List) {
+            data.lookup = data.scan_or_index();
+        }
+        if data.entries.is_empty() {
+            data.lookup = Lookup::List;
         }
         Some(value)
     }
@@ -367,7 +456,7 @@ impl PhpArray {
         };
         let entries = &self.0.entries[bounded(offset, self.len())..];
         let length = length.map_or(entries.len(), |length| bounded(length, entries.len()));
-        let mut slice = Self::new();
+        let mut slice = Self::with_capacity(length);
         for (key, value) in &entries[..length] {
             if preserve_keys {
                 slice.insert(key.clone(), value.clone());
@@ -395,7 +484,7 @@ impl PhpArray {
         {
             return (*other).clone();
         }
-        let mut merged = Self::new();
+        let mut merged = Self::with_capacity(arrays.iter().map(|array| array.len()).sum());
         for (key, value) in arrays.iter().flat_map(|array| array.iter()) {
             merged.append(key, value);
         }
@@ -453,11 +542,13 @@ impl PhpArray {
 
     /// `array_is_list()`: keys are 0, 1, 2, ... in order.
     pub fn is_list(&self) -> bool {
-        self.0
-            .entries
-            .iter()
-            .enumerate()
-            .all(|(i, (k, _))| i64::try_from(i).is_ok_and(|i| *k == Key::Int(i)))
+        matches!(self.0.lookup, Lookup::List)
+            || self
+                .0
+                .entries
+                .iter()
+                .enumerate()
+                .all(|(i, (k, _))| i64::try_from(i).is_ok_and(|i| *k == Key::Int(i)))
     }
 
     /// `$this += $other`: the keys of `other` not in `self`, appended in
@@ -472,17 +563,25 @@ impl PhpArray {
 
     /// A mutable reference to the value at `key`, if present.
     pub fn get_mut(&mut self, key: &Key) -> Option<&mut Value> {
-        let i = *self.0.index.get(key)?;
-        Some(&mut self.data().entries[i].1)
+        let position = self.0.position(key)?;
+        Some(&mut self.data().entries[position].1)
     }
 
     /// `ksort($array)` (`SORT_REGULAR`): keys in [`compare_keys`] order,
     /// equal keys keeping their order (PHP's sort is stable since 8.0).
     pub fn ksort(&mut self) {
+        // The keys of a list are in order.
+        if matches!(self.0.lookup, Lookup::List) {
+            return;
+        }
         let data = self.data();
         data.entries.sort_by(|(a, _), (b, _)| compare_keys(a, b));
-        for (position, (key, _)) in data.entries.iter().enumerate() {
-            data.index.insert(key.clone(), position);
+        if let Lookup::Index(index) = &mut data.lookup {
+            for (position, (key, _)) in data.entries.iter().enumerate() {
+                if let Some(held) = index.get_mut(key) {
+                    *held = position;
+                }
+            }
         }
     }
 }
@@ -525,6 +624,17 @@ impl<'a> IntoIterator for &'a PhpArray {
 
 impl<K: Into<Key>> Extend<(K, Value)> for PhpArray {
     fn extend<I: IntoIterator<Item = (K, Value)>>(&mut self, iter: I) {
+        let iter = iter.into_iter();
+        // As `HashMap::extend`: some of the keys can be in the array already.
+        let (expected, _) = iter.size_hint();
+        let additional = if self.is_empty() {
+            expected
+        } else {
+            expected.div_ceil(2)
+        };
+        if additional > 0 {
+            self.data().entries.reserve(additional);
+        }
         for (key, value) in iter {
             self.insert(key, value);
         }
@@ -610,5 +720,170 @@ mod collection_trait_tests {
             vec![Key::Int(1), Key::Int(2), Key::Int(3)],
         );
         assert_eq!(array.get(&Key::Int(1)), Some(&Value::Int(30)));
+    }
+}
+
+#[cfg(test)]
+mod lookup_tests {
+    use super::*;
+
+    /// The array as a plain list of pairs, searched one by one.
+    #[derive(Default)]
+    struct Model(Vec<(Key, Value)>);
+
+    impl Model {
+        fn position(&self, key: &Key) -> Option<usize> {
+            self.0.iter().position(|(held, _)| held == key)
+        }
+
+        fn get(&self, key: &Key) -> Option<&Value> {
+            self.position(key).map(|position| &self.0[position].1)
+        }
+
+        fn insert(&mut self, key: Key, value: Value) {
+            match self.position(&key) {
+                Some(position) => self.0[position].1 = value,
+                None => self.0.push((key, value)),
+            }
+        }
+
+        fn remove(&mut self, key: &Key) -> Option<Value> {
+            let position = self.position(key)?;
+            Some(self.0.remove(position).1)
+        }
+
+        fn is_list(&self) -> bool {
+            (0..)
+                .zip(&self.0)
+                .all(|(position, (key, _))| *key == Key::Int(position))
+        }
+    }
+
+    /// Numbers that are the same in each run (xorshift64).
+    struct Numbers(u64);
+
+    impl Numbers {
+        fn below(&mut self, limit: u64) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0 % limit
+        }
+
+        /// One of the first `kinds` keys of [`key`].
+        fn key(&mut self, kinds: u64) -> Key {
+            key(self.below(kinds))
+        }
+    }
+
+    /// One of 24 keys: the ints 0 to 11, which make and break lists, and 12
+    /// strings.
+    fn key(number: u64) -> Key {
+        match i64::try_from(number) {
+            Ok(int) if int < 12 => Key::Int(int),
+            _ => Key::from(format!("key {number}")),
+        }
+    }
+
+    fn pairs(array: &PhpArray) -> Vec<(Key, Value)> {
+        array
+            .iter()
+            .map(|(key, value)| (key.clone(), value.clone()))
+            .collect()
+    }
+
+    /// Lists, small arrays and indexed arrays must give the same answers:
+    /// each array starts empty, grows past [`MAX_SCANNED`] and loses entries
+    /// again.
+    #[test]
+    fn an_array_answers_as_a_plain_list_of_pairs() {
+        for seed in 1..=1_000 {
+            // Each second array has int keys only, and is a list more often.
+            let kinds = if seed % 2 == 0 { 12 } else { 24 };
+            let mut numbers = Numbers(seed);
+            let mut array = PhpArray::new();
+            let mut model = Model::default();
+            for step in 0..160 {
+                let copy = array.clone();
+                let before = pairs(&array);
+                let value = Value::Int(step);
+                match numbers.below(12) {
+                    0..=3 => {
+                        let key = numbers.key(kinds);
+                        array.insert(key.clone(), value.clone());
+                        model.insert(key, value);
+                    }
+                    4 | 5 => {
+                        let key = array.push(value.clone()).unwrap();
+                        model.insert(key, value);
+                    }
+                    6..=8 => {
+                        let key = numbers.key(kinds);
+                        assert_eq!(array.remove(&key), model.remove(&key));
+                    }
+                    9 => {
+                        let popped = model.0.pop().map(|(_, value)| value);
+                        assert_eq!(array.pop(), popped);
+                    }
+                    10 => {
+                        let key = numbers.key(kinds);
+                        if let Some(held) = array.get_mut(&key) {
+                            *held = value.clone();
+                            model.insert(key, value);
+                        }
+                    }
+                    _ => {
+                        array.ksort();
+                        model.0.sort_by(|(a, _), (b, _)| compare_keys(a, b));
+                    }
+                }
+                assert_eq!(pairs(&array), model.0, "seed {seed}, step {step}");
+                for number in 0..24 {
+                    let key = key(number);
+                    assert_eq!(array.get(&key), model.get(&key), "seed {seed}, step {step}");
+                    assert_eq!(array.contains_key(&key), model.get(&key).is_some());
+                }
+                assert_eq!(array.is_list(), model.is_list(), "seed {seed}, step {step}");
+                // A copy keeps its entries when the array changes.
+                assert_eq!(pairs(&copy), before, "seed {seed}, step {step}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_list_and_a_small_array_have_no_index() {
+        let list = PhpArray::list((0..100).map(Value::Int));
+        assert!(matches!(list.0.lookup, Lookup::List));
+        let mut small = PhpArray::new();
+        for number in 0..MAX_SCANNED {
+            small.insert(format!("key {number}"), Value::Null);
+        }
+        assert!(matches!(small.0.lookup, Lookup::Scan));
+        small.insert("one more", Value::Null);
+        assert!(matches!(small.0.lookup, Lookup::Index(_)));
+    }
+
+    #[test]
+    fn a_list_that_loses_an_entry_in_the_middle_gets_an_index() {
+        let mut array = PhpArray::list((0..100).map(Value::Int));
+        assert_eq!(array.remove(&Key::Int(99)), Some(Value::Int(99)));
+        assert!(matches!(array.0.lookup, Lookup::List));
+        assert_eq!(array.remove(&Key::Int(10)), Some(Value::Int(10)));
+        assert!(matches!(array.0.lookup, Lookup::Index(_)));
+        assert_eq!(array.get(&Key::Int(10)), None);
+        assert_eq!(array.get(&Key::Int(11)), Some(&Value::Int(11)));
+        assert_eq!(array.get(&Key::Int(98)), Some(&Value::Int(98)));
+    }
+
+    #[test]
+    fn an_empty_array_is_a_list_again() {
+        let mut array = PhpArray::new();
+        array.insert("name", Value::Null);
+        assert!(matches!(array.0.lookup, Lookup::Scan));
+        assert_eq!(array.remove(&Key::from("name")), Some(Value::Null));
+        assert!(matches!(array.0.lookup, Lookup::List));
+        // PHP: the next key continues after the largest int key ever used.
+        assert_eq!(array.push(Value::Null), Ok(Key::Int(0)));
+        assert!(matches!(array.0.lookup, Lookup::List));
     }
 }
