@@ -1,7 +1,10 @@
 //! libxml2 2.9.14's HTML parser (`htmlParseDocument()` with the tree
 //! builder of `SAX2.c`), as `DOMDocument::loadHTML()` runs it: no parser
 //! options, so implied `<html>`, `<head>`, `<body>` and `<p>` elements,
-//! the HTML 4 auto-closing rules, and no recovery mode.
+//! the HTML 4 auto-closing rules, and no recovery mode. Without
+//! `XML_PARSE_HUGE`, the tree builder refuses an element below more than
+//! 256 open elements and the parser stops there, so the tree is at most
+//! 257 elements deep, whatever the input.
 //!
 //! The input is UTF-8 ([`crate::dom_html::load_html`] decodes it): the markup is
 //! ASCII, so characters are read as bytes, and the bytes of a multi-byte
@@ -10,6 +13,7 @@
 //!
 //! Upstream: none
 
+use std::collections::HashSet;
 use std::{mem, str};
 
 use crate::dom_html::tables::{ENTITIES, START_CLOSE};
@@ -22,6 +26,12 @@ const NAME_LIMIT: usize = 100;
 /// `HTML_PARSER_BIG_BUFFER_SIZE`: character data is reported in chunks of
 /// this many bytes.
 const CHUNK: usize = 1000;
+/// `xmlParserMaxDepth`: the tree builder refuses an element that would be
+/// opened below more than this many open elements.
+const MAX_DEPTH: usize = 256;
+/// The most attributes of a start tag whose names are compared one by one;
+/// above it the names are in a set.
+const MAX_COMPARED: usize = 16;
 
 /// `allowPCData`: elements whose blank text `areBlanks()` keeps.
 const ALLOW_PCDATA: &[&str] = &[
@@ -279,6 +289,13 @@ impl Parser<'_> {
     // ---- the tree builder (SAX2.c) ----
 
     fn start_element(&mut self, name: &str, attributes: Vec<(String, Option<String>)>) {
+        // nodePush() refuses the element ("Excessive depth in document: 256
+        // use XML_PARSE_HUGE option") and stops the parser. The element
+        // is not in the tree, and nothing after its start tag is read.
+        if self.nodes.len() > MAX_DEPTH {
+            self.halt();
+            return;
+        }
         // xmlSAX2StartElement() splits the name at its prefix.
         let local = match name.split_once(':') {
             Some((prefix, local)) if !prefix.is_empty() && !local.is_empty() => local,
@@ -315,6 +332,12 @@ impl Parser<'_> {
 
     fn end_element(&mut self) {
         self.nodes.pop();
+    }
+
+    /// `xmlHaltParser()`: the input ends here.
+    const fn halt(&mut self) {
+        self.eof = true;
+        self.pos = self.input.len();
     }
 
     fn characters(&mut self, text: &[u8]) {
@@ -732,11 +755,22 @@ impl Parser<'_> {
         }
         self.skip_blanks();
         let mut attributes: Vec<(String, Option<String>)> = Vec::new();
+        // The names in `attributes`, once there are too many to compare a
+        // new name with each of them (libxml does, at any number).
+        let mut seen: Option<HashSet<String>> = None;
         while self.cur() != 0 && self.cur() != b'>' && !(self.cur() == b'/' && self.nxt(1) == b'>')
         {
             if let Some((attribute, value)) = self.parse_attribute() {
-                if !attributes.iter().any(|(n, _)| *n == attribute) {
+                // An attribute given twice keeps its first value.
+                let repeated = match &mut seen {
+                    Some(seen) => !seen.insert(attribute.clone()),
+                    None => attributes.iter().any(|(n, _)| *n == attribute),
+                };
+                if !repeated {
                     attributes.push((attribute, value));
+                    if seen.is_none() && attributes.len() > MAX_COMPARED {
+                        seen = Some(attributes.iter().map(|(n, _)| n.clone()).collect());
+                    }
                 }
             } else {
                 while self.cur() != 0
