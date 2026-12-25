@@ -17,6 +17,9 @@ pub mod dom_html;
 #[cfg(feature = "hash")]
 #[forbid(unsafe_code)]
 pub mod hash;
+#[cfg(feature = "http-stream")]
+#[forbid(unsafe_code)]
+pub mod http_stream;
 #[cfg(feature = "intl")]
 #[forbid(unsafe_code)]
 pub mod intl;

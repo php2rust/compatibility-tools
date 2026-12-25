@@ -17,27 +17,109 @@
 //! references included (`double_encode`), and gives `''` for a string
 //! that is not valid UTF-8 (no `ENT_SUBSTITUTE`); recorded through
 //! `RedirectResponse` (symfony-http-foundation's `json_redirect.json`).
+//! [`htmlspecialchars_with`] takes the other flags
+//! (`tests/data/text_functions.json`,
+//! `oracle/recorders/php_value_text_functions.php`).
 //!
 //! Upstream: none
 
-/// `htmlspecialchars($string, ENT_QUOTES, 'UTF-8')`.
 use std::str;
+
+/// The quotes that [`htmlspecialchars_with`] escapes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Quotes {
+    /// `ENT_NOQUOTES`
+    None,
+    /// `ENT_COMPAT`: `"` only.
+    Double,
+    /// `ENT_QUOTES`: `"` and `'`.
+    Both,
+}
+
+/// What [`htmlspecialchars_with`] makes of invalid UTF-8.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InvalidUtf8 {
+    /// Neither flag: the result is `''`.
+    Empty,
+    /// `ENT_IGNORE`, alone or with `ENT_SUBSTITUTE`: left out.
+    Ignore,
+    /// `ENT_SUBSTITUTE`: U+FFFD for each sequence.
+    Substitute,
+}
+
+/// The document type, which says how [`htmlspecialchars_with`] writes `'`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Doctype {
+    /// `ENT_HTML401`, PHP's default: `&#039;`.
+    Html401,
+    /// `ENT_XML1`, `ENT_XHTML` and `ENT_HTML5`: `&apos;`.
+    Other,
+}
+
+/// `htmlspecialchars($string, ENT_QUOTES, 'UTF-8')`.
 pub fn htmlspecialchars(s: &[u8]) -> Vec<u8> {
-    if str::from_utf8(s).is_err() {
-        return Vec::new();
-    }
+    htmlspecialchars_with(s, Quotes::Both, InvalidUtf8::Empty, Doctype::Html401)
+}
+
+/// `htmlspecialchars($string, $flags, 'UTF-8')`, the flags as enums. PHP's
+/// own default is [`Quotes::Both`], [`InvalidUtf8::Substitute`] and
+/// [`Doctype::Html401`]. `ENT_DISALLOWED`, a false `$double_encode` and
+/// other encodings are not here.
+pub fn htmlspecialchars_with(
+    s: &[u8],
+    quotes: Quotes,
+    invalid: InvalidUtf8,
+    doctype: Doctype,
+) -> Vec<u8> {
+    let single: &[u8] = match doctype {
+        Doctype::Html401 => b"&#039;",
+        Doctype::Other => b"&apos;",
+    };
     let mut out = Vec::with_capacity(s.len());
-    for &b in s {
-        match b {
-            b'&' => out.extend_from_slice(b"&amp;"),
-            b'"' => out.extend_from_slice(b"&quot;"),
-            b'\'' => out.extend_from_slice(b"&#039;"),
-            b'<' => out.extend_from_slice(b"&lt;"),
-            b'>' => out.extend_from_slice(b"&gt;"),
-            b => out.push(b),
+    let mut rest = s;
+    while !rest.is_empty() {
+        let valid = match str::from_utf8(rest) {
+            Ok(_) => rest.len(),
+            Err(_) if invalid == InvalidUtf8::Empty => return Vec::new(),
+            Err(error) => error.valid_up_to(),
+        };
+        for &b in &rest[..valid] {
+            match b {
+                b'&' => out.extend_from_slice(b"&amp;"),
+                b'"' if quotes != Quotes::None => out.extend_from_slice(b"&quot;"),
+                b'\'' if quotes == Quotes::Both => out.extend_from_slice(single),
+                b'<' => out.extend_from_slice(b"&lt;"),
+                b'>' => out.extend_from_slice(b"&gt;"),
+                b => out.push(b),
+            }
+        }
+        rest = &rest[valid..];
+        if !rest.is_empty() {
+            if invalid == InvalidUtf8::Substitute {
+                out.extend_from_slice("\u{FFFD}".as_bytes());
+            }
+            rest = &rest[invalid_sequence(rest)..];
         }
     }
     out
+}
+
+/// How many bytes PHP takes as one invalid sequence at the start of
+/// `bytes`, which is not valid there: a lead byte takes the bytes of its
+/// sequence with it, up to one that can start a character. Rust's
+/// `utf8_chunks()` splits differently.
+fn invalid_sequence(bytes: &[u8]) -> usize {
+    let length = match bytes.first() {
+        Some(0xc2..=0xdf) => 2,
+        Some(0xe0..=0xef) => 3,
+        Some(0xf0..=0xf4) => 4,
+        _ => 1,
+    };
+    let length = length.min(bytes.len());
+    bytes[1..length]
+        .iter()
+        .position(|byte| matches!(byte, 0x00..=0x7f | 0xc2..=0xf4))
+        .map_or(length, |taken| taken + 1)
 }
 
 /// `html_entity_decode($string)`.

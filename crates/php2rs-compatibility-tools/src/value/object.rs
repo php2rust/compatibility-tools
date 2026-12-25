@@ -733,8 +733,9 @@ impl PhpObject for StringableObject {
     }
 }
 
-/// The function a [`Closure`] runs: its arguments, its return value.
-pub type ClosureFn = dyn Fn(&[Value]) -> Value + Send + Sync;
+/// The function a [`Closure`] runs: its arguments, and what it returns or
+/// throws.
+pub type ClosureFn = dyn Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync;
 
 /// A `\Closure`: a Rust function taking PHP values. Cloning the value
 /// gives the same closure, as PHP's objects are handles.
@@ -748,21 +749,34 @@ pub struct Closure(Arc<ClosureFn>);
 impl Closure {
     pub const CLASS: &'static str = "Closure";
 
+    /// A closure that does not throw.
+    pub fn new(f: impl Fn(&[Value]) -> Value + Send + Sync + 'static) -> Self {
+        Self::throwing(move |arguments| Ok(f(arguments)))
+    }
+
+    /// A closure that can throw.
     #[expect(
         clippy::disallowed_types,
         reason = "a PHP closure is an object: copies of the value share the instance"
     )]
-    pub fn new(f: impl Fn(&[Value]) -> Value + Send + Sync + 'static) -> Self {
+    pub fn throwing(f: impl Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync + 'static) -> Self {
         Self(Arc::new(f))
     }
 
-    /// The closure as a value.
+    /// A closure that does not throw, as a value.
     pub fn object(f: impl Fn(&[Value]) -> Value + Send + Sync + 'static) -> Value {
         Value::new_object(Self::new(f))
     }
 
-    /// `$closure(...$arguments)`.
-    pub fn call(&self, arguments: &[Value]) -> Value {
+    /// A closure that can throw, as a value.
+    pub fn throwing_object(
+        f: impl Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync + 'static,
+    ) -> Value {
+        Value::new_object(Self::throwing(f))
+    }
+
+    /// `$closure(...$arguments)`: what the function returns or throws.
+    pub fn call(&self, arguments: &[Value]) -> Result<Value, Thrown> {
         (self.0)(arguments)
     }
 }
@@ -780,6 +794,12 @@ impl PhpObject for Closure {
 
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    /// `__invoke()`, which PHP gives every closure.
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("__invoke")
+            .then(|| self.call(arguments))
     }
 }
 

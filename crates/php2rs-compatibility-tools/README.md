@@ -46,6 +46,7 @@ history.
 | [`dom`](docs/dom.md) | A part of the DOM extension (`DOMDocument::loadXML()`, the read API, `schemaValidateSource()`, a `DOMXPath::evaluate()` subset) with libxml's diagnostics |
 | [`dom_html`](docs/dom-html.md) | `DOMDocument::loadHTML()` and `saveHTML()` on libxml2 2.9.14: libxml's HTML 4 parser and its tree, the HTML serializer (`saveHTML()`, `saveHTML($node)`); from php2rust/twigphp--Twig-rs's `ext/dom` |
 | [`curl`](docs/curl.md) | The curl extension: `curl_*`, `curl_multi_*` and `curl_share_*` with their callbacks, over the libcurl 8.22.0 that the crate `curl-sys` bundles; the only module with `unsafe` code |
+| [`http_stream`](docs/http-stream.md) | The `http://` and `https://` stream wrapper: `fopen()` with the context options of `http`, `ssl` and `socket`, notifications, redirects, proxies and timeouts |
 | [`runtime`](docs/runtime.md) | The runtime for Rust code that the php2rust converter generates: `Value` with type juggling, copy-on-write `PhpArray`, byte strings, `<=>` and number rules, a per-request `Context`, and string, array and math built-ins |
 | [`test_support`](docs/test-support.md) | Not a PHP runtime crate: test helpers for the ports (recorded vectors, PHPUnit's `assertSame`/`expectException` rules, locks for process-wide state), without a dependency on the other modules |
 

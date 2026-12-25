@@ -11,8 +11,11 @@
 #   scripts/record.sh value-named-zones crates/php2rs-compatibility-tools/tests/value/data/named_zones.json
 #   scripts/record.sh value-streams crates/php2rs-compatibility-tools/tests/value/data/streams.json
 #   scripts/record.sh value-stream-contexts crates/php2rs-compatibility-tools/tests/value/data/stream_contexts.json
+#   scripts/record.sh value-stream-lines crates/php2rs-compatibility-tools/tests/value/data/stream_lines.json
+#   scripts/record.sh value-stream-select crates/php2rs-compatibility-tools/tests/value/data/stream_select.json
 #   scripts/record.sh value-args   crates/php2rs-compatibility-tools/tests/value/data/named_args.json
 #   scripts/record.sh value-functions crates/php2rs-compatibility-tools/tests/value/data/functions.json
+#   scripts/record.sh value-throwing-closures crates/php2rs-compatibility-tools/tests/value/data/throwing_closures.json
 #   scripts/record.sh value-enums  crates/php2rs-compatibility-tools/tests/value/data/enums.json
 #   scripts/record.sh value-spl    crates/php2rs-compatibility-tools/tests/value/data/spl.json
 #   scripts/record.sh value-error-handler crates/php2rs-compatibility-tools/tests/value/data/error_handler.json
@@ -64,6 +67,7 @@
 #   scripts/record.sh regex-backtrack-limit-held-out crates/php2rs-compatibility-tools/tests/regex/data/backtrack_limit_held_out.json
 #   scripts/record.sh regex-long-subject crates/php2rs-compatibility-tools/tests/regex/data/long_subject.json
 #   scripts/record.sh curl         crates/php2rs-compatibility-tools/tests/curl/data/{constants,setopt,replay}.json, src/constants.rs (the php-curl service: libcurl 8.22.0)
+#   scripts/record.sh http-stream  crates/php2rs-compatibility-tools/tests/http_stream/data/{http_stream,ciphers}.json
 #   scripts/record.sh all          all of the above
 #
 # The dom targets also read Symfony's XML test fixtures and call Symfony's
@@ -142,6 +146,14 @@ value_streams() {
     record oracle php_value_streams.php "$value_dir/streams.json" 'len(d["streams"]), "stream scripts,", len(d["values"]), "resource values"'
 }
 
+value_stream_select() {
+    record oracle php_value_stream_select.php "$value_dir/stream_select.json" 'len(d["cases"]), "stream_select() calls"'
+}
+
+value_stream_lines() {
+    record oracle php_value_stream_lines.php "$value_dir/stream_lines.json" 'len(d["cases"]), "stream line cases"'
+}
+
 value_stream_contexts() {
     record oracle php_value_stream_contexts.php "$value_dir/stream_contexts.json" 'len(d), "stream context cases"'
 }
@@ -178,6 +190,10 @@ value_exception_chain() {
     record oracle php_value_exception_chain.php "$value_dir/exception_chain.json" 'len(d), "exception chains"'
 }
 
+value_throwing_closures() {
+    record oracle php_value_throwing_closures.php "$value_dir/throwing_closures.json" 'len(d["filter"]), "closures that throw"'
+}
+
 value_spl() {
     record oracle php_value_spl.php "$value_dir/spl.json" 'len(d["dllist"]) + len(d["object_storage"]), "SPL cases"'
 }
@@ -208,6 +224,10 @@ value_functions() {
 
 value_round_modes() {
     record oracle php_value_round_modes.php "$value_dir/round_modes.json" 'len(d["cases"]), "numbers with each rounding mode"'
+}
+
+value_text_functions() {
+    record oracle php_value_text_functions.php "$value_dir/text_functions.json" 'len(d["str_replace"]), "str_replace() calls,", len(d["trim"]), "trim() calls,", len(d["htmlspecialchars"]), "htmlspecialchars() calls"'
 }
 
 value_enums() {
@@ -423,6 +443,11 @@ dom_schema() {
     record oracle_symfony php_dom_schema.php "$dom_dir/schema.json" '"DOMDocument::schemaValidateSource() answers"'
 }
 
+http_stream() {
+    record oracle php_http_stream.php crates/php2rs-compatibility-tools/tests/http_stream/data/http_stream.json 'len(d["cases"]), "scripts"'
+    record oracle php_openssl_ciphers.php crates/php2rs-compatibility-tools/tests/http_stream/data/ciphers.json 'len(d["cases"]), "cipher lists"'
+}
+
 curl() {
     local dir=crates/php2rs-compatibility-tools/tests/curl/data
     record oracle_curl php_curl_constants.php "$dir/constants.json" 'len(d["constants"]), "constants"'
@@ -442,8 +467,11 @@ case "${1:-}" in
     value-named-zones) value_named_zones ;;
     value-streams) value_streams ;;
     value-stream-contexts) value_stream_contexts ;;
+    value-stream-lines) value_stream_lines ;;
+    value-stream-select) value_stream_select ;;
     value-format-hour) value_format_hour ;;
     value-exception-chain) value_exception_chain ;;
+    value-throwing-closures) value_throwing_closures ;;
     value-iteration) value_iteration ;;
     value-mt-rand) value_mt_rand ;;
     value-hash-context) value_hash_context ;;
@@ -458,6 +486,7 @@ case "${1:-}" in
     value-args) value_args ;;
     value-functions) value_functions ;;
     value-round-modes) value_round_modes ;;
+    value-text-functions) value_text_functions ;;
     value-enums) value_enums ;;
     value-serialize-refs) value_serialize_refs ;;
     value-serialize-refused) value_serialize_refused ;;
@@ -512,4 +541,7 @@ case "${1:-}" in
     curl) curl ;;
     all) value; value_array_access; value_decode; value_json; value_json_recursion; value_dates; value_named_zones; value_streams; value_stream_contexts; value_stream_wrappers; value_stream_reentry; value_format_hour; value_exception_chain; value_iteration; value_mt_rand; value_hash_context; value_spl; value_sprintf_g; value_error_handler; value_error_state; value_filter_address; value_magic_properties; value_args; value_functions; value_round_modes; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; hash_functions; regex_offset; regex_match_all; regex_backtrack_limit; regex_backtrack_limit_held_out; regex_long_subject; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; date_diff_objects; date_ranges; intl; intl_idn; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_numbering; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; intl_format_date_julian; intl_format_date_proleptic; intl_format_date_roc; intl_format_time_zone; intl_format_message; dom; dom_modern; dom_html; dom_html_bytes; dom_html_depth; dom_schema; dom_token; dom_extension; dom_all_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice; curl ;;
     *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-json-recursion|value-dates|value-named-zones|value-streams|value-stream-contexts|value-stream-wrappers|value-format-hour|value-exception-chain|value-iteration|value-mt-rand|value-hash-context|value-spl|value-sprintf-g|value-args|value-functions|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|hash|date|date-list-identifiers|date-zones|date-relative|date-period|date-diff-objects|date-ranges|intl|intl-idn|intl-timezone-locale|intl-format-number|intl-format-getters|intl-format-numbering|intl-format-date|intl-format-parse|intl-format-date-parse|intl-format-date-setters|intl-format-date-julian|intl-format-date-proleptic|intl-format-date-roc|intl-format-time-zone|intl-format-message|dom|dom-modern|dom-html|dom-html-bytes|dom-html-depth|dom-schema|dom-token|dom-extension|dom-all-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|curl|all" >&2; exit 2 ;;
+    http-stream) http_stream ;;
+    all) value; value_array_access; value_decode; value_json; value_dates; value_named_zones; value_streams; value_stream_contexts; value_stream_lines; value_stream_select; value_stream_wrappers; value_stream_reentry; value_format_hour; value_exception_chain; value_throwing_closures; value_iteration; value_mt_rand; value_hash_context; value_spl; value_sprintf_g; value_error_handler; value_error_state; value_filter_address; value_magic_properties; value_args; value_functions; value_text_functions; value_enums; value_lazy_properties; value_var_dump; value_serialize_refs; value_unserialize_options; value_base64_strict; hash_functions; regex_offset; regex_match_all; regex_backtrack_limit; regex_backtrack_limit_held_out; value_reflection; value_deep_clone; php_date; date_list_identifiers; date_zones; date_relative; date_diff_objects; intl; intl_idn; intl_timezone_locale; intl_format_number; intl_format_getters; intl_format_date; intl_format_parse; intl_format_date_parse; intl_format_date_setters; intl_format_date_proleptic; intl_format_date_roc; intl_format_time_zone; intl_format_message; dom; dom_modern; dom_html; dom_html_bytes; dom_schema; dom_token; dom_extension; dom_namechar; dom_integer; dom_length; dom_boolean; dom_nested_choice; curl; http_stream ;;
+    *) echo "usage: scripts/record.sh value|value-array-access|value-decode|value-json|value-dates|value-named-zones|value-streams|value-stream-contexts|value-stream-lines|value-stream-select|value-stream-wrappers|value-format-hour|value-exception-chain|value-throwing-closures|value-iteration|value-mt-rand|value-hash-context|value-spl|value-sprintf-g|value-args|value-functions|value-text-functions|value-enums|value-lazy-properties|value-var-dump|value-serialize-refs|value-unserialize-options|value-base64-strict|value-reflection|value-deep-clone|hash|date|date-list-identifiers|date-zones|date-relative|date-period|date-diff-objects|intl|intl-idn|intl-timezone-locale|intl-format-number|intl-format-getters|intl-format-date|intl-format-parse|intl-format-date-parse|intl-format-date-setters|intl-format-date-proleptic|intl-format-date-roc|intl-format-time-zone|intl-format-message|dom|dom-modern|dom-html|dom-html-bytes|dom-schema|dom-token|dom-extension|dom-namechar|dom-integer|dom-length|dom-boolean|dom-nested-choice|curl|http-stream|all" >&2; exit 2 ;;
 esac

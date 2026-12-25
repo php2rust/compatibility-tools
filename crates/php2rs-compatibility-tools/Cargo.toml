@@ -56,6 +56,15 @@ intl-format = [
 dom = []
 dom-html = []
 curl = ["value", "dep:curl", "dep:curl-sys", "dep:openssl-probe", "dep:parking_lot"]
+http-stream = [
+    "hash",
+    "dep:pkcs8",
+    "dep:rustls",
+    "dep:rustls-native-certs",
+    "dep:socket2",
+    "dep:webpki",
+    "dep:x509-parser",
+]
 runtime = ["value", "dep:indexmap"]
 # Test helpers; free of the PHP value types.
 test-support = ["dep:serde_json"]
@@ -104,6 +113,17 @@ curl = { version = "0.4.51", default-features = false, features = ["ssl", "stati
 curl-sys = { version = "0.4.91", default-features = false, features = ["upkeep_7_62_0"], optional = true }
 # A lock that a callback can take again on the thread of its transfer.
 parking_lot = { version = "0.12", optional = true }
+# http-stream: a key with a passphrase.
+pkcs8 = { version = "0.11.0", features = ["encryption", "pem"], optional = true }
+# TLS, with the version and the provider of symfony-rs.
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+rustls-native-certs = { version = "0.8.5", optional = true }
+# The context option bindto: a socket bound before it connects.
+socket2 = { version = "0.6.5", optional = true }
+# rustls's own check of chains, which tells the length of one.
+webpki = { package = "rustls-webpki", version = "0.103.17", default-features = false, features = ["ring", "std"], optional = true }
+# The names, the dates and the use of a certificate.
+x509-parser = { version = "0.18.1", features = ["verify"], optional = true }
 # runtime.
 indexmap = { version = "2.14.2", optional = true }
 
@@ -112,6 +132,8 @@ indexmap = { version = "2.14.2", optional = true }
 openssl-probe = { version = "0.1.2", optional = true }
 
 [dev-dependencies]
+# The certificates of the test server.
+rcgen = { version = "0.14.12", default-features = false, features = ["pem", "ring"] }
 rstest = { version = "0.28.0", default-features = false }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order", "unbounded_depth"] }
@@ -189,6 +211,11 @@ required-features = ["dom-html", "vectors"]
 name = "curl"
 path = "tests/curl/main.rs"
 required-features = ["curl", "vectors"]
+
+[[test]]
+name = "http_stream"
+path = "tests/http_stream/main.rs"
+required-features = ["http-stream", "vectors"]
 
 [[test]]
 name = "test_support"
