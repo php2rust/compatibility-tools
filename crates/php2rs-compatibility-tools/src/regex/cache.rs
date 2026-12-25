@@ -60,6 +60,10 @@ impl Patterns {
 }
 
 /// The pattern as it was compiled before under the same settings.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a writer adds or removes whole compiled patterns, so a panic cannot leave one half-written"
+)]
 pub(super) fn get(pattern: &[u8], jit: bool, limit: u64) -> Option<Pcre> {
     PATTERNS
         .read()
@@ -68,6 +72,10 @@ pub(super) fn get(pattern: &[u8], jit: bool, limit: u64) -> Option<Pcre> {
 }
 
 /// Keeps a compiled pattern for the next [`Pcre::new`] of the same text.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a writer adds or removes whole compiled patterns, so a panic cannot leave one half-written"
+)]
 pub(super) fn insert(pattern: &[u8], compiled: &Pcre) {
     PATTERNS
         .write()
@@ -77,11 +85,13 @@ pub(super) fn insert(pattern: &[u8], compiled: &Pcre) {
 
 #[cfg(test)]
 mod tests {
-    #[expect(
+    #![expect(
         clippy::disallowed_types,
         reason = "the tests compare the shared compiled patterns"
     )]
+
     use std::sync::Arc;
+    use std::thread;
 
     use super::super::{DEFAULT_BACKTRACK_LIMIT, ini_set};
     use super::*;
@@ -100,7 +110,7 @@ mod tests {
     #[test]
     fn another_thread_gets_the_same_compiled_pattern() {
         let first = Pcre::new(b"/^a pattern of two threads$/").unwrap();
-        let second = std::thread::spawn(|| Pcre::new(b"/^a pattern of two threads$/").unwrap())
+        let second = thread::spawn(|| Pcre::new(b"/^a pattern of two threads$/").unwrap())
             .join()
             .unwrap();
         assert!(Arc::ptr_eq(&first.0, &second.0));

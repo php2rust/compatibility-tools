@@ -112,6 +112,10 @@ pub struct Pcre(
 
 /// What [`Pcre::new`] compiles a pattern to.
 #[derive(Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "two independent facts: the pattern's /u modifier, and the pcre.jit setting it was compiled under"
+)]
 struct Compiled {
     regex: fancy_regex::Regex,
     /// The pattern anchored at the search offset and refusing an empty
@@ -176,6 +180,10 @@ impl Pcre {
         self.0.jit == jit && self.0.limit == limit
     }
 
+    #[expect(
+        clippy::disallowed_types,
+        reason = "one compiled pattern, shared by the cache and every caller on every thread"
+    )]
     fn compile(pattern: &[u8], jit: bool, limit: u64) -> Result<Self, PcreError> {
         let (body, modifiers) = split_delimiters(pattern)?;
         let mut flags = Flags::default();
