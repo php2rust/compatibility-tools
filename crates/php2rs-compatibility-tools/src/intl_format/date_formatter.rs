@@ -149,6 +149,9 @@ pub(crate) fn zone(id: &str) -> Result<Zone, Error> {
     })
 }
 
+/// The Julian day number of 1970-01-01.
+const JULIAN_DAY_OF_EPOCH: i64 = 2_440_588;
+
 impl IntlDateFormatter {
     pub const NONE: i32 = -1;
     pub const FULL: i32 = 0;
@@ -497,8 +500,18 @@ impl IntlDateFormatter {
             .map_or(0, |ts| zone.tz.to_offset(ts).seconds());
         let local = millis + i64::from(offset) * 1000;
         let (days, in_day) = (local.div_euclid(86_400_000), local.rem_euclid(86_400_000));
-        let (year, month, day) = week::civil_from_days(days);
+        // ICU's calendar is Julian before 1582-10-15, unless it is
+        // proleptic.
+        let julian =
+            !proleptic && days + JULIAN_DAY_OF_EPOCH < parse_calendar::Cutover::DEFAULT.julian_day;
+        let (year, month, day) = if julian {
+            week::julian_from_days(days)
+        } else {
+            week::civil_from_days(days)
+        };
         let at = Instant {
+            days,
+            julian,
             year,
             month,
             day,
@@ -511,13 +524,6 @@ impl IntlDateFormatter {
         };
         if year > 9999 {
             return Err(Error::Unsupported("dates after the year 9999".to_owned()));
-        }
-        // ICU's calendar is Julian before 1582-10-15, unless it is
-        // proleptic.
-        if !proleptic && (at.year, at.month, at.day) < (1582, 10, 15) {
-            return Err(Error::Unsupported(
-                "dates before 1582-10-15 (ICU's Julian calendar)".to_owned(),
-            ));
         }
         // In 1582 ICU's year has the ten days fewer the change to the
         // Gregorian calendar takes away.
@@ -718,6 +724,8 @@ impl IntlDateFormatter {
             .map(|&(year, month, day, hour)| {
                 let days = week::days_from_civil(year, month, day);
                 let at = Instant {
+                    days,
+                    julian: false,
                     year,
                     month,
                     day,
@@ -791,6 +799,13 @@ impl IntlDateFormatter {
                 self.names_of("qqqqq", &quarters)?,
             ],
         };
+        if let Some((_, keywords)) = self.requested.split_once('@')
+            && keywords.to_ascii_lowercase().contains("numbers")
+        {
+            return Err(Error::Unsupported(
+                "parse() with the locale keyword \"numbers\"".to_owned(),
+            ));
+        }
         let number = NumberFormatter::new(Some(&self.requested), NumberFormatter::DECIMAL)?;
         let (format, hour_format) = self.compiled.gmt_patterns();
         let gmt = Gmt::new(format, hour_format, &self.compiled.gmt_zero()?);

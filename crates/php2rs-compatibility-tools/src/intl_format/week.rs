@@ -47,17 +47,40 @@ pub fn civil_from_days(days: i64) -> (i64, i64, i64) {
     (year, month, day)
 }
 
+/// Days since 1970-01-01 of a date of the Julian calendar.
+pub const fn days_from_julian(year: i64, month: i64, day: i64) -> i64 {
+    let y = if month <= 2 { year - 1 } else { year };
+    let mp = (month + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + day - 1;
+    y * 365 + y.div_euclid(4) + doy - 719_470
+}
+
+/// The Julian calendar's date of a day since 1970-01-01.
+pub fn julian_from_days(days: i64) -> (i64, i64, i64) {
+    let z = days + 719_470;
+    let cycle = z.div_euclid(1461);
+    let doc = z - cycle * 1461;
+    let yoc = (doc - doc / 1460) / 365;
+    let doy = doc - yoc * 365;
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoc + cycle * 4 + i64::from(month <= 2);
+    (year, month, day)
+}
+
+/// The day a year of the Julian or the Gregorian calendar starts on.
+pub const fn year_start(year: i64, julian: bool) -> i64 {
+    if julian {
+        days_from_julian(year, 1, 1)
+    } else {
+        days_from_civil(year, 1, 1)
+    }
+}
+
 /// 0 for Monday ... 6 for Sunday.
 pub const fn weekday(days: i64) -> i64 {
     (days + 3).rem_euclid(7)
-}
-
-const fn is_leap(year: i64) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-const fn year_length(year: i64) -> i64 {
-    if is_leap(year) { 366 } else { 365 }
 }
 
 impl WeekRules {
@@ -96,17 +119,17 @@ impl WeekRules {
         week
     }
 
-    /// The week of the year (`w`) and its year (`Y`).
-    pub(crate) const fn week_of_year(self, year: i64, month: i64, day: i64) -> (i64, i64) {
-        let days = days_from_civil(year, month, day);
-        let jan1 = days_from_civil(year, 1, 1);
+    /// The week of the year (`w`) and its year (`Y`) of a day since
+    /// 1970-01-01 in `year` of the Julian or the Gregorian calendar.
+    pub(crate) const fn week_of_year(self, days: i64, year: i64, julian: bool) -> (i64, i64) {
+        let jan1 = year_start(year, julian);
         let doy = days - jan1 + 1;
         let week = self.week_in(jan1, doy);
         if week == 0 {
-            let prev = days_from_civil(year - 1, 1, 1);
-            return (self.week_in(prev, doy + year_length(year - 1)), year - 1);
+            let prev = year_start(year - 1, julian);
+            return (self.week_in(prev, days - prev + 1), year - 1);
         }
-        let next = days_from_civil(year + 1, 1, 1);
+        let next = year_start(year + 1, julian);
         // The week holding next year's first day is its week 1 if enough of
         // it lies in next year.
         let next_position = self.position(next);
@@ -117,8 +140,9 @@ impl WeekRules {
         (week, year)
     }
 
-    /// The week of the month (`W`), 0 before the first full week.
-    pub(crate) const fn week_of_month(self, year: i64, month: i64, day: i64) -> i64 {
-        self.week_in(days_from_civil(year, month, 1), day)
+    /// The week of the month (`W`) of a day since 1970-01-01, which is
+    /// day `day` of its month: 0 before the first full week.
+    pub(crate) const fn week_of_month(self, days: i64, day: i64) -> i64 {
+        self.week_in(days - day + 1, day)
     }
 }

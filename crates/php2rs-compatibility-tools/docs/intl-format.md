@@ -33,6 +33,7 @@ How it works:
 `tests/intl_format/data/date_parse.json` (its two-digit years depend on the day it was
 recorded: the test sets that day's start, 1946-12-15T11:01Z) and
 `intl-format-date-setters` `tests/intl_format/data/date_setters.json` and
+`intl-format-date-julian` `tests/intl_format/data/date_julian.json`,
 `intl-format-date-proleptic` `tests/intl_format/data/date_proleptic.json` and
 `intl-format-date-roc` `tests/intl_format/data/date_roc.json` (its two-digit years
 too: the test sets 1946-12-15);
@@ -41,6 +42,8 @@ too: the test sets 1946-12-15);
 getters and setters, `IntlCalendar`); `scripts/intl_format_date_actual.py`
 writes `data/date_actual.tsv` from it, `scripts/intl_format_approximately.py`
 `data/number_approximately.tsv`.
+`scripts/record.sh intl-format-numbering` records `tests/intl_format/data/numbering.json`
+(`@numbers=`); `scripts/intl_format_numbering.py` writes `data/numbering_*.tsv` from it.
 
 ## IntlDateFormatter
 
@@ -56,6 +59,7 @@ writes `data/date_actual.tsv` from it, `scripts/intl_format_approximately.py`
 | Time zones: `z`...`zzzz` (with ICU's fallback to the GMT format where a locale has no name, and before 1970), `Z`...`ZZZZZ`, `O`, `OOOO`, `V`, `VV`, `VVV`, `X`...`XXXXX`, `x`...`xxxxx`; IANA zones, their aliases, `GMT+hh:mm` zones | `zones`: 27 fields x 10 locales x 19 zones, winter and summer: all 9,120 of the supported fields equal |
 | `TRADITIONAL` for a locale whose calendar is the Gregorian one | `traditional`: 624 equal |
 | `setPattern()`, `setTimeZone()` (an identifier, or `null` for `date_default_timezone_get()`), `setLenient()`, `isLenient()` | date_setters.json: 8 formatters x 17 steps, all equal |
+| `format()` before 1582-10-15 with ICU's default calendar, the Julian one before that day: every field, but the ones counted from the start of the year (`D`, `w`, `Y`) in 1582 | date_julian.json: 4 locales x 4 zones x 20 patterns x 23 instants (-1000 to 1789), all equal, or refused (1582) |
 | `format()` before 1582-10-15 with an `IntlGregorianCalendar` after `setGregorianChange(-PHP_FLOAT_MAX)` (proleptic Gregorian); `Z` with offset seconds (local mean time); UTC names before 1970 | date_proleptic.json: 4 locales x 4 zones x 18 patterns x 13 instants (1 to 1600), all equal |
 | The `roc` calendar as an `IntlCalendar` object (`IntlCalendar::createInstance($zone, '...@calendar=roc')`): `format()` and `parse()` with its years (from 1912, ICU's `TaiwanCalendar`), two-digit years in its default century | date_roc.json: 3 locales x 2 calendar locales x 3 zones, 15 format patterns x 17 instants (4,260 equal, 330 refused) and 8 parse patterns x 18 texts (2,592 equal) |
 | `parse($string, &$offset)` after `setLenient(false)` (ICU 78's `SimpleDateFormat::parse()`, ported): every field this port writes but `U`, `r`, `g`, `A`, `b`, `B`, `v` and `V`...`VVVV` other than `VV`; the result in seconds (truncated), `false` with `U_PARSE_ERROR` and the byte offset where it failed; abutting numeric fields, two-digit years in the 100 years from 80 years before now, ICU's era and white space rules; the calendar checked as ICU's non-lenient calendar; Gregorian change at ICU's default or `-PHP_FLOAT_MAX` (`IntlCalendar::setGregorianChange()`); zones: the localized GMT format and its zero format, ISO 8601 offsets, zone identifiers, and the names of the formatter's zone and UTC | date_parse.json: 1,888 formatters (19 locales, all style pairs, 68 patterns, 5 zones, 2 calendars), 346,707 texts: all 344,312 compared equal, 2,395 refused (names of other zones) |
@@ -115,8 +119,7 @@ These are refused (`Error::Unsupported`), never formatted differently:
   locale's calendar is another one (its Gregorian patterns are not
   recorded), the POSIX locales (`C`, `POSIX`), grandfathered tags and
   `iw` (whose ICU patterns are not `he`'s);
-- dates before 1582-10-15 with a calendar that is not proleptic (ICU's
-  calendar is Julian before), and after the year 9999;
+- dates after the year 9999;
 - `IntlCalendar` objects of another calendar than the Gregorian and the
   `roc` one (Hebrew, Buddhist, Japanese, ...); with the `roc` calendar,
   the era names (`G`), and `parse()` of `G` and `Y`;
@@ -168,6 +171,7 @@ but one digit.
 | Contract | Evidence |
 |---|---|
 | `new NumberFormatter($locale, $style)` for `DECIMAL`, `PERCENT`, `CURRENCY`: the ICU locale (`getLocale()`), `ValueError` for a locale ICU has no data for, `IntlException` (`Constructor failed`) for a style ICU does not know; `getPattern()` before `setAttribute()` | `locales`: the 3 patterns of each of ICU's 906 locales, all 2,718 equal; `probes`, `errors` |
+| The locale keyword `numbers` with a numbering system with ten digits (`ar@numbers=arab`): the locale's patterns, symbols and approximately sign for the system, its digits; `IntlException` (`Constructor failed`) for a name ICU does not know; `parse()` | numbering.json: 906 locales x 78 systems x 3 styles x 5 numbers (as one md5 per locale), 11 locales in full, `parse()` of their 4,290 `DECIMAL` texts (55 refused), all equal |
 | `format($num)` with an int or a float: grouping (primary and secondary), the minus sign, `-0`, `INF`, `NAN`, floats up to `1.8e308` and down to `5e-324`, each locale's digits and symbols | `corpus`: 38 numbers x 3 styles x 30 locales |
 | `formatCurrency($amount, $currency)`: each locale's symbols, ICU's currency spacing, the currency's fraction digits and separators, codes taken as ICU takes them (the first three letters, uppercased, `""` is `XXX`; `false` otherwise) | `corpus`: 38 amounts x 9 currencies x 30 locales (with the styles, all 13,680 equal); `locales` (spacing in every locale), `specific`, `codes`: all equal |
 | `format($num, $type)` with `TYPE_DEFAULT`, `TYPE_INT32` (wraps), `TYPE_INT64`, `TYPE_DOUBLE`; `ValueError` for `TYPE_CURRENCY` | `types` |
@@ -186,8 +190,11 @@ These are refused (`Error::Unsupported`), never formatted differently:
 - the `SCIENTIFIC` style and the rule-based styles (`SPELLOUT`,
   `ORDINAL`, `DURATION`), and the other styles ICU knows
   (`PATTERN_DECIMAL`, `CURRENCY_ACCOUNTING`, ...);
-- locale keywords (`@numbers=`, `@currency=`): ICU changes the symbols
-  and patterns for them; the POSIX locales (`C`, `POSIX`) and
+- locale keywords other than `numbers` (`@currency=`, ...): ICU changes the
+  symbols and patterns for them; the numbering systems without ten digits
+  (`roman`, `hans`, ...) and the names that stand for a system of the locale
+  (`native`, `traditional`, `finance`, `default`); `parse()` with `hanidec`;
+  `IntlDateFormatter::parse()` with `@numbers=`; the POSIX locales (`C`, `POSIX`) and
   grandfathered tags;
 - rounding increments other than 1, 2, 5 or 25 times a power of ten, the
   rounding mode `ROUND_UNNECESSARY` and padding positions ICU does not

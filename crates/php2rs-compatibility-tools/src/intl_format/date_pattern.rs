@@ -128,6 +128,10 @@ enum Numeric {
 /// The local date and time of an instant in a zone.
 #[derive(Debug, Clone, Copy)]
 pub struct Instant {
+    /// Days since 1970-01-01.
+    pub(crate) days: i64,
+    /// `year`, `month` and `day` are the Julian calendar's.
+    pub(crate) julian: bool,
     pub(crate) year: i64,
     pub(crate) month: i64,
     pub(crate) day: i64,
@@ -139,6 +143,20 @@ pub struct Instant {
     pub(crate) offset: i32,
     /// Seconds since the epoch.
     pub(crate) epoch_seconds: i64,
+}
+
+impl Instant {
+    /// A day of the month for ICU4X's names (month, weekday, era), which
+    /// it takes from a Gregorian date: for a date of the Julian calendar,
+    /// the day of the Gregorian month's first week with its weekday.
+    const fn day_for_names(&self) -> i64 {
+        if self.julian {
+            let first = week::days_from_civil(self.year, self.month, 1);
+            (self.days - first).rem_euclid(7) + 1
+        } else {
+            self.day
+        }
+    }
 }
 
 /// A pattern made ready to format: its parts, the names they need and the
@@ -454,7 +472,7 @@ impl Compiled {
     }
 
     const fn value(&self, field: Numeric, at: &Instant) -> i64 {
-        let days = week::days_from_civil(at.year, at.month, at.day);
+        let days = at.days;
         match field {
             Numeric::EraYear => {
                 // TaiwanCalendar::handleComputeFields(): 1911 years less.
@@ -465,14 +483,14 @@ impl Compiled {
                 };
                 if year > 0 { year } else { 1 - year }
             }
-            Numeric::WeekYear => self.week.week_of_year(at.year, at.month, at.day).1,
+            Numeric::WeekYear => self.week.week_of_year(days, at.year, at.julian).1,
             Numeric::ExtendedYear => at.year,
             Numeric::Quarter => (at.month - 1) / 3 + 1,
             Numeric::Month => at.month,
-            Numeric::WeekOfYear => self.week.week_of_year(at.year, at.month, at.day).0,
-            Numeric::WeekOfMonth => self.week.week_of_month(at.year, at.month, at.day),
+            Numeric::WeekOfYear => self.week.week_of_year(days, at.year, at.julian).0,
+            Numeric::WeekOfMonth => self.week.week_of_month(days, at.day),
             Numeric::Day => at.day,
-            Numeric::DayOfYear => days - week::days_from_civil(at.year, 1, 1) + 1,
+            Numeric::DayOfYear => days - week::year_start(at.year, at.julian) + 1,
             Numeric::DayOfWeekInMonth => (at.day - 1) / 7 + 1,
             Numeric::JulianDay => days + 2_440_588,
             Numeric::LocalWeekday => self.week.position(days) + 1,
@@ -522,7 +540,7 @@ impl Compiled {
             let date = Date::try_new_gregorian(
                 i32::try_from(at.year).map_err(|_| out_of_range())?,
                 u8::try_from(at.month).map_err(|_| out_of_range())?,
-                u8::try_from(at.day).map_err(|_| out_of_range())?,
+                u8::try_from(at.day_for_names()).map_err(|_| out_of_range())?,
             )
             .map_err(|_| out_of_range())?;
             let time = Time::try_new(

@@ -1,0 +1,1030 @@
+	
+	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬
+	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	21=٬
+	2=#,##0 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬
+	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	19=NaN	21=٬
+	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	19=NaN	21=٬
+	2=‏#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=أس	16=؉	21=٬
+	2=‏#,##0.000 ¤;‏-#,##0.000 ¤	4=.	5=,	7=‎%‎	10=‎-	11=‎+	14=.	15=E	16=‰	21=,
+	2=‏#,##0.000 ¤;‏-#,##0.000 ¤	7=٪	10=‎-‎	11=‎+‎	15=×۱۰^
+	2=‏#,##0 ¤;‏-#,##0 ¤	4=.	5=,	7=‎%‎	10=‎-	11=‎+	14=.	15=E	16=‰	21=,
+	2=‏#,##0 ¤;‏-#,##0 ¤	7=٪	10=‎-‎	11=‎+‎	15=×۱۰^
+	2=‏#,##0.00 ¤;‏-#,##0.00 ¤	4=.	5=,	7=‎%‎	10=‎-	11=‎+	14=.	15=E	16=‰	21=,
+	2=‏#,##0.00 ¤;‏-#,##0.00 ¤	7=٪	10=‎-‎	11=‎+‎	15=×۱۰^
+	2=‏#,##0 ¤;‏-#,##0 ¤	4=,	5=.	7=‎%‎	10=‎-	11=‎+	14=,	15=E	16=‰	21=.
+	2=‏#,##0.000 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=أس	16=؉	21=٬
+	2=‏#,##0.00 ¤;‏-#,##0.00 ¤	4=,	5=.	7=‎%‎	10=‎-	11=‎+	14=,	15=E	16=‰	21=.
+	2=‏#,##0.00 ¤;‏-#,##0.00 ¤	4=.	5=,	7=٪	10=‎-	11=‎+	14=.	15=E	16=‰	21=,
+	2=‏#,##0 ¤;‏-#,##0 ¤	4=.	5=,	7=٪	10=‎-	11=‎+	14=.	15=E	16=‰	21=,
+	1=#,##0%	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬
+	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬
+	4=٫	5=٬	7=٪	10=‏-	11=‏+	14=٫	15=اس	16=؉	19=NaN	21=٬
+	0=standart onluq kəsr0.###	3=standart elmi0	4=٫	5=,	7=٪	14=٫	15=اس	16=؉	21=,	22=
+	0=standart onluq kəsr0.###	5=٬	7=~	15=×۱۰^	16=؉	21=٬	22=
+	1=#,##0%	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬
+	1=#,##0%	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬	22=~
+	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	21=٬	22=~
+	1=#,##0%	2=#,##0 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬
+	1=#,##,##0%
+	1=#,##,##0%	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	21=٬
+	19=ཨང་མེན་
+	1=#,##0 %
+	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬	22=~
+	1=#,##0 %	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	21=٬	22=~
+	1=#,##0%	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	19=NaN	21=٬
+	1=#,##0%	2=¤ #,##0.00	4=.	5=,	7=%	10=-	11=‎+	14=.	15=E	16=‰	21=,
+	1=#,##0%	2=¤ #,##0.00	10=‎-‎	11=‎+‎	15=×۱۰^
+	1=#,##0%	2=¤ #,##0	4=.	5=,	7=%	10=-	11=‎+	14=.	15=E	16=‰	21=,
+	1=#,##0%	2=¤ #,##0	10=‎-‎	11=‎+‎	15=×۱۰^
+	1=#,##0%	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	22=~
+	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	22=~
+	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬	22=~
+	18=∞	19=NaN
+	1=#,##0%	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	18=∞	19=NaN	21=٬
+	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	18=∞	19=NaN	21=٬
+	2=#,##0 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	19=NaN	21=٬
+	1=#,##0%	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	15=اس	16=؉
+	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	15=×۱۰^	16=؉
+	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	15=اس	16=؉
+	1=#,##0%	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	18=∞	21=٬
+	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	18=∞	21=٬
+	1=#,##0%	4=٫	5=٬	7=٪؜	10=-	14=٫	15=اس	16=؉	21=٬
+	2=‎¤ #,##0.00	4=.	5=,	7=%	14=.	15=E	16=‰	21=,
+	10=؜-	11=؜+	15=E
+	4=.	5=,	7=%	14=.	15=E	16=‰	21=,
+	2=‎¤#,##0	10=؜-	11=؜+	15=E
+	2=‎¤ #,##0	4=.	5=,	7=%	14=.	15=E	16=‰	21=,
+	15=E
+	1=#,##0%	4=٫	5=٬	7=٪؜	10=؜-	11=‏+	14=٫	15=اس	16=؉	21=٬	22=~
+	4=٫	5=٬	7=٪؜	10=؜-	11=‏+	15=اس	16=؉	21=٬	22=~
+	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	15=×۱۰^	16=؉	21=٬	22=~
+	2=#,##0.00 ¤	4=٫	5=٬	7=٪	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬
+	4=٫	5=٬	7=٪	11=‎+‎	14=٫	15=×۱۰^	16=؉	21=٬
+	1=#,##0%	2=¤#,##0.00	3=#E0
+	2=#,##0.00 ¤	15=^
+	5=٬	15=^	21=٬
+	2=#,##0 ¤	15=^
+	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	19=NaN	21=٬
+	1=#,##0 %	4=٫	5=٬	7=٪‏	10=‏-	11=‏+	14=٫	15=اس	16=؉	21=٬
+	2=#,##0 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬	22=~
+	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	19=NaN	21=٬	22=~
+	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	19=NaN	21=٬	22=~
+	4=,	5=.	14=,	21=.
+	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=‏-	11=‏+	14=٫	15=اس	16=؉	21=٬
+	2=#,##0 ¤	4=٫	5=٬	7=٪؜	10=‏-	11=‏+	14=٫	15=اس	16=؉	21=٬
+	19=0/0
+	4=.	5=،	7=%	10=-	11=+	14=.	15=E	16=‰	21=،
+	2=#,##0.00 ¤	7=٪؜	10=؜-	11=؜+	15=اس
+	2=¤#,##0.00	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	21=٬
+	4=.	5=,	7=%	10=-	11=+	14=.	15=E	16=‰	21=,
+	2=#,##0 ¤	7=٪؜	10=؜-	11=؜+	15=اس
+	4=,	5= 	14=,	21= 
+	5=٬	7=٪	10=‎-‎	11=‎+‎	15=×۱۰^	16=؉	21=٬
+	4=.	5=٬	7=٪	10=‎-‎	11=‎+‎	14=.	15=×۱۰^	16=؉	21=٬
+	2=¤ #,##0.00	4=٫	7=٪؜	10=؜−	11=؜+	14=٫	15=اس	16=؉	22=~
+	2=¤ #,##0.00	7=٪	10=‎−‎	11=‎+‎	15=×۱۰^	16=؉	22=~
+	2=¤ #,##0.00
+	1=#,##0%
+	1=#,##0%	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	21=٬
+	1=#,##0 %	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	21=٬
+	4=.	5=,	14=.	21=,
+	4=٫	7=٪	14=٫	15=×۱۰^	16=؉
+	4=.	5=,	7=%	10=‎-	11=‎+	14=.	15=E	16=‰	21=,
+	4=,	5=.	7=%	10=‎−	11=‎+	14=,	15=E	16=‰	21=.
+	2=#,##0.00 ¤	7=٪؜	10=؜-	11=؜+	15=^
+	2=#,##0 ¤	7=٪؜	10=؜-	11=؜+	15=^
+	1=#,##0%	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=اس	16=؉	19=NaN	21=٬	22=~
+	2=¤ #,##0.00	5=,	7=%	10=-	11=+	15=E	16=‰	21=,
+	2=¤ #,##0.00	5=،	7=٪	10=‎-‎	11=‎+‎	15=×۱۰^	21=،
+	2=¤ #,##0.00	5=،	7=%	10=-	11=+	15=E	16=‰	21=،
+	2=¤ #,##0	5=,	7=%	10=-	11=+	15=E	16=‰	21=,
+	2=¤ #,##0	5=،	7=٪	10=‎-‎	11=‎+‎	15=×۱۰^	21=،
+	2=¤ #,##0	5=،	7=%	10=-	11=+	15=E	16=‰	21=،
+	1=0%	5=٬	7=٪	10=‎-‎	11=‎+‎	15=×۱۰^	16=؉	21=٬
+	1=0%
+	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	16=؉	19=NaN	21=٬
+	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	16=؉	19=NaN	21=٬
+	19=NaN
+	2=#,##0 ¤	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	16=؉	19=NaN	21=٬
+	1=#,##0%	4=٫	7=٪؜	10=؜−	11=؜+	14=٫	15=×۱۰^	16=؉‏
+	7=٪	10=‎−‎	11=‎+‎	15=×۱۰^	16=؉
+	2=¤#,##0.00
+	0=#,##0.###
+	4=٫	5=٬	7=٪	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	16=؉	19=San däl	21=٬
+	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	10=‏-	11=‏+	14=٫	15=اس	16=؉	19=NaN	21=٬
+	2=#,##0.00 ¤	4=،	7=٪؜	10=؜-	11=+	14=،	16=؉
+	4=٫	5=٬	10=‎-‎	11=‎+‎	14=٫	15=×۱۰^	21=٬
+	4=.	5=,	10=‎-	11=‎+	14=.	15=E	21=,
+	2=#,##0.00 ¤	4=،	5=,	7=٪؜	10=؜-	11=+	14=،	15=E	16=؉	21=,
+	2=#,##0 ¤	4=،	7=٪؜	10=؜-	11=+	14=،	16=؉
+	4=٫	5=٬	7=٪؜	10=؜-	11=؜+	14=٫	15=^	16=؉	19=NaN	21=٬	22=≈
+	4=٫	5=٬	7=٪	14=٫	15=×۱۰^	16=؉	21=٬
+	4=٫	5=٬	7=٪؜	14=٫	15=اس	16=؉	21=٬
+	2=#,##0.00 ¤	4=٫	5=٬	7=٪؜	11=؜+	14=٫	15=اس	16=؉	21=٬
+	4=٫	5=٬	7=٪	10=‎-‎	11=+‎	14=٫	15=×۱۰^	16=؉	21=٬
+af	0	arab=1	arabext=2
+af_NA
+af_ZA
+agq	0	arab=1	arabext=2
+agq_CM	0	arab=3	arabext=2
+ak	0	arab=1	arabext=2
+ak_GH
+am	0	arab=4	arabext=5
+am_ET
+ar	0	arab=6	arabext=2
+ar_001
+ar_AE
+ar_BH	7	arab=0	arabext=8
+ar_DJ	9	arab=0	arabext=10
+ar_DZ
+ar_EG	11	arab=0	arabext=12
+ar_EH
+ar_ER	11	arab=0	arabext=12
+ar_IL	11	arab=0	arabext=12
+ar_IQ	9	arab=0	arabext=10
+ar_JO	7	arab=0	arabext=8
+ar_KM	9	arab=0	arabext=10
+ar_KW	7	arab=0	arabext=8
+ar_LB	13	arab=0	arabext=10
+ar_LY	0	arab=14	arabext=2
+ar_MA
+ar_MR	15	arab=0	arabext=12
+ar_OM	7	arab=0	arabext=8
+ar_PS	11	arab=0	arabext=12
+ar_QA	11	arab=0	arabext=12
+ar_SA	16	arab=0	arabext=12
+ar_SD	11	arab=0	arabext=12
+ar_SO	17	arab=0	arabext=10
+ar_SS	11	arab=0	arabext=12
+ar_SY	9	arab=0	arabext=10
+ar_TD	9	arab=0	arabext=10
+ar_TN	0	arab=14	arabext=2
+ar_YE	9	arab=0	arabext=10
+as	0	arab=18	arabext=2
+as_IN
+asa	0	arab=19	arabext=2
+asa_TZ
+ast	0	arab=20	arabext=5
+ast_ES
+az	0	arab=21	arabext=22
+az_Cyrl	0	arab=19	arabext=2
+az_Cyrl_AZ
+az_Latn
+az_Latn_AZ
+ba	0	arab=19	arabext=2
+ba_RU
+bas	0	arab=23	arabext=2
+bas_CM
+be	0	arab=24	arabext=25
+be_BY
+bem	0	arab=1	arabext=2
+bem_ZM
+bez	0	arab=1	arabext=2
+bez_TZ
+bg	0	arab=19	arabext=2
+bg_BG
+bgc	0	arab=1	arabext=2
+bgc_IN
+bho	0	arab=1	arabext=2
+bho_IN
+blo	0	arab=18	arabext=2
+blo_BJ	0	arab=26	arabext=2
+bm	0	arab=1	arabext=2
+bm_ML	0	arab=3	arabext=2
+bn	27	arab=1	arabext=28	beng=0
+bn_BD
+bn_IN
+bo	0	arab=1	arabext=2	tibt=29
+bo_CN
+bo_IN
+br	0	arab=19	arabext=2
+br_FR
+brx	0	arab=18	arabext=2
+brx_IN
+bs	30	ahom=0	arab=31	arabext=32	bhks=0	diak=0	gara=0	gukh=0	hmng=0	hmnp=0	kawi=0	krai=0	latn=0	mathbold=0	mathdbl=0	mathmono=0	mathsanb=0	mathsans=0	modi=0	mroo=0	mymrepka=0	mymrpao=0	mymrtlng=0	nagm=0	newa=0	onao=0	outlined=0	segment=0	sind=0	sinh=0	sunu=0	tirh=0	tnsa=0	tols=0	wara=0	wcho=0
+bs_Cyrl	0	arab=19	arabext=2
+bs_Cyrl_BA
+bs_Latn
+bs_Latn_BA
+bua	0	arab=23	arabext=2
+bua_RU
+ca	0	arab=23	arabext=2
+ca_AD
+ca_ES
+ca_FR
+ca_IT
+ccp	27	arab=1	arabext=28	cakm=0
+ccp_BD
+ccp_IN
+ce	0	arab=33	arabext=5
+ce_RU
+ceb	0	arab=1	arabext=2
+ceb_PH
+cgg	0	arab=1	arabext=2
+cgg_UG	0	arab=3	arabext=2
+chr	0	arab=1	arabext=2
+chr_US
+ckb	34	arab=0	arabext=35
+ckb_IQ	36	arab=0	arabext=37
+ckb_IR	36	arab=0	arabext=37
+cs	0	arab=23	arabext=2
+cs_CZ
+csw	0	arab=1	arabext=2
+csw_CA
+cv	0	arab=19	arabext=2
+cv_RU
+cy	0	arab=1	arabext=2
+cy_GB
+da	0	arab=23	arabext=2
+da_DK
+da_GL
+dav	0	arab=1	arabext=2
+dav_KE
+de	0	arab=24	arabext=25
+de_AT	0	arab=38	arabext=39
+de_BE
+de_CH	0	arab=40	arabext=25
+de_DE
+de_IT
+de_LI	0	arab=40	arabext=25
+de_LU
+dje	0	arab=1	arabext=2
+dje_NE	0	arab=3	arabext=2
+doi	0	arab=1	arabext=2
+doi_IN
+dsb	0	arab=24	arabext=25
+dsb_DE
+dua	0	arab=23	arabext=2
+dua_CM
+dyo	0	arab=19	arabext=2
+dyo_SN
+dz	41	arab=42	arabext=43	tibt=0
+dz_BT
+ebu	0	arab=1	arabext=2
+ebu_KE
+ee	0	arab=4	arabext=5
+ee_GH
+ee_TG	0	arab=44	arabext=5
+el	0	arab=19	arabext=2
+el_CY
+el_GR
+en	0	arab=1	arabext=2
+en_001
+en_150	0	arab=19	arabext=2
+en_AE
+en_AG
+en_AI
+en_AS
+en_AT	0	arab=45	arabext=46
+en_AU
+en_BB
+en_BE	0	arab=47	arabext=46
+en_BI	0	arab=3	arabext=2
+en_BM
+en_BS
+en_BW
+en_BZ
+en_CA
+en_CC
+en_CH
+en_CK
+en_CM	0	arab=3	arabext=2
+en_CX
+en_CY
+en_CZ	0	arab=19	arabext=2
+en_DE	0	arab=45	arabext=46
+en_DG
+en_DK	0	arab=23	arabext=2
+en_DM
+en_EE	0	arab=47	arabext=46
+en_ER
+en_ES	0	arab=47	arabext=46
+en_FI	0	arab=45	arabext=46
+en_FJ
+en_FK
+en_FM
+en_FR	0	arab=47	arabext=46
+en_GB
+en_GD
+en_GE	0	arab=19	arabext=2
+en_GG
+en_GH
+en_GI
+en_GM
+en_GS
+en_GU
+en_GY
+en_HK
+en_HU	0	arab=19	arabext=2
+en_ID	0	arab=3	arabext=2
+en_IE
+en_IL
+en_IM
+en_IN	0	arab=18	arabext=2
+en_IO
+en_IT	0	arab=47	arabext=46
+en_JE
+en_JM
+en_JP	0	arab=3	arabext=2
+en_KE
+en_KI
+en_KN
+en_KY
+en_LC
+en_LR
+en_LS
+en_LT	0	arab=47	arabext=46
+en_LV	0	arab=47	arabext=46
+en_MG	0	arab=3	arabext=2
+en_MH
+en_MO
+en_MP
+en_MS
+en_MT
+en_MU
+en_MV
+en_MW
+en_MY
+en_NA
+en_NF
+en_NG
+en_NL	0	arab=47	arabext=46
+en_NO	0	arab=23	arabext=2
+en_NR
+en_NU
+en_NZ
+en_PG
+en_PH
+en_PK	0	arab=3	arabext=2
+en_PL	0	arab=19	arabext=2
+en_PN
+en_PR
+en_PT	0	arab=47	arabext=46
+en_PW
+en_RO	0	arab=19	arabext=2
+en_RW	0	arab=3	arabext=2
+en_SB
+en_SC
+en_SD
+en_SE	0	arab=23	arabext=2
+en_SG
+en_SH
+en_SI	0	arab=47	arabext=46
+en_SK	0	arab=47	arabext=46
+en_SL
+en_SS
+en_SX
+en_SZ
+en_TC
+en_TK
+en_TO
+en_TT
+en_TV
+en_TZ
+en_UA	0	arab=19	arabext=2
+en_UG	0	arab=3	arabext=2
+en_UM
+en_US
+en_US_POSIX	0	arab=48	arabext=49
+en_VC
+en_VG
+en_VI
+en_VU	0	arab=3	arabext=2
+en_WS
+en_ZA
+en_ZM
+en_ZW
+eo	0	arab=40	arabext=25
+eo_001
+es	0	arab=23	arabext=2
+es_419	0	arab=1	arabext=2
+es_AR	0	arab=1	arabext=2
+es_BO	0	arab=1	arabext=2
+es_BR	0	arab=1	arabext=2
+es_BZ	0	arab=1	arabext=2
+es_CL	0	arab=3	arabext=2
+es_CO	0	arab=3	arabext=2
+es_CR	0	arab=1	arabext=2
+es_CU	0	arab=1	arabext=2
+es_DO	0	arab=1	arabext=2
+es_EA
+es_EC	0	arab=1	arabext=2
+es_ES
+es_GQ	0	arab=26	arabext=2
+es_GT	0	arab=1	arabext=2
+es_HN	0	arab=1	arabext=2
+es_IC
+es_MX	0	arab=1	arabext=2
+es_NI	0	arab=1	arabext=2
+es_PA	0	arab=1	arabext=2
+es_PE	0	arab=1	arabext=2
+es_PH
+es_PR	0	arab=1	arabext=2
+es_PY	0	arab=3	arabext=2
+es_SV	0	arab=1	arabext=2
+es_US	0	arab=1	arabext=2
+es_UY	0	arab=1	arabext=2
+es_VE	0	arab=1	arabext=2
+et	0	arab=31	arabext=25
+et_EE
+eu	0	arab=50	arabext=2
+eu_ES
+ewo	0	arab=19	arabext=2
+ewo_CM
+fa	51	arab=52	arabext=0
+fa_AF	53	arab=54	arabext=0
+fa_IR	55	arab=52	arabext=0
+ff	0	arab=19	arabext=2
+ff_Adlm	56	adlm=0	arab=1	arabext=2
+ff_Adlm_BF	56	adlm=0	arab=3	arabext=2
+ff_Adlm_CM	56	adlm=0	arab=3	arabext=2
+ff_Adlm_GH
+ff_Adlm_GM
+ff_Adlm_GN	56	adlm=0	arab=3	arabext=2
+ff_Adlm_GW	56	adlm=0	arab=3	arabext=2
+ff_Adlm_LR
+ff_Adlm_MR
+ff_Adlm_NE	56	adlm=0	arab=3	arabext=2
+ff_Adlm_NG
+ff_Adlm_SL
+ff_Adlm_SN	56	adlm=0	arab=3	arabext=2
+ff_Latn
+ff_Latn_BF
+ff_Latn_CM
+ff_Latn_GH
+ff_Latn_GM
+ff_Latn_GN
+ff_Latn_GW
+ff_Latn_LR
+ff_Latn_MR
+ff_Latn_NE
+ff_Latn_NG
+ff_Latn_SL
+ff_Latn_SN
+fi	0	arab=33	arabext=5
+fi_FI
+fil	0	arab=1	arabext=2
+fil_PH
+fo	0	arab=23	arabext=2
+fo_DK
+fo_FO
+fr	0	arab=57	arabext=25
+fr_BE
+fr_BF
+fr_BI
+fr_BJ
+fr_BL
+fr_CA
+fr_CD
+fr_CF
+fr_CG
+fr_CH	0	arab=58	arabext=59
+fr_CI
+fr_CM
+fr_DJ
+fr_DZ
+fr_FR
+fr_GA
+fr_GF
+fr_GN
+fr_GP
+fr_GQ
+fr_HT
+fr_KM
+fr_LU
+fr_MA
+fr_MC
+fr_MF
+fr_MG
+fr_ML
+fr_MQ
+fr_MR
+fr_MU
+fr_NC
+fr_NE
+fr_PF
+fr_PM
+fr_RE
+fr_RW
+fr_SC
+fr_SN
+fr_SY
+fr_TD
+fr_TG
+fr_TN
+fr_VU
+fr_WF
+fr_YT
+fur	0	arab=1	arabext=2
+fur_IT
+fy	0	arab=1	arabext=2
+fy_NL
+ga	0	arab=4	arabext=5
+ga_GB
+ga_IE
+gaa	0	arab=1	arabext=2
+gaa_GH
+gd	0	arab=60	arabext=61
+gd_GB
+gl	0	arab=23	arabext=2
+gl_ES
+gsw	0	arab=23	arabext=2
+gsw_CH
+gsw_FR
+gsw_LI
+gu	0	arab=18	arabext=2	gujr=62
+gu_IN
+guz	0	arab=1	arabext=2
+guz_KE
+gv	0	arab=1	arabext=2
+gv_IM
+ha	0	arab=63	arabext=64
+ha_GH
+ha_NE	0	arab=65	arabext=64
+ha_NG
+haw	0	arab=1	arabext=2
+haw_US
+he	0	arab=1	arabext=2
+he_IL
+hi	0	arab=18	arabext=2
+hi_IN
+hi_Latn
+hi_Latn_IN
+hr	0	arab=23	arabext=2
+hr_BA
+hr_HR
+hsb	0	arab=24	arabext=25
+hsb_DE
+hu	0	arab=19	arabext=2
+hu_HU
+hy	0	arab=66	arabext=5
+hy_AM
+ia	0	arab=1	arabext=2
+ia_001
+id	0	arab=1	arabext=2
+id_ID	0	arab=3	arabext=2
+ie	0	arab=1	arabext=2
+ie_EE
+ig	0	arab=67	arabext=2
+ig_NG
+ii	0	arab=1	arabext=2
+ii_CN
+is	0	arab=19	arabext=2
+is_IS
+it	0	arab=19	arabext=2
+it_CH	0	arab=1	arabext=2
+it_IT
+it_SM
+it_VA
+ja	0	arab=40	arabext=25
+ja_JP	0	arab=68	arabext=25
+jgo	0	arab=1	arabext=2
+jgo_CM	0	arab=3	arabext=2
+jmc	0	arab=1	arabext=2
+jmc_TZ
+jv	0	arab=1	arabext=2
+jv_ID	0	arab=3	arabext=2
+ka	0	arab=69	arabext=70
+ka_GE
+kab	0	arab=1	arabext=2
+kab_DZ
+kam	0	arab=1	arabext=2
+kam_KE
+kde	0	arab=1	arabext=2
+kde_TZ
+kea	0	arab=19	arabext=2
+kea_CV	0	arab=47	arabext=46
+kgp	0	arab=1	arabext=2
+kgp_BR
+khq	0	arab=1	arabext=2
+khq_ML	0	arab=3	arabext=2
+ki	0	arab=1	arabext=2
+ki_KE
+kk	0	arab=66	arabext=5
+kk_Arab	0	arab=4	arabext=5
+kk_Arab_CN
+kk_Cyrl
+kk_Cyrl_KZ
+kk_KZ
+kkj	0	arab=1	arabext=2
+kkj_CM	0	arab=3	arabext=2
+kl	0	arab=18	arabext=2
+kl_GL
+kln	0	arab=1	arabext=2
+kln_KE
+km	0	arab=1	arabext=2	khmr=71
+km_KH
+kn	0	arab=1	arabext=2
+kn_IN
+ko	0	arab=72	arabext=2
+ko_CN
+ko_KP	0	arab=73	arabext=2
+ko_KR	0	arab=73	arabext=2
+kok	0	arab=1	arabext=2	deva=74
+kok_Deva
+kok_Deva_IN
+kok_Latn	0	arab=1	arabext=2
+kok_Latn_IN
+ks	75	arab=76	arabext=0
+ks_Arab
+ks_Arab_IN
+ks_Deva	0	arab=1	arabext=77
+ks_Deva_IN
+ksb	0	arab=1	arabext=2
+ksb_TZ
+ksf	0	arab=19	arabext=2
+ksf_CM
+ksh	0	arab=23	arabext=2
+ksh_DE
+ku	0	arab=23	arabext=2
+ku_Latn
+ku_Latn_IQ
+ku_Latn_SY
+ku_Latn_TR
+ku_TR
+kw	0	arab=1	arabext=2
+kw_GB
+kxv	0	arab=1	arabext=2
+kxv_Deva
+kxv_Deva_IN
+kxv_Latn
+kxv_Latn_IN
+kxv_Orya
+kxv_Orya_IN
+kxv_Telu
+kxv_Telu_IN
+ky	0	arab=66	arabext=5
+ky_KG
+lag	0	arab=1	arabext=2
+lag_TZ
+lb	0	arab=23	arabext=2
+lb_LU
+lg	0	arab=1	arabext=2
+lg_UG	0	arab=3	arabext=2
+lij	0	arab=19	arabext=2
+lij_IT
+lkt	0	arab=1	arabext=2
+lkt_US
+lmo	0	arab=1	arabext=2
+lmo_IT
+ln	0	arab=19	arabext=2
+ln_AO
+ln_CD
+ln_CF
+ln_CG
+lo	0	arab=4	arabext=5
+lo_LA	0	arab=44	arabext=5
+lrc	78	arab=76	arabext=0
+lrc_IQ	78	arab=79	arabext=0
+lrc_IR	78	arab=79	arabext=0
+lt	0	arab=24	arabext=25
+lt_LT
+lu	0	arab=1	arabext=2
+lu_CD
+luo	0	arab=1	arabext=2
+luo_KE
+luy	0	arab=1	arabext=2
+luy_KE
+lv	0	arab=66	arabext=5
+lv_LV
+mai	0	arab=1	arabext=2
+mai_IN
+mas	0	arab=1	arabext=2
+mas_KE
+mas_TZ
+mer	0	arab=1	arabext=2
+mer_KE
+mfe	0	arab=1	arabext=2
+mfe_MU
+mg	0	arab=1	arabext=2
+mg_MG	0	arab=3	arabext=2
+mgh	0	arab=1	arabext=2
+mgh_MZ
+mgo	0	arab=1	arabext=2
+mgo_CM	0	arab=3	arabext=2
+mi	0	arab=1	arabext=2
+mi_NZ
+mk	0	arab=24	arabext=25
+mk_MK
+ml	0	arab=1	arabext=2
+ml_IN
+mn	0	arab=1	arabext=2	mong=80
+mn_MN
+mni	0	arab=1	arabext=2
+mni_Beng
+mni_Beng_IN
+mr	0	arab=1	arabext=2
+mr_IN
+ms	0	arab=1	arabext=81
+ms_BN	0	arab=1	arabext=82
+ms_ID	0	arab=3	arabext=82
+ms_MY
+ms_SG
+mt	0	arab=1	arabext=2
+mt_MT
+mua	0	arab=1	arabext=2
+mua_CM	0	arab=3	arabext=2
+my	0	arab=66	arabext=5
+my_MM
+mzn	78	arab=76	arabext=0
+mzn_IR	78	arab=79	arabext=0
+naq	0	arab=1	arabext=2
+naq_NA
+nb	85	adlm=0	ahom=0	arab=83	arabext=84	bhks=0	diak=0	gara=0	gong=0	gonm=0	gukh=0	hmng=0	hmnp=0	kawi=0	krai=0	latn=0	mathbold=0	mathdbl=0	mathmono=0	mathsanb=0	mathsans=0	modi=0	mroo=0	mymrepka=0	mymrpao=0	mymrtlng=0	nagm=0	newa=0	onao=0	outlined=0	rohg=0	segment=0	sind=0	sinh=0	sunu=0	tirh=0	tnsa=0	tols=0	wara=0	wcho=0
+nb_NO
+nb_SJ
+nd	0	arab=1	arabext=2
+nd_ZW
+nds	0	arab=23	arabext=2
+nds_DE
+nds_NL
+ne	86	arab=18	arabext=87	deva=0
+ne_IN
+ne_NP
+nl	0	arab=88	arabext=2
+nl_AW
+nl_BE
+nl_BQ
+nl_CW
+nl_NL
+nl_SR
+nl_SX
+nmg	0	arab=19	arabext=2
+nmg_CM
+nn	85	adlm=0	ahom=0	arab=83	arabext=84	bhks=0	diak=0	gara=0	gong=0	gonm=0	gukh=0	hmng=0	hmnp=0	kawi=0	krai=0	latn=0	mathbold=0	mathdbl=0	mathmono=0	mathsanb=0	mathsans=0	modi=0	mroo=0	mymrepka=0	mymrpao=0	mymrtlng=0	nagm=0	newa=0	onao=0	outlined=0	rohg=0	segment=0	sind=0	sinh=0	sunu=0	tirh=0	tnsa=0	tols=0	wara=0	wcho=0
+nn_NO
+nnh	0	arab=1	arabext=2
+nnh_CM	0	arab=3	arabext=2
+no	85	adlm=0	ahom=0	arab=83	arabext=84	bhks=0	diak=0	gara=0	gong=0	gonm=0	gukh=0	hmng=0	hmnp=0	kawi=0	krai=0	latn=0	mathbold=0	mathdbl=0	mathmono=0	mathsanb=0	mathsans=0	modi=0	mroo=0	mymrepka=0	mymrpao=0	mymrtlng=0	nagm=0	newa=0	onao=0	outlined=0	rohg=0	segment=0	sind=0	sinh=0	sunu=0	tirh=0	tnsa=0	tols=0	wara=0	wcho=0
+nqo	0	arab=1	arabext=2
+nqo_GN	0	arab=3	arabext=2
+nso	0	arab=1	arabext=2
+nso_ZA
+nus	0	arab=1	arabext=2
+nus_SS
+nyn	0	arab=1	arabext=2
+nyn_UG	0	arab=3	arabext=2
+oc	0	arab=18	arabext=2
+oc_ES	89	ahom=0	arab=18	arabext=2	bhks=0	diak=0	gara=0	gukh=0	hmng=0	kawi=0	krai=0	latn=0	mathbold=0	mathdbl=0	mathmono=0	mathsanb=0	mathsans=0	modi=0	mroo=0	mymrepka=0	mymrpao=0	mymrtlng=0	nagm=0	newa=0	onao=0	outlined=0	segment=0	sind=0	sinh=0	sunu=0	tirh=0	tnsa=0	tols=0	wara=0	wcho=0
+oc_FR
+om	0	arab=1	arabext=2
+om_ET
+om_KE
+or	0	arab=1	arabext=2
+or_IN
+os	0	arab=4	arabext=5
+os_GE
+os_RU
+pa	0	arab=86	arabext=90
+pa_Arab	91	arab=76	arabext=0
+pa_Arab_PK	91	arab=79	arabext=0
+pa_Guru
+pa_Guru_IN
+pcm	0	arab=1	arabext=2
+pcm_NG
+pl	0	arab=19	arabext=2
+pl_PL
+pms	0	arab=19	arabext=2
+pms_IT
+prg	0	arab=19	arabext=2
+prg_PL
+ps	92	arab=93	arabext=0
+ps_AF	92	arab=94	arabext=0
+ps_PK	92	arab=94	arabext=0
+pt	0	arab=1	arabext=2
+pt_AO	0	arab=19	arabext=2
+pt_BR
+pt_CH	0	arab=19	arabext=2
+pt_CV	0	arab=47	arabext=46
+pt_GQ	0	arab=19	arabext=2
+pt_GW	0	arab=19	arabext=2
+pt_LU	0	arab=19	arabext=2
+pt_MO	0	arab=19	arabext=2
+pt_MZ	0	arab=19	arabext=2
+pt_PT	0	arab=19	arabext=2
+pt_ST	0	arab=19	arabext=2
+pt_TL	0	arab=19	arabext=2
+qu	0	arab=18	arabext=2
+qu_BO
+qu_EC
+qu_PE
+raj	0	arab=1	arabext=2
+raj_IN
+rm	0	arab=40	arabext=25
+rm_CH
+rn	0	arab=18	arabext=2
+rn_BI	0	arab=26	arabext=2
+ro	0	arab=23	arabext=2
+ro_MD
+ro_RO
+rof	0	arab=1	arabext=2
+rof_TZ
+ru	0	arab=95	arabext=70
+ru_BY
+ru_KG
+ru_KZ
+ru_MD
+ru_RU
+ru_UA
+rw	0	arab=1	arabext=2
+rw_RW	0	arab=3	arabext=2
+rwk	0	arab=1	arabext=2
+rwk_TZ
+sa	0	arab=18	arabext=2
+sa_IN
+sah	0	arab=66	arabext=5
+sah_RU
+saq	0	arab=1	arabext=2
+saq_KE
+sat	0	arab=1	arabext=2
+sat_Olck
+sat_Olck_IN
+sbp	0	arab=1	arabext=2
+sbp_TZ
+sc	0	arab=19	arabext=2
+sc_IT
+scn	0	arab=1	arabext=2
+scn_IT
+sd	96	arab=0	arabext=97	deva=98
+sd_Arab
+sd_Arab_PK	99	arab=0	arabext=100	deva=101
+sd_Deva	0	arab=1	arabext=102	deva=103
+sd_Deva_IN
+se	0	arab=23	arabext=2
+se_FI
+se_NO
+se_SE
+seh	0	arab=1	arabext=2
+seh_MZ
+ses	0	arab=1	arabext=2
+ses_ML	0	arab=3	arabext=2
+sg	0	arab=1	arabext=2
+sg_CF	0	arab=3	arabext=2
+shi	0	arab=1	arabext=2
+shi_Latn
+shi_Latn_MA
+shi_Tfng
+shi_Tfng_MA
+shn	0	arab=1	arabext=2
+shn_MM	0	arab=3	arabext=2
+shn_TH
+si	0	arab=1	arabext=2
+si_LK
+sk	0	arab=23	arabext=2
+sk_SK
+sl	0	arab=23	arabext=2
+sl_SI
+smn	0	arab=33	arabext=5
+smn_FI
+sn	0	arab=1	arabext=2
+sn_ZW
+so	0	arab=104	arabext=105	bali=106	cham=106	gong=106	kali=106	knda=106	lana=106	lanatham=106	lepc=106	limb=106	mong=106	mymr=106	mymrshan=106	sund=106	takr=106	talu=106	tamldec=106	telu=106	thai=106	tibt=106	vaii=106
+so_DJ	0	arab=107	arabext=105	bali=106	cham=106	gong=106	kali=106	knda=106	lana=106	lanatham=106	lepc=106	limb=106	mong=106	mymr=106	mymrshan=106	sund=106	takr=106	talu=106	tamldec=106	telu=106	thai=106	tibt=106	vaii=106
+so_ET
+so_KE
+so_SO	0	arab=107	arabext=105	bali=106	cham=106	gong=106	kali=106	knda=106	lana=106	lanatham=106	lepc=106	limb=106	mong=106	mymr=106	mymrshan=106	sund=106	takr=106	talu=106	tamldec=106	telu=106	thai=106	tibt=106	vaii=106
+sq	0	arab=31	arabext=25
+sq_AL
+sq_MK
+sq_XK
+sr	0	arab=19	arabext=2
+sr_Cyrl
+sr_Cyrl_BA
+sr_Cyrl_ME
+sr_Cyrl_RS
+sr_Cyrl_XK
+sr_Latn
+sr_Latn_BA
+sr_Latn_ME
+sr_Latn_RS
+sr_Latn_XK
+st	0	arab=1	arabext=2
+st_LS
+st_ZA
+su	0	arab=1	arabext=2
+su_Latn
+su_Latn_ID	0	arab=3	arabext=2
+sv	0	arab=108	arabext=109
+sv_AX
+sv_FI
+sv_SE
+sw	0	arab=1	arabext=2
+sw_CD
+sw_KE
+sw_TZ
+sw_UG	0	arab=3	arabext=2
+syr	0	arab=4	arabext=5
+syr_IQ	0	arab=44	arabext=5
+syr_SY	0	arab=44	arabext=5
+szl	0	arab=19	arabext=2
+szl_PL
+ta	0	arab=18	arabext=2	tamldec=110
+ta_IN
+ta_LK
+ta_MY	0	arab=1	arabext=2	tamldec=110
+ta_SG	0	arab=1	arabext=2	tamldec=110
+te	0	arab=1	arabext=2	telu=111
+te_IN
+teo	0	arab=1	arabext=2
+teo_KE
+teo_UG	0	arab=3	arabext=2
+tg	0	arab=19	arabext=2
+tg_TJ
+th	0	arab=1	arabext=2
+th_TH
+ti	0	arab=1	arabext=2
+ti_ER
+ti_ET
+tk	0	arab=33	arabext=112
+tk_TM
+tn	0	arab=1	arabext=2
+tn_BW
+tn_ZA
+to	0	arab=113	arabext=5
+to_TO
+tok	0	arab=1	arabext=2
+tok_001
+tr	0	arab=18	arabext=2
+tr_CY
+tr_TR	0	arab=45	arabext=46
+tt	0	arab=23	arabext=2
+tt_RU
+twq	0	arab=1	arabext=2
+twq_NE	0	arab=3	arabext=2
+tyv	0	arab=1	arabext=2
+tyv_RU
+tzm	0	arab=19	arabext=2
+tzm_MA
+ug	0	arab=1	arabext=2
+ug_CN
+uk	0	arab=19	arabext=2
+uk_UA
+ur	0	arab=114	arabext=115
+ur_IN	116	arab=117	arabext=0
+ur_PK	0	arab=118	arabext=115
+uz	0	arab=119	arabext=120
+uz_Arab	92	arab=76	arabext=0
+uz_Arab_AF	92	arab=79	arabext=0
+uz_Cyrl	0	arab=121	arabext=120
+uz_Cyrl_UZ
+uz_Latn
+uz_Latn_UZ
+vai	0	arab=1	arabext=2
+vai_Latn
+vai_Latn_LR
+vai_Vaii
+vai_Vaii_LR
+vec	0	arab=1	arabext=2
+vec_IT
+vi	0	arab=19	arabext=2
+vi_VN
+vmw	0	arab=19	arabext=2
+vmw_MZ
+vun	0	arab=1	arabext=2
+vun_TZ
+wae	0	arab=1	arabext=2
+wae_CH
+wo	0	arab=40	arabext=25
+wo_SN	0	arab=68	arabext=25
+xh	0	arab=1	arabext=2
+xh_ZA
+xnr	0	arab=18	arabext=2
+xnr_IN
+xog	0	arab=19	arabext=2
+xog_UG
+yav	0	arab=19	arabext=2
+yav_CM
+yi	0	arab=1	arabext=2
+yi_UA
+yo	0	arab=40	arabext=25
+yo_BJ	0	arab=68	arabext=25
+yo_NG
+yrl	0	arab=1	arabext=2
+yrl_BR
+yrl_CO	0	arab=3	arabext=2
+yrl_VE
+yue	0	arab=4	arabext=5
+yue_Hans
+yue_Hans_CN
+yue_Hant
+yue_Hant_CN
+yue_Hant_HK
+yue_Hant_MO
+za	0	arab=1	arabext=2
+za_CN
+zgh	0	arab=18	arabext=2
+zgh_MA
+zh	0	arab=19	arabext=2
+zh_Hans
+zh_Hans_CN
+zh_Hans_HK
+zh_Hans_MO
+zh_Hans_MY
+zh_Hans_SG
+zh_Hant	0	arab=122	arabext=123
+zh_Hant_HK
+zh_Hant_MO
+zh_Hant_MY
+zh_Hant_TW
+zu	0	arab=1	arabext=2
+zu_ZA
