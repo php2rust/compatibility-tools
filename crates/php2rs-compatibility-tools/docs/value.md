@@ -85,6 +85,8 @@ written (`Arc::make_mut`). The entries are in one vector. A list (keys 0,
 1, 2, ... in order) finds an entry by its key, and an array of at most 12
 entries compares its keys one by one; only a larger array that is not a
 list has a hash index. Removing a key is O(n), except for the last entry.
+`PhpArray::with_capacity()` gives its room at once to an array that gets
+its entries one by one.
 Objects are handles
 (`Arc<dyn PhpObject>`); concrete classes (stdClass, DateTimeImmutable,
 enum cases) and `serialize()`/`unserialize()` come with the components

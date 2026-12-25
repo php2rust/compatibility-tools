@@ -220,8 +220,12 @@ impl Data {
         if self.entries.len() <= MAX_SCANNED {
             return Lookup::Scan;
         }
+        // Room for as many keys as the entries have room for, so an array
+        // made with its capacity fills the index without a second table.
+        let mut index = HashMap::with_capacity(self.entries.capacity());
         let keys = self.entries.iter().map(|(key, _)| key.clone());
-        Lookup::Index(keys.zip(0..).collect())
+        index.extend(keys.zip(0..));
+        Lookup::Index(index)
     }
 
     /// Adds the entry of a key that the array does not have. The array has
@@ -304,8 +308,11 @@ impl PhpArray {
         Self::default()
     }
 
-    /// An empty array with room for `capacity` entries.
-    fn with_capacity(capacity: usize) -> Self {
+    /// An empty array with room for `capacity` entries, for an array that
+    /// gets its entries one by one: the entries are not moved to a larger
+    /// vector while it grows.
+    #[must_use]
+    pub fn with_capacity(capacity: usize) -> Self {
         Self(Arc::new(Data {
             entries: Vec::with_capacity(capacity),
             lookup: Lookup::List,
@@ -861,6 +868,21 @@ mod lookup_tests {
         assert!(matches!(small.0.lookup, Lookup::Scan));
         small.insert("one more", Value::Null);
         assert!(matches!(small.0.lookup, Lookup::Index(_)));
+    }
+
+    #[test]
+    fn an_array_made_with_its_capacity_does_not_grow() {
+        let mut array = PhpArray::with_capacity(40);
+        let room = array.0.entries.capacity();
+        for number in 0..40 {
+            array.insert(format!("key {number}"), Value::Null);
+        }
+        assert_eq!(array.0.entries.capacity(), room);
+        let Lookup::Index(index) = &array.0.lookup else {
+            panic!("an array of 40 string keys has an index");
+        };
+        assert!(index.capacity() >= 40);
+        assert_eq!(array.len(), 40);
     }
 
     #[test]
