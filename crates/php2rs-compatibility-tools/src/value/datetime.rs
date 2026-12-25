@@ -355,9 +355,9 @@ impl DateTimeImmutable {
         }
     }
 
-    /// `format($format)` for the characters `Y m d j G H i s u v P O Z U e
-    /// T c D l M F w N` and `\` escapes; any other character is copied, as
-    /// PHP copies characters that are not format characters.
+    /// `format($format)` for every format character but `I` (daylight
+    /// saving time), and `\` escapes; any other character is copied, as PHP
+    /// copies characters that are not format characters (`I` is copied too).
     pub fn format(&self, format: &str) -> String {
         self.format_as(format, false)
     }
@@ -367,6 +367,7 @@ impl DateTimeImmutable {
         let f = self.local_fields();
         let offset = self.offset();
         let weekday = weekday(f.year, f.month, f.day);
+        let hour12 = (f.hour + 11) % 12 + 1;
         let mut out = String::new();
         let mut chars = format.chars();
         while let Some(c) = chars.next() {
@@ -377,6 +378,25 @@ impl DateTimeImmutable {
                     } else {
                         write!(out, "{:04}", f.year)
                     }
+                }
+                'y' => write!(out, "{:02}", f.year % 100),
+                'x' if f.year >= 10_000 => write!(out, "+{}", f.year),
+                'X' if f.year >= 0 => write!(out, "+{:04}", f.year),
+                'x' | 'X' => write!(out, "{}", self.format("Y")),
+                'L' => write!(out, "{}", days_in_year(f.year) - 365),
+                'o' => write!(out, "{}", iso_week(&f).0),
+                'W' => write!(out, "{:02}", iso_week(&f).1),
+                'z' => write!(out, "{}", day_of_year(&f)),
+                't' => write!(out, "{}", days_in_month(f.year, f.month)),
+                'n' => write!(out, "{}", f.month),
+                'S' => write!(out, "{}", ordinal_suffix(f.day)),
+                'a' => write!(out, "{}", if f.hour >= 12 { "pm" } else { "am" }),
+                'A' => write!(out, "{}", if f.hour >= 12 { "PM" } else { "AM" }),
+                'g' => write!(out, "{hour12}"),
+                'h' => write!(out, "{hour12:02}"),
+                'B' => {
+                    let seconds = (self.timestamp + 3_600).rem_euclid(86_400);
+                    write!(out, "{:03}", seconds * 10 / 864)
                 }
                 'm' => write!(out, "{:02}", f.month),
                 'd' => write!(out, "{:02}", f.day),
@@ -393,8 +413,22 @@ impl DateTimeImmutable {
                 's' => write!(out, "{:02}", f.second),
                 'u' => write!(out, "{:06}", f.microsecond),
                 'v' => write!(out, "{:03}", f.microsecond / 1000),
-                'P' => write!(out, "{}", offset_text(offset, true)),
+                'p' if matches!(
+                    self.zone,
+                    TimeZone::Utc | TimeZone::Zulu | TimeZone::Offset(0)
+                ) =>
+                {
+                    write!(out, "Z")
+                }
+                'P' | 'p' => write!(out, "{}", offset_text(offset, true)),
                 'O' => write!(out, "{}", offset_text(offset, false)),
+                'r' => write!(
+                    out,
+                    "{}{:04}{}",
+                    self.format_as("D, d M ", gmt),
+                    f.year,
+                    self.format_as(" H:i:s O", gmt)
+                ),
                 'Z' => write!(out, "{offset}"),
                 'U' => write!(out, "{}", self.timestamp),
                 'e' => write!(out, "{}", self.zone.name()),
@@ -444,6 +478,43 @@ pub(crate) const MONTH_NAMES: [&str; 12] = [
 /// A month number (1..=12) as an index into `MONTH_NAMES`.
 fn month_index(month: i64) -> usize {
     usize::try_from(month - 1).unwrap_or(0).min(11)
+}
+
+const fn days_in_year(year: i64) -> i64 {
+    days_from_civil(year + 1, 1, 1) - days_from_civil(year, 1, 1)
+}
+
+const fn days_in_month(year: i64, month: i64) -> i64 {
+    let next = if month == 12 {
+        days_from_civil(year + 1, 1, 1)
+    } else {
+        days_from_civil(year, month + 1, 1)
+    };
+    next - days_from_civil(year, month, 1)
+}
+
+/// The day of the year, 0 for January 1 (`z`).
+const fn day_of_year(f: &Fields) -> i64 {
+    days_from_civil(f.year, f.month, f.day) - days_from_civil(f.year, 1, 1)
+}
+
+/// The ISO 8601 year and week (`o`, `W`).
+fn iso_week(f: &Fields) -> (i64, i64) {
+    let days = days_from_civil(f.year, f.month, f.day);
+    // The week belongs to the year of its Thursday.
+    let thursday = days - (days + 3).rem_euclid(7) + 3;
+    let (year, _, _) = civil_from_days(thursday);
+    (year, (thursday - days_from_civil(year, 1, 1)) / 7 + 1)
+}
+
+/// `st`, `nd`, `rd` or `th` (`S`).
+const fn ordinal_suffix(day: i64) -> &'static str {
+    match day {
+        1 | 21 | 31 => "st",
+        2 | 22 => "nd",
+        3 | 23 => "rd",
+        _ => "th",
+    }
 }
 
 /// The day of the week of a date, 0 for Sunday (`w`).
