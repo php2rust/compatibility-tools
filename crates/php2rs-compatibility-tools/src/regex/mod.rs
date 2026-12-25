@@ -661,10 +661,6 @@ enum Prev {
     NotRepeatable,
 }
 
-#[expect(
-    clippy::struct_excessive_bools,
-    reason = "the pattern's /u and /D modifiers as PHP gives them, independent of each other"
-)]
 /// What a pattern takes for the end of a line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 enum Newline {
@@ -734,6 +730,10 @@ impl Newline {
     }
 }
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the pattern's /u and /D modifiers as PHP gives them, independent of each other"
+)]
 struct Translator<'a> {
     p: &'a [u8],
     pos: usize,
