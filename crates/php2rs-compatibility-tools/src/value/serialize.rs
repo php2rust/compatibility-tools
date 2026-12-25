@@ -194,7 +194,8 @@ pub const NOT_SERIALIZABLE: &[&str] = &[
 pub const NOT_SERIALIZABLE_UNLESS_METHODS: &[&str] = &["DOMNode", "DOMNameSpaceNode", "Dom\\Node"];
 
 /// What `serialize()` throws for `object` itself (not its properties), if
-/// its class refuses it.
+/// its class refuses it: PHP's own refusal, or what the class's
+/// `__serialize()` throws.
 pub fn refusal(object: &dyn PhpObject) -> Option<Thrown> {
     let class = object.class();
     let is = |classes: &[&str]| {
@@ -212,7 +213,7 @@ pub fn refusal(object: &dyn PhpObject) -> Option<Thrown> {
             "Serialization of '{class}' is not allowed, unless serialization methods are implemented in a subclass"
         )
     } else {
-        return None;
+        return object.serialize_exception();
     };
     Some(Thrown::new("Exception", message, 0))
 }

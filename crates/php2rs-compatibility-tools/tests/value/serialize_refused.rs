@@ -13,7 +13,7 @@
 
 use php2rs_compatibility_tools::value::object::GenericObject;
 use php2rs_compatibility_tools::value::serialize::try_serialize;
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value, base64, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, base64, php_array};
 use rstest::rstest;
 use serde_json::Value as Json;
 
@@ -156,4 +156,38 @@ fn try_serialize_refuses_as_php(#[case] name: &str) {
 fn every_recorded_case_is_tested() {
     let data: Json = serde_json::from_str(include_str!("data/serialize_refused.json")).unwrap();
     assert_eq!(21, data["cases"].as_array().unwrap().len());
+}
+
+/// A class whose `__serialize()` throws, as Guzzle's promises do.
+#[derive(Debug)]
+struct Refusing;
+
+impl PhpObject for Refusing {
+    fn class(&self) -> &'static str {
+        "Refusing"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn serialize_exception(&self) -> Option<Thrown> {
+        let message = "Refusing should never be serialized";
+        Some(Thrown::new("LogicException", message, 0))
+    }
+}
+
+#[test]
+fn try_serialize_passes_on_the_exception_of_magic_serialize() {
+    let object = Value::new_object(Refusing);
+    for value in [object.clone(), Value::Array(PhpArray::list([object]))] {
+        let thrown = try_serialize(&value).unwrap_err();
+        assert_eq!(
+            (
+                "LogicException",
+                b"Refusing should never be serialized".as_slice()
+            ),
+            (thrown.class.as_str(), thrown.message.as_bytes())
+        );
+    }
 }

@@ -46,6 +46,13 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
         None
     }
 
+    /// What `__serialize()` throws, for a class that refuses to be
+    /// serialized with an exception of its own; `None` for a class that
+    /// does not throw. `serialize()` asks before the object is written.
+    fn serialize_exception(&self) -> Option<Thrown> {
+        None
+    }
+
     /// `(string) $object` for a class that implements `\Stringable`
     /// (`__toString()`); `None` for any other class.
     fn to_php_string(&self) -> Option<PhpString> {
