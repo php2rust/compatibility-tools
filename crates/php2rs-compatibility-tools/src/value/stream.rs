@@ -1662,12 +1662,16 @@ pub fn fgets(stream: &Resource, length: Option<i64>) -> Result<Option<PhpString>
     let max = match length {
         None => None,
         Some(length) if length > 0 => Some(usize::try_from(length - 1).unwrap_or(usize::MAX)),
+        // PHP looks at the stream before the length.
         Some(_) => {
-            return Err(Thrown::new(
-                "ValueError",
-                "fgets(): Argument #2 ($length) must be greater than 0",
-                0,
-            ));
+            let refused = || {
+                Err(Thrown::new(
+                    "ValueError",
+                    "fgets(): Argument #2 ($length) must be greater than 0",
+                    0,
+                ))
+            };
+            return stream.dispatch("fgets", |_| refused(), |_| refused(), |_| refused());
         }
     };
     stream.dispatch(

@@ -84,3 +84,12 @@ The keys in `tests/http_stream/data` are for the tests only. ring does not make 
   message; PHP reads an end.
 - `stream_select()` on several of these streams does not look at PHP's order
   of buffered streams first; only one stream was recorded.
+
+## The network of the tests
+
+Four recorded cases need the network of the recording container: packets to
+10.255.255.1 are lost without an answer, the name `localhost.` has no address,
+and the resolver needs 4 seconds to say that the name `u` does not exist.
+Behind a proxy that answers for every address they fail. The replay tests of
+the module `curl` need an environment without `no_proxy`, which libcurl writes
+to its log.
