@@ -13,6 +13,7 @@
 //!
 //! Upstream: none
 
+use std::collections::HashSet;
 use std::{mem, str};
 
 use crate::dom_html::tables::{ENTITIES, START_CLOSE};
@@ -28,6 +29,9 @@ const CHUNK: usize = 1000;
 /// `xmlParserMaxDepth`: the tree builder refuses an element that would be
 /// opened below more than this many open elements.
 const MAX_DEPTH: usize = 256;
+/// The most attributes of a start tag whose names are compared one by one;
+/// above it the names are in a set.
+const MAX_COMPARED: usize = 16;
 
 /// `allowPCData`: elements whose blank text `areBlanks()` keeps.
 const ALLOW_PCDATA: &[&str] = &[
@@ -751,11 +755,22 @@ impl Parser<'_> {
         }
         self.skip_blanks();
         let mut attributes: Vec<(String, Option<String>)> = Vec::new();
+        // The names in `attributes`, once there are too many to compare a
+        // new name with each of them (libxml does, at any number).
+        let mut seen: Option<HashSet<String>> = None;
         while self.cur() != 0 && self.cur() != b'>' && !(self.cur() == b'/' && self.nxt(1) == b'>')
         {
             if let Some((attribute, value)) = self.parse_attribute() {
-                if !attributes.iter().any(|(n, _)| *n == attribute) {
+                // An attribute given twice keeps its first value.
+                let repeated = match &mut seen {
+                    Some(seen) => !seen.insert(attribute.clone()),
+                    None => attributes.iter().any(|(n, _)| *n == attribute),
+                };
+                if !repeated {
                     attributes.push((attribute, value));
+                    if seen.is_none() && attributes.len() > MAX_COMPARED {
+                        seen = Some(attributes.iter().map(|(n, _)| n.clone()).collect());
+                    }
                 }
             } else {
                 while self.cur() != 0
