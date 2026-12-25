@@ -19,8 +19,14 @@
 //!
 //! Upstream: none
 
+#[expect(
+    clippy::disallowed_types,
+    reason = "a compiled pattern is shared by the cache and every caller on every thread"
+)]
+use std::sync::Arc;
 use std::sync::{LazyLock, OnceLock};
 use std::{error, str};
+mod cache;
 mod ini;
 mod nesting;
 
@@ -91,8 +97,26 @@ enum BetweenCrlf {
 }
 
 /// A compiled `preg_*` pattern.
+///
+/// A clone shares the compiled pattern. [`Pcre::new`] keeps the patterns it
+/// compiled, as PHP keeps the compiled form of the patterns of a process, so
+/// a pattern that a function compiles on each call is compiled once.
 #[derive(Debug, Clone)]
-pub struct Pcre {
+pub struct Pcre(
+    #[expect(
+        clippy::disallowed_types,
+        reason = "one compiled pattern, shared by the cache and every caller on every thread"
+    )]
+    Arc<Compiled>,
+);
+
+/// What [`Pcre::new`] compiles a pattern to.
+#[derive(Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "two independent facts: the pattern's /u modifier, and the pcre.jit setting it was compiled under"
+)]
+struct Compiled {
     regex: fancy_regex::Regex,
     /// The pattern anchored at the search offset and refusing an empty
     /// match (PCRE's `NOTEMPTY_ATSTART | ANCHORED`), built when first
@@ -107,6 +131,8 @@ pub struct Pcre {
     /// (a `*`, `+` or `?` outside any group, and no alternative to it).
     /// `pcre.jit` counts when the pattern is compiled, not when it runs.
     exhausts: Option<u64>,
+    /// `pcre.jit` when the pattern was compiled.
+    jit: bool,
     between_crlf: BetweenCrlf,
     translated: String,
     /// The named groups: their number and name, in pattern order.
@@ -135,7 +161,30 @@ impl<'s> Subject<'s> {
 
 impl Pcre {
     /// Compiles a delimited pattern, e.g. `/\.php$/i`.
+    ///
+    /// A pattern compiled before, under the same `pcre.jit` and
+    /// `pcre.backtrack_limit`, is not compiled again.
     pub fn new(pattern: &[u8]) -> Result<Self, PcreError> {
+        let jit = ini::jit();
+        let limit = ini::backtrack_limit().max(DEFAULT_BACKTRACK_LIMIT);
+        if let Some(compiled) = cache::get(pattern, jit, limit) {
+            return Ok(compiled);
+        }
+        let compiled = Self::compile(pattern, jit, limit)?;
+        cache::insert(pattern, &compiled);
+        Ok(compiled)
+    }
+
+    /// Whether the pattern was compiled under these settings.
+    fn is_compiled_with(&self, jit: bool, limit: u64) -> bool {
+        self.0.jit == jit && self.0.limit == limit
+    }
+
+    #[expect(
+        clippy::disallowed_types,
+        reason = "one compiled pattern, shared by the cache and every caller on every thread"
+    )]
+    fn compile(pattern: &[u8], jit: bool, limit: u64) -> Result<Self, PcreError> {
         let (body, modifiers) = split_delimiters(pattern)?;
         let mut flags = Flags::default();
         let mut anchored = false;
@@ -215,7 +264,7 @@ impl Pcre {
         if anchored {
             t.out.push(')');
         }
-        let exhausts = if ini::jit() {
+        let exhausts = if jit {
             (t.top_level_repeat && !t.top_level_alternation).then_some(0)
         } else {
             Some(1)
@@ -227,23 +276,23 @@ impl Pcre {
         };
         let names = t.names;
         let translated = t.out;
-        let limit = ini::backtrack_limit().max(DEFAULT_BACKTRACK_LIMIT);
         let regex = build(&translated, utf8, limit).map_err(PcreError::Compile)?;
-        Ok(Self {
+        Ok(Self(Arc::new(Compiled {
             regex,
             not_empty: OnceLock::new(),
             utf8,
             limit,
             exhausts,
+            jit,
             between_crlf,
             translated,
             names,
-        })
+        })))
     }
 
     /// The number of groups, the whole match included.
     pub fn group_count(&self) -> usize {
-        self.regex.captures_len()
+        self.0.regex.captures_len()
     }
 
     /// Each group's name, indexed by group number (index 0, the whole
@@ -252,7 +301,7 @@ impl Pcre {
     /// name; the one that matched gives its value.
     pub fn group_names(&self) -> Vec<Option<&[u8]>> {
         let mut names = vec![None; self.group_count()];
-        for (number, name) in &self.names {
+        for (number, name) in &self.0.names {
             if let Some(slot) = names.get_mut(*number) {
                 *slot = Some(name.as_slice());
             }
@@ -262,7 +311,7 @@ impl Pcre {
 
     /// The `fancy-regex` pattern this was translated to.
     pub fn translated(&self) -> &str {
-        &self.translated
+        &self.0.translated
     }
 
     /// `preg_match($pattern, $subject)`: `Ok(true)` for 1, `Ok(false)` for
@@ -295,8 +344,8 @@ impl Pcre {
     /// The pattern as [`Self::captures_not_empty_at`] runs it, with a
     /// backtracking limit; `None` when it only matches the empty string.
     fn build_not_empty(&self, limit: u64) -> Result<Option<fancy_regex::Regex>, String> {
-        let mut builder = RegexBuilder::new(&format!(r"\G(?:{})", self.translated));
-        builder.bytes_mode(bytes_mode(self.utf8));
+        let mut builder = RegexBuilder::new(&format!(r"\G(?:{})", self.0.translated));
+        builder.bytes_mode(bytes_mode(self.0.utf8));
         builder.backtrack_limit(usize::try_from(limit).unwrap_or(usize::MAX));
         builder.find_not_empty(true);
         match builder.build() {
@@ -333,7 +382,7 @@ impl Pcre {
                 }
                 // Nothing but the empty match here: move on one character
                 not_empty = false;
-                pos += if self.utf8 {
+                pos += if self.0.utf8 {
                     bytes[pos..]
                         .iter()
                         .skip(1)
@@ -354,7 +403,7 @@ impl Pcre {
 
     /// The subject as a search takes it: under `/u` it must be UTF-8.
     fn subject<'s>(&self, subject: &'s [u8]) -> Result<Subject<'s>, MatchError> {
-        if !self.utf8 {
+        if !self.0.utf8 {
             return Ok(Subject::Bytes(subject));
         }
         str::from_utf8(subject).map(Subject::Text).map_err(|_| {
@@ -372,20 +421,23 @@ impl Pcre {
         offset: usize,
     ) -> Result<Option<Groups>, MatchError> {
         let regex = if not_empty {
-            self.not_empty
-                .get_or_init(|| self.build_not_empty(self.limit))
+            self.0
+                .not_empty
+                .get_or_init(|| self.build_not_empty(self.0.limit))
                 .as_ref()
                 .map_err(|e| MatchError(e.clone()))?
                 .as_ref()
         } else {
-            Some(&self.regex)
+            Some(&self.0.regex)
         };
         let result = regex.map_or(Ok(None), |regex| {
             let mut from = offset;
             loop {
                 let result = self.run(regex, not_empty, subject, from);
                 match &result {
-                    Ok(Some(groups)) if self.between_crlf == BetweenCrlf::Skipped && !not_empty => {
+                    Ok(Some(groups))
+                        if self.0.between_crlf == BetweenCrlf::Skipped && !not_empty =>
+                    {
                         let start = groups.first().copied().flatten();
                         let Some((start, _)) = start.filter(|&(start, _)| {
                             start > offset && subject.bytes()[start - 1..].starts_with(b"\r\n")
@@ -418,13 +470,13 @@ impl Pcre {
         let lowered = ini::backtrack_limit();
         let limit = lowered.max(DEFAULT_BACKTRACK_LIMIT);
         let rebuilt;
-        let regex = if limit == self.limit {
+        let regex = if limit == self.0.limit {
             regex
         } else {
             let built = if not_empty {
                 self.build_not_empty(limit)
             } else {
-                build(&self.translated, self.utf8, limit).map(Some)
+                build(&self.0.translated, self.0.utf8, limit).map(Some)
             };
             match built.map_err(MatchError)? {
                 Some(regex) => {
@@ -470,7 +522,7 @@ impl Pcre {
     /// PHP is known to exhaust the limit, that error; PCRE's count for any
     /// other search is its own, so the search is refused.
     fn lowered_limit_error(&self, limit: u64, matches: bool) -> MatchError {
-        if matches && self.exhausts.is_some_and(|known| limit <= known) {
+        if matches && self.0.exhausts.is_some_and(|known| limit <= known) {
             MatchError::from_code(PREG_BACKTRACK_LIMIT_ERROR)
         } else {
             MatchError(format!(
@@ -1871,7 +1923,7 @@ mod tests {
                 Some(&b"d"[..])
             ]
         );
-        let translated: Vec<Option<&str>> = pcre.regex.capture_names().collect();
+        let translated: Vec<Option<&str>> = pcre.0.regex.capture_names().collect();
         let names: Vec<Option<String>> = pcre
             .group_names()
             .into_iter()
