@@ -5,7 +5,8 @@
 // regex-match-all): after an empty match PCRE tries again at the same
 // offset for a non-empty match before it moves on one character, and `\K`
 // moves the reported start of a match; under `/A` each
-// match is anchored where the search starts. Each case: pattern, subject, the
+// match is anchored where the search starts; `(*ANYCRLF)` and the like choose
+// the newline. Each case: pattern, subject, the
 // whole matches as [text, byte offset] (null when matching fails), and the
 // preg_replace() result.
 
@@ -34,6 +35,17 @@ $cases = [
     ['/x*/A', 'abc'],
     ['/(?=a)|a/A', 'aab'],
 ];
+
+// The verbs that choose the newline. Under `(*ANYCRLF)`, PCRE does not start a
+// match between a CR and an LF in some cases (`^` alone, `(?s:.).`): the port
+// does, so these patterns are not in this list.
+foreach (['(*LF)', '(*CR)', '(*ANYCRLF)', '(*CR)(*ANYCRLF)'] as $verb) {
+    foreach (['^|$/m', '$/m', '$/', '$/D', '\Z/', './', './s', '\N/s', '\R/', '.+$/mu'] as $pattern) {
+        foreach (["a\r\nb\rc\nd", "a\r\n", "a\r", "a\n", "\r\n\r\n"] as $subject) {
+            $cases[] = ['/' . $verb . $pattern, $subject];
+        }
+    }
+}
 
 $out = [];
 foreach ($cases as [$pattern, $subject]) {

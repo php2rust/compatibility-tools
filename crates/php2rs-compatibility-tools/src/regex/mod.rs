@@ -9,8 +9,12 @@
 //! ASCII (`BytesMode::Ascii`); `$` matches at the end or before a final
 //! newline (`/D` and `/m` as in PCRE); `^` under `/m` does not match
 //! after a final newline; `/x`, `/U` and `/n` are applied here; a `{`
-//! that does not start a quantifier is a literal. What is not translated
-//! (recursion, conditionals, verbs, `\X`, `\C`, branch reset,
+//! that does not start a quantifier is a literal; `(*LF)`, `(*CR)` and
+//! `(*ANYCRLF)` at the start of a pattern choose what `^`, `$`, `.`, `\N`
+//! and `\Z` take for a newline (PCRE skips the place between a CR and an
+//! LF when it looks for the start of some matches; this port does not).
+//! What is not translated
+//! (recursion, conditionals, other verbs, `\X`, `\C`, branch reset,
 //! callouts, `/J`, `/r`, POSIX classes under `/u`) is refused with
 //! [`PcreError::Unsupported`] rather than approximated.
 //!
@@ -166,11 +170,13 @@ impl Pcre {
         // fancy-regex parses at most 64 nested groups, PCRE 250
         let flattened = if flags.x { None } else { nesting::reduce(body) };
         let body = flattened.as_deref().unwrap_or(body);
+        let (newline, body) = Newline::split(body);
         let mut t = Translator {
             p: body,
             pos: 0,
             utf8,
             dollar_endonly,
+            newline,
             out: String::new(),
             flags,
             stack: Vec::new(),
@@ -659,11 +665,81 @@ enum Prev {
     clippy::struct_excessive_bools,
     reason = "the pattern's /u and /D modifiers as PHP gives them, independent of each other"
 )]
+/// What a pattern takes for the end of a line.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+enum Newline {
+    /// `(*LF)`, which is also PHP's default.
+    #[default]
+    Lf,
+    /// `(*CR)`.
+    Cr,
+    /// `(*ANYCRLF)`: a CR, an LF, or both as one.
+    AnyCrlf,
+}
+
+impl Newline {
+    /// Reads the newline verbs at the start of a pattern: the last one
+    /// counts.
+    fn split(mut body: &[u8]) -> (Self, &[u8]) {
+        const VERBS: [(&[u8], Newline); 3] = [
+            (b"(*LF)", Newline::Lf),
+            (b"(*CR)", Newline::Cr),
+            (b"(*ANYCRLF)", Newline::AnyCrlf),
+        ];
+        let mut newline = Self::default();
+        while let Some((rest, verb)) = VERBS
+            .iter()
+            .find_map(|&(name, verb)| Some((body.strip_prefix(name)?, verb)))
+        {
+            newline = verb;
+            body = rest;
+        }
+        (newline, body)
+    }
+
+    /// `^` under `/m`.
+    const fn line_start(self) -> &'static str {
+        match self {
+            Self::Lf => r"(?:\A|(?<=\n)(?!\z))",
+            Self::Cr => r"(?:\A|(?<=\r)(?!\z))",
+            Self::AnyCrlf => r"(?:\A|(?<=[\r\n])(?!\z))",
+        }
+    }
+
+    /// `$` under `/m`.
+    const fn line_end(self) -> &'static str {
+        match self {
+            Self::Lf => r"(?=\n|\z)",
+            Self::Cr => r"(?=\r|\z)",
+            Self::AnyCrlf => r"(?=[\r\n]|\z)",
+        }
+    }
+
+    /// `\Z`, and `$` without `/m` and `/D`.
+    const fn subject_end(self) -> &'static str {
+        match self {
+            Self::Lf => r"(?=\n?\z)",
+            Self::Cr => r"(?=\r?\z)",
+            Self::AnyCrlf => r"(?=(?:\r\n?|\n)?\z)",
+        }
+    }
+
+    /// `\N`.
+    const fn not_newline(self) -> &'static str {
+        match self {
+            Self::Lf => r"[^\n]",
+            Self::Cr => r"[^\r]",
+            Self::AnyCrlf => r"[^\r\n]",
+        }
+    }
+}
+
 struct Translator<'a> {
     p: &'a [u8],
     pos: usize,
     utf8: bool,
     dollar_endonly: bool,
+    newline: Newline,
     out: String,
     flags: Flags,
     /// The flags to restore at each open group's `)`.
@@ -840,7 +916,7 @@ impl Translator<'_> {
                 b'^' => {
                     self.pos += 1;
                     self.out.push_str(if self.flags.m {
-                        r"(?:\A|(?<=\n)(?!\z))"
+                        self.newline.line_start()
                     } else {
                         r"\A"
                     });
@@ -849,17 +925,22 @@ impl Translator<'_> {
                 b'$' => {
                     self.pos += 1;
                     self.out.push_str(if self.flags.m {
-                        r"(?=\n|\z)"
+                        self.newline.line_end()
                     } else if self.dollar_endonly {
                         r"\z"
                     } else {
-                        r"(?=\n?\z)"
+                        self.newline.subject_end()
                     });
                     self.prev = Prev::NotRepeatable;
                 }
                 b'.' => {
                     self.pos += 1;
-                    self.out.push('.');
+                    self.out
+                        .push_str(if self.flags.s || self.newline == Newline::Lf {
+                            "."
+                        } else {
+                            self.newline.not_newline()
+                        });
                     self.prev = Prev::Atom;
                 }
                 b'*' | b'+' | b'?' => {
@@ -1120,7 +1201,7 @@ impl Translator<'_> {
                 self.prev = Prev::NotRepeatable;
             }
             b'Z' => {
-                self.out.push_str(r"(?=\n?\z)");
+                self.out.push_str(self.newline.subject_end());
                 self.prev = Prev::NotRepeatable;
             }
             b'R' => {
@@ -1135,7 +1216,7 @@ impl Translator<'_> {
                 if self.peek() == Some(b'{') {
                     return unsupported("\\N{...}");
                 }
-                self.out.push_str(r"[^\n]");
+                self.out.push_str(self.newline.not_newline());
                 self.prev = Prev::Atom;
             }
             b'Q' => {
