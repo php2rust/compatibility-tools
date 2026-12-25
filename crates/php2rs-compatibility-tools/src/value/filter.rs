@@ -37,7 +37,7 @@ use std::{error, fmt};
 use crate::value::array::{Key, PhpArray};
 use crate::value::object::Closure;
 use crate::value::string::PhpString;
-use crate::value::value::Value;
+use crate::value::value::{Thrown, Value};
 use crate::value::{net, numeric};
 
 // The constants' values, as PHP 8.4 defines them (checked against the
@@ -173,6 +173,38 @@ impl fmt::Display for Unsupported {
 }
 
 impl error::Error for Unsupported {}
+
+/// Why [`filter_var()`] gave no value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FilterError {
+    /// This port does not reproduce the call.
+    Unsupported(Unsupported),
+    /// What the closure of `FILTER_CALLBACK` threw.
+    Thrown(Thrown),
+}
+
+impl fmt::Display for FilterError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Unsupported(unsupported) => unsupported.fmt(f),
+            Self::Thrown(thrown) => thrown.fmt(f),
+        }
+    }
+}
+
+impl error::Error for FilterError {}
+
+impl From<Unsupported> for FilterError {
+    fn from(unsupported: Unsupported) -> Self {
+        Self::Unsupported(unsupported)
+    }
+}
+
+impl From<Thrown> for FilterError {
+    fn from(thrown: Thrown) -> Self {
+        Self::Thrown(thrown)
+    }
+}
 
 /// The filters this port reproduces.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -349,8 +381,9 @@ impl Options {
 }
 
 /// `filter_var($value, $filter, $options)`. `options` is PHP's argument:
-/// an int of flags, or an array with `flags` and `options` entries.
-pub fn filter_var(value: &Value, filter: i64, options: &Value) -> Result<Value, Unsupported> {
+/// an int of flags, or an array with `flags` and `options` entries. An
+/// exception of a callback ends the call, also within an array.
+pub fn filter_var(value: &Value, filter: i64, options: &Value) -> Result<Value, FilterError> {
     let options = Options::read(Filter::of(filter)?, options)?;
     let flags = options.flags;
     Ok(match value {
@@ -359,7 +392,7 @@ pub fn filter_var(value: &Value, filter: i64, options: &Value) -> Result<Value, 
                 && (flags & (FILTER_REQUIRE_ARRAY | FILTER_FORCE_ARRAY) != 0
                     || (options.filter == Filter::Callback && !options.has_flags));
             if walk {
-                Value::Array(walk_array(array, &options))
+                Value::Array(walk_array(array, &options)?)
             } else {
                 options.wrong_shape()
             }
@@ -368,30 +401,30 @@ pub fn filter_var(value: &Value, filter: i64, options: &Value) -> Result<Value, 
             if flags & FILTER_REQUIRE_ARRAY != 0 {
                 options.wrong_shape()
             } else if flags & FILTER_FORCE_ARRAY != 0 {
-                Value::Array(PhpArray::list([filter_scalar(scalar, &options)]))
+                Value::Array(PhpArray::list([filter_scalar(scalar, &options)?]))
             } else {
-                filter_scalar(scalar, &options)
+                filter_scalar(scalar, &options)?
             }
         }
     })
 }
 
-fn walk_array(array: &PhpArray, options: &Options) -> PhpArray {
+fn walk_array(array: &PhpArray, options: &Options) -> Result<PhpArray, FilterError> {
     let mut out = PhpArray::new();
     for (key, item) in array.iter() {
         let filtered = match item {
-            Value::Array(inner) => Value::Array(walk_array(inner, options)),
-            scalar => filter_scalar(scalar, options),
+            Value::Array(inner) => Value::Array(walk_array(inner, options)?),
+            scalar => filter_scalar(scalar, options)?,
         };
         out.insert(key.clone(), filtered);
     }
-    out
+    Ok(out)
 }
 
 /// One value that is not an array.
-fn filter_scalar(value: &Value, options: &Options) -> Value {
+fn filter_scalar(value: &Value, options: &Options) -> Result<Value, FilterError> {
     let Some(text) = value.to_php_string_or_stringable() else {
-        return options.failed();
+        return Ok(options.failed());
     };
     let bytes = text.as_bytes();
     let result = match options.filter {
@@ -414,7 +447,8 @@ fn filter_scalar(value: &Value, options: &Options) -> Value {
         Filter::Callback => options
             .callback
             .as_ref()
-            .map(|callback| callback.call(&[Value::String(text.clone())])),
+            .map(|callback| callback.call(&[Value::String(text.clone())]))
+            .transpose()?,
         Filter::ValidateEmail => {
             address::validate_email(bytes).then(|| Value::String(text.clone()))
         }
@@ -428,7 +462,7 @@ fn filter_scalar(value: &Value, options: &Options) -> Value {
         )
         .then(|| Value::String(text.clone())),
     };
-    result.unwrap_or_else(|| options.failed())
+    Ok(result.unwrap_or_else(|| options.failed()))
 }
 
 fn strip_low(bytes: &[u8], flags: i64) -> PhpString {

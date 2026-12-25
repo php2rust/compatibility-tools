@@ -91,7 +91,7 @@ pub fn call(callable: &Value, arguments: &[Value]) -> Result<Value, Thrown> {
     let (object, method): (&Object, _) = match callable {
         Value::Object(object) => {
             if let Some(closure) = object.downcast_ref::<Closure>() {
-                return Ok(closure.call(arguments));
+                return closure.call(arguments);
             }
             (object, "__invoke".into())
         }

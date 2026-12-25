@@ -2,7 +2,8 @@
 //! URIs (RFC 2397) and files, `tmpfile()`, and the stream functions
 //! `fread()`, `fwrite()`, `fseek()`, `ftell()`, `rewind()`, `feof()`,
 //! `fflush()`, `fstat()`, `fclose()`, `stream_get_contents()`,
-//! `stream_get_meta_data()`, `is_resource()` and `get_resource_type()`,
+//! `stream_get_meta_data()`, `stream_get_line()`, `stream_set_timeout()`,
+//! `stream_set_blocking()`, `is_resource()` and `get_resource_type()`,
 //! and contexts (`stream_context_create()`,
 //! `stream_context_get_default()`, `stream_context_set_option()`,
 //! `stream_context_set_options()`, `stream_context_get_options()`). A
@@ -32,8 +33,9 @@
 //!
 //! A wrapper this module does not have may come from another crate: a
 //! [`CustomStream`] ([`Resource::custom()`]) answers the stream functions
-//! for its stream, and [`register_url_opener()`] gives `fopen()` the URLs
-//! of a scheme (PHP's `http://` wrapper, which needs an HTTP client). Such
+//! for its stream, and [`register_url_opener()`] or
+//! [`register_context_opener()`] gives `fopen()` the URLs of a scheme
+//! (PHP's `http://` wrapper: the module `http_stream`). Such
 //! streams answer as their crate says; this module only hands them the
 //! calls.
 //!
@@ -46,12 +48,13 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread::{self, ThreadId};
+use std::time::{Duration, Instant};
 use std::{env, fmt, mem, process, str};
 
 use crate::value::array::{Key, PhpArray};
 use crate::value::dateparse::Unsupported;
 use crate::value::error_handler::{self, ErrorLevel};
-use crate::value::stream_wrapper::{self, Located, UserStream, undefined};
+use crate::value::stream_wrapper::{self, Answer, Located, MethodError, UserStream, undefined};
 use crate::value::string::PhpString;
 use crate::value::value::{Thrown, Value};
 use crate::value::{base64, path, url};
@@ -303,6 +306,17 @@ pub trait CustomStream: Send {
     /// What the wrapper throws.
     fn seek(&mut self, offset: i64, whence: i64) -> Result<i64, Thrown>;
 
+    /// [`Self::seek()`] for the function `function` (`fseek`, `rewind`, or
+    /// `stream_get_contents` for its offset), which PHP's warnings name.
+    ///
+    /// # Errors
+    ///
+    /// What the wrapper throws.
+    fn seek_for(&mut self, function: &str, offset: i64, whence: i64) -> Result<i64, Thrown> {
+        let _ = function;
+        self.seek(offset, whence)
+    }
+
     /// `stream_get_contents($stream, $length)` from the current position:
     /// `length` `None` reads to the end. `Ok(None)` for PHP's `false`.
     ///
@@ -332,6 +346,62 @@ pub trait CustomStream: Send {
         Err(unanswered("fstat"))
     }
 
+    /// `stream_get_line($stream, $length, $ending)`: `Ok(None)` for PHP's
+    /// `false`. [`find_line()`] has PHP's rules for buffered bytes.
+    ///
+    /// # Errors
+    ///
+    /// What the wrapper throws, or a `LogicException` unless the
+    /// implementation answers it.
+    fn line(&mut self, length: usize, ending: &[u8]) -> Result<Option<Vec<u8>>, Thrown> {
+        let _ = (length, ending);
+        Err(unanswered("stream_get_line"))
+    }
+
+    /// `fgets($stream, $length)`: a line with its `"\n"`, of at most `max`
+    /// bytes (`None` without limit); `None` for PHP's `false`.
+    ///
+    /// # Errors
+    ///
+    /// What the wrapper throws, or a `LogicException` unless the
+    /// implementation answers it.
+    fn gets(&mut self, max: Option<usize>) -> Result<Option<Vec<u8>>, Thrown> {
+        let _ = max;
+        Err(unanswered("fgets"))
+    }
+
+    /// `stream_set_timeout($stream, ...)`: how long a read waits, `None`
+    /// without limit.
+    ///
+    /// # Errors
+    ///
+    /// A `LogicException` unless the implementation answers it.
+    fn set_timeout(&mut self, timeout: Option<Duration>) -> Result<bool, Thrown> {
+        let _ = timeout;
+        Err(unanswered("stream_set_timeout"))
+    }
+
+    /// `stream_set_blocking($stream, $enable)`.
+    ///
+    /// # Errors
+    ///
+    /// A `LogicException` unless the implementation answers it.
+    fn set_blocking(&mut self, enable: bool) -> Result<bool, Thrown> {
+        let _ = enable;
+        Err(unanswered("stream_set_blocking"))
+    }
+
+    /// Whether a read would not wait, for [`stream_select()`], which waits
+    /// up to `timeout` for that (`None` without limit).
+    ///
+    /// # Errors
+    ///
+    /// A `LogicException` unless the implementation answers it.
+    fn readable(&mut self, timeout: Option<Duration>) -> Result<bool, Thrown> {
+        let _ = timeout;
+        Err(unanswered("stream_select"))
+    }
+
     /// `fclose($stream)`: the wrapper's last call.
     fn close(&mut self) {}
 }
@@ -351,18 +421,51 @@ pub fn warn_custom(message: String) {
     warn(message);
 }
 
+/// [`warn_custom()`] for a notice.
+pub fn notice_custom(message: String) {
+    notice(message);
+}
+
 /// What opens a URL of a scheme this module has no wrapper for
 /// ([`register_url_opener()`]): `Ok(None)` for PHP's `false` (with its
 /// warnings raised by [`warn_custom()`]).
 pub type UrlOpener = fn(url: &[u8], mode: &[u8]) -> Result<Option<Resource>, Unsupported>;
 
-static URL_OPENERS: Mutex<Vec<(String, UrlOpener)>> = Mutex::new(Vec::new());
+/// A [`UrlOpener`] that also gets the context of the call, for
+/// [`register_context_opener()`]: `None` when the call has none.
+pub type ContextOpener = fn(
+    url: &[u8],
+    mode: &[u8],
+    context: Option<&Resource>,
+) -> Result<Option<Resource>, StreamError>;
+
+#[derive(Clone, Copy)]
+enum Opener {
+    Url(UrlOpener),
+    Context(ContextOpener),
+}
+
+impl Opener {
+    fn open(
+        self,
+        url: &[u8],
+        mode: &[u8],
+        context: Option<&Resource>,
+    ) -> Result<Option<Resource>, StreamError> {
+        match self {
+            Self::Url(opener) => Ok(opener(url, mode)?),
+            Self::Context(opener) => opener(url, mode, context),
+        }
+    }
+}
+
+static URL_OPENERS: Mutex<Vec<(String, Opener)>> = Mutex::new(Vec::new());
 
 #[expect(
     clippy::disallowed_methods,
     reason = "the list is whole between pushes and retains, so a poisoned lock holds a usable list"
 )]
-fn url_openers() -> MutexGuard<'static, Vec<(String, UrlOpener)>> {
+fn url_openers() -> MutexGuard<'static, Vec<(String, Opener)>> {
     URL_OPENERS.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -371,13 +474,22 @@ fn url_openers() -> MutexGuard<'static, Vec<(String, UrlOpener)>> {
 /// supplied by a crate that has it. A later registration of the same
 /// scheme replaces the earlier one.
 pub fn register_url_opener(scheme: &str, opener: UrlOpener) {
+    register_opener(scheme, Opener::Url(opener));
+}
+
+/// [`register_url_opener()`] for an opener that gets the context too.
+pub fn register_context_opener(scheme: &str, opener: ContextOpener) {
+    register_opener(scheme, Opener::Context(opener));
+}
+
+fn register_opener(scheme: &str, opener: Opener) {
     let mut openers = url_openers();
     openers.retain(|(s, _)| !s.eq_ignore_ascii_case(scheme));
     openers.push((scheme.to_ascii_lowercase(), opener));
 }
 
 /// The opener registered for the scheme of `url`.
-fn url_opener(url: &[u8]) -> Option<UrlOpener> {
+fn url_opener(url: &[u8]) -> Option<Opener> {
     let end = url.iter().position(|&b| b == b':')?;
     let scheme = str::from_utf8(&url[..end]).ok()?;
     url_openers()
@@ -454,6 +566,62 @@ impl Stream {
                 .map_or(0, |m| i64::try_from(m.len()).unwrap_or(i64::MAX)),
             Backing::Custom(_) | Backing::User(_) => 0,
         }
+    }
+
+    /// `stream_get_line()`: `None` for PHP's `false`.
+    fn line(&mut self, length: usize, ending: &[u8]) -> Option<Vec<u8>> {
+        if !self.access.readable() {
+            return None;
+        }
+        let start = self.position;
+        let mut rest = Vec::new();
+        let (line, ending, at_end) = loop {
+            if let Some((line, ending)) = find_line(&rest, length, ending) {
+                break (line, ending, false);
+            }
+            let more = self.read(CHUNK)?;
+            if more.is_empty() {
+                break (rest.len(), 0, true);
+            }
+            rest.extend(more);
+        };
+        self.position = start.saturating_add(i64::try_from(line + ending).unwrap_or(i64::MAX));
+        // A `php://temp` or `data:` stream is at its end as soon as its last
+        // byte is read, the others when a read finds nothing.
+        self.eof = match self.kind {
+            Kind::Temp | Kind::Data { .. } => self.position >= self.size(),
+            Kind::Memory | Kind::File | Kind::Custom => at_end,
+        };
+        rest.truncate(line);
+        (line > 0 || !at_end).then_some(rest)
+    }
+
+    /// `fgets()`: `None` for PHP's `false`.
+    fn gets(&mut self, max: Option<usize>) -> Option<Vec<u8>> {
+        // `fgets($stream, 1)` reads nothing and is false.
+        if !self.access.readable() || max == Some(0) {
+            return None;
+        }
+        let start = self.position;
+        let mut rest = Vec::new();
+        let (line, at_end) = loop {
+            if let Some(line) = find_gets(&rest, max) {
+                break (line, false);
+            }
+            let more = self.read(CHUNK)?;
+            if more.is_empty() {
+                break (rest.len(), true);
+            }
+            rest.extend(more);
+        };
+        self.position = start.saturating_add(i64::try_from(line).unwrap_or(i64::MAX));
+        // As for `stream_get_line()`.
+        self.eof = match self.kind {
+            Kind::Temp | Kind::Data { .. } => self.position >= self.size(),
+            Kind::Memory | Kind::File | Kind::Custom => at_end,
+        };
+        rest.truncate(line);
+        (line > 0 || !at_end).then_some(rest)
     }
 
     /// Reads up to `length` bytes: `None` when the stream cannot be read
@@ -955,14 +1123,14 @@ fn open(
                 "data" => Ok(data(rest, &name, &String::from_utf8_lossy(mode))),
                 "file" => Ok(open_file(filename, rest, mode)?),
                 _ => match url_opener(filename) {
-                    Some(opener) => Ok(opener(filename, mode)?),
+                    Some(opener) => opener.open(filename, mode, context),
                     None => Err(unsupported(filename).into()),
                 },
             }
         }
         Located::Unknown(scheme) => {
             if let Some(opener) = url_opener(filename) {
-                return Ok(opener(filename, mode)?);
+                return opener.open(filename, mode, context);
             }
             warn(format!(
                 "fopen(): Unable to find the wrapper \"{scheme}\" - did you forget to enable it when you configured PHP?"
@@ -1264,7 +1432,7 @@ pub fn fwrite(stream: &Resource, data: &[u8]) -> Result<Option<i64>, Thrown> {
 pub fn fseek(stream: &Resource, offset: i64, whence: i64) -> Result<i64, Thrown> {
     stream.dispatch(
         "fseek",
-        |c| c.seek(offset, whence),
+        |c| c.seek_for("fseek", offset, whence),
         |u| u.seek("fseek", offset, whence),
         |s| Ok(s.seek(offset, whence)),
     )
@@ -1284,7 +1452,7 @@ pub fn ftell(stream: &Resource) -> Result<Option<i64>, Thrown> {
 pub fn rewind(stream: &Resource) -> Result<bool, Thrown> {
     stream.dispatch(
         "rewind",
-        |c| Ok(c.seek(0, SEEK_SET)? == 0),
+        |c| Ok(c.seek_for("rewind", 0, SEEK_SET)? == 0),
         |u| Ok(u.seek("rewind", 0, SEEK_SET)? == 0),
         |s| Ok(s.seek(0, SEEK_SET) == 0),
     )
@@ -1385,7 +1553,10 @@ pub fn stream_get_contents(
         })?,
     };
     let custom = |c: &mut dyn CustomStream| {
-        if offset >= 0 && Some(offset) != c.tell() && c.seek(offset, SEEK_SET)? != 0 {
+        if offset >= 0
+            && Some(offset) != c.tell()
+            && c.seek_for("stream_get_contents", offset, SEEK_SET)? != 0
+        {
             warn(format!(
                 "stream_get_contents(): Failed to seek to position {offset} in the stream"
             ));
@@ -1428,6 +1599,342 @@ pub fn stream_get_meta_data(stream: &Resource) -> Result<PhpArray, Thrown> {
         |c| Ok(c.meta_data()),
         UserStream::meta_data,
         |s| Ok(s.meta_data()),
+    )
+}
+
+/// What `stream_get_line()` takes from `buffered` bytes: how many are the
+/// line, and how many of the ending follow it. `length` 0 is no limit,
+/// except that without an ending it is 8192 bytes. `None` when more bytes
+/// could make the line longer.
+pub fn find_line(buffered: &[u8], length: usize, ending: &[u8]) -> Option<(usize, usize)> {
+    let limit = match (length, ending) {
+        (0, []) => CHUNK,
+        (0, _) => usize::MAX,
+        _ => length,
+    };
+    let window = &buffered[..limit.min(buffered.len())];
+    let found = (!ending.is_empty())
+        .then(|| window.windows(ending.len()).position(|w| w == ending))
+        .flatten();
+    match found {
+        Some(at) => Some((at, ending.len())),
+        None => (buffered.len() >= limit).then_some((limit, 0)),
+    }
+}
+
+/// `stream_get_line($stream, $length, $ending)`: a line without its
+/// ending, `Ok(None)` for PHP's `false`.
+///
+/// # Errors
+///
+/// PHP's `ValueError` for a negative length, its `TypeError` for a closed
+/// stream, and a `LogicException` for a user wrapper's stream or a
+/// [`CustomStream`] that does not answer it.
+pub fn stream_get_line(
+    stream: &Resource,
+    length: i64,
+    ending: &[u8],
+) -> Result<Option<PhpString>, Thrown> {
+    let length = usize::try_from(length).map_err(|_| {
+        Thrown::new(
+            "ValueError",
+            "stream_get_line(): Argument #2 ($length) must be greater than or equal to 0",
+            0,
+        )
+    })?;
+    stream.dispatch(
+        "stream_get_line",
+        |c| Ok(c.line(length, ending)?.map(PhpString::from)),
+        |_| Err(unsupported_stream("stream_get_line")),
+        |s| Ok(s.line(length, ending).map(PhpString::from)),
+    )
+}
+
+/// `fgets($stream, $length)`: a line with its `"\n"`, of at most
+/// `$length - 1` bytes; `Ok(None)` for PHP's `false`.
+///
+/// # Errors
+///
+/// PHP's `ValueError` for a length below 1, its `TypeError` for a closed
+/// stream, and a `LogicException` for a user wrapper's stream or a
+/// [`CustomStream`] that does not answer it.
+pub fn fgets(stream: &Resource, length: Option<i64>) -> Result<Option<PhpString>, Thrown> {
+    let max = match length {
+        None => None,
+        Some(length) if length > 0 => Some(usize::try_from(length - 1).unwrap_or(usize::MAX)),
+        Some(_) => {
+            return Err(Thrown::new(
+                "ValueError",
+                "fgets(): Argument #2 ($length) must be greater than 0",
+                0,
+            ));
+        }
+    };
+    stream.dispatch(
+        "fgets",
+        |c| Ok(c.gets(max)?.map(PhpString::from)),
+        |_| Err(unsupported_stream("fgets")),
+        |s| Ok(s.gets(max).map(PhpString::from)),
+    )
+}
+
+/// What `fgets()` takes from `buffered` bytes: up to and with the first
+/// `"\n"`, or `max` bytes. `None` when more bytes could make the line
+/// longer.
+pub fn find_gets(buffered: &[u8], max: Option<usize>) -> Option<usize> {
+    let limit = max.unwrap_or(usize::MAX);
+    let window = &buffered[..limit.min(buffered.len())];
+    match window.iter().position(|&byte| byte == b'\n') {
+        Some(at) => Some(at + 1),
+        None => (buffered.len() >= limit).then_some(limit),
+    }
+}
+
+/// `stream_set_timeout($stream, $seconds, $microseconds)`: false for the
+/// streams of this module. A negative time is no limit.
+///
+/// # Errors
+///
+/// PHP's `TypeError` for a closed stream, and a `LogicException` for a user
+/// wrapper's stream or a [`CustomStream`] that does not answer it.
+pub fn stream_set_timeout(
+    stream: &Resource,
+    seconds: i64,
+    microseconds: i64,
+) -> Result<bool, Thrown> {
+    stream.dispatch(
+        "stream_set_timeout",
+        |c| c.set_timeout(time(seconds, microseconds)),
+        |_| Err(unsupported_stream("stream_set_timeout")),
+        |_| Ok(false),
+    )
+}
+
+/// Seconds and microseconds, `None` when negative.
+fn time(seconds: i64, microseconds: i64) -> Option<Duration> {
+    let seconds = u64::try_from(seconds).ok()?;
+    let microseconds = u64::try_from(microseconds).ok()?;
+    Duration::from_secs(seconds).checked_add(Duration::from_micros(microseconds))
+}
+
+/// `stream_set_blocking($stream, $enable)`: true, and without effect, for
+/// the streams of this module.
+///
+/// # Errors
+///
+/// PHP's `TypeError` for a closed stream, and a `LogicException` for a user
+/// wrapper's stream or a [`CustomStream`] that does not answer it.
+pub fn stream_set_blocking(stream: &Resource, enable: bool) -> Result<bool, Thrown> {
+    stream.dispatch(
+        "stream_set_blocking",
+        |c| c.set_blocking(enable),
+        |_| Err(unsupported_stream("stream_set_blocking")),
+        |_| Ok(true),
+    )
+}
+
+/// How long [`stream_select()`] sleeps between looks at several streams.
+const SELECT_PAUSE: Duration = Duration::from_millis(1);
+
+/// How many wrappers' `stream_cast()` may give each other's streams.
+const MAX_CASTS: usize = 64;
+
+/// What [`stream_select()`] can wait for in a stream.
+enum Descriptor {
+    /// The stream itself.
+    Own,
+    Memory,
+    /// What `stream_cast()` of a wrapper of `class` gave.
+    Cast {
+        class: String,
+        answer: Answer<Option<Resource>>,
+    },
+    /// Not asked, as an exception is on its way.
+    Skipped,
+}
+
+/// A `stream_select()` call: what was thrown does not end it, but nothing is
+/// raised and no wrapper is asked from then on, as in PHP.
+#[derive(Default)]
+struct Select {
+    thrown: Option<Thrown>,
+}
+
+impl Select {
+    fn warn(&mut self, message: String) {
+        if self.thrown.is_none() {
+            self.thrown = raise(ErrorLevel::Warning, message).err();
+        }
+    }
+
+    fn cannot(&mut self, kind: &str) {
+        self.warn(format!(
+            "stream_select(): Cannot represent a stream of type {kind} as a select()able descriptor"
+        ));
+    }
+
+    /// The stream that stands for `stream`, with PHP's warnings when there
+    /// is none.
+    fn descriptor(&mut self, stream: &Resource, casts: usize) -> Option<Resource> {
+        let skip = self.thrown.is_some();
+        let descriptor = stream.dispatch(
+            "stream_select",
+            |_| Ok(Descriptor::Own),
+            |u| {
+                Ok(if skip {
+                    Descriptor::Skipped
+                } else {
+                    let (class, answer) = u.cast();
+                    Descriptor::Cast { class, answer }
+                })
+            },
+            |s| {
+                Ok(if s.kind == Kind::Memory {
+                    Descriptor::Memory
+                } else {
+                    Descriptor::Own
+                })
+            },
+        );
+        match descriptor {
+            Ok(Descriptor::Own) => return Some(stream.clone()),
+            Ok(Descriptor::Memory) => {
+                self.cannot("MEMORY");
+                return None;
+            }
+            Ok(Descriptor::Skipped) => return None,
+            Ok(Descriptor::Cast { class, answer }) => match answer {
+                Ok(Some(other)) if other.same(stream) => {
+                    self.warn(format!(
+                        "stream_select(): {class}::stream_cast must not return itself"
+                    ));
+                }
+                Ok(Some(_)) if casts == MAX_CASTS => {
+                    self.thrown = Some(undefined(
+                        "stream_select",
+                        "stream_cast() methods give each other's streams without end",
+                    ));
+                }
+                Ok(Some(other)) => {
+                    let found = self.descriptor(&other, casts + 1);
+                    if found.is_some() {
+                        return found;
+                    }
+                }
+                Ok(None) => {}
+                Err(MethodError::NotImplemented) => {
+                    self.warn(format!(
+                        "stream_select(): {class}::stream_cast is not implemented!"
+                    ));
+                }
+                Err(MethodError::Thrown(thrown)) => self.thrown = Some(thrown),
+            },
+            Err(thrown) => self.thrown = Some(thrown),
+        }
+        self.cannot("user-space");
+        None
+    }
+
+    /// The streams of `descriptors` that a read would not wait for, once
+    /// there is one or `wait` is over.
+    fn ready(descriptors: &[Resource], wait: Option<Duration>) -> Result<Vec<Resource>, Thrown> {
+        let started = Instant::now();
+        // One stream can wait itself; several are looked at in turn.
+        let each = if descriptors.len() == 1 {
+            wait
+        } else {
+            Some(Duration::ZERO)
+        };
+        loop {
+            let mut ready = Vec::new();
+            for stream in descriptors {
+                if readable(stream, each)? {
+                    ready.push(stream.clone());
+                }
+            }
+            if !ready.is_empty()
+                || descriptors.len() == 1
+                || wait.is_some_and(|wait| started.elapsed() >= wait)
+            {
+                return Ok(ready);
+            }
+            thread::sleep(SELECT_PAUSE);
+        }
+    }
+}
+
+/// `stream_select($read, $write, $except, $seconds, $microseconds)` with
+/// `$read` alone: leaves the streams in `read` that a read would not wait
+/// for and gives their number. `seconds` `None` waits without limit.
+///
+/// A user wrapper's `stream_cast()` gives the stream to wait for; PHP asks
+/// it before and after the wait, and a stream counts but is not left in
+/// `read` when it gives another one the second time.
+///
+/// # Errors
+///
+/// PHP's `ValueError` when there is no stream to wait for, its `TypeError`
+/// for a closed stream, what `stream_cast()` or an error handler throws
+/// (`read` has then changed too, as in PHP), and a `LogicException` for a
+/// [`CustomStream`] that does not answer it.
+pub fn stream_select(
+    read: &mut Vec<Resource>,
+    seconds: Option<i64>,
+    microseconds: i64,
+) -> Result<usize, Thrown> {
+    let mut select = Select::default();
+    let mut descriptors: Vec<Resource> = Vec::new();
+    for stream in &*read {
+        if let Some(descriptor) = select.descriptor(stream, 0)
+            && !descriptors.iter().any(|other| other.same(&descriptor))
+        {
+            descriptors.push(descriptor);
+        }
+    }
+    if descriptors.is_empty() {
+        return Err(Thrown::new("ValueError", "No stream arrays were passed", 0));
+    }
+    // Bytes that were read ahead are there without a look at the others.
+    if read.iter().any(has_buffer) {
+        read.retain(has_buffer);
+        return select.thrown.map_or(Ok(read.len()), Err);
+    }
+    let wait = seconds.and_then(|seconds| time(seconds, microseconds));
+    let ready = Select::ready(&descriptors, wait)?;
+    read.retain(|stream| {
+        select
+            .descriptor(stream, 0)
+            .is_some_and(|descriptor| ready.iter().any(|other| other.same(&descriptor)))
+    });
+    select.thrown.map_or(Ok(ready.len()), Err)
+}
+
+/// Whether a user wrapper's stream has bytes that were read ahead.
+fn has_buffer(stream: &Resource) -> bool {
+    stream
+        .dispatch(
+            "stream_select",
+            |_| Ok(false),
+            |u| Ok(u.has_buffer()),
+            |_| Ok(false),
+        )
+        .unwrap_or(false)
+}
+
+fn readable(stream: &Resource, timeout: Option<Duration>) -> Result<bool, Thrown> {
+    stream.dispatch(
+        "stream_select",
+        |c| c.readable(timeout),
+        |_| Ok(true),
+        |_| Ok(true),
+    )
+}
+
+fn unsupported_stream(function: &str) -> Thrown {
+    Thrown::new(
+        "LogicException",
+        format!("{function}(): not supported on this kind of stream"),
+        0,
     )
 }
 

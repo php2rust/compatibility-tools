@@ -26,7 +26,7 @@ FMT_TOOLCHAIN = "nightly"
 
 # The features of php2rs-compatibility-tools, one for each module.
 FEATURES = ("value", "vectors", "regex", "hash", "date", "intl", "intl-format",
-            "dom", "dom-html", "curl", "runtime", "test-support")
+            "dom", "dom-html", "curl", "http-stream", "runtime", "test-support")
 
 
 def run(*args: str) -> None:
