@@ -284,6 +284,15 @@ impl Writer {
                     out.push(b'}');
                     return;
                 }
+                if class == INCOMPLETE_CLASS
+                    && let Some((name, properties)) = incomplete_parts(o.properties())
+                {
+                    out.extend_from_slice(format!("O:{}:\"", name.len()).as_bytes());
+                    out.extend_from_slice(name.as_bytes());
+                    out.extend_from_slice(b"\":");
+                    self.pairs(&properties, true);
+                    return;
+                }
                 out.extend_from_slice(format!("O:{}:\"{class}\":", class.len()).as_bytes());
                 match o.magic_serialize() {
                     Some(data) => self.pairs(&data, false),
@@ -294,7 +303,24 @@ impl Writer {
     }
 }
 
-/// `serialize($value)`.
+/// The class of the objects whose class `unserialize()` does not find or
+/// does not allow.
+const INCOMPLETE_CLASS: &str = "__PHP_Incomplete_Class";
+
+/// The property that keeps such an object's class name.
+const INCOMPLETE_CLASS_NAME: &str = "__PHP_Incomplete_Class_Name";
+
+/// The class name an incomplete object was written with, and its own
+/// properties; `None` without a name.
+fn incomplete_parts(mut properties: PhpArray) -> Option<(PhpString, PhpArray)> {
+    match properties.remove(&Key::from(INCOMPLETE_CLASS_NAME)) {
+        Some(Value::String(name)) => Some((name, properties)),
+        _ => None,
+    }
+}
+
+/// `serialize($value)`. An object of `__PHP_Incomplete_Class` is written
+/// with the class name it was read with.
 pub fn serialize(value: &Value) -> PhpString {
     let mut writer = Writer::default();
     writer.write(value);
@@ -491,7 +517,7 @@ impl ClassOf {
         match self {
             Self::Defined(canonical, _) => canonical.clone(),
             Self::StdClass => StdClass::CLASS.to_owned(),
-            Self::Incomplete(_) => "__PHP_Incomplete_Class".to_owned(),
+            Self::Incomplete(_) => INCOMPLETE_CLASS.to_owned(),
         }
     }
 }
@@ -999,14 +1025,11 @@ fn build(class: ClassOf, properties: PhpArray) -> Result<Value, Thrown> {
         }
         ClassOf::Incomplete(name) => {
             let mut incomplete = PhpArray::new();
-            incomplete.insert(
-                "__PHP_Incomplete_Class_Name",
-                Value::String(PhpString::from(name)),
-            );
+            incomplete.insert(INCOMPLETE_CLASS_NAME, Value::String(PhpString::from(name)));
             for (k, v) in properties.iter() {
                 incomplete.insert(k.clone(), v.clone());
             }
-            Value::new_object(GenericObject::new("__PHP_Incomplete_Class", incomplete))
+            Value::new_object(GenericObject::new(INCOMPLETE_CLASS, incomplete))
         }
     })
 }
