@@ -335,7 +335,7 @@ impl Parser<'_> {
     }
 
     /// `xmlHaltParser()`: the input ends here.
-    fn halt(&mut self) {
+    const fn halt(&mut self) {
         self.eof = true;
         self.pos = self.input.len();
     }
