@@ -141,6 +141,8 @@ impl Pcre {
         let mut anchored = false;
         let mut utf8 = false;
         let mut dollar_endonly = false;
+        let mut dup_names = false;
+        let mut restrict = false;
         for &m in modifiers {
             match m {
                 b'i' => flags.i = true,
@@ -158,9 +160,8 @@ impl Pcre {
                         "The /e modifier is no longer supported".into(),
                     ));
                 }
-                b'J' | b'r' => {
-                    return Err(PcreError::Unsupported(format!("modifier '{}'", m as char)));
-                }
+                b'J' => dup_names = true,
+                b'r' => restrict = true,
                 0 => return Err(PcreError::Compile("NUL is not a valid modifier".into())),
                 _ => {
                     return Err(PcreError::Compile(format!(
@@ -174,6 +175,12 @@ impl Pcre {
             return Err(PcreError::Compile(
                 "UTF-8 error: the pattern is not valid UTF-8".into(),
             ));
+        }
+        // `/r` keeps an ASCII character from matching a non-ASCII one
+        // without regard to case, which only `/u` lets it do
+        let restrict = restrict && utf8;
+        if restrict && flags.i {
+            return unsupported("the modifiers 'i', 'u' and 'r' together");
         }
         // fancy-regex parses at most 64 nested groups, PCRE 250
         let flattened = if flags.x { None } else { nesting::reduce(body) };
@@ -192,6 +199,8 @@ impl Pcre {
             prev: Prev::None,
             captures: 0,
             names: Vec::new(),
+            dup_names,
+            restrict,
             top_level_repeat: false,
             top_level_alternation: false,
         };
@@ -239,7 +248,8 @@ impl Pcre {
 
     /// Each group's name, indexed by group number (index 0, the whole
     /// match, has none): `preg_match()` reports a named group under its
-    /// name and then under its number.
+    /// name and then under its number. With `/J`, groups can share a
+    /// name; the one that matched gives its value.
     pub fn group_names(&self) -> Vec<Option<&[u8]>> {
         let mut names = vec![None; self.group_count()];
         for (number, name) in &self.names {
@@ -787,6 +797,10 @@ struct Translator<'a> {
     captures: usize,
     /// The named groups: their number and name.
     names: Vec<(usize, Vec<u8>)>,
+    /// `/J`: groups can share a name.
+    dup_names: bool,
+    /// `/r` with `/u`.
+    restrict: bool,
     /// A `*`, `+` or `?` outside any group.
     top_level_repeat: bool,
     /// A `|` outside any group.
@@ -1320,8 +1334,7 @@ impl Translator<'_> {
                 };
                 self.pos += 1;
                 let name = self.group_name(close)?;
-                let _ = write!(self.out, "\\k<{}>", String::from_utf8_lossy(&name));
-                self.prev = Prev::Atom;
+                self.named_reference(&name)?;
             }
             b'p' | b'P' => {
                 if !self.utf8 {
@@ -1527,8 +1540,7 @@ impl Translator<'_> {
                 Some(b'=') => {
                     self.pos += 2;
                     let name = self.group_name(b')')?;
-                    let _ = write!(self.out, "\\k<{}>", String::from_utf8_lossy(&name));
-                    self.prev = Prev::Atom;
+                    self.named_reference(&name)?;
                 }
                 Some(b'>') => return unsupported("recursion"),
                 _ => return compile_err("unrecognized character after (?P"),
@@ -1542,14 +1554,31 @@ impl Translator<'_> {
         Ok(())
     }
 
+    /// `\k<name>`. Under `/J` it can mean any of the groups with the
+    /// name, also one that comes later in the pattern.
+    fn named_reference(&mut self, name: &[u8]) -> Result<(), PcreError> {
+        if self.dup_names {
+            return unsupported("a reference to a named group with the modifier 'J'");
+        }
+        let _ = write!(self.out, "\\k<{}>", String::from_utf8_lossy(name));
+        self.prev = Prev::Atom;
+        Ok(())
+    }
+
     fn named(&mut self, name: Vec<u8>) -> Result<(), PcreError> {
-        if self.names.iter().any(|(_, n)| *n == name) {
+        let duplicate = self.names.iter().any(|(_, n)| *n == name);
+        if duplicate && !self.dup_names {
             return compile_err(
                 "two named subpatterns have the same name (PCRE2_DUPNAMES not set)",
             );
         }
         self.captures += 1;
-        let text = format!("(?P<{}>", String::from_utf8_lossy(&name));
+        // fancy-regex has no shared names: only the first group is named
+        let text = if duplicate {
+            "(".to_owned()
+        } else {
+            format!("(?P<{}>", String::from_utf8_lossy(&name))
+        };
         self.names.push((self.captures, name));
         self.open(&text);
         Ok(())
@@ -1565,6 +1594,9 @@ impl Translator<'_> {
             self.pos += 1;
             match c {
                 b'-' if !negate => negate = true,
+                b'i' if !negate && self.restrict => {
+                    return unsupported("(?i) with the modifiers 'u' and 'r'");
+                }
                 b'i' => flags.i = !negate,
                 b'm' => flags.m = !negate,
                 b's' => flags.s = !negate,
@@ -1857,7 +1889,36 @@ mod tests {
 
 #[cfg(test)]
 mod group_name_tests {
-    use super::Pcre;
+    use super::{Pcre, PcreError};
+
+    /// PHP 8.4.27: `/J` lets groups share a name, and `/r` changes nothing
+    /// without both `/i` and `/u`.
+    #[test]
+    fn duplicate_names_and_caseless_restrict() {
+        let same = "/(?<n>a)|(?<n>b)";
+        assert!(matches!(
+            Pcre::new(format!("{same}/").as_bytes()),
+            Err(PcreError::Compile(_))
+        ));
+        let pcre = Pcre::new(format!("{same}/J").as_bytes()).unwrap();
+        assert!(pcre.is_match(b"a").unwrap());
+        assert_eq!(
+            pcre.captures_from(b"b", 0).unwrap().unwrap(),
+            [Some((0, 1)), None, Some((0, 1))]
+        );
+        let n = Some(b"n".as_slice());
+        assert_eq!(pcre.group_names(), [None, n, n]);
+        assert!(matches!(
+            Pcre::new(br"/(?<n>a)\k<n>/J"),
+            Err(PcreError::Unsupported(_))
+        ));
+
+        assert!(Pcre::new(b"/k/ir").unwrap().is_match(b"K").unwrap());
+        assert!(Pcre::new(b"/k/ru").unwrap().is_match(b"k").unwrap());
+        for pattern in [&b"/k/iur"[..], b"/(?i)k/ur"] {
+            assert!(matches!(Pcre::new(pattern), Err(PcreError::Unsupported(_))));
+        }
+    }
 
     /// PHP 8.4.27 (PCRE2 10.44) on `{^/(?P<name>x)$}u`: compiles or not.
     #[test]
