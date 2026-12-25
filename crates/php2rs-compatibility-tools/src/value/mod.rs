@@ -50,7 +50,7 @@ pub mod vectors;
 pub mod version;
 
 pub use array::{Key, KeyCase, NextElementOccupied, PhpArray};
-pub use handle::Handle;
+pub use handle::{Handle, WeakHandle};
 pub use numeric::Number;
 pub use string::PhpString;
 pub use value::{Object, PhpObject, Thrown, Value};

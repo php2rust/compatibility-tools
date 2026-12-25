@@ -23,7 +23,7 @@
     reason = "a handle is shared by design: every copy of a PHP value refers to the same instance"
 )]
 
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::{fmt, mem};
 
 /// A PHP object handle to a `T`.
@@ -60,9 +60,42 @@ impl<T> Handle<T> {
         Arc::ptr_eq(&self.0, &other.0)
     }
 
+    /// `\WeakReference::create($object)`.
+    pub fn downgrade(&self) -> WeakHandle<T> {
+        WeakHandle(Arc::downgrade(&self.0))
+    }
+
     /// Replaces the object's value, returning the old one.
     pub fn replace(&self, value: T) -> T {
         mem::replace(&mut self.lock(), value)
+    }
+}
+
+/// `\WeakReference` to the object of a [`Handle`], which does not keep it
+/// alive.
+pub struct WeakHandle<T>(Weak<Mutex<T>>);
+
+impl<T> WeakHandle<T> {
+    /// `get()`: the object, `None` when no handle to it is left.
+    pub fn upgrade(&self) -> Option<Handle<T>> {
+        self.0.upgrade().map(Handle)
+    }
+
+    /// Whether `handle` is a handle to this object.
+    pub fn is(&self, handle: &Handle<T>) -> bool {
+        self.0.as_ptr() == Arc::as_ptr(&handle.0)
+    }
+}
+
+impl<T> Clone for WeakHandle<T> {
+    fn clone(&self) -> Self {
+        Self(Weak::clone(&self.0))
+    }
+}
+
+impl<T> fmt::Debug for WeakHandle<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("(WeakReference)")
     }
 }
 
@@ -125,5 +158,16 @@ mod tests {
         assert!(!a.same(&b));
         assert_ne!(a, b);
         assert_eq!(a, Handle::new(vec![1]));
+    }
+
+    #[test]
+    fn a_weak_handle_does_not_keep_the_object() {
+        let a = Handle::new(1);
+        let weak = a.downgrade();
+        assert!(weak.is(&a));
+        assert!(!weak.is(&Handle::new(1)));
+        assert!(weak.upgrade().is_some_and(|b| b.same(&a)));
+        drop(a);
+        assert!(weak.upgrade().is_none());
     }
 }
