@@ -4,7 +4,8 @@
 // value-serialize-refs): each case by name, and serialize()'s output in
 // base64. The Rust test builds the same values. "reread" is
 // serialize(unserialize(...)) of that output: an `r:N;` back-reference takes
-// a slot when it is read, as when it is written.
+// a slot when it is read, as when it is written. "incomplete" is
+// serialize(unserialize($data)) of objects whose class does not exist.
 
 ini_set('display_errors', 'stderr');
 
@@ -110,4 +111,19 @@ foreach ($cases as $name => $value) {
     ];
 }
 
-echo json_encode(['php' => PHP_VERSION, 'cases' => $out], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
+// An object of a class that does not exist is written with the class name it
+// was read with, not as __PHP_Incomplete_Class
+$incomplete = [];
+foreach ([
+    'O:3:"Foo":0:{}',
+    'O:3:"Foo":2:{s:1:"a";i:1;s:4:"'."\0*\0".'b";O:3:"Bar":0:{}}',
+    'a:3:{i:0;O:3:"Foo":1:{s:1:"a";i:1;}i:1;r:2;i:2;O:8:"stdClass":0:{}}',
+    'O:22:"__PHP_Incomplete_Class":2:{s:1:"z";i:1;s:27:"__PHP_Incomplete_Class_Name";s:3:"Baz";}',
+] as $data) {
+    $incomplete[] = [
+        'data' => base64_encode($data),
+        'serialized' => base64_encode(serialize(unserialize($data))),
+    ];
+}
+
+echo json_encode(['php' => PHP_VERSION, 'cases' => $out, 'incomplete' => $incomplete], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";

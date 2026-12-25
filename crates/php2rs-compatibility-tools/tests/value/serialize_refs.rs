@@ -3,7 +3,8 @@
 //! (`scripts/record.sh value-serialize-refs`): the second occurrence is
 //! `r:N;`, N the slot of the first, counting every value written; and
 //! `unserialize()` of that output, written again, gives it back (an `r:N;`
-//! read takes a slot, as one written does).
+//! read takes a slot, as one written does); and an object of a class that
+//! does not exist, written with the class name it was read with.
 //!
 //! Upstream: none
 #![allow(clippy::unwrap_used, clippy::expect_used)]
@@ -16,7 +17,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::object::{EnumCase, GenericObject, StdClass};
-use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
+use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize, unserialize};
 use php2rs_compatibility_tools::value::{
     Object, PhpArray, PhpObject, PhpString, Value, base64, php_array,
 };
@@ -213,4 +214,26 @@ fn unserialize_reads_back_references_as_php() {
         compared += 1;
     }
     assert_eq!(11, compared);
+}
+
+#[test]
+fn serialize_writes_incomplete_objects_as_php() {
+    let data: Json = serde_json::from_str(include_str!("data/serialize_refs.json")).unwrap();
+    let cases = data["incomplete"].as_array().unwrap();
+    assert_eq!(4, cases.len());
+    let mut classes = Classes::new();
+    classes.allow("stdClass");
+    let constants = Registry::with_core();
+    for case in cases {
+        let decode =
+            |key: &str| base64::decode_strict(case[key].as_str().unwrap().as_bytes()).unwrap();
+        let data = decode("data");
+        let read = unserialize(&data, &classes, &constants).unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&decode("serialized")),
+            serialize(&read).to_string_lossy(),
+            "{}",
+            String::from_utf8_lossy(&data)
+        );
+    }
 }
