@@ -141,6 +141,11 @@ path = "tests/regex/backtrack_limit_held_out.rs"
 required-features = ["regex"]
 
 [[test]]
+name = "regex_long_subject"
+path = "tests/regex/long_subject.rs"
+required-features = ["regex"]
+
+[[test]]
 name = "regex_match_all"
 path = "tests/regex/match_all.rs"
 required-features = ["regex"]

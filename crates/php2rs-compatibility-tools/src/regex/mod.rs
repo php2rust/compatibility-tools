@@ -33,7 +33,7 @@ mod nesting;
 use std::fmt;
 use std::fmt::Write as _;
 
-use fancy_regex::{BytesMode, RegexBuilder};
+use fancy_regex::{BytesMode, Input, RegexBuilder, RegexInput};
 pub use ini::{
     DEFAULT_BACKTRACK_LIMIT, PREG_BACKTRACK_LIMIT_ERROR, PREG_BAD_UTF8_ERROR,
     PREG_BAD_UTF8_OFFSET_ERROR, PREG_INTERNAL_ERROR, PREG_JIT_STACKLIMIT_ERROR, PREG_NO_ERROR,
@@ -123,6 +123,10 @@ struct Compiled {
     /// needed.
     /// `None` for a pattern that only matches the empty string.
     not_empty: OnceLock<Result<Option<fancy_regex::Regex>, String>>,
+    /// The pattern for a search that tries one start position at a time,
+    /// built when a search first hits the limit. `\G` can be told not to
+    /// match there, which makes `^` and `$` slower.
+    one_start: OnceLock<Result<fancy_regex::Regex, String>>,
     utf8: bool,
     /// The backtracking limit `regex` was built with.
     limit: u64,
@@ -157,6 +161,54 @@ impl<'s> Subject<'s> {
             Self::Bytes(bytes) => bytes,
         }
     }
+
+    /// The groups of the first match of a search that starts at `offset`,
+    /// or of the match at `only_at`.
+    fn search(
+        self,
+        regex: &fancy_regex::Regex,
+        offset: usize,
+        only_at: Option<usize>,
+    ) -> Result<Option<Groups>, fancy_regex::Error> {
+        fn run<'t, S: Input + ?Sized>(
+            regex: &fancy_regex::Regex,
+            haystack: &'t S,
+            offset: usize,
+            only_at: Option<usize>,
+            range: impl Fn(S::Match<'t>) -> (usize, usize),
+        ) -> Result<Option<Groups>, fancy_regex::Error> {
+            let start = only_at.unwrap_or(offset);
+            let input = RegexInput::new(haystack)
+                .from_pos(start)
+                .anchored(only_at.is_some())
+                .continue_from_previous_match_end(start == offset);
+            Ok(regex
+                .captures_input(input)?
+                .map(|caps| (0..caps.len()).map(|i| caps.get(i).map(&range)).collect()))
+        }
+
+        match self {
+            Self::Text(text) => run(regex, text, offset, only_at, |m| (m.start(), m.end())),
+            Self::Bytes(bytes) => run(regex, bytes, offset, only_at, |m| (m.start(), m.end())),
+        }
+    }
+
+    /// The offsets from `offset` on where a match can start: each
+    /// character's, and the end of the subject.
+    fn start_positions(self, offset: usize) -> impl Iterator<Item = usize> {
+        let bytes = self.bytes();
+        (offset..=bytes.len()).filter(move |&position| match self {
+            Self::Text(text) => text.is_char_boundary(position),
+            Self::Bytes(_) => true,
+        })
+    }
+}
+
+const fn is_limit_error(e: &fancy_regex::Error) -> bool {
+    matches!(
+        e,
+        fancy_regex::Error::RuntimeError(fancy_regex::RuntimeError::BacktrackLimitExceeded)
+    )
 }
 
 impl Pcre {
@@ -280,6 +332,7 @@ impl Pcre {
         Ok(Self(Arc::new(Compiled {
             regex,
             not_empty: OnceLock::new(),
+            one_start: OnceLock::new(),
             utf8,
             limit,
             exhausts,
@@ -344,9 +397,8 @@ impl Pcre {
     /// The pattern as [`Self::captures_not_empty_at`] runs it, with a
     /// backtracking limit; `None` when it only matches the empty string.
     fn build_not_empty(&self, limit: u64) -> Result<Option<fancy_regex::Regex>, String> {
-        let mut builder = RegexBuilder::new(&format!(r"\G(?:{})", self.0.translated));
-        builder.bytes_mode(bytes_mode(self.0.utf8));
-        builder.backtrack_limit(usize::try_from(limit).unwrap_or(usize::MAX));
+        let anchored = format!(r"\G(?:{})", self.0.translated);
+        let mut builder = builder(&anchored, self.0.utf8, limit);
         builder.find_not_empty(true);
         match builder.build() {
             Ok(regex) => Ok(Some(regex)),
@@ -357,6 +409,13 @@ impl Pcre {
             }
             Err(e) => Err(e.to_string()),
         }
+    }
+
+    /// The pattern as [`Self::search_each_start`] runs it.
+    fn build_one_start(&self, limit: u64) -> Result<fancy_regex::Regex, String> {
+        let mut builder = builder(&self.0.translated, self.0.utf8, limit);
+        builder.allow_input_assertion_overrides(true);
+        builder.build().map_err(|e| e.to_string())
     }
 
     /// Every match, as `preg_match_all()` and `preg_replace()` find them:
@@ -486,36 +545,46 @@ impl Pcre {
                 None => return Ok(None),
             }
         };
-        let runtime = |e: fancy_regex::Error| match e {
-            fancy_regex::Error::RuntimeError(fancy_regex::RuntimeError::BacktrackLimitExceeded) => {
+        let mut result = subject.search(regex, offset, None);
+        if !not_empty && matches!(&result, Err(e) if is_limit_error(e)) {
+            result = self.search_each_start(subject, offset, limit)?;
+        }
+        let groups = result.map_err(|e| {
+            if is_limit_error(&e) {
                 MatchError::from_code(PREG_BACKTRACK_LIMIT_ERROR)
+            } else {
+                MatchError(e.to_string())
             }
-            e => MatchError(e.to_string()),
-        };
-        let groups = match subject {
-            Subject::Text(text) => {
-                regex
-                    .captures_from_pos(text, offset)
-                    .map_err(runtime)?
-                    .map(|caps| {
-                        (0..caps.len())
-                            .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
-                            .collect()
-                    })
-            }
-            Subject::Bytes(bytes) => regex
-                .captures_from_pos(bytes, offset)
-                .map_err(runtime)?
-                .map(|caps| {
-                    (0..caps.len())
-                        .map(|i| caps.get(i).map(|m| (m.start(), m.end())))
-                        .collect()
-                }),
-        };
+        })?;
         if lowered < DEFAULT_BACKTRACK_LIMIT {
             return Err(self.lowered_limit_error(lowered, groups.is_some()));
         }
         Ok(groups)
+    }
+
+    /// The first match at or after `offset`, with the limit for each start
+    /// position on its own. PCRE counts like this, and fancy-regex counts
+    /// the steps of the whole search, so this is for a search that hit the
+    /// limit: a long subject alone does not exhaust it in PHP.
+    fn search_each_start(
+        &self,
+        subject: Subject<'_>,
+        offset: usize,
+        limit: u64,
+    ) -> Result<Result<Option<Groups>, fancy_regex::Error>, MatchError> {
+        let rebuilt;
+        let regex = if limit == self.0.limit {
+            self.0.one_start.get_or_init(|| self.build_one_start(limit))
+        } else {
+            rebuilt = self.build_one_start(limit);
+            &rebuilt
+        };
+        let regex = regex.as_ref().map_err(|e| MatchError(e.clone()))?;
+        Ok(subject
+            .start_positions(offset)
+            .map(|start| subject.search(regex, offset, Some(start)))
+            .find(|result| !matches!(result, Ok(None)))
+            .unwrap_or(Ok(None)))
     }
 
     /// The failure of a search under a limit below the default one. Where
@@ -595,12 +664,19 @@ const fn bytes_mode(utf8: bool) -> BytesMode {
     }
 }
 
-/// A translated pattern with a backtracking limit.
-fn build(translated: &str, utf8: bool, limit: u64) -> Result<fancy_regex::Regex, String> {
+/// The builder of a translated pattern with a backtracking limit.
+fn builder(translated: &str, utf8: bool, limit: u64) -> RegexBuilder {
     let mut builder = RegexBuilder::new(translated);
     builder.bytes_mode(bytes_mode(utf8));
     builder.backtrack_limit(usize::try_from(limit).unwrap_or(usize::MAX));
-    builder.build().map_err(|e| e.to_string())
+    builder
+}
+
+/// A translated pattern with a backtracking limit.
+fn build(translated: &str, utf8: bool, limit: u64) -> Result<fancy_regex::Regex, String> {
+    builder(translated, utf8, limit)
+        .build()
+        .map_err(|e| e.to_string())
 }
 
 /// `preg_quote($str, $delimiter)`.
