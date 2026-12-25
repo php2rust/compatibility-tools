@@ -280,12 +280,11 @@ pub(crate) fn digit(c: char) -> Option<u8> {
     if CodePointMapData::<GeneralCategory>::new().get(c) != GeneralCategory::DecimalNumber {
         return None;
     }
-    // The decimal digits come in runs of ten, from zero.
+    // The decimal digits come in runs of ten, from zero; some runs follow
+    // each other (the mathematical digits).
     let mut zero = u32::from(c);
     while let Some(prev) = zero.checked_sub(1).and_then(char::from_u32) {
-        if CodePointMapData::<GeneralCategory>::new().get(prev) != GeneralCategory::DecimalNumber
-            || u32::from(c) - u32::from(prev) > 9
-        {
+        if CodePointMapData::<GeneralCategory>::new().get(prev) != GeneralCategory::DecimalNumber {
             break;
         }
         zero -= 1;

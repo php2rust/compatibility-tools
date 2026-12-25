@@ -154,6 +154,35 @@ enum Precision {
     Increment { increment: f64, min_frac: i32 },
 }
 
+/// ICU's numbering systems without ten digits (they are rule sets), and
+/// the names that stand for one of the locale's systems.
+const OTHER_NUMBERING: &[&str] = &[
+    "",
+    "armn",
+    "armnlow",
+    "cyrl",
+    "default",
+    "ethi",
+    "finance",
+    "geor",
+    "grek",
+    "greklow",
+    "hanidays",
+    "hans",
+    "hansfin",
+    "hant",
+    "hantfin",
+    "hebr",
+    "jpan",
+    "jpanfin",
+    "jpanyear",
+    "native",
+    "roman",
+    "romanlow",
+    "taml",
+    "traditional",
+];
+
 impl NumberFormatter {
     pub const PATTERN_DECIMAL: i32 = 0;
     pub const DECIMAL: i32 = 1;
@@ -270,12 +299,25 @@ impl NumberFormatter {
             ))
         };
         let (id, keywords) = date_patterns::locate(&locale, invalid)?;
-        if let Some((key, _)) = keywords.first() {
-            return Err(Error::Unsupported(format!(
-                "the locale keyword \"{key}\" (ICU changes the symbols for it)"
-            )));
+        let mut data = Locale::of(id).ok_or_else(invalid)?;
+        match keywords.as_slice() {
+            [] => {}
+            [(key, system)] if key == "numbers" => {
+                if OTHER_NUMBERING.contains(&system.as_str()) {
+                    return Err(Error::Unsupported(format!(
+                        "the numbering system \"{system}\""
+                    )));
+                }
+                data = data
+                    .with_numbering(id, system)
+                    .ok_or_else(|| Error::IntlException("Constructor failed".to_owned()))?;
+            }
+            [(key, _), ..] => {
+                return Err(Error::Unsupported(format!(
+                    "the locale keyword \"{key}\" (ICU changes the symbols for it)"
+                )));
+            }
         }
-        let data = Locale::of(id).ok_or_else(invalid)?;
         let pattern_text = data.patterns[index];
         let pattern = number_pattern::parse(pattern_text)?;
         Ok(Self {
@@ -626,6 +668,12 @@ impl NumberFormatter {
             || p.magnitude_multiplier != 0
             || p.format_width > 0
             || self.symbols[symbol::ZERO_DIGIT].is_some()
+            || self.data.digits.is_some_and(|digits| {
+                let zero = digits.chars().next().map_or(0, u32::from);
+                !(zero..)
+                    .zip(digits.chars())
+                    .all(|(code, c)| code == u32::from(c))
+            })
         {
             return Err(Error::Unsupported(
                 "parse() with prefixes, suffixes, a multiplier, padding or digits of its own"
@@ -1092,13 +1140,24 @@ impl NumberFormatter {
         // A zero digit set to a digit zero brings the nine digits after
         // it; any other text replaces the zero only.
         let zero_text = self.symbol(symbol::ZERO_DIGIT);
-        let zero = digit_zero(zero_text)
+        let own_zero = self.symbols[symbol::ZERO_DIGIT]
+            .as_deref()
+            .and_then(digit_zero);
+        let zero = own_zero
             .or_else(|| self.data.symbols[symbol::ZERO_DIGIT].chars().next())
             .map_or_else(|| u32::from('0'), u32::from);
+        // The digits of a numbering system need not follow each other
+        // (hanidec).
+        let system = self.data.digits.filter(|_| own_zero.is_none());
         let mut out = String::new();
         let digit = |out: &mut String, magnitude: i32| match value.digit_at(position(magnitude)) {
             0 => out.push_str(zero_text),
-            d => out.push(char::from_u32(zero + u32::from(d)).unwrap_or('0')),
+            d => out.push(
+                system
+                    .and_then(|digits| digits.chars().nth(usize::from(d)))
+                    .or_else(|| char::from_u32(zero + u32::from(d)))
+                    .unwrap_or('0'),
+            ),
         };
         let (decimal, grouping) = separators.unwrap_or_else(|| {
             (
