@@ -1,7 +1,8 @@
 //! `preg_match_all()` and `preg_replace()` against PHP 8.4.27's results
 //! recorded by `oracle/recorders/php_regex_match_all.php`
 //! (`scripts/record.sh regex-match-all`): the retry after an empty match,
-//! `\K`, and the verbs that choose the newline.
+//! `\K`, and the verbs that choose the newline,
+//! and `\Q` in a character class.
 //!
 //! Upstream: none
 #![allow(clippy::unwrap_used, clippy::expect_used)]
@@ -12,7 +13,7 @@ use serde_json::Value as Json;
 fn cases() -> Vec<Json> {
     let document: Json = serde_json::from_str(include_str!("data/match_all.json")).unwrap();
     let cases = document["cases"].as_array().unwrap().clone();
-    assert_eq!(222, cases.len());
+    assert_eq!(566, cases.len());
     cases
 }
 

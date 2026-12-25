@@ -11,8 +11,7 @@
 //! after a final newline; `/x`, `/U` and `/n` are applied here; a `{`
 //! that does not start a quantifier is a literal; `(*LF)`, `(*CR)` and
 //! `(*ANYCRLF)` at the start of a pattern choose what `^`, `$`, `.`, `\N`
-//! and `\Z` take for a newline (PCRE skips the place between a CR and an
-//! LF when it looks for the start of some matches; this port does not).
+//! and `\Z` take for a newline.
 //! What is not translated
 //! (recursion, conditionals, other verbs, `\X`, `\C`, branch reset,
 //! callouts, `/J`, `/r`, POSIX classes under `/u`) is refused with
@@ -83,6 +82,14 @@ impl MatchError {
     }
 }
 
+/// Whether a match can start between a CR and an LF. It always can where the
+/// search starts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum BetweenCrlf {
+    Tried,
+    Skipped,
+}
+
 /// A compiled `preg_*` pattern.
 #[derive(Debug, Clone)]
 pub struct Pcre {
@@ -100,6 +107,7 @@ pub struct Pcre {
     /// (a `*`, `+` or `?` outside any group, and no alternative to it).
     /// `pcre.jit` counts when the pattern is compiled, not when it runs.
     exhausts: Option<u64>,
+    between_crlf: BetweenCrlf,
     translated: String,
     /// The named groups: their number and name, in pattern order.
     names: Vec<(usize, Vec<u8>)>,
@@ -177,6 +185,7 @@ impl Pcre {
             utf8,
             dollar_endonly,
             newline,
+            has_newline: false,
             out: String::new(),
             flags,
             stack: Vec::new(),
@@ -202,6 +211,11 @@ impl Pcre {
         } else {
             Some(1)
         };
+        let between_crlf = if newline == Newline::AnyCrlf && !anchored && !t.has_newline {
+            BetweenCrlf::Skipped
+        } else {
+            BetweenCrlf::Tried
+        };
         let names = t.names;
         let translated = t.out;
         let limit = ini::backtrack_limit().max(DEFAULT_BACKTRACK_LIMIT);
@@ -212,6 +226,7 @@ impl Pcre {
             utf8,
             limit,
             exhausts,
+            between_crlf,
             translated,
             names,
         })
@@ -356,7 +371,22 @@ impl Pcre {
             Some(&self.regex)
         };
         let result = regex.map_or(Ok(None), |regex| {
-            self.run(regex, not_empty, subject, offset)
+            let mut from = offset;
+            loop {
+                let result = self.run(regex, not_empty, subject, from);
+                match &result {
+                    Ok(Some(groups)) if self.between_crlf == BetweenCrlf::Skipped && !not_empty => {
+                        let start = groups.first().copied().flatten();
+                        let Some((start, _)) = start.filter(|&(start, _)| {
+                            start > offset && subject.bytes()[start - 1..].starts_with(b"\r\n")
+                        }) else {
+                            break result;
+                        };
+                        from = start + 1;
+                    }
+                    _ => break result,
+                }
+            }
         });
         ini::set_last_error(
             result
@@ -661,6 +691,13 @@ enum Prev {
     NotRepeatable,
 }
 
+/// Whether a place in a character class is between `\Q` and `\E`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Quote {
+    On,
+    Off,
+}
+
 /// What a pattern takes for the end of a line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 enum Newline {
@@ -740,6 +777,8 @@ struct Translator<'a> {
     utf8: bool,
     dollar_endonly: bool,
     newline: Newline,
+    /// The pattern names a CR or an LF.
+    has_newline: bool,
     out: String,
     flags: Flags,
     /// The flags to restore at each open group's `)`.
@@ -862,7 +901,8 @@ impl Translator<'_> {
         }
     }
 
-    fn lit(&self, c: u32) -> String {
+    fn lit(&mut self, c: u32) -> String {
+        self.has_newline |= matches!(c, 0x0a | 0x0d);
         match char::from_u32(c) {
             Some(ch) if ch.is_ascii_alphanumeric() || ch == '_' => ch.to_string(),
             _ if c <= 0xff && !self.utf8 => format!(r"\x{c:02X}"),
@@ -1578,54 +1618,54 @@ impl Translator<'_> {
             self.pos += 1;
         }
         let mut items: Vec<ClassItem> = Vec::new();
+        let mut quote = Quote::Off;
         let mut first = true;
         loop {
+            self.class_quotes(&mut quote);
             let Some(c) = self.peek() else {
                 return compile_err("missing terminating ] for character class");
             };
-            if c == b']' && !first {
+            if c == b']' && !first && quote == Quote::Off {
                 self.pos += 1;
                 break;
             }
             first = false;
-            let item = self.class_item()?;
-            let Some(item) = item else { continue };
-            // a range?
-            if let ClassItem::Char(from) = item {
-                if self.peek() == Some(b'-') && self.peek_at(1).is_some_and(|c| c != b']') {
-                    let save = self.pos;
-                    self.pos += 1;
-                    match self.class_item()? {
-                        Some(ClassItem::Char(to)) => {
-                            if to < from {
-                                return compile_err("range out of order in character class");
-                            }
-                            items.push(ClassItem::Raw(format!(
-                                "{}-{}",
-                                self.class_lit(from),
-                                self.class_lit(to)
-                            )));
-                            continue;
-                        }
-                        Some(ClassItem::Raw(_)) => {
-                            return compile_err("invalid range in character class");
-                        }
-                        None => {
-                            self.pos = save;
-                        }
-                    }
-                }
-            } else if self.peek() == Some(b'-') && self.peek_at(1).is_some_and(|c| c != b']') {
-                return compile_err("invalid range in character class");
+            let from = self.class_item(quote)?;
+            self.class_quotes(&mut quote);
+            if quote == Quote::On || self.peek() != Some(b'-') {
+                items.push(from);
+                continue;
             }
-            items.push(item);
+            // a range?
+            let hyphen = self.pos;
+            self.pos += 1;
+            self.class_quotes(&mut quote);
+            if quote == Quote::Off && matches!(self.peek(), None | Some(b']')) {
+                self.pos = hyphen;
+                items.push(from);
+                continue;
+            }
+            let ClassItem::Char(from) = from else {
+                return compile_err("invalid range in character class");
+            };
+            let ClassItem::Char(to) = self.class_item(quote)? else {
+                return compile_err("invalid range in character class");
+            };
+            if to < from {
+                return compile_err("range out of order in character class");
+            }
+            if (from..=to).contains(&0x0a) || (from..=to).contains(&0x0d) {
+                self.has_newline = true;
+            }
+            items.push(ClassItem::Raw(format!(
+                "{}-{}",
+                self.class_lit(from),
+                self.class_lit(to)
+            )));
         }
         let mut out = String::from("[");
         if negated {
             out.push('^');
-        }
-        if items.is_empty() {
-            return compile_err("missing terminating ] for character class");
         }
         for item in items {
             match item {
@@ -1642,7 +1682,8 @@ impl Translator<'_> {
         Ok(())
     }
 
-    fn class_lit(&self, c: u32) -> String {
+    fn class_lit(&mut self, c: u32) -> String {
+        self.has_newline |= matches!(c, 0x0a | 0x0d);
         if c <= 0xff && !self.utf8 {
             format!(r"\x{c:02X}")
         } else {
@@ -1650,17 +1691,32 @@ impl Translator<'_> {
         }
     }
 
-    /// One item inside `[...]`, or None for something that adds nothing
-    /// (`\E`).
+    /// Skips the `\Q` and `\E` at the cursor in a class: they add nothing
+    /// to it.
+    fn class_quotes(&mut self, quote: &mut Quote) {
+        while self.peek() == Some(b'\\') {
+            match (self.peek_at(1), *quote) {
+                (Some(b'E'), _) => *quote = Quote::Off,
+                (Some(b'Q'), Quote::Off) => *quote = Quote::On,
+                _ => break,
+            }
+            self.pos += 2;
+        }
+    }
+
+    /// One item inside `[...]`.
     #[expect(
         clippy::too_many_lines,
         reason = "one arm per class item kind, kept as a single table"
     )]
-    fn class_item(&mut self) -> Result<Option<ClassItem>, PcreError> {
+    fn class_item(&mut self, quote: Quote) -> Result<ClassItem, PcreError> {
         const NAMES: [&[u8]; 14] = [
             b"alpha", b"lower", b"upper", b"alnum", b"ascii", b"blank", b"cntrl", b"digit",
             b"graph", b"print", b"punct", b"space", b"word", b"xdigit",
         ];
+        if quote == Quote::On {
+            return Ok(ClassItem::Char(self.take_char()));
+        }
         let c = self.p[self.pos];
         if c == b'[' {
             if let Some(next @ (b':' | b'.' | b'=')) = self.peek_at(1) {
@@ -1687,18 +1743,18 @@ impl Translator<'_> {
                     }
                     self.pos += 2 + t + 2;
                     let name = String::from_utf8_lossy(name);
-                    return Ok(Some(ClassItem::Raw(format!(
+                    return Ok(ClassItem::Raw(format!(
                         "[:{}{}:]",
                         if negate { "^" } else { "" },
                         name
-                    ))));
+                    )));
                 }
             }
             self.pos += 1;
-            return Ok(Some(ClassItem::Char(u32::from(b'['))));
+            return Ok(ClassItem::Char(u32::from(b'[')));
         }
         if c != b'\\' {
-            return Ok(Some(ClassItem::Char(self.take_char())));
+            return Ok(ClassItem::Char(self.take_char()));
         }
         self.pos += 1;
         let Some(e) = self.peek() else {
@@ -1713,12 +1769,10 @@ impl Translator<'_> {
                 }
                 _ => s,
             };
-            return Ok(Some(ClassItem::Raw(s)));
+            return Ok(ClassItem::Raw(s));
         }
         match e {
-            b'b' => Ok(Some(ClassItem::Char(0x08))),
-            b'E' => Ok(None),
-            b'Q' => unsupported("\\Q inside a character class"),
+            b'b' => Ok(ClassItem::Char(0x08)),
             b'p' | b'P' => {
                 // a Unicode property, passed through as outside a class
                 if !self.utf8 {
@@ -1734,7 +1788,7 @@ impl Translator<'_> {
                     self.pos += 1;
                 }
                 let prop = String::from_utf8_lossy(&self.p[start..self.pos.min(self.p.len())]);
-                Ok(Some(ClassItem::Raw(format!("\\{}{}", e as char, prop))))
+                Ok(ClassItem::Raw(format!("\\{}{}", e as char, prop)))
             }
             b'N' | b'R' | b'X' | b'B' | b'A' | b'z' | b'Z' | b'G' | b'K' | b'C' | b'g' | b'k' => {
                 compile_err("escape sequence is invalid in character class")
@@ -1751,16 +1805,16 @@ impl Translator<'_> {
                         _ => break,
                     }
                 }
-                Ok(Some(ClassItem::Char(self.check_code_point(v)?)))
+                Ok(ClassItem::Char(self.check_code_point(v)?))
             }
             _ => match self.escaped_char(e)? {
-                Some(v) => Ok(Some(ClassItem::Char(v))),
+                Some(v) => Ok(ClassItem::Char(v)),
                 None if e.is_ascii_alphanumeric() => {
                     compile_err("unrecognized character follows \\")
                 }
                 None => {
                     self.pos -= 1;
-                    Ok(Some(ClassItem::Char(self.take_char())))
+                    Ok(ClassItem::Char(self.take_char()))
                 }
             },
         }
