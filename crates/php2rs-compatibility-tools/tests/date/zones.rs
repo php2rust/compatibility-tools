@@ -95,7 +95,7 @@ fn parse() {
     }
     // The malformed offsets (`+01:23:4`, `+01:2345`, `+1:23:45`): PHP
     // throws, the port refuses them.
-    check.finish(3);
+    check.finish(2);
 }
 
 #[test]

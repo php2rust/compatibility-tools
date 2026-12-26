@@ -99,7 +99,7 @@ fn create_from_date_string() {
     }
     // `-2400`: a zone correction alone (PHP: "contains non-relative
     // elements"), which the parser reads only after a time.
-    check.finish(1);
+    check.finish(0);
 }
 
 /// The first dates of a period (at most 8), as PHP's iterator gives them.
