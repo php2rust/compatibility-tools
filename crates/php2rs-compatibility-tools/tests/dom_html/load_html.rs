@@ -159,3 +159,14 @@ fn save_html_refuses_a_meta_charset_iconv_would_convert_to() {
     .unwrap();
     assert_eq!(Err(SaveError), save_html(&doc, false));
 }
+
+/// PHP 8.3.6 and 8.4.27 on libxml2 2.9.14.
+#[test]
+fn the_first_doctype_is_kept() {
+    let doc = load_html(b"<!DOCTYPE html SYSTEM \"a\"><p>x<!DOCTYPE html PUBLIC \"c\" \"d\"></p>")
+        .unwrap();
+    assert_eq!(
+        "<!DOCTYPE html SYSTEM \"a\">\n<html><body><p>x&lt;/p&gt;</p></body></html>\n",
+        String::from_utf8(save_html(&doc, false).unwrap()).unwrap()
+    );
+}

@@ -14,7 +14,7 @@
 //! Upstream: none
 
 use std::collections::HashSet;
-use std::{mem, str};
+use std::str;
 
 use crate::dom_html::tables::{ENTITIES, START_CLOSE};
 use crate::dom_html::{
@@ -365,18 +365,18 @@ impl Parser<'_> {
         self.doc.append(parent, id);
     }
 
-    /// `xmlSAX2InternalSubset()` for HTML: the document type replaces any
-    /// earlier one, as the document's first child.
+    /// `xmlSAX2InternalSubset()` for HTML: the first document type is
+    /// kept, as the document's first child; a later one does nothing.
     fn internal_subset(
         &mut self,
         name: Option<String>,
         public_id: Option<String>,
         system_id: Option<String>,
     ) {
+        if self.has_doctype() {
+            return;
+        }
         let doc = &mut self.doc;
-        let mut children = mem::take(&mut doc.nodes[0].children);
-        children.retain(|&c| !matches!(doc.nodes[c].kind, Kind::DocumentType { .. }));
-        doc.nodes[0].children = children;
         let id = doc.create(Kind::DocumentType {
             name,
             public_id,
@@ -384,6 +384,14 @@ impl Parser<'_> {
         });
         doc.nodes[id].parent = Some(0);
         doc.nodes[0].children.insert(0, id);
+    }
+
+    /// `xmlGetIntSubset()` of the document is not `NULL`.
+    fn has_doctype(&self) -> bool {
+        self.doc
+            .children(0)
+            .iter()
+            .any(|&c| matches!(self.doc.kind(c), Kind::DocumentType { .. }))
     }
 
     // ---- the name stack ----
@@ -1272,18 +1280,11 @@ impl Parser<'_> {
         if self.cur() == 0 {
             self.auto_close_on_end();
         }
-        let has_doctype = self
-            .doc
-            .children(0)
-            .iter()
-            .any(|&c| matches!(self.doc.kind(c), Kind::DocumentType { .. }));
-        if !has_doctype {
-            self.internal_subset(
-                Some("html".to_owned()),
-                Some("-//W3C//DTD HTML 4.0 Transitional//EN".to_owned()),
-                Some("http://www.w3.org/TR/REC-html40/loose.dtd".to_owned()),
-            );
-        }
+        self.internal_subset(
+            Some("html".to_owned()),
+            Some("-//W3C//DTD HTML 4.0 Transitional//EN".to_owned()),
+            Some("http://www.w3.org/TR/REC-html40/loose.dtd".to_owned()),
+        );
     }
 }
 

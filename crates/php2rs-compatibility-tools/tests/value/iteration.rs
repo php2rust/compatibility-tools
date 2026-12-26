@@ -287,3 +287,21 @@ fn traverse_collects_a_lazy_iterator() {
     assert_eq!(text(&pairs[2].0), "c");
     assert_eq!(text(&pairs[2].1), "z");
 }
+
+/// `function g() { yield 1; yield 2; } $g = g(); $g->next();`
+#[test]
+fn next_on_a_new_generator_goes_to_the_second_value() {
+    let items = [1, 2].map(|i| Ok((Value::from(i - 1), Value::from(i))));
+    let mut generator = Generator::new(items.into_iter());
+
+    generator.next().unwrap();
+    assert_eq!(Value::from(2), generator.current().unwrap());
+    generator.next().unwrap();
+    assert!(!generator.valid().unwrap());
+    generator.next().unwrap();
+
+    // The first value is the last one.
+    let mut generator = Generator::new([Ok((Value::from(0), Value::from(1)))].into_iter());
+    generator.next().unwrap();
+    assert!(!generator.valid().unwrap());
+}
