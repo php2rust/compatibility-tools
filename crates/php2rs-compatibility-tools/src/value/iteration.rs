@@ -334,14 +334,14 @@ impl PhpIterator for Generator {
 
     fn next(&mut self) -> Result<(), Thrown> {
         let mut inner = self.lock()?;
-        match inner.state {
-            GeneratorState::New => inner.ensure_started(),
-            GeneratorState::Closed => Ok(()),
-            GeneratorState::First | GeneratorState::Advanced => {
-                inner.state = GeneratorState::Advanced;
-                inner.resume()
-            }
+        // PHP runs a new generator to its first `yield`, and then goes on
+        // to the second.
+        inner.ensure_started()?;
+        if inner.state == GeneratorState::Closed {
+            return Ok(());
         }
+        inner.state = GeneratorState::Advanced;
+        inner.resume()
     }
 }
 
