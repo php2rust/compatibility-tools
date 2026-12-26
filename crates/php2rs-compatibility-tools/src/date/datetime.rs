@@ -155,7 +155,13 @@ impl DateTimeImmutable {
             Some(z) if z.is_identifier() => Hint::Dst(true),
             _ => Hint::None,
         };
-        let base = Self::from_parts(now.0, now.1, zone.clone());
+        // The clock shows the time of the given zone, also for a text with
+        // another one: `now +05:00` moves the instant.
+        let clock = timezone
+            .cloned()
+            .or_else(|| parsed.zone.clone().filter(DateTimeZone::is_identifier))
+            .unwrap_or_else(date_default_timezone_get);
+        let base = Self::from_parts(now.0, now.1, clock);
         let mut f = base.fields();
         let has_date = parsed.year.is_some() || parsed.month.is_some() || parsed.day.is_some();
         // A text without a year (`Sep 8`) keeps the base's year.

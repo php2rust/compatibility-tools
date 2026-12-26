@@ -432,6 +432,13 @@ fn zone_correction_length(digits: &[u8]) -> usize {
         .unwrap_or(0)
 }
 
+/// Whether `digits` are an hour, a minute and a second of two digits each.
+fn is_long_zone_correction(digits: &[u8]) -> bool {
+    digits.len() == 6
+        && zone_correction_length(&digits[..4]) == 4
+        && matches!(digits[4], b'0'..=b'5')
+}
+
 /// The month a month name or its abbreviation (`sept` too) names.
 fn month_number(lower: &[u8]) -> Option<i64> {
     const NAMES: [&[u8]; 12] = [
@@ -468,6 +475,7 @@ struct Parser<'a> {
     s: &'a [u8],
     pos: usize,
     out: Parsed,
+    has_second_zone: bool,
 }
 
 /// Reads a date text.
@@ -480,10 +488,14 @@ pub(crate) fn parse(text: &str) -> Result<Parsed, ParseError> {
             message: "Empty string",
         });
     }
+    // The positions in messages do not count the spaces in front.
+    let spaces = s.iter().take_while(|&&b| is_space(b)).count();
+    let s = &s[spaces..];
     let mut p = Parser {
         s,
         pos: 0,
         out: Parsed::default(),
+        has_second_zone: false,
     };
     if let Some(at) = s.iter().position(|&b| b == b'@') {
         p.timestamp(at)?;
@@ -1163,7 +1175,7 @@ impl Parser<'_> {
     }
 
     /// `[+-] N unit`, or a `+HH:MM` zone after a time.
-    fn signed(&mut self, _start: usize) -> Step {
+    fn signed(&mut self, start: usize) -> Step {
         let sign = if self.s[self.pos] == b'-' { -1 } else { 1 };
         self.pos += 1;
         let adjacent = self.peek(0).is_some_and(|b| b.is_ascii_digit());
@@ -1184,29 +1196,61 @@ impl Parser<'_> {
             let value = self.digits(n)?;
             return self.relative(sign * value);
         }
-        if adjacent && !self.out.have_time && self.out.zone.is_none() {
-            // PHP reads `-3600` as the zone correction `-36` and stops at
-            // the digit after it.
-            let length = zone_correction_length(&self.s[self.pos..self.pos + n]);
-            if length < n {
-                return Err(self.malformed(self.pos + length, "Unexpected character"));
-            }
+        if !adjacent {
+            return Err(self.malformed(start, "Unexpected character"));
         }
-        if !adjacent || !self.out.have_time || self.out.zone.is_some() {
-            return Err(ParseError::Unsupported);
+        let seconds = self.zone_correction(n)?;
+        if self.out.zone.is_some() {
+            return self.another_zone(start);
         }
-        let (h, m, s) = match (n, self.peek(n)) {
-            (2, Some(b':')) => {
-                let h = self.digits(2)?;
+        let seconds = i32::try_from(sign * seconds).map_err(|_| ParseError::Unsupported)?;
+        self.out.zone = Some(DateTimeZone::offset(seconds));
+        Ok(())
+    }
+
+    /// PHP ignores a second zone and refuses a third one.
+    fn another_zone(&mut self, start: usize) -> Step {
+        if self.has_second_zone {
+            return Err(self.malformed(start, "Double timezone specification"));
+        }
+        self.has_second_zone = true;
+        Ok(())
+    }
+
+    /// A zone correction that starts with `n` digits, in seconds: `5`,
+    /// `05`, `530`, `0530`, `053000`, `5:30` or `05:30:00`.
+    fn zone_correction(&mut self, n: usize) -> Result<i64, ParseError> {
+        let digits = &self.s[self.pos..self.pos + n];
+        // PHP reads `-3600` as the zone correction `-36` and stops at the
+        // digit after it.
+        let length = zone_correction_length(digits);
+        if length < n && !is_long_zone_correction(digits) {
+            return Err(self.malformed(self.pos + length, "Unexpected character"));
+        }
+        let (h, m, s) = match n {
+            1 | 2 if self.peek(n) == Some(b':') => {
+                let colon = self.pos + n;
+                let h = self.digits(n)?;
+                if h > 24 {
+                    // `+99` is nine hours and nine minutes.
+                    return Err(self.malformed(colon, "Unexpected character"));
+                }
                 self.pos += 1;
-                if self.digit_count() != 2 {
+                let minutes = self.digit_count();
+                let length = match self.peek(0) {
+                    Some(b'0'..=b'5') => minutes.min(2),
+                    _ => minutes.min(1),
+                };
+                if length == 0 {
                     return Err(ParseError::Unsupported);
                 }
-                let m = self.digits(2)?;
-                // `+HH:MM:SS`.
+                if length < minutes {
+                    return Err(self.malformed(self.pos + length, "Unexpected character"));
+                }
+                let m = self.digits(length)?;
                 let s = if self.peek(0) == Some(b':') {
                     self.pos += 1;
-                    if self.digit_count() != 2 {
+                    if n != 2 || length != 2 || self.digit_count() != 2 {
                         return Err(ParseError::Unsupported);
                     }
                     self.digits(2)?
@@ -1215,21 +1259,14 @@ impl Parser<'_> {
                 };
                 (h, m, s)
             }
-            (2, _) => (self.digits(2)?, 0, 0),
-            (4, _) => (self.digits(2)?, self.digits(2)?, 0),
-            (6, _) => (self.digits(2)?, self.digits(2)?, self.digits(2)?),
-            _ => return Err(ParseError::Unsupported),
+            1 | 2 => (self.digits(n)?, 0, 0),
+            3 => (self.digits(1)?, self.digits(2)?, 0),
+            4 => (self.digits(2)?, self.digits(2)?, 0),
+            _ => (self.digits(2)?, self.digits(2)?, self.digits(2)?),
         };
         // PHP carries seconds past 59 into the minutes (`:60` is one
-        // minute more); minutes past 59 are not read here.
-        if m > 59 {
-            return Err(ParseError::Unsupported);
-        }
-        self.expect_separator()?;
-        let seconds =
-            i32::try_from(sign * (h * 3600 + m * 60 + s)).map_err(|_| ParseError::Unsupported)?;
-        self.out.zone = Some(DateTimeZone::offset(seconds));
-        Ok(())
+        // minute more).
+        Ok(h * 3600 + m * 60 + s)
     }
 
     /// The unit after a number.
@@ -1255,7 +1292,8 @@ impl Parser<'_> {
             self.pos = start + length;
             (unit, Some(self.pos))
         };
-        if rest.is_none() {
+        // `+1 day-2 hours` and `+1 hour+05:00` need no space.
+        if rest.is_none() && !matches!(self.peek(0), Some(b'+' | b'-')) {
             self.expect_separator()?;
         }
         self.add_unit(unit, value)?;
@@ -1472,7 +1510,7 @@ impl Parser<'_> {
             }
             self.expect_separator()?;
             if self.out.zone.is_some() {
-                return Ok(());
+                return self.another_zone(start);
             }
             let name =
                 str::from_utf8(&self.s[start..self.pos]).map_err(|_| ParseError::Unsupported)?;
@@ -1533,15 +1571,17 @@ impl Parser<'_> {
                 self.out.relative.negate();
             }
             b"utc" | b"gmt" | b"z" => {
-                if self.out.zone.is_none() {
-                    // `UTC` as written is the identifier, other cases the
-                    // abbreviation, as for `new DateTimeZone()`.
-                    self.out.zone = if word == b"UTC" {
-                        Some(DateTimeZone::utc())
-                    } else {
-                        DateTimeZone::abbreviation(&String::from_utf8_lossy(&lower))
-                    };
+                // `UTC` as written is the identifier, other cases the
+                // abbreviation, as for `new DateTimeZone()`.
+                let is_identifier = word == b"UTC";
+                if self.out.zone.is_some() {
+                    return self.another_zone(start);
                 }
+                self.out.zone = if is_identifier {
+                    Some(DateTimeZone::utc())
+                } else {
+                    DateTimeZone::abbreviation(&String::from_utf8_lossy(&lower))
+                };
             }
             _ => return self.zone_word(start, &lower),
         }
@@ -1563,11 +1603,12 @@ impl Parser<'_> {
         }
         let word = &self.s[start..self.pos];
         if is_abbreviation(lower) {
-            if self.out.zone.is_none() {
-                self.out.zone = str::from_utf8(lower)
-                    .ok()
-                    .and_then(DateTimeZone::abbreviation);
+            if self.out.zone.is_some() {
+                return self.another_zone(start);
             }
+            self.out.zone = str::from_utf8(lower)
+                .ok()
+                .and_then(DateTimeZone::abbreviation);
             return Ok(());
         }
         if word.len() > 6 {
@@ -1591,8 +1632,7 @@ impl Parser<'_> {
             return Err(self.malformed(start, NOT_FOUND));
         }
         if self.out.zone.is_some() {
-            // PHP ignores a second zone.
-            return Ok(());
+            return self.another_zone(start);
         }
         match str::from_utf8(word).ok().and_then(DateTimeZone::identifier) {
             Some(zone) => {
