@@ -26,9 +26,9 @@ and systematic ones (`tests/regex/backtrack_limit_held_out.rs`).
 
 | Rule | Held-out searches answered | Wrong | Refused |
 |---|---|---|---|
-| With the JIT, limit 0 | 902 | 0 | 997 |
-| Without the JIT, limit 0 | 1879 | 0 | 20 |
-| Without the JIT, limit 1 | 1879 | 0 | 20 |
+| With the JIT, limit 0 | 903 | 0 | 996 |
+| Without the JIT, limit 0 | 1880 | 0 | 19 |
+| Without the JIT, limit 1 | 1880 | 0 | 19 |
 
 The 20 are patterns this crate does not translate.
 

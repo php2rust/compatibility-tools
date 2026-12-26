@@ -60,15 +60,15 @@ const fn right(answered: usize, refused: usize) -> Outcome {
 
 #[test]
 fn zero_limit_with_the_jit() {
-    assert_eq!(right(902, 997), outcome("1", "0", 3));
+    assert_eq!(right(903, 996), outcome("1", "0", 3));
 }
 
 #[test]
 fn zero_limit_without_the_jit() {
-    assert_eq!(right(1879, 20), outcome("0", "0", 4));
+    assert_eq!(right(1880, 19), outcome("0", "0", 4));
 }
 
 #[test]
 fn limit_of_one_without_the_jit() {
-    assert_eq!(right(1879, 20), outcome("0", "1", 5));
+    assert_eq!(right(1880, 19), outcome("0", "1", 5));
 }

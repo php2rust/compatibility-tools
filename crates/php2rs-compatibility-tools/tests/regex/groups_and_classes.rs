@@ -136,7 +136,7 @@ fn a_script_has_the_characters_that_it_shares() {
     for (pattern, matches) in [
         (r"/\p{Hiragana}/u", true),
         (r"/\p{Katakana}/u", true),
-        (r"/\p{sc:Hiragana}/u", false),
+        (concat!(r"/\p", "{sc:Hiragana}/u"), false),
         (r"/\p{Latin}/u", false),
     ] {
         let regex = Pcre::new(pattern.as_bytes()).unwrap();

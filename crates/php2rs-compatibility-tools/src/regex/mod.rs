@@ -238,6 +238,10 @@ impl Pcre {
         clippy::disallowed_types,
         reason = "one compiled pattern, shared by the cache and every caller on every thread"
     )]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one pattern's steps in the order of pcre2_compile()"
+    )]
     fn compile(pattern: &[u8], jit: bool, limit: u64) -> Result<Self, PcreError> {
         let (body, modifiers) = split_delimiters(pattern)?;
         let mut flags = Flags::default();
@@ -1017,7 +1021,7 @@ enum ClassItem {
 }
 
 /// What a POSIX class matches under `/u`, as the contents of a class.
-fn posix_unicode(name: &[u8]) -> &'static str {
+const fn posix_unicode(name: &[u8]) -> &'static str {
     match name {
         b"alpha" => r"\p{L}",
         b"lower" => r"\p{Ll}",
@@ -1561,11 +1565,14 @@ impl Translator<'_> {
             }
             b'p' | b'P' => {
                 let set = self.property(c)?;
-                self.out.push_str(&if self.flags.i {
-                    format!("(?-i:[{set}])")
+                let (open, close) = if self.flags.i {
+                    ("(?-i:[", "])")
                 } else {
-                    format!("[{set}]")
-                });
+                    ("[", "]")
+                };
+                self.out.push_str(open);
+                self.out.push_str(&set);
+                self.out.push_str(close);
                 self.prev = Prev::Atom;
             }
             // fancy-regex's `\K` resets the reported start of the match, as
@@ -1882,18 +1889,19 @@ impl Translator<'_> {
             return malformed();
         };
         self.pos += 1;
-        let mut name = String::from(char::from(first));
-        if first == b'{' {
+        let mut name = if first == b'{' {
             let rest = &self.p[self.pos..];
             let Some(close) = rest.iter().position(|&c| c == b'}') else {
                 return malformed();
             };
             self.pos += close + 1;
             // Spaces, hyphens, underscores and case do not count.
-            name = String::from_utf8_lossy(&rest[..close])
+            String::from_utf8_lossy(&rest[..close])
                 .to_lowercase()
-                .replace([' ', '-', '_'], "");
-        }
+                .replace([' ', '-', '_'], "")
+        } else {
+            String::from(char::from(first))
+        };
         let mut negated = letter == b'P';
         if let Some(rest) = name.strip_prefix('^') {
             negated = !negated;
@@ -1981,9 +1989,8 @@ impl Translator<'_> {
         for item in items {
             match item {
                 ClassItem::Char(c) => out.push_str(&self.class_lit(c)),
-                ClassItem::Raw(s) => out.push_str(&s),
                 ClassItem::Unfolded(s) if self.flags.i => unfolded.push_str(&s),
-                ClassItem::Unfolded(s) => out.push_str(&s),
+                ClassItem::Raw(s) | ClassItem::Unfolded(s) => out.push_str(&s),
             }
         }
         out.push(']');
@@ -2028,10 +2035,6 @@ impl Translator<'_> {
     }
 
     /// One item inside `[...]`.
-    #[expect(
-        clippy::too_many_lines,
-        reason = "one arm per class item kind, kept as a single table"
-    )]
     fn class_item(&mut self, quote: Quote) -> Result<ClassItem, PcreError> {
         const NAMES: [&[u8]; 14] = [
             b"alpha", b"lower", b"upper", b"alnum", b"ascii", b"blank", b"cntrl", b"digit",
