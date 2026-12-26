@@ -39,6 +39,7 @@ pub mod reflection;
 pub mod serialize;
 pub mod spl;
 pub mod stream;
+pub mod stream_files;
 pub mod stream_wrapper;
 pub mod string;
 pub mod url;

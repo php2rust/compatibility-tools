@@ -2,7 +2,8 @@
 //! [`StreamWrapper`] for the wrapper class, `stream_wrapper_unregister()`,
 //! `stream_wrapper_restore()`, `stream_get_wrappers()`, and
 //! `file_get_contents()` and `stat()` on a registered wrapper's names. The
-//! functions of [`crate::value::stream`] work on its streams.
+//! functions of [`crate::value::stream`] work on its streams, and those of
+//! [`crate::value::stream_files`] on its names.
 //!
 //! Which methods PHP calls, how often and with what, is copied: PHP reads
 //! 8192 bytes at a time into a buffer, asks `stream_eof()` after each read,
@@ -27,8 +28,7 @@
 //!
 //! Not copied: `$options` and `$opened_path` of `stream_open()` and
 //! `$flags` of `url_stat()` (not passed), `STREAM_IS_URL`, PHP's cache of
-//! `stat()`, the directory, rename, unlink, lock, truncate and option
-//! methods, and what `stream_close()` throws when a stream is dropped
+//! `stat()`, the directory, metadata, lock, truncate and option methods, and what `stream_close()` throws when a stream is dropped
 //! without `fclose()` (it is lost).
 //!
 //! Upstream: none
@@ -193,6 +193,28 @@ pub trait StreamWrapper: Send + Sync {
         Err(MethodError::NotImplemented)
     }
 
+    /// `rename($path_from, $path_to)`, on an instance made for this call:
+    /// whether it returned `true`.
+    ///
+    /// # Errors
+    ///
+    /// What the method throws.
+    fn rename(&self, from: &[u8], to: &[u8]) -> Answer<bool> {
+        let _ = (from, to);
+        Err(MethodError::NotImplemented)
+    }
+
+    /// `unlink($path)`, on an instance made for this call: whether it
+    /// returned `true`.
+    ///
+    /// # Errors
+    ///
+    /// What the method throws.
+    fn unlink(&self, path: &[u8]) -> Answer<bool> {
+        let _ = path;
+        Err(MethodError::NotImplemented)
+    }
+
     /// This instance as a PHP value, for `wrapper_data` of
     /// `stream_get_meta_data()`. Null, which PHP never gives there, unless
     /// the wrapper says what it is.
@@ -202,14 +224,17 @@ pub trait StreamWrapper: Send + Sync {
 }
 
 /// `new $class`: makes an instance, with its `$context` (the context
-/// resource `fopen()` was given or the default one, null for `stat()`).
+/// resource the function was given or the default one, null for `stat()` and
+/// the others that take no context).
 pub type NewWrapper = fn(context: Option<Resource>) -> Box<dyn StreamWrapper>;
 
 /// A registered wrapper class.
 #[derive(Debug, Clone)]
 pub(crate) struct UserClass {
-    name: String,
-    new: NewWrapper,
+    /// The name it is registered under.
+    pub(crate) protocol: String,
+    pub(crate) name: String,
+    pub(crate) new: NewWrapper,
 }
 
 #[derive(Debug, Clone)]
@@ -269,7 +294,14 @@ pub fn stream_wrapper_register(
         let free = wrappers.iter().all(|(name, _)| name != protocol);
         if free {
             let name = class.to_owned();
-            wrappers.push((protocol.to_owned(), Entry::User(UserClass { name, new })));
+            wrappers.push((
+                protocol.to_owned(),
+                Entry::User(UserClass {
+                    protocol: protocol.to_owned(),
+                    name,
+                    new,
+                }),
+            ));
         }
         free
     });
@@ -891,6 +923,18 @@ impl UserStream {
         Ok(meta)
     }
 
+    /// Ends the use of a stream that only one function uses: closes it,
+    /// unless that function threw, as PHP calls no method while an
+    /// exception is on its way.
+    pub(crate) fn finish<T>(&self, result: Result<T, Thrown>) -> Result<T, Thrown> {
+        if result.is_err() {
+            self.state().closed = true;
+        } else {
+            self.close()?;
+        }
+        result
+    }
+
     /// `fclose()`: the wrapper's last calls. Does nothing the second time.
     pub(crate) fn close(&self) -> Result<(), Thrown> {
         self.close_with(|| ())
@@ -939,7 +983,7 @@ fn named_stat(given: &PhpArray) -> PhpArray {
     stat_array(STAT_NAMES.map(|name| given.get(&name.into()).map_or(0, int_cast)))
 }
 
-fn refused(function: &str, name: &[u8]) -> StreamError {
+pub(crate) fn refused(function: &str, name: &[u8]) -> StreamError {
     StreamError::Unsupported(Unsupported(format!(
         "{function}({}): not a name of a registered stream wrapper",
         String::from_utf8_lossy(name)
@@ -977,13 +1021,7 @@ pub fn file_get_contents(
         return Ok(None);
     };
     let contents = whole(&stream, FUNCTION, offset, length);
-    if contents.is_err() {
-        // PHP calls no method while an exception is on its way.
-        stream.state().closed = true;
-    }
-    let contents = contents?;
-    stream.close()?;
-    Ok(contents.map(PhpString::from))
+    Ok(stream.finish(contents)?.map(PhpString::from))
 }
 
 fn whole(
@@ -1002,6 +1040,35 @@ fn whole(
     stream.rest(function, length).map(Some)
 }
 
+impl UserClass {
+    /// `url_stat()` for `function`, with the warning for a class that does
+    /// not have it.
+    pub(crate) fn url_stat(
+        &self,
+        function: &str,
+        name: &[u8],
+        context: Option<Resource>,
+    ) -> Result<Option<PhpArray>, Thrown> {
+        match (self.new)(context).url_stat(name) {
+            Ok(stat) => Ok(stat),
+            Err(MethodError::NotImplemented) => {
+                self.missing(function, "url_stat")?;
+                Ok(None)
+            }
+            Err(MethodError::Thrown(thrown)) => Err(thrown),
+        }
+    }
+
+    /// The warning for a method the class does not have.
+    pub(crate) fn missing(&self, function: &str, method: &str) -> Result<(), Thrown> {
+        let class = &self.name;
+        raise(
+            ErrorLevel::Warning,
+            format!("{function}(): {class}::{method} is not implemented!"),
+        )
+    }
+}
+
 /// `stat($filename)` on a name of a registered wrapper (`url_stat()`);
 /// other names are refused. `Ok(None)` for PHP's `false`.
 ///
@@ -1013,17 +1080,7 @@ pub fn stat(filename: &[u8]) -> Result<Option<PhpArray>, StreamError> {
     let Located::User(class) = locate(filename) else {
         return Err(refused("stat", filename));
     };
-    let stat = match (class.new)(None).url_stat(filename) {
-        Ok(stat) => stat,
-        Err(MethodError::NotImplemented) => {
-            raise(
-                ErrorLevel::Warning,
-                format!("stat(): {}::url_stat is not implemented!", class.name),
-            )?;
-            None
-        }
-        Err(MethodError::Thrown(thrown)) => return Err(thrown.into()),
-    };
+    let stat = class.url_stat("stat", filename, None)?;
     if stat.is_none() {
         let name = String::from_utf8_lossy(filename);
         raise(

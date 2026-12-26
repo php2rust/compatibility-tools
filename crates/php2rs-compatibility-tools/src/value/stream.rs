@@ -700,7 +700,6 @@ impl Stream {
         true
     }
 
-    /// `fseek()`: 0, or -1 for a position before the start.
     /// `fseek()`: 0, or -1 for a position before the start. On a
     /// memory stream (`php://memory`, `php://temp`, `data:`) PHP 8.4
     /// marks the position unknown (`ftell()` false, reads from the start)
@@ -1385,18 +1384,23 @@ pub fn fread(stream: &Resource, length: i64) -> Result<Option<PhpString>, Thrown
                 0,
             )
         })?;
+    Ok(read(stream, "fread", length)?.map(PhpString::from))
+}
+
+/// Reads for `function`.
+fn read(stream: &Resource, function: &str, length: usize) -> Result<Option<Vec<u8>>, Thrown> {
     stream.dispatch(
-        "fread",
-        |c| Ok(c.read(length)?.map(PhpString::from)),
-        |u| Ok(u.read("fread", length)?.map(PhpString::from)),
+        function,
+        |c| c.read(length),
+        |u| u.read(function, length),
         |s| {
             let bytes = s.read(length);
             if bytes.is_none() {
                 notice(format!(
-                    "fread(): Read of {CHUNK} bytes failed with errno=9 Bad file descriptor"
+                    "{function}(): Read of {CHUNK} bytes failed with errno=9 Bad file descriptor"
                 ));
             }
-            Ok(bytes.map(PhpString::from))
+            Ok(bytes)
         },
     )
 }
@@ -1407,18 +1411,23 @@ pub fn fwrite(stream: &Resource, data: &[u8]) -> Result<Option<i64>, Thrown> {
     if data.is_empty() {
         return stream.with("fwrite", |_| Some(0));
     }
+    write(stream, "fwrite", data)
+}
+
+/// Writes `data`, which is not empty, for `function`.
+fn write(stream: &Resource, function: &str, data: &[u8]) -> Result<Option<i64>, Thrown> {
     stream.dispatch(
-        "fwrite",
+        function,
         |c| c.write(data),
-        |u| u.write("fwrite", data),
+        |u| u.write(function, data),
         |s| {
             if s.write(data) {
                 return Ok(Some(i64::try_from(data.len()).unwrap_or(i64::MAX)));
             }
             match s.kind {
-                Kind::Data { .. } => notice("fwrite(): Stream is not writable".to_owned()),
+                Kind::Data { .. } => notice(format!("{function}(): Stream is not writable")),
                 Kind::File => notice(format!(
-                    "fwrite(): Write of {} bytes failed with errno=9 Bad file descriptor",
+                    "{function}(): Write of {} bytes failed with errno=9 Bad file descriptor",
                     data.len()
                 )),
                 Kind::Memory | Kind::Temp | Kind::Custom => {}
@@ -1426,6 +1435,71 @@ pub fn fwrite(stream: &Resource, data: &[u8]) -> Result<Option<i64>, Thrown> {
             Ok(None)
         },
     )
+}
+
+/// `stream_copy_to_stream($from, $to, $length, $offset)`: the bytes copied,
+/// `Ok(None)` for PHP's `false`. `length` `None` copies to the end, and an
+/// `offset` above 0 is a position to seek `from` to first.
+///
+/// Not copied: the state of the streams after a copy that threw (PHP goes on
+/// for a while), and that PHP reads a file as a whole, not in chunks (seen by
+/// a user wrapper that writes less than it was given, and in how far the file
+/// is read after a copy that failed).
+///
+/// # Errors
+///
+/// PHP's `TypeError` for a closed stream, and what a stream or an error
+/// handler throws.
+pub fn stream_copy_to_stream(
+    from: &Resource,
+    to: &Resource,
+    length: Option<i64>,
+    offset: i64,
+) -> Result<Option<i64>, Thrown> {
+    const FUNCTION: &str = "stream_copy_to_stream";
+    for stream in [from, to] {
+        stream.with(FUNCTION, |_| ())?;
+    }
+    if offset > 0 && fseek(from, offset, SEEK_SET)? != 0 {
+        raise(
+            ErrorLevel::Warning,
+            format!("{FUNCTION}(): Failed to seek to position {offset} in the stream"),
+        )?;
+        return Ok(None);
+    }
+    copy_chunks(
+        length.and_then(|length| usize::try_from(length).ok()),
+        |length| read(from, FUNCTION, length),
+        |data| write(to, FUNCTION, data),
+    )
+}
+
+/// Copies up to `length` bytes, a [`CHUNK`] at a time: how many, or `None`
+/// for PHP's `false`.
+pub(crate) fn copy_chunks(
+    length: Option<usize>,
+    read: impl Fn(usize) -> Result<Option<Vec<u8>>, Thrown>,
+    write: impl Fn(&[u8]) -> Result<Option<i64>, Thrown>,
+) -> Result<Option<i64>, Thrown> {
+    let mut copied: usize = 0;
+    while length.is_none_or(|length| copied < length) {
+        let wanted = length.map_or(CHUNK, |length| CHUNK.min(length - copied));
+        let Some(bytes) = read(wanted)? else {
+            return Ok(None);
+        };
+        if bytes.is_empty() {
+            break;
+        }
+        let mut done = 0;
+        while done < bytes.len() {
+            match write(&bytes[done..])? {
+                None | Some(0) => return Ok(None),
+                Some(written) => done += usize::try_from(written).unwrap_or(0),
+            }
+        }
+        copied += bytes.len();
+    }
+    Ok(Some(i64::try_from(copied).unwrap_or(i64::MAX)))
 }
 
 /// `fseek($stream, $offset, $whence)`: 0, or -1 when it fails.
