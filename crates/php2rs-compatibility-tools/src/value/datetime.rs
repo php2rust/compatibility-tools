@@ -656,6 +656,16 @@ impl DateTime {
             .clone()
     }
 
+    /// Changes the date in place, as `modify()`, `setTimestamp()` and the
+    /// other methods of `DateTime` do: every holder of the object sees it.
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the lock only guards a value that is replaced whole, so a panic cannot leave it half-written"
+    )]
+    pub fn set(&self, date: DateTimeImmutable) {
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = date;
+    }
+
     /// `setTimezone($zone)`, in place.
     #[expect(
         clippy::disallowed_methods,
@@ -715,6 +725,26 @@ mod tests {
             },
             zone,
         )
+    }
+
+    #[test]
+    fn every_holder_of_a_date_time_sees_the_change() {
+        let date = DateTime::object(at(2024, 2, 1, TimeZone::Utc));
+        let holder = date.clone();
+        let Value::Object(object) = &date else {
+            panic!("no object")
+        };
+        let object = object.downcast_ref::<DateTime>().unwrap();
+        let clone = object.deep_clone();
+        object.set(DateTimeImmutable::from_timestamp(5, 0, TimeZone::Utc));
+        let Value::Object(holder) = &holder else {
+            panic!("no object")
+        };
+        assert_eq!(
+            5,
+            holder.downcast_ref::<DateTime>().unwrap().get().timestamp()
+        );
+        assert_eq!("2024-02-01", clone.format("Y-m-d"));
     }
 
     #[test]
