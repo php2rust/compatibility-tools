@@ -13,6 +13,7 @@ source (PLAN.md decision 8). MIT.
 | `captures_all()` and `replace()`: after an empty match, a non-empty match at the same offset (`NOTEMPTY_ATSTART`) before moving on one character; `\K` moves the reported start of a match (`captures_not_empty_at()`); `(*LF)`, `(*CR)` and `(*ANYCRLF)` at the start of a pattern; `\Q` and `\E` in a character class; under `/A` each match is anchored where the previous one ended | `tests/regex/match_all.rs`: 566 cases recorded from PHP 8.4.27 (`oracle/recorders/php_regex_match_all.php`) |
 | `ini_set()`/`ini_get()` for `pcre.backtrack_limit` (decimal digits; default 1000000) and `pcre.jit` (fixed when a pattern is compiled), per thread; `preg_last_error()`, `preg_last_error_msg()`, `MatchError::code()`. A search that has a match fails with `PREG_BACKTRACK_LIMIT_ERROR` ("Backtrack limit exhausted") without the JIT at limits 0 and 1, and with the JIT at limit 0 when the pattern has a `*`, `+` or `?` outside any group and no alternation there | `tests/regex/backtrack_limit.rs`: cases recorded from PHP 8.4.27 with and without the JIT (`oracle/recorders/php_regex_backtrack_limit.php`), with the inputs of guzzlehttp/psr7's `testParseReportsPcreFailures` and league/commonmark's `testRegexErrorIsNotTreatedAsNoMatch` |
 | The backtracking limit counts for each start position on its own, as in PHP: a long subject alone does not exhaust it | `tests/regex/long_subject.rs`: 26 searches through subjects of up to a million bytes, recorded from PHP 8.4.27 with and without the JIT (`oracle/recorders/php_regex_long_subject.php`), with league/commonmark's email autolinks |
+| A quantifier after a lookaround or a group without characters (`(?=a)*`, `(?:^)+`); POSIX classes, properties and scripts under `/u`, also with `/i`. The Unicode version is that of the Rust crates, which is newer than PCRE's: PHP does not know the characters that were added since | `tests/regex/groups_and_classes.rs`: 3,000 generated searches and the code points of 43 sets, recorded from PHP 8.4.27 (`oracle/recorders/php_regex_groups_and_classes.php`) |
 | `captures_from()`, `replace()`, `replace_callback()`, `preg_quote()` | the same corpus, and the Finder and String tests that use them |
 
 The two rules for a lowered limit are observed, not documented PCRE
@@ -25,9 +26,9 @@ and systematic ones (`tests/regex/backtrack_limit_held_out.rs`).
 
 | Rule | Held-out searches answered | Wrong | Refused |
 |---|---|---|---|
-| With the JIT, limit 0 | 902 | 0 | 997 |
-| Without the JIT, limit 0 | 1879 | 0 | 20 |
-| Without the JIT, limit 1 | 1879 | 0 | 20 |
+| With the JIT, limit 0 | 903 | 0 | 996 |
+| Without the JIT, limit 0 | 1880 | 0 | 19 |
+| Without the JIT, limit 1 | 1880 | 0 | 19 |
 
 The 20 are patterns this crate does not translate.
 
@@ -39,5 +40,5 @@ than PCRE's: a pattern can exhaust one and not the other (PHP fails on
 `/(?:x+x+)+(?=y)/` with 30 `x`, this port answers "no match").
 
 What is not translated (recursion, conditionals, other verbs, `\X`, `\C`,
-branch reset, callouts, `/J`, `/r`, POSIX classes under `/u`) is refused
+branch reset, callouts, `/J`, `/r`) is refused
 rather than approximated.
