@@ -168,6 +168,11 @@ path = "tests/regex/long_subject.rs"
 required-features = ["regex"]
 
 [[test]]
+name = "regex_groups_and_classes"
+path = "tests/regex/groups_and_classes.rs"
+required-features = ["regex"]
+
+[[test]]
 name = "regex_match_all"
 path = "tests/regex/match_all.rs"
 required-features = ["regex"]

@@ -12,9 +12,11 @@
 //! that does not start a quantifier is a literal; `(*LF)`, `(*CR)` and
 //! `(*ANYCRLF)` at the start of a pattern choose what `^`, `$`, `.`, `\N`
 //! and `\Z` take for a newline.
-//! What is not translated
+//! Under `/u` a POSIX class and a property have Unicode's characters, a
+//! script has its `Script_Extensions`, and `/i` changes none of them (as in
+//! PCRE2 10.44). What is not translated
 //! (recursion, conditionals, other verbs, `\X`, `\C`, branch reset,
-//! callouts, `/J`, `/r`, POSIX classes under `/u`) is refused with
+//! callouts, `/J`, `/r`) is refused with
 //! [`PcreError::Unsupported`] rather than approximated.
 //!
 //! Upstream: none
@@ -287,35 +289,48 @@ impl Pcre {
         let flattened = if flags.x { None } else { nesting::reduce(body) };
         let body = flattened.as_deref().unwrap_or(body);
         let (newline, body) = Newline::split(body);
-        let mut t = Translator {
-            p: body,
-            pos: 0,
-            utf8,
-            dollar_endonly,
-            newline,
-            has_newline: false,
-            out: String::new(),
-            flags,
-            stack: Vec::new(),
-            prev: Prev::None,
-            captures: 0,
-            names: Vec::new(),
-            dup_names,
-            restrict,
-            top_level_repeat: false,
-            top_level_alternation: false,
+        let translate = |guard_groups: bool| -> Result<Translator<'_>, PcreError> {
+            let mut t = Translator {
+                p: body,
+                pos: 0,
+                utf8,
+                dollar_endonly,
+                newline,
+                has_newline: false,
+                out: String::new(),
+                flags,
+                stack: Vec::new(),
+                guard_groups,
+                prev: Prev::None,
+                captures: 0,
+                names: Vec::new(),
+                dup_names,
+                restrict,
+                top_level_repeat: false,
+                top_level_alternation: false,
+            };
+            let start = t.flag_prefix();
+            t.out.push_str(&start);
+            // `/A` is PCRE's ANCHORED: the match starts where the search does
+            // (the offset, or the end of the previous match), as `\G` does.
+            if anchored {
+                t.out.push_str(r"\G(?:");
+            }
+            t.translate()?;
+            if anchored {
+                t.out.push(')');
+            }
+            Ok(t)
         };
-        let start = t.flag_prefix();
-        t.out.push_str(&start);
-        // `/A` is PCRE's ANCHORED: the match starts where the search does
-        // (the offset, or the end of the previous match), as `\G` does.
-        if anchored {
-            t.out.push_str(r"\G(?:");
+        let mut t = translate(false)?;
+        let regex = match build(&t.out, utf8, limit) {
+            Err(e) if e.contains(NOT_REPEATABLE) => {
+                t = translate(true)?;
+                build(&t.out, utf8, limit)
+            }
+            regex => regex,
         }
-        t.translate()?;
-        if anchored {
-            t.out.push(')');
-        }
+        .map_err(PcreError::Compile)?;
         let exhausts = if jit {
             (t.top_level_repeat && !t.top_level_alternation).then_some(0)
         } else {
@@ -328,7 +343,6 @@ impl Pcre {
         };
         let names = t.names;
         let translated = t.out;
-        let regex = build(&translated, utf8, limit).map_err(PcreError::Compile)?;
         Ok(Self(Arc::new(Compiled {
             regex,
             not_empty: OnceLock::new(),
@@ -672,6 +686,10 @@ fn builder(translated: &str, utf8: bool, limit: u64) -> RegexBuilder {
     builder
 }
 
+/// fancy-regex's message for a quantifier after a group that it does not
+/// repeat.
+const NOT_REPEATABLE: &str = "Target of repeat operator is invalid";
+
 /// A translated pattern with a backtracking limit.
 fn build(translated: &str, utf8: bool, limit: u64) -> Result<fancy_regex::Regex, String> {
     builder(translated, utf8, limit)
@@ -825,8 +843,19 @@ enum Prev {
     None,
     /// A repeatable item.
     Atom,
+    /// A lookaround, and where it starts in the output.
+    Lookaround(usize),
     /// A quantified item or an assertion: a quantifier here is an error.
     NotRepeatable,
+}
+
+/// What an open group is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Group {
+    Capturing,
+    NotCapturing,
+    /// A lookaround, and where it starts in the output.
+    Lookaround(usize),
 }
 
 /// Whether a place in a character class is between `\Q` and `\E`.
@@ -919,8 +948,12 @@ struct Translator<'a> {
     has_newline: bool,
     out: String,
     flags: Flags,
-    /// The flags to restore at each open group's `)`.
-    stack: Vec<Flags>,
+    /// The flags to restore at each open group's `)`, and what the group is.
+    stack: Vec<(Flags, Group)>,
+    /// Gives each group that does not capture an alternative that never
+    /// matches: fancy-regex refuses to repeat a group with only an assertion
+    /// in it, such as `(?:^)*`.
+    guard_groups: bool,
     prev: Prev,
     captures: usize,
     /// The named groups: their number and name.
@@ -975,9 +1008,33 @@ fn name_char(bytes: &[u8]) -> Option<(usize, NameChar)> {
 
 /// One item of a character class.
 enum ClassItem {
+    /// The same for a set that `/i` does not change: a POSIX class under
+    /// `/u`, or a property.
+    Unfolded(String),
     Char(u32),
     /// Emitted as is (`\d`, `[:alpha:]`, an expanded set).
     Raw(String),
+}
+
+/// What a POSIX class matches under `/u`, as the contents of a class.
+fn posix_unicode(name: &[u8]) -> &'static str {
+    match name {
+        b"alpha" => r"\p{L}",
+        b"lower" => r"\p{Ll}",
+        b"upper" => r"\p{Lu}",
+        b"alnum" => r"\p{L}\p{N}",
+        b"digit" => r"\p{Nd}",
+        b"word" => r"\p{L}\p{N}\p{Mn}\p{Pc}",
+        b"space" => SPACE_U,
+        b"blank" => HSPACE_U,
+        b"cntrl" => r"\p{Cc}",
+        b"graph" => GRAPH_U,
+        b"print" => PRINT_U,
+        b"punct" => r"\p{P}$+<=>\^`|\~",
+        b"xdigit" => r"0-9A-Fa-f\x{FF10}-\x{FF19}\x{FF21}-\x{FF26}\x{FF41}-\x{FF46}",
+        // ascii
+        _ => r"\x00-\x7F",
+    }
 }
 
 fn compile_err<T>(m: &str) -> Result<T, PcreError> {
@@ -990,6 +1047,10 @@ fn unsupported<T>(m: &str) -> Result<T, PcreError> {
 
 const SPACE_U: &str =
     r"\t-\r \x{85}\x{A0}\x{1680}\x{180E}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}";
+/// `[:graph:]` and `[:print:]` under `/u`: every letter, mark, number,
+/// punctuation character and symbol, and most format characters.
+const GRAPH_U: &str = r"\p{L}\p{M}\p{N}\p{P}\p{S}[\p{Cf}--[\x{61C}\x{180E}\x{2066}-\x{2069}]]";
+const PRINT_U: &str = r"\p{L}\p{M}\p{N}\p{P}\p{S}\p{Zs}[\p{Cf}--[\x{61C}\x{2066}-\x{2069}]]";
 const HSPACE_B: &str = r"\t\x20\xA0";
 const HSPACE_U: &str = r"\t\x20\x{A0}\x{1680}\x{180E}\x{2000}-\x{200A}\x{202F}\x{205F}\x{3000}";
 const VSPACE_B: &str = r"\n\x0B\x0C\r\x85";
@@ -1082,12 +1143,18 @@ impl Translator<'_> {
                 b'(' => self.group_open()?,
                 b')' => {
                     self.pos += 1;
-                    let Some(saved) = self.stack.pop() else {
+                    let Some((saved, group)) = self.stack.pop() else {
                         return compile_err("unmatched closing parenthesis");
                     };
                     self.flags = saved;
+                    if group == Group::NotCapturing && self.guard_groups {
+                        self.out.push_str("|(?!)");
+                    }
                     self.out.push(')');
-                    self.prev = Prev::Atom;
+                    self.prev = match group {
+                        Group::Lookaround(start) => Prev::Lookaround(start),
+                        _ => Prev::Atom,
+                    };
                 }
                 b'|' => {
                     self.pos += 1;
@@ -1207,6 +1274,34 @@ impl Translator<'_> {
     }
 
     fn quantifier(&mut self, q: &str) -> Result<(), PcreError> {
+        // PCRE repeats a lookaround at most once: it is tried with and
+        // without it when it can be absent, and one time otherwise.
+        // fancy-regex takes no quantifier after a lookaround.
+        if let Prev::Lookaround(start) = self.prev {
+            let lazy = match self.peek() {
+                Some(b'?') => {
+                    self.pos += 1;
+                    !self.flags.ungreedy
+                }
+                Some(b'+') => {
+                    self.pos += 1;
+                    false
+                }
+                _ => self.flags.ungreedy,
+            };
+            let absent = q == "{0}";
+            if absent {
+                // Its groups keep their numbers.
+                self.out.insert_str(start, "(?:(?!)");
+                self.out.push_str("|)");
+            } else if matches!(q, "*" | "?") || q.starts_with("{0,") {
+                self.out
+                    .insert_str(start, if lazy { "(?:|" } else { "(?:" });
+                self.out.push_str(if lazy { ")" } else { "|)" });
+            }
+            self.prev = Prev::NotRepeatable;
+            return Ok(());
+        }
         if self.prev != Prev::Atom {
             return compile_err("quantifier does not follow a repeatable item");
         }
@@ -1465,20 +1560,12 @@ impl Translator<'_> {
                 self.named_reference(&name)?;
             }
             b'p' | b'P' => {
-                if !self.utf8 {
-                    return unsupported("\\p without /u");
-                }
-                let start = self.pos;
-                if self.peek() == Some(b'{') {
-                    let Some(close) = self.p[self.pos..].iter().position(|&c| c == b'}') else {
-                        return compile_err("malformed \\P or \\p sequence");
-                    };
-                    self.pos += close + 1;
+                let set = self.property(c)?;
+                self.out.push_str(&if self.flags.i {
+                    format!("(?-i:[{set}])")
                 } else {
-                    self.pos += 1;
-                }
-                let prop = String::from_utf8_lossy(&self.p[start..self.pos.min(self.p.len())]);
-                let _ = write!(self.out, "\\{}{}", c as char, prop);
+                    format!("[{set}]")
+                });
                 self.prev = Prev::Atom;
             }
             // fancy-regex's `\K` resets the reported start of the match, as
@@ -1597,7 +1684,21 @@ impl Translator<'_> {
     }
 
     fn open(&mut self, text: &str) {
-        self.stack.push(self.flags);
+        let group =
+            if text.starts_with("(?") && !text.starts_with("(?<") && !text.starts_with("(?P") {
+                Group::NotCapturing
+            } else {
+                Group::Capturing
+            };
+        self.stack.push((self.flags, group));
+        self.out.push_str(text);
+        self.prev = Prev::None;
+    }
+
+    /// Opens a lookaround.
+    fn open_lookaround(&mut self, text: &str) {
+        self.stack
+            .push((self.flags, Group::Lookaround(self.out.len())));
         self.out.push_str(text);
         self.prev = Prev::None;
     }
@@ -1642,7 +1743,7 @@ impl Translator<'_> {
             }
             b'=' | b'!' => {
                 self.pos += 1;
-                self.open(&format!("(?{}", c as char));
+                self.open_lookaround(&format!("(?{}", c as char));
             }
             b'>' => {
                 self.pos += 1;
@@ -1652,7 +1753,7 @@ impl Translator<'_> {
             b'<' if matches!(self.peek_at(1), Some(b'=' | b'!')) => {
                 let kind = self.peek_at(1).unwrap_or(b'=');
                 self.pos += 2;
-                self.open(&format!("(?<{}", kind as char));
+                self.open_lookaround(&format!("(?<{}", kind as char));
             }
             b'<' | b'\'' => {
                 self.pos += 1;
@@ -1771,6 +1872,58 @@ impl Translator<'_> {
         }
     }
 
+    /// `\p` or `\P` (the letter is read): the contents of a class for it.
+    fn property(&mut self, letter: u8) -> Result<String, PcreError> {
+        if !self.utf8 {
+            return unsupported("\\p without /u");
+        }
+        let malformed = || compile_err("malformed \\P or \\p sequence");
+        let Some(first) = self.peek() else {
+            return malformed();
+        };
+        self.pos += 1;
+        let mut name = String::from(char::from(first));
+        if first == b'{' {
+            let rest = &self.p[self.pos..];
+            let Some(close) = rest.iter().position(|&c| c == b'}') else {
+                return malformed();
+            };
+            self.pos += close + 1;
+            // Spaces, hyphens, underscores and case do not count.
+            name = String::from_utf8_lossy(&rest[..close])
+                .to_lowercase()
+                .replace([' ', '-', '_'], "");
+        }
+        let mut negated = letter == b'P';
+        if let Some(rest) = name.strip_prefix('^') {
+            negated = !negated;
+            name = rest.to_owned();
+        }
+        let name = name.to_lowercase();
+        let set = match name.as_str() {
+            "l&" | "lc" => r"\p{Lu}\p{Ll}\p{Lt}".to_owned(),
+            "xan" => r"\p{L}\p{N}".to_owned(),
+            "xwd" => r"\p{L}\p{N}\p{Mn}\p{Pc}".to_owned(),
+            "xsp" | "xps" => SPACE_U.to_owned(),
+            // A script stands for its Script_Extensions.
+            _ => match name.split_once([':', '=']) {
+                Some(("sc" | "script", script)) => format!(r"\p{{sc={script}}}"),
+                Some(("scx" | "scriptextensions", script)) => format!(r"\p{{scx={script}}}"),
+                Some(_) => return unsupported(&format!("\\p{{{name}}}")),
+                None if name.len() <= 2 || name == "any" => format!(r"\p{{{name}}}"),
+                None => {
+                    let script = format!(r"\p{{scx={name}}}");
+                    if fancy_regex::Regex::new(&script).is_ok() {
+                        script
+                    } else {
+                        format!(r"\p{{{name}}}")
+                    }
+                }
+            },
+        };
+        Ok(if negated { format!("[^{set}]") } else { set })
+    }
+
     fn class(&mut self) -> Result<(), PcreError> {
         self.pos += 1;
         let negated = self.peek() == Some(b'^');
@@ -1824,18 +1977,28 @@ impl Translator<'_> {
             )));
         }
         let mut out = String::from("[");
-        if negated {
-            out.push('^');
-        }
+        let mut unfolded = String::new();
         for item in items {
             match item {
                 ClassItem::Char(c) => out.push_str(&self.class_lit(c)),
                 ClassItem::Raw(s) => out.push_str(&s),
+                ClassItem::Unfolded(s) if self.flags.i => unfolded.push_str(&s),
+                ClassItem::Unfolded(s) => out.push_str(&s),
             }
         }
         out.push(']');
-        if self.flags.i {
-            // fancy-regex folds case inside classes the same way
+        if !unfolded.is_empty() {
+            unfolded = format!("(?-i:[{unfolded}])");
+            out = if out == "[]" {
+                unfolded
+            } else {
+                format!("(?:{unfolded}|{out})")
+            };
+            if negated {
+                out = format!("(?:(?!{out})(?s:.))");
+            }
+        } else if negated {
+            out.insert(1, '^');
         }
         self.out.push_str(&out);
         self.prev = Prev::Atom;
@@ -1898,10 +2061,15 @@ impl Translator<'_> {
                     if !NAMES.contains(&name) {
                         return compile_err("unknown POSIX class name");
                     }
-                    if self.utf8 {
-                        return unsupported("POSIX classes with /u");
-                    }
                     self.pos += 2 + t + 2;
+                    if self.utf8 {
+                        let set = posix_unicode(name);
+                        return Ok(ClassItem::Unfolded(if negate {
+                            format!("[^{set}]")
+                        } else {
+                            set.to_owned()
+                        }));
+                    }
                     let name = String::from_utf8_lossy(name);
                     return Ok(ClassItem::Raw(format!(
                         "[:{}{}:]",
@@ -1933,23 +2101,7 @@ impl Translator<'_> {
         }
         match e {
             b'b' => Ok(ClassItem::Char(0x08)),
-            b'p' | b'P' => {
-                // a Unicode property, passed through as outside a class
-                if !self.utf8 {
-                    return unsupported("\\p without /u");
-                }
-                let start = self.pos;
-                if self.peek() == Some(b'{') {
-                    let Some(close) = self.p[self.pos..].iter().position(|&c| c == b'}') else {
-                        return compile_err("malformed \\P or \\p sequence");
-                    };
-                    self.pos += close + 1;
-                } else {
-                    self.pos += 1;
-                }
-                let prop = String::from_utf8_lossy(&self.p[start..self.pos.min(self.p.len())]);
-                Ok(ClassItem::Raw(format!("\\{}{}", e as char, prop)))
-            }
+            b'p' | b'P' => Ok(ClassItem::Unfolded(self.property(e)?)),
             b'N' | b'R' | b'X' | b'B' | b'A' | b'z' | b'Z' | b'G' | b'K' | b'C' | b'g' | b'k' => {
                 compile_err("escape sequence is invalid in character class")
             }
