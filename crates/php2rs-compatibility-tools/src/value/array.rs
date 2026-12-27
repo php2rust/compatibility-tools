@@ -26,6 +26,7 @@
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, hash_map};
+use std::ops::Deref;
 use std::sync::Arc;
 use std::{cmp, error, fmt, iter, mem, slice, str};
 
@@ -299,9 +300,48 @@ pub enum KeyCase {
     Upper,
 }
 
+/// The data of an array that never had an entry, for all of them.
+static NEVER_FILLED: Data = Data {
+    entries: Vec::new(),
+    lookup: Lookup::List,
+    next: Next::Start,
+};
+
+/// The data that the copies of an array share; `None` until the first
+/// entry, so an empty array takes no memory, as PHP's own.
+#[derive(Clone, Default)]
+struct Shared(Option<Arc<Data>>);
+
+impl Shared {
+    fn new(data: Data) -> Self {
+        Self(Some(Arc::new(data)))
+    }
+
+    /// The data for a write: a copy of its own, when others share it.
+    fn make_mut(&mut self) -> &mut Data {
+        Arc::make_mut(self.0.get_or_insert_with(Arc::default))
+    }
+
+    fn is_same(&self, other: &Self) -> bool {
+        match (&self.0, &other.0) {
+            (Some(data), Some(other)) => Arc::ptr_eq(data, other),
+            (None, None) => true,
+            _ => false,
+        }
+    }
+}
+
+impl Deref for Shared {
+    type Target = Data;
+
+    fn deref(&self) -> &Data {
+        self.0.as_deref().unwrap_or(&NEVER_FILLED)
+    }
+}
+
 /// A PHP array.
 #[derive(Clone, Default)]
-pub struct PhpArray(Arc<Data>);
+pub struct PhpArray(Shared);
 
 impl PhpArray {
     pub fn new() -> Self {
@@ -313,7 +353,7 @@ impl PhpArray {
     /// vector while it grows.
     #[must_use]
     pub fn with_capacity(capacity: usize) -> Self {
-        Self(Arc::new(Data {
+        Self(Shared::new(Data {
             entries: Vec::with_capacity(capacity),
             lookup: Lookup::List,
             next: Next::Start,
@@ -329,7 +369,7 @@ impl PhpArray {
             // More entries than PHP has int keys.
             Err(_) => Next::Occupied,
         };
-        Self(Arc::new(Data {
+        Self(Shared::new(Data {
             entries,
             lookup: Lookup::List,
             next,
@@ -337,7 +377,7 @@ impl PhpArray {
     }
 
     fn data(&mut self) -> &mut Data {
-        Arc::make_mut(&mut self.0)
+        self.0.make_mut()
     }
 
     pub fn len(&self) -> usize {
@@ -659,7 +699,7 @@ impl<K: Into<Key>> FromIterator<(K, Value)> for PhpArray {
 /// `===`: the same key/value pairs in the same order.
 impl PartialEq for PhpArray {
     fn eq(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.0, &other.0) || self.0.entries == other.0.entries
+        self.0.is_same(&other.0) || self.0.entries == other.0.entries
     }
 }
 
@@ -868,6 +908,19 @@ mod lookup_tests {
         assert!(matches!(small.0.lookup, Lookup::Scan));
         small.insert("one more", Value::Null);
         assert!(matches!(small.0.lookup, Lookup::Index(_)));
+    }
+
+    #[test]
+    fn an_array_takes_memory_at_its_first_entry() {
+        let mut array = PhpArray::new();
+        let copy = array.clone();
+        assert!(array.0.0.is_none());
+        array.insert("name", Value::Null);
+        assert!(array.0.0.is_some());
+        assert_eq!(copy.len(), 0);
+        assert!(array != copy);
+        assert_eq!(array.remove(&Key::from("name")), Some(Value::Null));
+        assert!(array == copy);
     }
 
     #[test]

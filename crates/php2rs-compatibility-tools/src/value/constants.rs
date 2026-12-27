@@ -82,10 +82,10 @@ impl Registry {
     /// are case-insensitive, as in PHP.
     pub fn constant(&self, name: &str) -> Option<&Value> {
         self.constants.get(name).or_else(|| {
-            let upper = name.to_ascii_uppercase();
-            matches!(upper.as_str(), "NULL" | "TRUE" | "FALSE")
-                .then(|| self.constants.get(&upper))
-                .flatten()
+            let constant = ["NULL", "TRUE", "FALSE"]
+                .into_iter()
+                .find(|constant| name.eq_ignore_ascii_case(constant))?;
+            self.constants.get(constant)
         })
     }
 
@@ -111,6 +111,8 @@ impl Registry {
 
 #[cfg(test)]
 mod tests {
+    use rstest::rstest;
+
     use super::{PHP_EOL, Registry};
     use crate::value::value::Value;
 
@@ -122,5 +124,16 @@ mod tests {
             Registry::with_core().constant("PHP_EOL"),
             Some(&Value::from(expected))
         );
+    }
+
+    /// `defined($name)` of PHP: only `null`, `true` and `false` have no case.
+    #[rstest]
+    #[case::null("Null", Some(Value::Null))]
+    #[case::upper("TRUE", Some(Value::Bool(true)))]
+    #[case::lower("false", Some(Value::Bool(false)))]
+    #[case::other("php_eol", None)]
+    #[case::missing("App\\Post::class", None)]
+    fn only_three_constants_have_no_case(#[case] name: &str, #[case] expected: Option<Value>) {
+        assert_eq!(Registry::with_core().constant(name), expected.as_ref());
     }
 }
