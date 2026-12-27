@@ -918,9 +918,9 @@ mod lookup_tests {
         array.insert("name", Value::Null);
         assert!(array.0.0.is_some());
         assert_eq!(copy.len(), 0);
-        assert!(array != copy);
+        assert_ne!(array, copy);
         assert_eq!(array.remove(&Key::from("name")), Some(Value::Null));
-        assert!(array == copy);
+        assert_eq!(array, copy);
     }
 
     #[test]
