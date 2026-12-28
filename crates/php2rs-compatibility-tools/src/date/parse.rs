@@ -336,18 +336,14 @@ fn unit(word: &[u8]) -> Option<Unit> {
 /// words (a day name or `weekday`) starts it as long: PHP's scanner may
 /// read that one, which this port does not.
 fn longest_unit_prefix(word: &[u8]) -> Option<(usize, Unit)> {
-    const OTHER_WORDS: [&[u8]; 20] = [
+    const OTHER_WORDS: [&[u8]; 16] = [
         b"monday",
         b"mon",
         b"tuesday",
-        b"tues",
         b"tue",
         b"wednesday",
-        b"wednes",
         b"wed",
         b"thursday",
-        b"thurs",
-        b"thur",
         b"thu",
         b"friday",
         b"fri",
@@ -376,9 +372,9 @@ const fn weekday_number(lower: &[u8]) -> Option<i64> {
     Some(match lower {
         b"sunday" | b"sun" => 0,
         b"monday" | b"mon" => 1,
-        b"tuesday" | b"tue" | b"tues" => 2,
-        b"wednesday" | b"wed" | b"wednes" => 3,
-        b"thursday" | b"thu" | b"thur" | b"thurs" => 4,
+        b"tuesday" | b"tue" => 2,
+        b"wednesday" | b"wed" => 3,
+        b"thursday" | b"thu" => 4,
         b"friday" | b"fri" => 5,
         b"saturday" | b"sat" => 6,
         _ => return None,
@@ -608,6 +604,12 @@ impl Parser<'_> {
         }
         if n == 4 && next == Some(b'/') {
             return self.slash_date(start);
+        }
+        // After a time, four digits are the year (`Nov 6 08:49:37 1994`),
+        // also when the text has a year already.
+        if n == 4 && self.out.have_time && next.is_none_or(is_space) {
+            self.out.year = Some(self.digits(4)?);
+            return Ok(());
         }
         if let Some(parts) = self.pointed_date_parts(n) {
             return self.pointed_date(start, parts);
@@ -993,6 +995,15 @@ impl Parser<'_> {
         self.digits(if two { 2 } else { 1 })
     }
 
+    /// `HH:MM` with an hour of `n` digits, both in their range.
+    fn starts_with_time(&self, n: usize) -> bool {
+        let text = &self.s[self.pos..];
+        let hour = text[..n]
+            .iter()
+            .fold(0, |hour, digit| hour * 10 + (digit - b'0'));
+        hour <= 24 && matches!(text.get(n..n + 3), Some([b':', b'0'..=b'5', b'0'..=b'9']))
+    }
+
     /// `Month D[D][,] YYYY` or `Month D[D]` after the month name: the
     /// month is `month`, the day starts at the current position.
     fn textual_date(&mut self, start: usize, month: i64) -> Step {
@@ -1049,7 +1060,18 @@ impl Parser<'_> {
                 self.pos = after_day;
                 self.expect_separator()?;
             }
-            // Two-digit years, `Sep 8 10:00` and the rest.
+            // `Sep 8 10:00`: a date without a year, then a time.
+            n @ 1..=2 if year_start > after_day && self.starts_with_time(n) => {
+                // PHP reads no fraction in this form: it stops after the `.`.
+                let seconds = self.s[year_start + n + 3..].strip_prefix(b":");
+                if let Some([b'0'..=b'5', b'0'..=b'9', b'.', b'0'..=b'9', ..]) = seconds {
+                    return Err(self.malformed(year_start + n + 7, "Unexpected character"));
+                }
+                self.pos = after_day;
+                self.expect_day_separator()?;
+                return self.set_date(start, None, month, day);
+            }
+            // Two-digit years and the rest.
             _ => return Err(ParseError::Unsupported),
         }
         self.out.month = Some(month);
@@ -1582,6 +1604,10 @@ impl Parser<'_> {
                 } else {
                     DateTimeZone::abbreviation(&String::from_utf8_lossy(&lower))
                 };
+            }
+            // PHP 8.4 reads these as an unknown zone, not as a day.
+            b"tues" | b"wednes" | b"thur" | b"thurs" if self.out.zone.is_none() => {
+                return Err(self.malformed(start, NOT_FOUND));
             }
             _ => return self.zone_word(start, &lower),
         }
