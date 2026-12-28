@@ -16,9 +16,10 @@
 use std::collections::HashSet;
 use std::str;
 
+use crate::dom_html::encodings::{self, Decoded};
 use crate::dom_html::tables::{ENTITIES, START_CLOSE};
 use crate::dom_html::{
-    Attribute, Document, Kind, NodeId, element, is_blank, is_boolean_attribute, is_char,
+    Attribute, Document, Kind, Loaded, NodeId, element, is_blank, is_boolean_attribute, is_char,
 };
 
 /// `HTML_PARSER_BUFFER_SIZE`: the longest name `htmlParseHTMLName()` reads.
@@ -128,14 +129,9 @@ pub enum Input {
     Utf8,
 }
 
-/// The input refused: a `<meta>` charset this crate does not decode, in
-/// front of non-ASCII bytes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unsupported;
-
 /// Parses an HTML document as `DOMDocument::loadHTML()` does (the caller
 /// refuses an empty string, as PHP does).
-pub fn parse(raw: &[u8], encoding: Input) -> Result<Document, Unsupported> {
+pub fn parse(raw: &[u8], encoding: Input, ignores_declared_encoding: bool) -> Loaded {
     let (input, fallback) = match encoding {
         Input::Ascii => (raw.to_vec(), None),
         Input::Utf8 => decode_utf8(raw),
@@ -144,8 +140,9 @@ pub fn parse(raw: &[u8], encoding: Input) -> Result<Document, Unsupported> {
         input,
         raw,
         fallback,
-        encoding_set: false,
-        unsupported: false,
+        ignores_declared_encoding,
+        encoding: None,
+        is_undecodable: false,
         pos: 0,
         doc: Document::new(),
         names: Vec::new(),
@@ -155,10 +152,11 @@ pub fn parse(raw: &[u8], encoding: Input) -> Result<Document, Unsupported> {
         eof: false,
     };
     parser.parse_document();
-    if parser.unsupported {
-        return Err(Unsupported);
+    Loaded {
+        document: parser.doc,
+        encoding: parser.encoding,
+        is_undecodable: parser.is_undecodable,
     }
-    Ok(parser.doc)
 }
 
 /// UTF-8 up to the first invalid sequence, ISO-8859-1 from there on (the
@@ -183,18 +181,9 @@ fn push_latin1(out: &mut Vec<u8>, bytes: &[u8]) {
     }
 }
 
-/// `xmlParseCharEncoding()`'s names for UTF-8 and ISO-8859-1.
-fn known_encoding(name: &str) -> Option<bool> {
-    match name.to_ascii_uppercase().as_str() {
-        "UTF-8" | "UTF8" => Some(false),
-        "ISO-8859-1" | "ISO-LATIN-1" | "ISO LATIN 1" => Some(true),
-        _ => None,
-    }
-}
-
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "libxml's parser context flags (instate, input->encoding)"
+    reason = "libxml's parser context flags and options"
 )]
 struct Parser<'a> {
     /// The input as UTF-8 (libxml's parser buffer).
@@ -203,10 +192,12 @@ struct Parser<'a> {
     raw: &'a [u8],
     /// Where the switch to ISO-8859-1 on invalid UTF-8 is in `input`.
     fallback: Option<usize>,
-    /// `ctxt->input->encoding` is set: a `<meta>` charset was seen.
-    encoding_set: bool,
-    /// A `<meta>` charset this crate cannot decode the rest with.
-    unsupported: bool,
+    /// `HTML_PARSE_IGNORE_ENC`.
+    ignores_declared_encoding: bool,
+    /// `ctxt->input->encoding`: the first `<meta>` charset.
+    encoding: Option<String>,
+    /// The rest of the input cannot be decoded with that charset.
+    is_undecodable: bool,
     pos: usize,
     doc: Document,
     /// `ctxt->nameTab`: the open elements' names.
@@ -841,32 +832,28 @@ impl Parser<'_> {
     /// `htmlCheckEncodingDirect()`: the first charset named switches the
     /// rest of the input to it.
     fn check_encoding_direct(&mut self, encoding: &str) {
-        if self.encoding_set {
+        if self.encoding.is_some() || self.ignores_declared_encoding {
             return;
         }
-        self.encoding_set = true;
         let encoding = encoding.trim_start_matches([' ', '\t']);
+        self.encoding = Some(encoding.to_owned());
+        // Everything after an invalid sequence is ISO-8859-1 already.
+        if self.fallback.is_some_and(|at| at <= self.pos) {
+            return;
+        }
         // The input from here on, in the bytes given to loadHTML().
-        let rest_is_ascii = match self.fallback {
-            Some(at) if at <= self.pos => self.input[self.pos..].is_ascii(),
-            _ => self.raw.get(self.pos..).is_none_or(<[u8]>::is_ascii),
+        let Some(rest) = self.raw.get(self.pos..) else {
+            return;
         };
-        match known_encoding(encoding) {
-            // UTF-8 switches nothing; ASCII reads the same in every
-            // encoding these documents use.
-            Some(false) => {}
-            _ if rest_is_ascii => {}
-            Some(true) => match self.fallback {
-                // Already ISO-8859-1.
-                Some(at) if at <= self.pos => {}
-                _ => {
-                    self.input.truncate(self.pos);
-                    push_latin1(&mut self.input, &self.raw[self.pos..]);
-                    self.fallback = None;
-                }
-            },
-            None => {
-                self.unsupported = true;
+        match encodings::decode(encoding, rest) {
+            Decoded::Unchanged => {}
+            Decoded::Text(text) => {
+                self.input.truncate(self.pos);
+                self.input.extend_from_slice(text.as_bytes());
+                self.fallback = None;
+            }
+            Decoded::Undecodable => {
+                self.is_undecodable = true;
                 self.eof = true;
             }
         }

@@ -54,7 +54,7 @@ intl-format = [
     "dep:writeable",
 ]
 dom = []
-dom-html = []
+dom-html = ["dep:encoding_rs"]
 curl = ["value", "dep:curl", "dep:curl-sys", "dep:openssl-probe", "dep:parking_lot"]
 http-stream = [
     "hash",
@@ -106,6 +106,8 @@ writeable = { version = "0.6", optional = true }
 # Only its Punycode: its UTS 46 processing has no transitional mode, always
 # checks the bidi and joiner rules, and does not say which error it found.
 idna = { version = "1.1.0", default-features = false, features = ["alloc", "compiled_data"], optional = true }
+# dom-html: the charsets of a `<meta>`, which libxml decodes with iconv.
+encoding_rs = { version = "0.8.35", optional = true }
 # curl: the versions and features of php2rust/symfony--symfony-rs's
 # http-client, so a build has one curl-sys (the bundled libcurl 8.22.0).
 curl = { version = "0.4.51", default-features = false, features = ["ssl", "static-curl", "http2", "ntlm"], optional = true }

@@ -11,6 +11,7 @@
 //!
 //! Upstream: none
 
+mod encodings;
 mod parser;
 mod serializer;
 pub mod tables;
@@ -25,8 +26,8 @@ pub enum LoadError {
     Empty,
     /// Bytes above 0x7F in a document that does not start with `<?xm`
     /// (libxml would guess the encoding: a `<meta>` charset further on,
-    /// else ISO-8859-1), or a `<meta>` charset other than UTF-8 and
-    /// ISO-8859-1 in front of them (libxml would decode with iconv).
+    /// else ISO-8859-1), or a `<meta>` charset in front of them which they
+    /// cannot be decoded with.
     Refused,
 }
 
@@ -53,14 +54,41 @@ impl Error for LoadError {}
 /// The bytes are read as libxml reads them: ASCII as it is; after a
 /// leading `<?xm` (the `<?xml encoding="UTF-8">` callers put first), as
 /// UTF-8 up to the first invalid sequence and as ISO-8859-1 from there on,
-/// or from a `<meta>` naming ISO-8859-1 on.
+/// or from a `<meta>` naming another charset on, as that charset.
 ///
 /// # Errors
 ///
 /// [`LoadError::Empty`] for `''`; [`LoadError::Refused`] for other
-/// non-ASCII input, and for a `<meta>` charset other than UTF-8 and
-/// ISO-8859-1 in front of non-ASCII bytes.
+/// non-ASCII input, and for what cannot be decoded with the charset of a
+/// `<meta>` in front of it.
 pub fn load_html(source: &[u8]) -> Result<Document, LoadError> {
+    let loaded = load_html_with(source, false)?;
+    if loaded.is_undecodable {
+        return Err(LoadError::Refused);
+    }
+    Ok(loaded.document)
+}
+
+/// What [`load_html_with`] loaded.
+#[derive(Debug, Clone)]
+pub struct Loaded {
+    pub document: Document,
+    /// `$doc->encoding`: the first `<meta>` charset, as it is written.
+    pub encoding: Option<String>,
+    /// Whether bytes after that `<meta>` cannot be decoded with its charset.
+    /// libxml reports `XML_I18N_CONV_FAILED` and stops somewhere in them;
+    /// here the document ends at the `<meta>`.
+    pub is_undecodable: bool,
+}
+
+/// [`load_html`], with libxml's `HTML_PARSE_IGNORE_ENC` when
+/// `ignores_declared_encoding` is set: no `<meta>` charset counts then.
+///
+/// # Errors
+///
+/// [`LoadError::Empty`] for `''`; [`LoadError::Refused`] for non-ASCII
+/// input which does not start with `<?xm`.
+pub fn load_html_with(source: &[u8], ignores_declared_encoding: bool) -> Result<Loaded, LoadError> {
     if source.is_empty() {
         return Err(LoadError::Empty);
     }
@@ -71,7 +99,7 @@ pub fn load_html(source: &[u8]) -> Result<Document, LoadError> {
     } else {
         return Err(LoadError::Refused);
     };
-    parser::parse(source, encoding).map_err(|parser::Unsupported| LoadError::Refused)
+    Ok(parser::parse(source, encoding, ignores_declared_encoding))
 }
 
 /// `$doc->saveHTML()` with `$doc->formatOutput` (true adds libxml's
