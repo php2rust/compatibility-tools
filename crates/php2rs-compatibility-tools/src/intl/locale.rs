@@ -52,7 +52,7 @@ const GRANDFATHERED: [&str; 26] = [
 
 thread_local! {
     /// `Locale::setDefault()`'s value, per thread as PHP keeps it per
-    /// request (and as php2rs_compatibility_tools::value keeps the default time zone); `None`
+    /// request (and as `php2rs_compatibility_tools::value` keeps the default time zone); `None`
     /// until set, when ICU's default from the environment applies.
     static DEFAULT: RefCell<Option<String>> = const { RefCell::new(None) };
 }
