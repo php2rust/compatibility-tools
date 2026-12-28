@@ -71,7 +71,7 @@ pub fn decode(label: &str, bytes: &[u8]) -> Decoded {
         // The WHATWG reads the names of ISO-8859-1, -9 and -11 as the
         // Windows code pages, which differ from 0x80 to 0x9F
         if label == "tis-620" {
-            |b, c| (b < 0x80 || b > 0xa0).then_some(c)
+            |b, c| (!(0x80..=0xa0).contains(&b)).then_some(c)
         } else {
             |b, c| {
                 Some(if matches!(b, 0x80..=0x9f) {
