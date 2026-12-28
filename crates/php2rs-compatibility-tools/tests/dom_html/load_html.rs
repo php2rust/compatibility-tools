@@ -141,17 +141,6 @@ fn the_recording_is_from_libxml_2_9_14() {
 }
 
 #[test]
-fn a_meta_charset_iconv_would_decode_is_refused_in_front_of_non_ascii() {
-    let meta = b"<?xml encoding=\"UTF-8\"><meta http-equiv=\"Content-Type\" content=\"text/html; charset=windows-1252\">";
-    let mut source = meta.to_vec();
-    source.extend_from_slice(b"<p>\xc3\xa9</p>");
-    assert_eq!(Err(LoadError::Refused), load_html(&source).map(|_| ()));
-    let mut ascii = meta.to_vec();
-    ascii.extend_from_slice(b"<p>e</p>");
-    assert!(load_html(&ascii).is_ok());
-}
-
-#[test]
 fn save_html_refuses_a_meta_charset_iconv_would_convert_to() {
     let doc = load_html(
         b"<meta http-equiv=\"Content-Type\" content=\"text/html; charset=windows-1252\"><p>e</p>",

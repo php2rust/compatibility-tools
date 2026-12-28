@@ -11,4 +11,5 @@
 
 mod attribute_bytes;
 mod depth;
+mod encodings;
 mod load_html;
