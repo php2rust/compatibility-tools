@@ -4,7 +4,8 @@
 //! (`tests/date/data/php_date.json`, `date_ranges.json`).
 //!
 //! Read: `now`, `today`, `midnight`, `noon`, `tomorrow`, `yesterday`;
-//! ISO dates `YYYY-MM-DD` and `YYYY-MM` (day 1); slash dates
+//! ISO dates `YYYY-MM-DD` and `YYYY-MM` (day 1), and with a sign
+//! `[+-]YYYY-MM-DD` with four to nineteen digits of a year; slash dates
 //! `YYYY/M[M]/D[D]`; American dates `M[M]/D[D]/YYYY`; pointed dates
 //! `D[D]-M[M]-YYYY` (also with `.`, and a tab after the day); textual
 //! dates `Month D[D][,] YYYY`, `Month YYYY`, `D[D] Month YYYY` and `D[D]-Mon-YY` (month
@@ -600,7 +601,7 @@ impl Parser<'_> {
         let n = self.digit_count();
         let next = self.peek(n);
         if n == 4 && next == Some(b'-') && self.peek(5).is_some_and(|b| b.is_ascii_digit()) {
-            return self.date(start);
+            return self.date(start, 1, 4);
         }
         if n == 4 && next == Some(b'/') {
             return self.slash_date(start);
@@ -698,11 +699,12 @@ impl Parser<'_> {
     }
 
     /// `YYYY-MM[-DD]`, then `T` and a time, a separator or the end.
-    fn date(&mut self, start: usize) -> Step {
+    /// The year has `sign` and `year_digits` digits.
+    fn date(&mut self, start: usize, sign: i64, year_digits: usize) -> Step {
         if self.out.have_date {
             return Err(self.malformed(start, "Double date specification"));
         }
-        let year = self.digits(4)?;
+        let year = sign * self.digits(year_digits)?;
         self.pos += 1;
         let n = self.digit_count();
         if n > 2 {
@@ -1196,10 +1198,27 @@ impl Parser<'_> {
         self.expect_separator()
     }
 
-    /// `[+-] N unit`, or a `+HH:MM` zone after a time.
+    /// The digits of the year when the text goes on with `YYYY-MM-DD`, the
+    /// date that may have a sign and more than four digits of a year.
+    fn signed_year_digits(&self) -> Option<usize> {
+        let n = self.digit_count();
+        let two = |at: usize, high: u8| {
+            let &[b'-', a, b] = self.s.get(self.pos + at..self.pos + at + 3)? else {
+                return None;
+            };
+            (a.is_ascii_digit() && b.is_ascii_digit() && (a - b'0') * 10 + (b - b'0') <= high)
+                .then_some(())
+        };
+        ((4..=19).contains(&n) && two(n, 12).is_some() && two(n + 3, 31).is_some()).then_some(n)
+    }
+
+    /// `[+-]YYYY-MM-DD`, `[+-] N unit`, or a `+HH:MM` zone after a time.
     fn signed(&mut self, start: usize) -> Step {
         let sign = if self.s[self.pos] == b'-' { -1 } else { 1 };
         self.pos += 1;
+        if let Some(n) = self.signed_year_digits() {
+            return self.date(start, sign, n);
+        }
         let adjacent = self.peek(0).is_some_and(|b| b.is_ascii_digit());
         while self.pos < self.s.len() && is_space(self.s[self.pos]) {
             self.pos += 1;
