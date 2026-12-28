@@ -561,6 +561,7 @@ impl Parser {
             self.next();
             if ok && self.well_formed {
                 self.dtd_has_decls = true;
+                self.dtd_has_elements = true;
             }
         } else {
             self.fatal_code(73);

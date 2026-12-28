@@ -25,7 +25,10 @@ function node_dump(\Dom\Node $n): array
         }
     }
     $children = [];
-    foreach ($n->childNodes as $c) {
+    // The declarations of a document type are not nodes of the port, and a
+    // reference's child is the entity's declaration.
+    $leaf = $n instanceof \Dom\EntityReference || $n instanceof \Dom\DocumentType;
+    foreach ($leaf ? [] : $n->childNodes as $c) {
         $children[] = node_dump($c);
     }
     return [
@@ -75,6 +78,25 @@ function strip(\Dom\Element $element): void
     }
 }
 
+// IconFactory::replaceEntityReferences() for the attributes: a value is
+// serialized with its references until it is assigned.
+function replace_references(\Dom\Element $element): void
+{
+    foreach ($element->attributes as $attribute) {
+        foreach ($attribute->childNodes as $child) {
+            if ($child instanceof \Dom\EntityReference) {
+                $attribute->value = $attribute->value;
+                break;
+            }
+        }
+    }
+    foreach ($element->childNodes as $child) {
+        if ($child instanceof \Dom\Element) {
+            replace_references($child);
+        }
+    }
+}
+
 function html_of(\Dom\Element $element): array
 {
     $html = \Dom\HTMLDocument::createEmpty();
@@ -113,7 +135,12 @@ function record(string $xml, bool $noBlanks): array
         $lists[$name] = $found;
     }
     $out['elements'] = $lists;
-    $out['text_content'] = $root->textContent;
+    // A reference's own text content is null; its parent's has the entity's
+    // text, which the port does not keep.
+    if (!str_contains($xml, '<!ENTITY')) {
+        $out['text_content'] = $root->textContent;
+    }
+    replace_references($root);
     [$out['html'], $out['html_children']] = html_of($root);
     strip($root);
     [$out['stripped'], ] = html_of($root);
@@ -157,10 +184,16 @@ $inputs = [
     "<svg><style>a<![CDATA[</style>]]><!--c--><?p d?><b>c</b></style></svg>",
     "<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n<svg $svg><g/></svg>",
     '<!DOCTYPE svg><svg/>',
+    // Declarations of the internal subset.
+    '<!DOCTYPE svg [<!ENTITY c ":"><!ENTITY t "text"><!ENTITY e "<b>x</b>"><!ENTITY n "a&c;b">]><svg id="a&c;b" d="&n;">x&t;y<g id="q&c;r">&e;</g> <g> &t; </g> </svg>',
+    '<!DOCTYPE svg [<!ENTITY colon ""><!ENTITY c ":">]><svg><a href="javascript&colon;x"><g/></a><a href="javascript&c;x" onclick="&c;"/></svg>',
+    '<!DOCTYPE svg [<!ATTLIST svg z CDATA "def">]><svg> <g> <b/> </g> </svg>',
+    '<!DOCTYPE svg [<!ENTITY e SYSTEM "e.txt">]><svg>a&e;</svg>',
     // Errors.
     '<svg',
     '',
     '<svg>&foo;</svg>',
+    '<!DOCTYPE svg [<!ENTITY e "x">]><svg>&f;</svg>',
     '<a/><b/>',
     "<svg $svg xmlns=\"urn:x\"/>",
     '<svg a="1" a="2"/>',

@@ -137,7 +137,9 @@ fn answer(case: &Value) -> Value {
         })
         .collect();
     out["elements"] = Value::Object(lists);
-    out["text_content"] = json!(doc.text_content(root));
+    if case.get("text_content").is_some() {
+        out["text_content"] = json!(doc.text_content(root));
+    }
     out["html"] = json!(doc.save_html(root));
     let children: Vec<String> = doc
         .children(root)
@@ -171,6 +173,17 @@ fn create_from_string_matches_php() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// The content model of an element decides which blanks are dropped.
+#[test]
+fn element_declarations_are_refused() {
+    let error = XmlDocument::create_from_string(
+        b"<!DOCTYPE a [<!ELEMENT a (#PCDATA)>]><a> <b/></a>",
+        XmlOptions::default(),
+    )
+    .unwrap_err();
+    assert_eq!(None, error.class());
+}
+
 #[test]
 fn remove_child_of_another_parent_is_not_found() {
     let mut doc =
@@ -200,14 +213,4 @@ fn removed_node_keeps_its_subtree() {
             doc.save_html(b).as_str()
         ),
     );
-}
-
-#[test]
-fn declarations_in_the_internal_subset_are_refused() {
-    let error = XmlDocument::create_from_string(
-        b"<!DOCTYPE a [<!ENTITY e \"x\">]><a>&e;</a>",
-        XmlOptions::default(),
-    )
-    .unwrap_err();
-    assert_eq!(None, error.class());
 }

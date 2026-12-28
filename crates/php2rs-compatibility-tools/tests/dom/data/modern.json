@@ -8719,6 +8719,1026 @@
             "stripped": "<svg></svg>"
         },
         {
+            "xml": "<!DOCTYPE svg [<!ENTITY c \":\"><!ENTITY t \"text\"><!ENTITY e \"<b>x</b>\"><!ENTITY n \"a&c;b\">]><svg id=\"a&c;b\" d=\"&n;\">x&t;y<g id=\"q&c;r\">&e;</g> <g> &t; </g> </svg>",
+            "no_blanks": true,
+            "tree": [
+                9,
+                "#document",
+                null,
+                null,
+                null,
+                null,
+                [],
+                [
+                    [
+                        10,
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        null,
+                        [],
+                        []
+                    ],
+                    [
+                        1,
+                        "svg",
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        [
+                            [
+                                "id",
+                                "id",
+                                null,
+                                null,
+                                "a:b"
+                            ],
+                            [
+                                "d",
+                                "d",
+                                null,
+                                null,
+                                "a:b"
+                            ]
+                        ],
+                        [
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                "x",
+                                [],
+                                []
+                            ],
+                            [
+                                5,
+                                "t",
+                                null,
+                                null,
+                                null,
+                                null,
+                                [],
+                                []
+                            ],
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                "y",
+                                [],
+                                []
+                            ],
+                            [
+                                1,
+                                "g",
+                                "g",
+                                null,
+                                null,
+                                null,
+                                [
+                                    [
+                                        "id",
+                                        "id",
+                                        null,
+                                        null,
+                                        "q:r"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        5,
+                                        "e",
+                                        null,
+                                        null,
+                                        null,
+                                        null,
+                                        [],
+                                        []
+                                    ]
+                                ]
+                            ],
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                " ",
+                                [],
+                                []
+                            ],
+                            [
+                                1,
+                                "g",
+                                "g",
+                                null,
+                                null,
+                                null,
+                                [],
+                                [
+                                    [
+                                        3,
+                                        "#text",
+                                        null,
+                                        null,
+                                        null,
+                                        " ",
+                                        [],
+                                        []
+                                    ],
+                                    [
+                                        5,
+                                        "t",
+                                        null,
+                                        null,
+                                        null,
+                                        null,
+                                        [],
+                                        []
+                                    ],
+                                    [
+                                        3,
+                                        "#text",
+                                        null,
+                                        null,
+                                        null,
+                                        " ",
+                                        [],
+                                        []
+                                    ]
+                                ]
+                            ],
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                " ",
+                                [],
+                                []
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "get_attribute": {
+                "xmlns": null,
+                "xmlns:xlink": null,
+                "id": "a:b",
+                "viewBox": null,
+                "xlink:href": null,
+                "missing": null
+            },
+            "elements": {
+                "svg": [
+                    "svg"
+                ],
+                "g": [
+                    "g",
+                    "g"
+                ],
+                "s:svg": [],
+                "*": [
+                    "svg",
+                    "g",
+                    "g"
+                ]
+            },
+            "html": "<svg id=\"a:b\" d=\"a:b\">x&t;y<g id=\"q:r\">&e;</g> <g> &t; </g> </svg>",
+            "html_children": [
+                "x",
+                "&t;",
+                "y",
+                "<g id=\"q:r\">&e;</g>",
+                " ",
+                "<g> &t; </g>",
+                " "
+            ],
+            "stripped": "<svg id=\"a:b\" d=\"a:b\">x&t;y<g id=\"q:r\">&e;</g> <g> &t; </g> </svg>"
+        },
+        {
+            "xml": "<!DOCTYPE svg [<!ENTITY c \":\"><!ENTITY t \"text\"><!ENTITY e \"<b>x</b>\"><!ENTITY n \"a&c;b\">]><svg id=\"a&c;b\" d=\"&n;\">x&t;y<g id=\"q&c;r\">&e;</g> <g> &t; </g> </svg>",
+            "no_blanks": false,
+            "tree": [
+                9,
+                "#document",
+                null,
+                null,
+                null,
+                null,
+                [],
+                [
+                    [
+                        10,
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        null,
+                        [],
+                        []
+                    ],
+                    [
+                        1,
+                        "svg",
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        [
+                            [
+                                "id",
+                                "id",
+                                null,
+                                null,
+                                "a:b"
+                            ],
+                            [
+                                "d",
+                                "d",
+                                null,
+                                null,
+                                "a:b"
+                            ]
+                        ],
+                        [
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                "x",
+                                [],
+                                []
+                            ],
+                            [
+                                5,
+                                "t",
+                                null,
+                                null,
+                                null,
+                                null,
+                                [],
+                                []
+                            ],
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                "y",
+                                [],
+                                []
+                            ],
+                            [
+                                1,
+                                "g",
+                                "g",
+                                null,
+                                null,
+                                null,
+                                [
+                                    [
+                                        "id",
+                                        "id",
+                                        null,
+                                        null,
+                                        "q:r"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        5,
+                                        "e",
+                                        null,
+                                        null,
+                                        null,
+                                        null,
+                                        [],
+                                        []
+                                    ]
+                                ]
+                            ],
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                " ",
+                                [],
+                                []
+                            ],
+                            [
+                                1,
+                                "g",
+                                "g",
+                                null,
+                                null,
+                                null,
+                                [],
+                                [
+                                    [
+                                        3,
+                                        "#text",
+                                        null,
+                                        null,
+                                        null,
+                                        " ",
+                                        [],
+                                        []
+                                    ],
+                                    [
+                                        5,
+                                        "t",
+                                        null,
+                                        null,
+                                        null,
+                                        null,
+                                        [],
+                                        []
+                                    ],
+                                    [
+                                        3,
+                                        "#text",
+                                        null,
+                                        null,
+                                        null,
+                                        " ",
+                                        [],
+                                        []
+                                    ]
+                                ]
+                            ],
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                " ",
+                                [],
+                                []
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "get_attribute": {
+                "xmlns": null,
+                "xmlns:xlink": null,
+                "id": "a:b",
+                "viewBox": null,
+                "xlink:href": null,
+                "missing": null
+            },
+            "elements": {
+                "svg": [
+                    "svg"
+                ],
+                "g": [
+                    "g",
+                    "g"
+                ],
+                "s:svg": [],
+                "*": [
+                    "svg",
+                    "g",
+                    "g"
+                ]
+            },
+            "html": "<svg id=\"a:b\" d=\"a:b\">x&t;y<g id=\"q:r\">&e;</g> <g> &t; </g> </svg>",
+            "html_children": [
+                "x",
+                "&t;",
+                "y",
+                "<g id=\"q:r\">&e;</g>",
+                " ",
+                "<g> &t; </g>",
+                " "
+            ],
+            "stripped": "<svg id=\"a:b\" d=\"a:b\">x&t;y<g id=\"q:r\">&e;</g> <g> &t; </g> </svg>"
+        },
+        {
+            "xml": "<!DOCTYPE svg [<!ENTITY colon \"\"><!ENTITY c \":\">]><svg><a href=\"javascript&colon;x\"><g/></a><a href=\"javascript&c;x\" onclick=\"&c;\"/></svg>",
+            "no_blanks": true,
+            "tree": [
+                9,
+                "#document",
+                null,
+                null,
+                null,
+                null,
+                [],
+                [
+                    [
+                        10,
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        null,
+                        [],
+                        []
+                    ],
+                    [
+                        1,
+                        "svg",
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        [],
+                        [
+                            [
+                                1,
+                                "a",
+                                "a",
+                                null,
+                                null,
+                                null,
+                                [
+                                    [
+                                        "href",
+                                        "href",
+                                        null,
+                                        null,
+                                        "javascriptx"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        1,
+                                        "g",
+                                        "g",
+                                        null,
+                                        null,
+                                        null,
+                                        [],
+                                        []
+                                    ]
+                                ]
+                            ],
+                            [
+                                1,
+                                "a",
+                                "a",
+                                null,
+                                null,
+                                null,
+                                [
+                                    [
+                                        "href",
+                                        "href",
+                                        null,
+                                        null,
+                                        "javascript:x"
+                                    ],
+                                    [
+                                        "onclick",
+                                        "onclick",
+                                        null,
+                                        null,
+                                        ":"
+                                    ]
+                                ],
+                                []
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "get_attribute": {
+                "xmlns": null,
+                "xmlns:xlink": null,
+                "id": null,
+                "viewBox": null,
+                "xlink:href": null,
+                "missing": null
+            },
+            "elements": {
+                "svg": [
+                    "svg"
+                ],
+                "g": [
+                    "g"
+                ],
+                "s:svg": [],
+                "*": [
+                    "svg",
+                    "a",
+                    "g",
+                    "a"
+                ]
+            },
+            "html": "<svg><a href=\"javascriptx\"><g></g></a><a href=\"javascript:x\" onclick=\":\"></a></svg>",
+            "html_children": [
+                "<a href=\"javascriptx\"><g></g></a>",
+                "<a href=\"javascript:x\" onclick=\":\"></a>"
+            ],
+            "stripped": "<svg><a href=\"javascriptx\"><g></g></a><a href=\"javascript:x\"></a></svg>"
+        },
+        {
+            "xml": "<!DOCTYPE svg [<!ENTITY colon \"\"><!ENTITY c \":\">]><svg><a href=\"javascript&colon;x\"><g/></a><a href=\"javascript&c;x\" onclick=\"&c;\"/></svg>",
+            "no_blanks": false,
+            "tree": [
+                9,
+                "#document",
+                null,
+                null,
+                null,
+                null,
+                [],
+                [
+                    [
+                        10,
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        null,
+                        [],
+                        []
+                    ],
+                    [
+                        1,
+                        "svg",
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        [],
+                        [
+                            [
+                                1,
+                                "a",
+                                "a",
+                                null,
+                                null,
+                                null,
+                                [
+                                    [
+                                        "href",
+                                        "href",
+                                        null,
+                                        null,
+                                        "javascriptx"
+                                    ]
+                                ],
+                                [
+                                    [
+                                        1,
+                                        "g",
+                                        "g",
+                                        null,
+                                        null,
+                                        null,
+                                        [],
+                                        []
+                                    ]
+                                ]
+                            ],
+                            [
+                                1,
+                                "a",
+                                "a",
+                                null,
+                                null,
+                                null,
+                                [
+                                    [
+                                        "href",
+                                        "href",
+                                        null,
+                                        null,
+                                        "javascript:x"
+                                    ],
+                                    [
+                                        "onclick",
+                                        "onclick",
+                                        null,
+                                        null,
+                                        ":"
+                                    ]
+                                ],
+                                []
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "get_attribute": {
+                "xmlns": null,
+                "xmlns:xlink": null,
+                "id": null,
+                "viewBox": null,
+                "xlink:href": null,
+                "missing": null
+            },
+            "elements": {
+                "svg": [
+                    "svg"
+                ],
+                "g": [
+                    "g"
+                ],
+                "s:svg": [],
+                "*": [
+                    "svg",
+                    "a",
+                    "g",
+                    "a"
+                ]
+            },
+            "html": "<svg><a href=\"javascriptx\"><g></g></a><a href=\"javascript:x\" onclick=\":\"></a></svg>",
+            "html_children": [
+                "<a href=\"javascriptx\"><g></g></a>",
+                "<a href=\"javascript:x\" onclick=\":\"></a>"
+            ],
+            "stripped": "<svg><a href=\"javascriptx\"><g></g></a><a href=\"javascript:x\"></a></svg>"
+        },
+        {
+            "xml": "<!DOCTYPE svg [<!ATTLIST svg z CDATA \"def\">]><svg> <g> <b/> </g> </svg>",
+            "no_blanks": true,
+            "tree": [
+                9,
+                "#document",
+                null,
+                null,
+                null,
+                null,
+                [],
+                [
+                    [
+                        10,
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        null,
+                        [],
+                        []
+                    ],
+                    [
+                        1,
+                        "svg",
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        [],
+                        [
+                            [
+                                1,
+                                "g",
+                                "g",
+                                null,
+                                null,
+                                null,
+                                [],
+                                [
+                                    [
+                                        1,
+                                        "b",
+                                        "b",
+                                        null,
+                                        null,
+                                        null,
+                                        [],
+                                        []
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "get_attribute": {
+                "xmlns": null,
+                "xmlns:xlink": null,
+                "id": null,
+                "viewBox": null,
+                "xlink:href": null,
+                "missing": null
+            },
+            "elements": {
+                "svg": [
+                    "svg"
+                ],
+                "g": [
+                    "g"
+                ],
+                "s:svg": [],
+                "*": [
+                    "svg",
+                    "g",
+                    "b"
+                ]
+            },
+            "text_content": "",
+            "html": "<svg><g><b></b></g></svg>",
+            "html_children": [
+                "<g><b></b></g>"
+            ],
+            "stripped": "<svg><g><b></b></g></svg>"
+        },
+        {
+            "xml": "<!DOCTYPE svg [<!ATTLIST svg z CDATA \"def\">]><svg> <g> <b/> </g> </svg>",
+            "no_blanks": false,
+            "tree": [
+                9,
+                "#document",
+                null,
+                null,
+                null,
+                null,
+                [],
+                [
+                    [
+                        10,
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        null,
+                        [],
+                        []
+                    ],
+                    [
+                        1,
+                        "svg",
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        [],
+                        [
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                " ",
+                                [],
+                                []
+                            ],
+                            [
+                                1,
+                                "g",
+                                "g",
+                                null,
+                                null,
+                                null,
+                                [],
+                                [
+                                    [
+                                        3,
+                                        "#text",
+                                        null,
+                                        null,
+                                        null,
+                                        " ",
+                                        [],
+                                        []
+                                    ],
+                                    [
+                                        1,
+                                        "b",
+                                        "b",
+                                        null,
+                                        null,
+                                        null,
+                                        [],
+                                        []
+                                    ],
+                                    [
+                                        3,
+                                        "#text",
+                                        null,
+                                        null,
+                                        null,
+                                        " ",
+                                        [],
+                                        []
+                                    ]
+                                ]
+                            ],
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                " ",
+                                [],
+                                []
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "get_attribute": {
+                "xmlns": null,
+                "xmlns:xlink": null,
+                "id": null,
+                "viewBox": null,
+                "xlink:href": null,
+                "missing": null
+            },
+            "elements": {
+                "svg": [
+                    "svg"
+                ],
+                "g": [
+                    "g"
+                ],
+                "s:svg": [],
+                "*": [
+                    "svg",
+                    "g",
+                    "b"
+                ]
+            },
+            "text_content": "    ",
+            "html": "<svg> <g> <b></b> </g> </svg>",
+            "html_children": [
+                " ",
+                "<g> <b></b> </g>",
+                " "
+            ],
+            "stripped": "<svg> <g> <b></b> </g> </svg>"
+        },
+        {
+            "xml": "<!DOCTYPE svg [<!ENTITY e SYSTEM \"e.txt\">]><svg>a&e;</svg>",
+            "no_blanks": true,
+            "tree": [
+                9,
+                "#document",
+                null,
+                null,
+                null,
+                null,
+                [],
+                [
+                    [
+                        10,
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        null,
+                        [],
+                        []
+                    ],
+                    [
+                        1,
+                        "svg",
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        [],
+                        [
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                "a",
+                                [],
+                                []
+                            ],
+                            [
+                                5,
+                                "e",
+                                null,
+                                null,
+                                null,
+                                null,
+                                [],
+                                []
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "get_attribute": {
+                "xmlns": null,
+                "xmlns:xlink": null,
+                "id": null,
+                "viewBox": null,
+                "xlink:href": null,
+                "missing": null
+            },
+            "elements": {
+                "svg": [
+                    "svg"
+                ],
+                "g": [],
+                "s:svg": [],
+                "*": [
+                    "svg"
+                ]
+            },
+            "html": "<svg>a&e;</svg>",
+            "html_children": [
+                "a",
+                "&e;"
+            ],
+            "stripped": "<svg>a&e;</svg>"
+        },
+        {
+            "xml": "<!DOCTYPE svg [<!ENTITY e SYSTEM \"e.txt\">]><svg>a&e;</svg>",
+            "no_blanks": false,
+            "tree": [
+                9,
+                "#document",
+                null,
+                null,
+                null,
+                null,
+                [],
+                [
+                    [
+                        10,
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        null,
+                        [],
+                        []
+                    ],
+                    [
+                        1,
+                        "svg",
+                        "svg",
+                        null,
+                        null,
+                        null,
+                        [],
+                        [
+                            [
+                                3,
+                                "#text",
+                                null,
+                                null,
+                                null,
+                                "a",
+                                [],
+                                []
+                            ],
+                            [
+                                5,
+                                "e",
+                                null,
+                                null,
+                                null,
+                                null,
+                                [],
+                                []
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            "get_attribute": {
+                "xmlns": null,
+                "xmlns:xlink": null,
+                "id": null,
+                "viewBox": null,
+                "xlink:href": null,
+                "missing": null
+            },
+            "elements": {
+                "svg": [
+                    "svg"
+                ],
+                "g": [],
+                "s:svg": [],
+                "*": [
+                    "svg"
+                ]
+            },
+            "html": "<svg>a&e;</svg>",
+            "html_children": [
+                "a",
+                "&e;"
+            ],
+            "stripped": "<svg>a&e;</svg>"
+        },
+        {
             "xml": "<svg",
             "no_blanks": true,
             "error": [
@@ -8760,6 +9780,22 @@
         },
         {
             "xml": "<svg>&foo;</svg>",
+            "no_blanks": false,
+            "error": [
+                "DOMException",
+                "XML fragment is not well-formed"
+            ]
+        },
+        {
+            "xml": "<!DOCTYPE svg [<!ENTITY e \"x\">]><svg>&f;</svg>",
+            "no_blanks": true,
+            "error": [
+                "DOMException",
+                "XML fragment is not well-formed"
+            ]
+        },
+        {
+            "xml": "<!DOCTYPE svg [<!ENTITY e \"x\">]><svg>&f;</svg>",
             "no_blanks": false,
             "error": [
                 "DOMException",

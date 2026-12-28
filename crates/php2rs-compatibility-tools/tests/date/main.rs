@@ -12,6 +12,7 @@ mod period;
 mod php_date;
 mod ranges;
 mod relative;
+mod signed_year;
 mod year_after_time;
 mod zone_after;
 mod zones;

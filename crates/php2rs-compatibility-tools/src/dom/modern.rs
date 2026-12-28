@@ -7,6 +7,11 @@
 //! (`scripts/record.sh dom-modern` → `tests/data/modern.json`) and the
 //! WHATWG HTML fragment serialization algorithm.
 //!
+//! A reference to an entity that the document declares stays a node, as in
+//! PHP. Its replacement text is not kept: [`XmlDocument::text_content()`]
+//! leaves it out. An attribute has the value with its references replaced,
+//! and is serialized so (PHP writes `&name;` until `value` is assigned).
+//!
 //! Upstream: none
 
 use std::{error, fmt};
@@ -111,6 +116,7 @@ enum Payload {
     CData(String),
     Comment(String),
     Pi { target: String, data: String },
+    EntityReference(String),
 }
 
 #[derive(Clone, Debug)]
@@ -133,19 +139,20 @@ impl XmlDocument {
     /// # Errors
     ///
     /// [`CreateError`]: an empty or malformed source, or one this crate
-    /// refuses (encodings it does not decode, internal-subset declarations,
-    /// references to declared entities).
+    /// refuses (encodings it does not decode, element
+    /// declarations, whose content models decide which blanks
+    /// `LIBXML_NOBLANKS` drops).
     pub fn create_from_string(source: &[u8], options: XmlOptions) -> Result<Self, CreateError> {
-        let (loaded, declarations) =
-            load_xml_declaring(source, LoadOptions::default()).map_err(|e| match e {
+        let (loaded, declares_elements) = load_xml_declaring(source, LoadOptions::default())
+            .map_err(|e| match e {
                 LoadError::Empty => CreateError::Empty,
                 LoadError::Refused(r) => CreateError::Refused(r),
             })?;
         let doc = loaded.document.ok_or(CreateError::NotWellFormed)?;
-        if declarations {
+        if declares_elements {
             return Err(CreateError::Refused(Refusal {
                 reason: RefusalReason::UnsupportedDocument {
-                    what: "internal subset declarations".into(),
+                    what: "element declarations".into(),
                 },
                 line: 1,
                 column: 0,
@@ -163,7 +170,7 @@ impl XmlDocument {
             out: &mut out,
             no_blanks: options.no_blanks,
         };
-        builder.copy_children(doc.root(), NodeId(0), false)?;
+        builder.copy_children(doc.root(), NodeId(0), false);
         Ok(out)
     }
 
@@ -204,6 +211,7 @@ impl XmlDocument {
             Payload::CData(_) => NodeType::CData,
             Payload::Comment(_) => NodeType::Comment,
             Payload::Pi { .. } => NodeType::ProcessingInstruction,
+            Payload::EntityReference(_) => NodeType::EntityReference,
         }
     }
 
@@ -211,7 +219,7 @@ impl XmlDocument {
     pub fn node_name(&self, id: NodeId) -> &str {
         match &self.nodes[id.0].data {
             Payload::Document => "#document",
-            Payload::DocumentType { name } => name,
+            Payload::DocumentType { name } | Payload::EntityReference(name) => name,
             Payload::Element(e) => &e.name,
             Payload::Text(_) => "#text",
             Payload::CData(_) => "#cdata-section",
@@ -375,6 +383,11 @@ impl XmlDocument {
                 out.push_str(data);
                 out.push('>');
             }
+            Payload::EntityReference(name) => {
+                out.push('&');
+                out.push_str(name);
+                out.push(';');
+            }
         }
     }
 
@@ -501,32 +514,15 @@ struct Builder<'a> {
 }
 
 impl Builder<'_> {
-    fn refuse(&self, id: NodeId, what: &str) -> CreateError {
-        CreateError::Refused(Refusal {
-            reason: RefusalReason::UnsupportedDocument {
-                what: what.to_owned(),
-            },
-            line: self.doc.line(id),
-            column: 0,
-        })
-    }
-
     /// Copies the children of `from` below `to`. `preserve`: an
     /// `xml:space="preserve"` is in scope.
-    fn copy_children(
-        &mut self,
-        from: NodeId,
-        to: NodeId,
-        preserve: bool,
-    ) -> Result<(), CreateError> {
+    fn copy_children(&mut self, from: NodeId, to: NodeId, preserve: bool) {
         let children = self.doc.children(from);
         for (i, &c) in children.iter().enumerate() {
             let data = match self.doc.kind(c) {
                 Kind::Document => continue,
                 Kind::DocumentType { name, .. } => Payload::DocumentType { name: name.clone() },
-                Kind::EntityRef(name) => {
-                    return Err(self.refuse(c, &format!("reference to entity '{name}'")));
-                }
+                Kind::EntityRef(name) => Payload::EntityReference(name.clone()),
                 Kind::Element(e) => {
                     let element = Self::copy_element(e);
                     let preserve = match self.doc.get_attribute(c, "xml:space") {
@@ -535,14 +531,18 @@ impl Builder<'_> {
                         _ => preserve,
                     };
                     let id = self.out.push(to, Payload::Element(element));
-                    self.copy_children(c, id, preserve)?;
+                    self.copy_children(c, id, preserve);
                     continue;
                 }
                 Kind::Text(s) => {
+                    let next_is_reference = children
+                        .get(i + 1)
+                        .is_some_and(|&next| matches!(self.doc.kind(next), Kind::EntityRef(_)));
                     if self.no_blanks
                         && !preserve
                         && !self.doc.has_reference_text(c)
                         && is_blank(s)
+                        && !next_is_reference
                         && self.ignorable(to, i + 1 == children.len())
                     {
                         continue;
@@ -558,7 +558,6 @@ impl Builder<'_> {
             };
             self.out.push(to, data);
         }
-        Ok(())
     }
 
     /// Whether blank text read so far into `parent` is dropped, as observed

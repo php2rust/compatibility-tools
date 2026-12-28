@@ -53,8 +53,7 @@ pub fn load_xml(source: &[u8], options: LoadOptions) -> Result<Loaded, LoadError
     load_xml_declaring(source, options).map(|(loaded, _)| loaded)
 }
 
-/// [`load_xml`], and whether the internal subset declared anything (an
-/// element, attribute list, entity or notation).
+/// [`load_xml`], and whether the internal subset declared an element.
 pub(crate) fn load_xml_declaring(
     source: &[u8],
     options: LoadOptions,
@@ -73,7 +72,7 @@ pub(crate) fn load_xml_declaring(
             document,
             errors: p.errors,
         },
-        p.dtd_has_decls,
+        p.dtd_has_elements,
     ))
 }
 
@@ -156,6 +155,8 @@ pub(crate) struct Parser {
     pub(crate) has_doctype: bool,
     /// The DOCTYPE declared something (no "no DTD found" then).
     pub(crate) dtd_has_decls: bool,
+    /// It declared an element.
+    pub(crate) dtd_has_elements: bool,
     pub(crate) has_external_subset: bool,
     pub(crate) has_pe_refs: bool,
     pub(crate) standalone: i8,
@@ -265,6 +266,7 @@ impl Parser {
             in_subset: false,
             has_doctype: false,
             dtd_has_decls: false,
+            dtd_has_elements: false,
             has_external_subset: false,
             has_pe_refs: false,
             standalone: -1,
