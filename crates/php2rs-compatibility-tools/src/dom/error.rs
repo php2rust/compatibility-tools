@@ -86,7 +86,7 @@ pub enum RefusalReason {
     /// entity references); `line` is in the document.
     UnsupportedInstance { what: String },
     /// A document construct `Dom\XMLDocument` support here does not model
-    /// (internal-subset declarations, references to declared entities).
+    /// (element declarations of the internal subset).
     UnsupportedDocument { what: String },
 }
 
