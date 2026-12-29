@@ -166,14 +166,17 @@ but one digit.
 
 `scripts/record.sh intl-format-number` records `tests/intl_format/data/number.json`;
 `scripts/intl_format_number_data.py` writes the four tables from it.
-`scripts/record.sh intl-format-parse` records `tests/intl_format/data/parse.json`.
+`scripts/record.sh intl-format-parse` records `tests/intl_format/data/parse.json`,
+`scripts/record.sh intl-format-number-patterns` `tests/intl_format/data/number_patterns.json`.
 
 | Contract | Evidence |
 |---|---|
-| `new NumberFormatter($locale, $style)` for `DECIMAL`, `PERCENT`, `CURRENCY`: the ICU locale (`getLocale()`), `ValueError` for a locale ICU has no data for, `IntlException` (`Constructor failed`) for a style ICU does not know; `getPattern()` before `setAttribute()` | `locales`: the 3 patterns of each of ICU's 906 locales, all 2,718 equal; `probes`, `errors` |
+| `new NumberFormatter($locale, $style)` for `DECIMAL`, `PERCENT`, `CURRENCY`, `SCIENTIFIC`: the ICU locale (`getLocale()`), `ValueError` for a locale ICU has no data for, `IntlException` (`Constructor failed`) for a style ICU does not know | `locales`: the 3 patterns of each of ICU's 906 locales, all 2,718 equal; `probes`, `errors` |
 | The locale keyword `numbers` with a numbering system with ten digits (`ar@numbers=arab`): the locale's patterns, symbols and approximately sign for the system, its digits; `IntlException` (`Constructor failed`) for a name ICU does not know; `parse()` | numbering.json: 906 locales x 78 systems x 3 styles x 5 numbers (as one md5 per locale), 11 locales in full, `parse()` of their 4,290 `DECIMAL` texts (55 refused), all equal |
 | `format($num)` with an int or a float: grouping (primary and secondary), the minus sign, `-0`, `INF`, `NAN`, floats up to `1.8e308` and down to `5e-324`, each locale's digits and symbols | `corpus`: 38 numbers x 3 styles x 30 locales |
 | `formatCurrency($amount, $currency)`: each locale's symbols, ICU's currency spacing, the currency's fraction digits and separators, codes taken as ICU takes them (the first three letters, uppercased, `""` is `XXX`; `false` otherwise) | `corpus`: 38 amounts x 9 currencies x 30 locales (with the styles, all 13,680 equal); `locales` (spacing in every locale), `specific`, `codes`: all equal |
+| `setPattern()` and `from_pattern()` (`PATTERN_DECIMAL`, and the patterns of `MessageFormatter`): digits, significant digits (`@`), rounding increments (`0.05`), exponents (`##0.00E+0`), padding (`*x`), a currency sign as decimal separator, the negative subpattern; ICU's errors; what the setters set before that stays; `getPattern()` after any setter | number_patterns.json `patterns`: 676 (2 refused), `steps`: 500 formatters with setters in any order, `constructor`, `messages`; four more random recordings with 24,000 formatters each way, all equal |
+| The `SCIENTIFIC` style: exponent, its sign and symbol, engineering notation, attributes | number_patterns.json `scientific`: the 906 locales, all equal; `steps` |
 | `format($num, $type)` with `TYPE_DEFAULT`, `TYPE_INT32` (wraps), `TYPE_INT64`, `TYPE_DOUBLE`; `ValueError` for `TYPE_CURRENCY` | `types` |
 | `setAttribute()` with each attribute intl-extra sets: grouping, the integer, fraction and significant digits, the multiplier, the rounding mode and increment, the format width and padding position, the decimal separator always shown; its `true` or `false` | `attributes`: 19 attributes x 3 to 7 values x 3 styles x 5 locales x 8 numbers, all 8,280 equal |
 | `getAttribute()` of every attribute (0 to 20) after `setAttribute()`: the digits ICU formats with, the multiplier, the increment it rounds to (0 when it ignores one), PHP's `false` for ICU's -1 | getters.json `number`: 8 locales x 3 styles x 86 sequences, every getter and 10 formats, all 121,968 equal |
@@ -187,7 +190,7 @@ but one digit.
 
 These are refused (`Error::Unsupported`), never formatted differently:
 
-- the `SCIENTIFIC` style and the rule-based styles (`SPELLOUT`,
+- the rule-based styles (`SPELLOUT`,
   `ORDINAL`, `DURATION`), and the other styles ICU knows
   (`PATTERN_DECIMAL`, `CURRENCY_ACCOUNTING`, ...);
 - locale keywords other than `numbers` (`@currency=`, ...): ICU changes the
@@ -196,13 +199,11 @@ These are refused (`Error::Unsupported`), never formatted differently:
   (`native`, `traditional`, `finance`, `default`); `parse()` with `hanidec`;
   `IntlDateFormatter::parse()` with `@numbers=`; the POSIX locales (`C`, `POSIX`) and
   grandfathered tags;
-- rounding increments other than 1, 2, 5 or 25 times a power of ten, the
-  rounding mode `ROUND_UNNECESSARY` and padding positions ICU does not
-  know;
+- the rounding mode `ROUND_UNNECESSARY`, padding positions ICU does not
+  know, and a pattern with a padding of several characters;
 - floats out of the `int` range as `TYPE_INT32` or `TYPE_INT64`;
-- `getPattern()` after `setAttribute()` or `setTextAttribute()` (ICU
-  writes a new pattern), `setPattern()`, `parseCurrency()`: not written
-  yet;
+- `parseCurrency()`: not written yet (ICU also reads the names of the
+  currencies, in every locale);
 - `parse()` with another style than `DECIMAL`, or after prefixes,
   suffixes, the multiplier, the padding or the zero digit were changed;
 - `getSymbol()` and `setSymbol()` of ICU's digit symbols (after

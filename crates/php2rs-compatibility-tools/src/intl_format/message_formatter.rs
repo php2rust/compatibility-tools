@@ -25,6 +25,7 @@ use std::fmt::{self, Display, Formatter, Write as _};
 use icu_plurals::PluralCategory;
 
 use crate::intl_format::message_pattern::{ArgType, MessagePattern, Part, PartType, Status};
+use crate::intl_format::number_pattern::{self, PatternError};
 use crate::intl_format::plural_rules::PluralRules;
 use crate::intl_format::{Error, IntlDateFormatter, Number, NumberFormatter};
 use crate::value::datetime::{DateTime, DateTimeImmutable};
@@ -142,6 +143,25 @@ struct Failure {
     message: String,
 }
 
+/// What the constructor throws when ICU does not make the formatter. The
+/// parse error of a number pattern has no offset.
+fn creation_failure(status: Status) -> MessageError {
+    MessageError::Intl {
+        code: status.code,
+        message: if status == Status::PATTERN_SYNTAX {
+            format!(
+                "pattern syntax error (parse error at offset 0): {}",
+                status.name
+            )
+        } else {
+            format!(
+                "msgfmt_create: message formatter creation failed: {}",
+                status.name
+            )
+        },
+    }
+}
+
 /// The state of a plural argument while its sub-message is formatted
 /// (ICU's `PluralSelectorContext`).
 struct PluralContext<'a> {
@@ -173,13 +193,7 @@ impl MessageFormatter {
             Some(l) if !l.is_empty() => l.to_owned(),
             _ => intl::Locale::get_default(),
         };
-        let failed = |status: Status| MessageError::Intl {
-            code: status.code,
-            message: format!(
-                "msgfmt_create: message formatter creation failed: {}",
-                status.name
-            ),
-        };
+        let failed = creation_failure;
         if pattern.is_empty() {
             return Err(failed(Status::ILLEGAL_ARGUMENT));
         }
@@ -219,10 +233,7 @@ impl MessageFormatter {
     /// ICU's `cacheExplicitFormats()`: the simple arguments' formats, and
     /// a numbered argument with two types is `U_ARGUMENT_TYPE_MISMATCH`
     /// (`umsg_open()`).
-    fn cache_formats(
-        &mut self,
-        failed: impl Fn(Status) -> MessageError,
-    ) -> Result<(), MessageError> {
+    fn cache_formats(&mut self, failed: fn(Status) -> MessageError) -> Result<(), MessageError> {
         let mut types: HashMap<i32, PhpType> = HashMap::new();
         let mut conflict = false;
         let parts = self.msg.parts.clone();
@@ -283,10 +294,16 @@ impl MessageFormatter {
                     _ if trim(style).starts_with("::") => {
                         return Err(MessageError::Unsupported("number skeletons".to_owned()));
                     }
-                    _ => (
-                        NumberFormatter::with_pattern(locale, style)?,
-                        PhpType::Double,
-                    ),
+                    _ => {
+                        let pattern = number_pattern::parse(style).map_err(|e| match e {
+                            PatternError::Icu(status) => creation_failure(status),
+                            PatternError::Unsupported(what) => MessageError::Unsupported(what),
+                        })?;
+                        (
+                            NumberFormatter::with_pattern(locale, pattern)?,
+                            PhpType::Double,
+                        )
+                    }
                 };
                 Ok((SubFormat::Number(Box::new(formatter)), ty))
             }

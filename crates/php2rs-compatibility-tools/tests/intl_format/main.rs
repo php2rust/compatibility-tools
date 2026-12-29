@@ -11,6 +11,7 @@ mod date_setters;
 mod getters;
 mod message_formatter;
 mod number;
+mod number_patterns;
 mod numbering;
 mod parse;
 mod time_zone;

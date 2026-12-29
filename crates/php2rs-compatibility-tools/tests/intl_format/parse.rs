@@ -90,7 +90,7 @@ fn compare(
             let ok = same(want, got)
                 && answer[1].as_i64() == Some(offset)
                 && answer[2].as_i64() == Some(i64::from(f.get_error_code()))
-                && answer[3].as_str() == Some(f.get_error_message());
+                && answer[3].as_str() == Some(&*f.get_error_message());
             (!ok).then(|| {
                 format!(
                     "php {want} {} {} {} port {got:?} {offset} {} {}",
@@ -264,7 +264,7 @@ fn errors() {
                     .unwrap();
                 same(&row[2], got)
                     && row[3].as_i64() == Some(i64::from(f.get_error_code()))
-                    && row[4].as_str() == Some(f.get_error_message())
+                    && row[4].as_str() == Some(&*f.get_error_message())
             }
             "type" => {
                 let ty = i32::try_from(row[1].as_i64().unwrap()).unwrap();
@@ -274,7 +274,7 @@ fn errors() {
                 f.parse("x", NumberFormatter::TYPE_DOUBLE, None).unwrap();
                 f.parse("1", NumberFormatter::TYPE_DOUBLE, None).unwrap();
                 row[1].as_i64() == Some(i64::from(f.get_error_code()))
-                    && row[2].as_str() == Some(f.get_error_message())
+                    && row[2].as_str() == Some(&*f.get_error_message())
             }
             "style" => {
                 let style = i32::try_from(row[1].as_i64().unwrap()).unwrap();

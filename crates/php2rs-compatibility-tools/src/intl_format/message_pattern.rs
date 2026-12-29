@@ -28,6 +28,11 @@ impl Status {
     pub const ILLEGAL_ARGUMENT: Self = Self::new(1, "U_ILLEGAL_ARGUMENT_ERROR");
     pub const INTERNAL_PROGRAM: Self = Self::new(5, "U_INTERNAL_PROGRAM_ERROR");
     pub const INDEX_OUTOFBOUNDS: Self = Self::new(8, "U_INDEX_OUTOFBOUNDS_ERROR");
+    pub const UNQUOTED_SPECIAL: Self = Self::new(65_555, "U_UNQUOTED_SPECIAL");
+    pub const UNEXPECTED_TOKEN: Self = Self::new(65_792, "U_UNEXPECTED_TOKEN");
+    pub const MALFORMED_EXPONENTIAL_PATTERN: Self =
+        Self::new(65_795, "U_MALFORMED_EXPONENTIAL_PATTERN");
+    pub const MULTIPLE_PAD_SPECIFIERS: Self = Self::new(65_798, "U_MULTIPLE_PAD_SPECIFIERS");
     pub const PATTERN_SYNTAX: Self = Self::new(65_799, "U_PATTERN_SYNTAX_ERROR");
     pub const UNMATCHED_BRACES: Self = Self::new(65_801, "U_UNMATCHED_BRACES");
     pub const ARGUMENT_TYPE_MISMATCH: Self = Self::new(65_804, "U_ARGUMENT_TYPE_MISMATCH");

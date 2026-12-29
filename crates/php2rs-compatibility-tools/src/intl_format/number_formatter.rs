@@ -1,6 +1,7 @@
 //! `NumberFormatter`: `new NumberFormatter($locale, $style)`, `format()`,
 //! `formatCurrency()`, `parse()` (`number_parse.rs`), the getters and the
 //! setters of the attributes, the text attributes and the symbols,
+//! `getPattern()` and `setPattern()` (`number_pattern.rs`),
 //! `getErrorCode()` and `getErrorMessage()`.
 //!
 //! The numbers are exact decimals (`fixed_decimal`): a float is its
@@ -10,6 +11,7 @@
 //! Upstream: none (PHP's ext/intl)
 
 use std::cell::Cell;
+use std::cmp::Ordering;
 use std::iter;
 
 use fixed_decimal::{RoundingIncrement, UnsignedDecimal, UnsignedRoundingMode};
@@ -19,8 +21,8 @@ use icu_properties::props::GeneralCategory;
 use crate::intl;
 use crate::intl_format::number_data::{self, Locale, SYMBOLS};
 use crate::intl_format::number_parse::{self, Setup, Value};
-use crate::intl_format::number_pattern::{self, Pattern, Properties, Token};
-use crate::intl_format::{Error, date_patterns};
+use crate::intl_format::number_pattern::{self, Pattern, PatternError, Properties, Token};
+use crate::intl_format::{Error, date_patterns, message_pattern};
 
 /// A number `format()` takes: PHP's `int|float`.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -37,8 +39,6 @@ pub struct NumberFormatter {
     style: i32,
     data: Locale,
     pattern: Pattern,
-    /// The style's pattern, while no attribute changed it.
-    pattern_text: Option<&'static str>,
     /// The positive prefix and suffix, the negative prefix and suffix
     /// `setTextAttribute()` set: written as they are.
     affixes: [Option<String>; 4],
@@ -49,6 +49,8 @@ pub struct NumberFormatter {
     /// `PARSE_INT_ONLY` and `LENIENT_PARSE`.
     parse_int_only: bool,
     lenient_parse: bool,
+    /// How many numbers were formatted with these settings.
+    calls: Cell<u32>,
     /// What the last `format()`, `formatCurrency()` or `parse()` call set
     /// (`getErrorCode()`).
     error: Cell<Status>,
@@ -68,7 +70,44 @@ enum Rounded {
         max_int: i32,
         /// The fraction digits shown at least.
         min_frac: i32,
+        /// The power of ten written after the number.
+        exponent: Option<i32>,
     },
+}
+
+/// How a number with an exponent is written.
+#[derive(Debug, Clone, Copy)]
+struct Scientific {
+    /// The exponent is a multiple of this (`##0E0`), or this many integer
+    /// digits are shown (`000E0`); -1 is one digit.
+    interval: i32,
+    /// Whether all the integer digits of the interval are shown.
+    all_digits: bool,
+}
+
+impl Scientific {
+    /// The power of ten to multiply a number of this magnitude by.
+    const fn multiplier(self, magnitude: i32) -> i32 {
+        let digits = if self.all_digits {
+            self.interval
+        } else if self.interval <= 1 {
+            1
+        } else {
+            magnitude.rem_euclid(self.interval) + 1
+        };
+        digits - magnitude - 1
+    }
+}
+
+/// What [`NumberFormatter::precision`] gives.
+struct Shape {
+    precision: Precision,
+    min_int: i32,
+    max_int: i32,
+    /// The fraction digits `getAttribute()` reports.
+    min_frac: i32,
+    max_frac: i32,
+    scientific: Option<Scientific>,
 }
 
 /// An ICU error code `getErrorCode()` reports, with its message.
@@ -81,6 +120,8 @@ enum Status {
     Parse,
     /// `U_INVALID_CHAR_FOUND`: an offset inside a UTF-8 sequence.
     InvalidChar,
+    /// `setPattern()` failed: the code and its name.
+    Pattern(message_pattern::Status),
 }
 
 impl Status {
@@ -90,16 +131,24 @@ impl Status {
             Self::InvalidFormat => 3,
             Self::Parse => 9,
             Self::InvalidChar => 10,
+            Self::Pattern(status) => status.code,
         }
     }
 
-    const fn message(self) -> &'static str {
+    fn message(self) -> String {
         match self {
             Self::Zero => "U_ZERO_ERROR",
             Self::InvalidFormat => "Number parsing failed: U_INVALID_FORMAT_ERROR",
             Self::Parse => "Number parsing failed: U_PARSE_ERROR",
             Self::InvalidChar => "Invalid UTF-8 offset: U_INVALID_CHAR_FOUND",
+            Self::Pattern(status) => {
+                return format!(
+                    "Error setting pattern value at line 0, offset 0: {}",
+                    status.name
+                );
+            }
         }
+        .to_owned()
     }
 }
 
@@ -141,6 +190,14 @@ struct Currency<'a> {
     code: &'a str,
     symbol: &'a str,
     digits: i32,
+    /// Whether the number is an amount of money: the pattern has a
+    /// currency sign (prefixes and suffixes set as text do not change it),
+    /// a currency was set as text (`NumberPropertyMapper`'s
+    /// `useCurrency`), or `formatCurrency()` names it.
+    is_amount: bool,
+    /// ICU formats the first two numbers in another way than those after
+    /// them ([`NumberFormatter::decorate`]).
+    is_early: bool,
     /// Its own decimal and grouping separators in the locale, if any.
     separators: Option<(&'static str, &'static str)>,
 }
@@ -265,8 +322,8 @@ impl NumberFormatter {
     pub const MONETARY_GROUPING_SEPARATOR_SYMBOL: i32 = 17;
 
     /// `new NumberFormatter($locale, $style)`: `None` or `""` is
-    /// `Locale::getDefault()`. The `DECIMAL`, `PERCENT` and `CURRENCY`
-    /// styles are written; the others ICU knows are refused.
+    /// `Locale::getDefault()`. The `DECIMAL`, `PERCENT`, `CURRENCY` and
+    /// `SCIENTIFIC` styles are written; the others ICU knows are refused.
     pub fn new(locale: Option<&str>, style: i32) -> Result<Self, Error> {
         let locale = match locale {
             Some(l) if !l.is_empty() => l.to_owned(),
@@ -282,9 +339,7 @@ impl NumberFormatter {
             Self::DECIMAL => 0,
             Self::CURRENCY => 2,
             Self::PERCENT => 1,
-            Self::SCIENTIFIC => {
-                return Err(Error::Unsupported("the SCIENTIFIC style".to_owned()));
-            }
+            Self::SCIENTIFIC => 3,
             Self::SPELLOUT | Self::ORDINAL | Self::DURATION => {
                 return Err(Error::Unsupported(
                     "the rule-based styles (SPELLOUT, ORDINAL, DURATION)".to_owned(),
@@ -318,30 +373,37 @@ impl NumberFormatter {
                 )));
             }
         }
-        let pattern_text = data.patterns[index];
-        let pattern = number_pattern::parse(pattern_text)?;
+        let pattern = number_pattern::parse_style(data.patterns[index])?;
         Ok(Self {
             locale: id,
             style,
             data,
             pattern,
-            pattern_text: Some(pattern_text),
             affixes: Default::default(),
             currency: None,
             symbols: Default::default(),
             parse_int_only: false,
             lenient_parse: false,
+            calls: Cell::new(0),
             error: Cell::new(Status::Zero),
         })
     }
 
-    /// A `DECIMAL` formatter whose pattern is `pattern` (ICU's
-    /// `DecimalFormat::applyPattern()`: the locale's symbols stay), as
-    /// `MessageFormatter` makes for `{0,number,#,##0.00}`.
-    pub(crate) fn with_pattern(locale: Option<&str>, pattern: &str) -> Result<Self, Error> {
+    /// `new NumberFormatter($locale, NumberFormatter::PATTERN_DECIMAL,
+    /// $pattern)`.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::new`], and PHP's `IntlException` for a pattern ICU does
+    /// not read.
+    pub fn from_pattern(locale: Option<&str>, pattern: &str) -> Result<Self, Error> {
+        Self::with_pattern(locale, number_pattern::parse_style(pattern)?)
+    }
+
+    /// A formatter with a parsed pattern.
+    pub(crate) fn with_pattern(locale: Option<&str>, pattern: Pattern) -> Result<Self, Error> {
         let mut formatter = Self::new(locale, Self::DECIMAL)?;
-        formatter.pattern = number_pattern::parse(pattern)?;
-        formatter.pattern_text = None;
+        formatter.pattern = pattern;
         Ok(formatter)
     }
 
@@ -355,11 +417,72 @@ impl NumberFormatter {
         self.style
     }
 
-    /// `getPattern()`: the style's pattern. After `setAttribute()` ICU
-    /// writes a new pattern, which this port does not.
-    pub fn pattern(&self) -> Result<&'static str, Error> {
-        self.pattern_text
-            .ok_or_else(|| Error::Unsupported("getPattern() after setAttribute()".to_owned()))
+    /// `getPattern()`: a pattern for the settings, as ICU writes it.
+    pub fn pattern(&self) -> String {
+        let mut p = self.pattern.properties.clone();
+        let mut rounds =
+            p.rounding_increment != 0.0 && !ignore_increment(p.rounding_increment, p.max_frac);
+        if self.uses_currency() {
+            // The digits are those of the currency.
+            let shape = self.shape(&self.own_currency());
+            (p.min_frac, p.max_frac) = (shape.min_frac, shape.max_frac);
+            rounds = false;
+            if let Precision::Increment {
+                increment,
+                min_frac,
+            } = shape.precision
+            {
+                (p.min_frac, p.max_frac) = (min_frac, min_frac);
+                p.rounding_increment = increment;
+                rounds = !ignore_increment(increment, min_frac);
+            }
+        }
+        let pattern = &self.pattern;
+        let own = |index: usize, text: &str| {
+            let set = self.affixes[index].as_deref().map(number_pattern::quote);
+            set.unwrap_or_else(|| text.to_owned())
+        };
+        let (negative_prefix, negative_suffix) = pattern.negative.as_ref().map_or_else(
+            || {
+                (
+                    format!("-{}", pattern.positive_prefix.text),
+                    pattern.positive_suffix.text.clone(),
+                )
+            },
+            |(prefix, suffix)| (prefix.text.clone(), suffix.text.clone()),
+        );
+        let affixes = [
+            own(0, &pattern.positive_prefix.text),
+            own(1, &pattern.positive_suffix.text),
+            own(2, &negative_prefix),
+            own(3, &negative_suffix),
+        ];
+        number_pattern::write(&p, affixes.each_ref().map(String::as_str), rounds)
+    }
+
+    /// `setPattern($pattern)`: `false` (PHP's) for a pattern ICU does not
+    /// read, with the error code. The texts `setTextAttribute()` set, the
+    /// rounding mode and a multiplier that is not a power of ten stay.
+    ///
+    /// # Errors
+    ///
+    /// `Error::Unsupported` for a pattern ICU reads and this port does not.
+    pub fn set_pattern(&mut self, pattern: &str) -> Result<bool, Error> {
+        let mut pattern = match number_pattern::parse(pattern) {
+            Ok(pattern) => pattern,
+            Err(PatternError::Icu(status)) => {
+                self.error.set(Status::Pattern(status));
+                return Ok(false);
+            }
+            Err(error) => return Err(error.into()),
+        };
+        self.error.set(Status::Zero);
+        self.calls.set(0);
+        let old = &self.pattern.properties;
+        pattern.properties.rounding_mode = old.rounding_mode;
+        pattern.properties.multiplier = old.multiplier;
+        self.pattern = pattern;
+        Ok(true)
     }
 
     /// `setAttribute($attribute, $value)`: what ICU's `DecimalFormat` does
@@ -372,6 +495,7 @@ impl NumberFormatter {
             Number::Float(f) => f,
         };
         let int = int32(value)?;
+        self.calls.set(0);
         let p = &mut self.pattern.properties;
         match attribute {
             Self::PARSE_INT_ONLY => {
@@ -427,7 +551,6 @@ impl NumberFormatter {
             Self::MAX_SIGNIFICANT_DIGITS => set_max(&mut p.min_sig, &mut p.max_sig, int),
             _ => return Ok(false),
         }
-        self.pattern_text = None;
         Ok(true)
     }
 
@@ -452,8 +575,8 @@ impl NumberFormatter {
                 ));
             }
         };
-        let currency = self.currency_of(self.currency_code());
-        self.write(number, &currency, false).map(Some)
+        let currency = self.own_currency();
+        self.write(number, &currency).map(Some)
     }
 
     /// `formatCurrency($amount, $currency)`: `None` (PHP's `false`) for a
@@ -470,8 +593,10 @@ impl NumberFormatter {
             }
             code.to_ascii_uppercase()
         };
-        let currency = self.currency_of(&code);
-        self.write(Number::Float(amount), &currency, true).map(Some)
+        let mut currency = self.currency_of(&code);
+        currency.is_amount = true;
+        currency.is_early |= self.currency.as_ref() != Some(&code);
+        self.write(Number::Float(amount), &currency).map(Some)
     }
 
     /// The formatter's currency: the one `setTextAttribute(CURRENCY_CODE)`
@@ -484,10 +609,16 @@ impl NumberFormatter {
         }
     }
 
+    /// The currency `format()` writes: a pattern with a currency sign takes
+    /// that of the locale's region if none is set.
+    fn own_currency(&self) -> Currency<'_> {
+        self.currency_of(self.currency.as_deref().unwrap_or(self.data.currency))
+    }
+
     /// A currency's symbol, code and digits, as the formatter writes it:
     /// the symbols `setSymbol()` set win for the formatter's own currency.
     fn currency_of<'a>(&'a self, code: &'a str) -> Currency<'a> {
-        let own = code == self.currency_code();
+        let own = code == self.currency.as_deref().unwrap_or(self.data.currency);
         let custom = |index: usize| {
             if own {
                 self.symbols[index].as_deref()
@@ -499,6 +630,8 @@ impl NumberFormatter {
             code: custom(symbol::INTL_CURRENCY).unwrap_or(code),
             symbol: custom(symbol::CURRENCY).unwrap_or_else(|| self.data.currency_symbol(code)),
             digits: i32::from(number_data::currency_digits(code)),
+            is_amount: self.uses_currency(),
+            is_early: self.calls.get() < EARLY_CALLS,
             separators: self.data.currency_separators(code),
         }
     }
@@ -516,7 +649,7 @@ impl NumberFormatter {
     }
 
     /// `getErrorMessage()`.
-    pub const fn get_error_message(&self) -> &'static str {
+    pub fn get_error_message(&self) -> String {
         self.error.get().message()
     }
 
@@ -661,8 +794,9 @@ impl NumberFormatter {
             )));
         }
         if self.affixes.iter().any(Option::is_some)
-            || !pattern.positive_prefix.is_empty()
-            || !pattern.positive_suffix.is_empty()
+            || !pattern.positive_prefix.tokens.is_empty()
+            || !pattern.positive_suffix.tokens.is_empty()
+            || p.min_exponent != -1
             || pattern.negative.is_some()
             || p.multiplier != 1
             || p.magnitude_multiplier != 0
@@ -712,8 +846,15 @@ impl NumberFormatter {
         let p = &self.pattern.properties;
         let int = |v: i32| Some(Number::Int(i64::from(v)));
         let flag = |b: bool| Some(Number::Int(i64::from(b)));
-        let currency = self.currency_of(self.currency_code());
-        let (precision, min_int, max_int, min_frac, max_frac) = self.precision(&currency);
+        let currency = self.own_currency();
+        let Shape {
+            precision,
+            min_int,
+            max_int,
+            min_frac,
+            max_frac,
+            ..
+        } = self.shape(&currency);
         // An increment ICU rounds to shows no more fraction digits than
         // its minimum; one it ignores is reported as 0.
         let (min_frac, max_frac, increment) = match precision {
@@ -723,15 +864,16 @@ impl NumberFormatter {
             } => (min_frac, min_frac, increment),
             _ => (min_frac, max_frac, 0.0),
         };
-        let significant = (p.min_sig != -1 || p.max_sig != -1).then(|| {
-            let min = p.min_sig.clamp(1, MAX_DIGITS);
-            let max = if p.max_sig < 0 {
-                MAX_DIGITS
+        // The digits ICU rounds to, or, with an increment, those set.
+        let rounds_to = p.rounding_increment == 0.0 && (p.min_sig != -1 || p.max_sig != -1);
+        let significant = |digits: i32, unset: i32, least: i32| {
+            let digits = if rounds_to && digits == -1 {
+                unset
             } else {
-                p.max_sig.clamp(min, MAX_DIGITS)
+                digits
             };
-            (min, max)
-        });
+            (digits != -1).then(|| Number::Int(i64::from(digits.max(least).min(MAX_DIGITS))))
+        };
         let value = match attribute {
             Self::PARSE_INT_ONLY => flag(self.parse_int_only),
             Self::GROUPING_USED => flag(p.grouping_used),
@@ -742,14 +884,17 @@ impl NumberFormatter {
                 i64::from(max_int)
             })),
             Self::MIN_INTEGER_DIGITS | Self::INTEGER_DIGITS => int(min_int),
-            Self::MAX_FRACTION_DIGITS => int(max_frac),
+            Self::MAX_FRACTION_DIGITS => int(max_frac.max(min_frac)),
             Self::MIN_FRACTION_DIGITS | Self::FRACTION_DIGITS => int(min_frac),
             Self::MULTIPLIER => {
-                let mut m = i64::from(p.multiplier);
-                for _ in 0..p.magnitude_multiplier {
-                    m *= 10;
-                }
-                Some(Number::Int(m))
+                let magnitude = u32::try_from(p.magnitude_multiplier).unwrap_or(0);
+                // A multiplier set before `setPattern('0%')` hides the
+                // percent sign's.
+                int(if p.multiplier == 1 {
+                    10_i32.pow(magnitude)
+                } else {
+                    p.multiplier
+                })
             }
             Self::GROUPING_SIZE => int(p.grouping_size.max(0)),
             Self::SECONDARY_GROUPING_SIZE => int(p.secondary_grouping_size.max(0)),
@@ -758,8 +903,8 @@ impl NumberFormatter {
             Self::FORMAT_WIDTH => int(p.format_width),
             Self::PADDING_POSITION => int(p.pad_position.unwrap_or(Self::PAD_BEFORE_PREFIX)),
             Self::SIGNIFICANT_DIGITS_USED => flag(p.min_sig != -1 || p.max_sig != -1),
-            Self::MIN_SIGNIFICANT_DIGITS => significant.and_then(|(min, _)| int(min)),
-            Self::MAX_SIGNIFICANT_DIGITS => significant.and_then(|(_, max)| int(max)),
+            Self::MIN_SIGNIFICANT_DIGITS => significant(p.min_sig, 1, 1),
+            Self::MAX_SIGNIFICANT_DIGITS => significant(p.max_sig, MAX_DIGITS, p.min_sig.max(1)),
             Self::LENIENT_PARSE => flag(self.lenient_parse),
             _ => None,
         };
@@ -786,7 +931,7 @@ impl NumberFormatter {
             Self::CURRENCY_CODE => return Ok(Some(self.currency_code().to_owned())),
             _ => return Ok(None),
         };
-        let currency = self.currency_of(self.currency_code());
+        let currency = self.own_currency();
         let mut out = String::new();
         let (affix, sign) = self.affix_of(index);
         if sign {
@@ -799,6 +944,7 @@ impl NumberFormatter {
     /// `setTextAttribute($attribute, $value)`: `false` for the rule sets
     /// and an attribute ICU does not know.
     pub fn set_text_attribute(&mut self, attribute: i32, value: &str) -> bool {
+        self.calls.set(0);
         match attribute {
             Self::POSITIVE_PREFIX..=Self::NEGATIVE_SUFFIX => {
                 let index = usize::try_from(attribute).unwrap_or(0);
@@ -821,7 +967,6 @@ impl NumberFormatter {
             }
             _ => return false,
         }
-        self.pattern_text = None;
         true
     }
 
@@ -850,6 +995,7 @@ impl NumberFormatter {
     /// As [`Self::get_symbol`].
     pub fn set_symbol(&mut self, symbol: i32, value: &str) -> Result<bool, Error> {
         let index = symbol_index(symbol)?;
+        self.calls.set(0);
         self.symbols[index] = Some(value.to_owned());
         Ok(true)
     }
@@ -863,34 +1009,24 @@ impl NumberFormatter {
         }
         let pattern = &self.pattern;
         match (index, &pattern.negative) {
-            (0, _) | (2, None) => (Affix::Pattern(&pattern.positive_prefix), index == 2),
-            (_, None) | (1, Some(_)) => (Affix::Pattern(&pattern.positive_suffix), false),
-            (2, Some((prefix, _))) => (Affix::Pattern(prefix), false),
-            (_, Some((_, suffix))) => (Affix::Pattern(suffix), false),
+            (0, _) | (2, None) => (Affix::Pattern(&pattern.positive_prefix.tokens), index == 2),
+            (_, None) | (1, Some(_)) => (Affix::Pattern(&pattern.positive_suffix.tokens), false),
+            (2, Some((prefix, _))) => (Affix::Pattern(&prefix.tokens), false),
+            (_, Some((_, suffix))) => (Affix::Pattern(&suffix.tokens), false),
         }
     }
 
-    /// Whether the number is an amount of money: the pattern has a
-    /// currency sign (prefixes and suffixes set as text do not change it).
-    fn has_currency(&self) -> bool {
-        let pattern = &self.pattern;
-        let currency = |tokens: &[Token]| tokens.iter().any(|t| matches!(t, Token::Currency(_)));
-        currency(&pattern.positive_prefix)
-            || currency(&pattern.positive_suffix)
-            || pattern
-                .negative
-                .as_ref()
-                .is_some_and(|(p, s)| currency(p) || currency(s))
+    /// See [`Currency::is_amount`].
+    fn uses_currency(&self) -> bool {
+        self.pattern.has_currency() || self.currency.is_some()
     }
 
     /// The precision and integer width ICU formats with
     /// (`NumberPropertyMapper::oldToNew`), and the fraction digits it
     /// reports.
-    fn precision(&self, currency: &Currency<'_>) -> (Precision, i32, i32, i32, i32) {
+    fn shape(&self, currency: &Currency<'_>) -> Shape {
         let p = &self.pattern.properties;
-        // A currency set as text makes it an amount of money too
-        // (`NumberPropertyMapper`'s `useCurrency`).
-        let use_currency = self.has_currency() || self.currency.is_some();
+        let use_currency = currency.is_amount;
         let (mut min_frac, mut max_frac) = (p.min_frac, p.max_frac);
         let explicit_frac = min_frac != -1 || max_frac != -1;
         let explicit_sig = p.min_sig != -1 || p.max_sig != -1;
@@ -904,6 +1040,7 @@ impl NumberFormatter {
                 max_frac = min_frac.max(digits);
             }
         }
+        let fraction = (min_frac, max_frac);
         let (mut min_int, mut max_int) = (p.min_int, p.max_int);
         if min_int == 0 && max_frac != 0 {
             min_frac = if min_frac < 0 || (min_frac == 0 && max_int == 0) {
@@ -960,30 +1097,42 @@ impl NumberFormatter {
                 p.max_sig.clamp(min, MAX_DIGITS)
             };
             Precision::Significant { min, max }
-        } else if explicit_frac || !use_currency {
+        } else if explicit_frac {
             Precision::Fraction {
                 min: min_frac,
                 max: max_frac,
             }
-        } else {
+        } else if use_currency {
             Precision::Fraction {
                 min: currency.digits,
                 max: currency.digits,
             }
+        } else {
+            Precision::Fraction {
+                min: 0,
+                max: DEFAULT_FRACTION_DIGITS,
+            }
         };
-        (precision, min_int, max_int, min_frac, max_frac)
+        let mut shape = Shape {
+            precision,
+            min_int,
+            max_int,
+            min_frac,
+            max_frac,
+            scientific: None,
+        };
+        if p.min_exponent != -1 {
+            shape.show_exponent(p, fraction);
+        }
+        shape
     }
 
     /// Formats a number: scale, round, digits, affixes, padding. An amount
     /// (`formatCurrency()`), and a formatter with a currency code set, has
     /// the monetary separators whatever the pattern.
-    fn write(
-        &self,
-        number: Number,
-        currency: &Currency<'_>,
-        amount: bool,
-    ) -> Result<String, Error> {
-        let (negative, value, min_int_shown, max_int, min_frac_shown) = match self
+    fn write(&self, number: Number, currency: &Currency<'_>) -> Result<String, Error> {
+        self.calls.set(self.calls.get().saturating_add(1));
+        let (negative, value, min_int_shown, max_int, min_frac_shown, exponent) = match self
             .rounded(number, currency)?
         {
             Rounded::NaN => {
@@ -999,12 +1148,10 @@ impl NumberFormatter {
                 min_int,
                 max_int,
                 min_frac,
-            } => (negative, value, min_int, max_int, min_frac),
+                exponent,
+            } => (negative, value, min_int, max_int, min_frac, exponent),
         };
-        // A currency set as text makes it an amount of money too
-        // (`NumberPropertyMapper`'s `useCurrency`).
-        let use_currency = self.has_currency() || self.currency.is_some();
-        let separators = (use_currency || amount).then(|| {
+        let separators = currency.is_amount.then(|| {
             currency.separators.unwrap_or_else(|| {
                 (
                     self.symbol(symbol::MONETARY_SEPARATOR),
@@ -1012,8 +1159,35 @@ impl NumberFormatter {
                 )
             })
         });
-        let text = self.digits(&value, min_int_shown, max_int, min_frac_shown, separators);
+        let separators = separators.map(|(decimal, grouping)| {
+            if self.pattern.properties.currency_as_decimal {
+                (currency.symbol, grouping)
+            } else {
+                (decimal, grouping)
+            }
+        });
+        let mut text = self.digits(&value, min_int_shown, max_int, min_frac_shown, separators);
+        if let Some(exponent) = exponent {
+            text.push_str(&self.exponent(exponent));
+        }
         self.decorate(negative, text, currency)
+    }
+
+    /// The exponent with its symbol and its sign.
+    fn exponent(&self, exponent: i32) -> String {
+        let p = &self.pattern.properties;
+        let mut out = self.symbol(symbol::EXPONENTIAL).to_owned();
+        if exponent < 0 {
+            out.push_str(self.symbol(symbol::MINUS_SIGN));
+        } else if p.exponent_plus {
+            out.push_str(self.symbol(symbol::PLUS_SIGN));
+        }
+        let digits = exponent.unsigned_abs().to_string();
+        let width = usize::try_from(p.min_exponent).unwrap_or(0);
+        for digit in format!("{digits:0>width$}").bytes() {
+            self.push_digit(&mut out, digit - b'0');
+        }
+        out
     }
 
     /// The number that selects a plural form, as this formatter shows it: scaled
@@ -1022,7 +1196,12 @@ impl NumberFormatter {
     /// selects plural forms with). `None` for NaN and the infinities,
     /// which are always `other`.
     pub(crate) fn plural_number(&self, number: Number) -> Result<Option<UnsignedDecimal>, Error> {
-        let currency = self.currency_of(self.currency_code());
+        if self.pattern.properties.min_exponent != -1 {
+            return Err(Error::Unsupported(
+                "the plural form of a number with an exponent".to_owned(),
+            ));
+        }
+        let currency = self.own_currency();
         Ok(match self.rounded(number, &currency)? {
             Rounded::NaN | Rounded::Infinite { .. } => None,
             Rounded::Finite {
@@ -1056,56 +1235,61 @@ impl NumberFormatter {
             Number::Int(i) => (i < 0, UnsignedDecimal::from(i.unsigned_abs())),
         };
         let (negative, mut value) = scale(negative, digits, p)?;
-        let (precision, min_int, max_int, _, _) = self.precision(currency);
-        let mode = |negative: bool| rounding_mode(p.rounding_mode, negative);
-        let min_frac_shown;
-        let mut min_int_shown = min_int;
-        match precision {
-            Precision::Fraction { min, max } => {
-                if max >= 0 {
-                    value.round_with_mode_and_increment(
-                        position(-max),
-                        mode(negative),
-                        RoundingIncrement::MultiplesOf1,
-                    );
+        let shape = self.shape(currency);
+        let Some(scientific) = shape.scientific else {
+            let min_frac = round(&mut value, negative, &shape, p.rounding_mode)?;
+            return Ok(shape.finite(negative, value, min_frac, None));
+        };
+        if value.is_zero() {
+            let rounded = round(&mut value, negative, &shape, p.rounding_mode)?;
+            let min_frac = match shape.precision {
+                Precision::Significant { min, .. } if scientific.all_digits => {
+                    (min - scientific.interval).max(0)
                 }
-                min_frac_shown = min;
-            }
-            Precision::Significant { min, max } => {
-                if !value.is_zero() {
-                    let magnitude = i32::from(value.nonzero_magnitude_start());
-                    value.round_with_mode_and_increment(
-                        position(magnitude - max + 1),
-                        mode(negative),
-                        RoundingIncrement::MultiplesOf1,
-                    );
-                }
-                let magnitude = if value.is_zero() {
-                    0
-                } else {
-                    i32::from(value.nonzero_magnitude_start())
-                };
-                min_frac_shown = (min - magnitude - 1).max(0);
-                if value.is_zero() {
-                    min_int_shown = min_int_shown.max(1);
-                }
-            }
-            Precision::Increment {
-                increment,
-                min_frac,
-            } => {
-                let (magnitude, step) = increment_parts(increment)?;
-                value.round_with_mode_and_increment(position(magnitude), mode(negative), step);
-                min_frac_shown = min_frac;
+                _ => rounded,
+            };
+            return Ok(shape.finite(negative, value, min_frac, Some(0)));
+        }
+        // A number that rounds up to the next power of ten (999.9) can have
+        // another exponent.
+        let magnitude = i32::from(value.nonzero_magnitude_start());
+        let mut multiplier = scientific.multiplier(magnitude);
+        value.multiply_pow10(position(multiplier));
+        let mut min_frac = round(&mut value, negative, &shape, p.rounding_mode)?;
+        if !value.is_zero() && i32::from(value.nonzero_magnitude_start()) != magnitude + multiplier
+        {
+            let next = scientific.multiplier(magnitude + 1);
+            if next != multiplier {
+                value.multiply_pow10(position(next - multiplier));
+                min_frac = round(&mut value, negative, &shape, p.rounding_mode)?;
+                multiplier = next;
             }
         }
-        Ok(Rounded::Finite {
-            negative,
-            value,
-            min_int: min_int_shown,
-            max_int,
-            min_frac: min_frac_shown,
-        })
+        Ok(shape.finite(negative, value, min_frac, Some(-multiplier)))
+    }
+
+    /// Writes a digit. A zero digit set to a digit zero brings the nine
+    /// digits after it; any other text replaces the zero only.
+    fn push_digit(&self, out: &mut String, digit: u8) {
+        if digit == 0 {
+            out.push_str(self.symbol(symbol::ZERO_DIGIT));
+            return;
+        }
+        let own_zero = self.symbols[symbol::ZERO_DIGIT]
+            .as_deref()
+            .and_then(digit_zero);
+        let zero = own_zero
+            .or_else(|| self.data.symbols[symbol::ZERO_DIGIT].chars().next())
+            .map_or_else(|| u32::from('0'), u32::from);
+        // The digits of a numbering system need not follow each other
+        // (hanidec).
+        let system = self.data.digits.filter(|_| own_zero.is_none());
+        out.push(
+            system
+                .and_then(|digits| digits.chars().nth(usize::from(digit)))
+                .or_else(|| char::from_u32(zero + u32::from(digit)))
+                .unwrap_or('0'),
+        );
     }
 
     /// The digits of a rounded number, grouped, with the decimal
@@ -1137,27 +1321,9 @@ impl NumberFormatter {
         }
         let high = high.max(min_int - 1);
         let low = low.min(0).min(-min_frac);
-        // A zero digit set to a digit zero brings the nine digits after
-        // it; any other text replaces the zero only.
-        let zero_text = self.symbol(symbol::ZERO_DIGIT);
-        let own_zero = self.symbols[symbol::ZERO_DIGIT]
-            .as_deref()
-            .and_then(digit_zero);
-        let zero = own_zero
-            .or_else(|| self.data.symbols[symbol::ZERO_DIGIT].chars().next())
-            .map_or_else(|| u32::from('0'), u32::from);
-        // The digits of a numbering system need not follow each other
-        // (hanidec).
-        let system = self.data.digits.filter(|_| own_zero.is_none());
         let mut out = String::new();
-        let digit = |out: &mut String, magnitude: i32| match value.digit_at(position(magnitude)) {
-            0 => out.push_str(zero_text),
-            d => out.push(
-                system
-                    .and_then(|digits| digits.chars().nth(usize::from(d)))
-                    .or_else(|| char::from_u32(zero + u32::from(d)))
-                    .unwrap_or('0'),
-            ),
+        let digit = |out: &mut String, magnitude: i32| {
+            self.push_digit(out, value.digit_at(position(magnitude)));
         };
         let (decimal, grouping) = separators.unwrap_or_else(|| {
             (
@@ -1194,13 +1360,17 @@ impl NumberFormatter {
             digit(&mut out, magnitude);
         }
         if out.is_empty() {
-            digit(&mut out, 0);
+            self.push_digit(&mut out, 0);
         }
         out
     }
 
     /// The number with its prefix and suffix, the currency spacing and
-    /// the padding.
+    /// the padding. A formatter's first two numbers are padded as if there
+    /// were no currency spacing, so that the padding can be inside the
+    /// suffix; for the numbers after them, ICU looks one place too far to
+    /// the left for the space before the suffix when it wrote one after
+    /// the prefix.
     fn decorate(
         &self,
         negative: bool,
@@ -1231,6 +1401,7 @@ impl NumberFormatter {
         } else {
             0
         };
+        let prefix_length = prefix_text.chars().count();
         let pad =
             |n: i32| iter::repeat_n(p.pad, usize::try_from(n).unwrap_or(0)).collect::<String>();
         let position = p.pad_position.unwrap_or(Self::PAD_BEFORE_PREFIX);
@@ -1246,11 +1417,17 @@ impl NumberFormatter {
         {
             prefix_text.push('\u{a0}');
         }
+        let mut spaces = usize::from(prefix_text.chars().count() > prefix_length);
+        let mut before_suffix = number.chars().rev();
+        if spaces > 0 && !currency.is_early {
+            before_suffix.next();
+        }
         if suffix_starts_with_currency
             && let Some(symbol) = suffix_currency
-            && spacing(symbol.chars().next(), number.chars().last())
+            && spacing(symbol.chars().next(), before_suffix.next())
         {
             suffix_text.insert(0, '\u{a0}');
+            spaces += 1;
         }
         let mut out = String::new();
         if padding > 0 && position == Self::PAD_BEFORE_PREFIX {
@@ -1260,7 +1437,9 @@ impl NumberFormatter {
         out.push_str(&number);
         out.push_str(&suffix_text);
         if padding > 0 && position == Self::PAD_AFTER_SUFFIX {
-            out.push_str(&pad(padding));
+            let spaces = if currency.is_early { spaces } else { 0 };
+            let at: usize = out.chars().rev().take(spaces).map(char::len_utf8).sum();
+            out.insert_str(out.len() - at, &pad(padding));
         }
         Ok(out)
     }
@@ -1315,6 +1494,125 @@ impl NumberFormatter {
         Ok(last)
     }
 }
+
+/// Rounds a number to the precision; returns the fraction digits to show
+/// at least.
+fn round(
+    value: &mut UnsignedDecimal,
+    negative: bool,
+    shape: &Shape,
+    mode: i32,
+) -> Result<i32, Error> {
+    let mode = rounding_mode(mode, negative);
+    Ok(match shape.precision {
+        Precision::Fraction { min, max } => {
+            if max >= 0 {
+                value.round_with_mode_and_increment(
+                    position(-max),
+                    mode,
+                    RoundingIncrement::MultiplesOf1,
+                );
+            }
+            min
+        }
+        Precision::Significant { min, max } => {
+            let magnitude = |value: &UnsignedDecimal| {
+                if value.is_zero() {
+                    0
+                } else {
+                    i32::from(value.nonzero_magnitude_start())
+                }
+            };
+            if !value.is_zero() {
+                value.round_with_mode_and_increment(
+                    position(magnitude(value) - max + 1),
+                    mode,
+                    RoundingIncrement::MultiplesOf1,
+                );
+            }
+            (min - magnitude(value) - 1).max(0)
+        }
+        Precision::Increment {
+            increment,
+            min_frac,
+        } => {
+            let (step, low) = increment_parts(increment)?;
+            *value = round_to_step(value, step, low, mode)
+                .ok_or_else(|| Error::Unsupported(format!("the number {value}")))?;
+            min_frac
+        }
+    })
+}
+
+impl Shape {
+    /// A rounded number with the digits to show.
+    fn finite(
+        &self,
+        negative: bool,
+        value: UnsignedDecimal,
+        min_frac: i32,
+        exponent: Option<i32>,
+    ) -> Rounded {
+        // Zero with significant digits has an integer digit.
+        let is_shown_zero = value.is_zero()
+            && matches!(self.precision, Precision::Significant { .. })
+            && !self.scientific.is_some_and(|s| s.all_digits);
+        Rounded::Finite {
+            negative,
+            value,
+            min_int: self.min_int.max(i32::from(is_shown_zero)),
+            max_int: self.max_int,
+            min_frac,
+            exponent,
+        }
+    }
+
+    /// The integer digits and the precision of a number with an exponent.
+    const fn show_exponent(&mut self, p: &Properties, (min_frac, max_frac): (i32, i32)) {
+        if self.max_int > MAX_SCIENTIFIC_INT {
+            self.max_int = self.min_int;
+        } else if self.max_int > self.min_int && self.min_int > 1 {
+            self.min_int = 1;
+        }
+        self.scientific = Some(Scientific {
+            interval: self.max_int,
+            all_digits: self.max_int == self.min_int,
+        });
+        if min_frac == -1 || !matches!(self.precision, Precision::Fraction { .. }) {
+            return;
+        }
+        // The fraction digits of the pattern count significant digits.
+        let min_int = if p.max_int > p.min_int && p.min_int > 1 {
+            1
+        } else {
+            p.min_int
+        };
+        self.precision = if p.min_int == 0 && max_frac == 0 {
+            // `#E0`: all the digits.
+            Precision::Fraction { min: 0, max: -1 }
+        } else if p.min_int == 0 && min_frac == 0 {
+            // `#.##E0`
+            Precision::Significant {
+                min: 1,
+                max: max_frac + 1,
+            }
+        } else {
+            Precision::Significant {
+                min: min_int + min_frac,
+                max: p.min_int + max_frac,
+            }
+        };
+    }
+}
+
+/// See [`Currency::is_early`].
+const EARLY_CALLS: u32 = 2;
+
+/// The most fraction digits of an empty pattern.
+const DEFAULT_FRACTION_DIGITS: i32 = 6;
+
+/// The most integer digits a number with an exponent has.
+const MAX_SCIENTIFIC_INT: i32 = 8;
 
 /// The index of a `*_SYMBOL` constant.
 fn symbol_index(symbol: i32) -> Result<usize, Error> {
@@ -1406,6 +1704,88 @@ fn digit_zero(text: &str) -> Option<char> {
     ((code - start) % 10 == 0).then_some(c)
 }
 
+/// The digits of a number down to a magnitude.
+fn digits_from(value: &UnsignedDecimal, low: i16) -> Vec<u8> {
+    (low..=value.nonzero_magnitude_start())
+        .rev()
+        .map(|magnitude| value.digit_at(magnitude))
+        .collect()
+}
+
+/// The number whose last digit is at a magnitude.
+fn decimal(digits: &[u8], low: i16) -> Option<UnsignedDecimal> {
+    let digits: Vec<u8> = digits.iter().map(|digit| digit + b'0').collect();
+    let mut value = UnsignedDecimal::try_from_utf8(&digits).ok()?;
+    value.multiply_pow10(low);
+    Some(value)
+}
+
+fn multiply(digits: &[u8], factor: u64) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut carry = 0_u128;
+    let mut digits = digits.iter().rev();
+    loop {
+        match digits.next() {
+            Some(&digit) => carry += u128::from(digit) * u128::from(factor),
+            None if carry == 0 => break,
+            None => {}
+        }
+        out.push(u8::try_from(carry % 10).unwrap_or(0));
+        carry /= 10;
+    }
+    if out.is_empty() {
+        out.push(0);
+    }
+    out.reverse();
+    out
+}
+
+/// Rounds a number to a multiple of `step` times a power of ten.
+fn round_to_step(
+    value: &UnsignedDecimal,
+    step: u64,
+    low: i16,
+    mode: UnsignedRoundingMode,
+) -> Option<UnsignedDecimal> {
+    // The quotient, and what is left of the number.
+    let mut quotient = Vec::new();
+    let mut rest = 0_u128;
+    for digit in digits_from(value, low) {
+        rest = rest * 10 + u128::from(digit);
+        quotient.push(u8::try_from(rest / u128::from(step)).unwrap_or(0));
+        rest %= u128::from(step);
+    }
+    let end = value.nonzero_magnitude_end();
+    let has_more = !value.is_zero() && end < low;
+    let half = match i128::from(step) - 2 * i128::try_from(rest).ok()? {
+        // The digits after `low` decide.
+        0 if has_more => Ordering::Greater,
+        1 if has_more => value.digit_at(low - 1).cmp(&5).then((low - 1).cmp(&end)),
+        missing => 0.cmp(&missing),
+    };
+    let is_odd = quotient.last().is_some_and(|digit| digit % 2 == 1);
+    let rounds_up = match mode {
+        UnsignedRoundingMode::Expand => rest > 0 || has_more,
+        UnsignedRoundingMode::HalfExpand => half.is_ge(),
+        UnsignedRoundingMode::HalfTrunc => half.is_gt(),
+        UnsignedRoundingMode::HalfEven => half.is_gt() || half.is_eq() && is_odd,
+        _ => false,
+    };
+    let mut digits = multiply(&quotient, step);
+    if rounds_up {
+        // One step more.
+        let mut carry = u128::from(step);
+        let missing = step.to_string().len().saturating_sub(digits.len()) + 1;
+        digits.splice(0..0, iter::repeat_n(0, missing));
+        for digit in digits.iter_mut().rev() {
+            carry += u128::from(*digit);
+            *digit = u8::try_from(carry % 10).unwrap_or(0);
+            carry /= 10;
+        }
+    }
+    decimal(&digits, low)
+}
+
 /// Multiplies by the multipliers (`%` is 100); zero keeps its sign.
 fn scale(
     negative: bool,
@@ -1420,43 +1800,13 @@ fn scale(
         return Ok((negative, value));
     }
     let negative = negative != (p.multiplier < 0);
-    let text = value.to_string();
-    let (int, frac) = text.split_once('.').unwrap_or((&text, ""));
-    let mut digits: Vec<u32> = int
-        .chars()
-        .chain(frac.chars())
-        .filter_map(|c| c.to_digit(10))
-        .collect();
-    let factor = p.multiplier.unsigned_abs();
-    let mut carry: u64 = 0;
-    for d in digits.iter_mut().rev() {
-        let product = u64::from(*d) * u64::from(factor) + carry;
-        *d = u32::try_from(product % 10).unwrap_or(0);
-        carry = product / 10;
-    }
-    let mut head = Vec::new();
-    while carry > 0 {
-        head.push(u32::try_from(carry % 10).unwrap_or(0));
-        carry /= 10;
-    }
-    head.reverse();
-    head.extend(digits);
-    let split = head.len() - frac.len();
-    let mut out: String = head[..split]
-        .iter()
-        .filter_map(|d| char::from_digit(*d, 10))
-        .collect();
-    if !frac.is_empty() {
-        out.push('.');
-        out.extend(
-            head[split..]
-                .iter()
-                .filter_map(|d| char::from_digit(*d, 10)),
-        );
-    }
-    let value = out
-        .parse::<UnsignedDecimal>()
-        .map_err(|_| Error::Unsupported(format!("the multiplier {}", p.multiplier)))?;
+    let low = value.nonzero_magnitude_end();
+    let digits = multiply(
+        &digits_from(&value, low),
+        u64::from(p.multiplier.unsigned_abs()),
+    );
+    let value = decimal(&digits, low)
+        .ok_or_else(|| Error::Unsupported(format!("the multiplier {}", p.multiplier)))?;
     Ok((negative, value))
 }
 
@@ -1493,9 +1843,8 @@ fn ignore_increment(increment: f64, max_frac: i32) -> bool {
     frac > max_frac
 }
 
-/// An increment as a magnitude and a step: 1, 2, 5 or 25 times a power
-/// of ten. Others are refused.
-fn increment_parts(increment: f64) -> Result<(i32, RoundingIncrement), Error> {
+/// An increment as a step and the magnitude of its last digit.
+fn increment_parts(increment: f64) -> Result<(u64, i16), Error> {
     let unsupported = || Error::Unsupported(format!("the rounding increment {increment}"));
     if increment <= 0.0 || !increment.is_finite() {
         return Err(unsupported());
@@ -1503,20 +1852,11 @@ fn increment_parts(increment: f64) -> Result<(i32, RoundingIncrement), Error> {
     let decimal = format!("{increment}")
         .parse::<UnsignedDecimal>()
         .map_err(|_| unsupported())?;
-    let high = decimal.nonzero_magnitude_start();
     let low = decimal.nonzero_magnitude_end();
-    let digits: String = (low..=high)
-        .rev()
-        .map(|m| char::from(b'0' + decimal.digit_at(m)))
-        .collect();
-    let step = match digits.as_str() {
-        "1" => RoundingIncrement::MultiplesOf1,
-        "2" => RoundingIncrement::MultiplesOf2,
-        "5" => RoundingIncrement::MultiplesOf5,
-        "25" => RoundingIncrement::MultiplesOf25,
-        _ => return Err(unsupported()),
-    };
-    Ok((i32::from(low), step))
+    let step = digits_from(&decimal, low)
+        .into_iter()
+        .fold(0, |step, digit| step * 10 + u64::from(digit));
+    Ok((step, low))
 }
 
 /// A magnitude as `fixed_decimal`'s position (magnitudes stay far inside
