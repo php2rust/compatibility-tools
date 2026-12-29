@@ -18,7 +18,7 @@ refused (`LoadError::Refused`, with a line and column).
 | `load_xml(bytes, LoadOptions { validate_on_parse })` = `DOMDocument::loadXML()` with XmlUtils's settings (`validateOnParse`, `LIBXML_NONET \| LIBXML_COMPACT`) or plain: whether it loads, and `libxml_get_errors()` (level, code, trimmed message, line, column), in libxml's order and with its recovery after errors | 457 of 472 recorded documents, both modes, every error |
 | The tree: document (`encoding`, `xmlVersion`, `xmlStandalone`), document type (`name`, `publicId`, `systemId`), elements (`nodeName`, `localName`, `prefix`, `namespaceURI`, `getLineNo()`, attributes with the same fields and `value`), text, CDATA, comments, PIs, entity references | Same documents |
 | Read-only navigation: `childNodes`, `parentNode`, siblings, `documentElement`, `textContent`, `getAttribute`, `hasAttribute`, `getElementsByTagName` (by local name, as PHP 8.4 compares it) | Unit use in consumers (X3); symfony-translation's recorded `tag_names` |
-| Encodings: UTF-8 (with or without a byte-order mark), UTF-16 LE/BE (byte-order mark or `<?` detection), ISO-8859-1 and its glibc names, US-ASCII; invalid UTF-8 as libxml reports it | Recorded encoding cases |
+| Encodings: UTF-8 (with or without a byte-order mark), UTF-16 LE/BE (byte-order mark or `<?` detection), ISO-8859-1 and its glibc names, US-ASCII; invalid UTF-8 as libxml reports it; the 102 charsets of iconv with one byte per character (ISO-8859-*, windows-125x, KOI8-*, code pages, ... `data/dom/charsets.tsv`) under all their names; "Unsupported encoding" for a name that iconv and ICU do not know | Recorded encoding cases; charsets.json (`scripts/record.sh dom-charsets`): 436 documents, all equal |
 | Bounds: 256 open elements, 50,000-byte names, 10,000,000-byte attribute values, entity nesting 40, 10,000,000 characters of attribute-entity expansion | Recorded limit cases |
 | `''` → `LoadError::Empty` (PHP's `ValueError` text) | Recorded |
 | `xpath::evaluate(&doc, expression)` = `DOMXPath::evaluate()` without a context node, for a subset: unions of absolute and relative location paths on the child axis and `//`, node tests `*`, unprefixed names (no namespace), `text()`, `node()`, predicates `[text()="…"]`, `[@name]`, `[n]`; relative paths from the document element; node sets in document order; `XPathError::Invalid` (PHP's `false`) for unterminated literals, empty or unfinished expressions and bytes that are not UTF-8, the expression cut at its first NUL; anything else `XPathError::Refused` | symfony-translation's recorded `evaluate` (37 of 38, `//q:context` refused) and QtFileLoader loads |
@@ -39,8 +39,10 @@ refused (`LoadError::Refused`, with a line and column).
 Refused (`LoadError::Refused`), where PHP would read a file or the network
 or use iconv: an external DTD subset or an external parameter entity
 with `validate_on_parse`, a reference in content to an external entity
-with `validate_on_parse`, encodings other than the ones above, UCS-4 and
-EBCDIC, invalid UTF-16.
+with `validate_on_parse`, encodings with more than one byte per character
+other than the ones above, EBCDIC, names only ICU knows, invalid UTF-16, and
+a byte that its charset does not have or that iconv puts together with the
+one before it (`windows-1255`, `windows-1258`).
 
 Refused (`SchemaError::Refused`, `RefusalReason::UnsupportedSchema` with
 the schema line) for any schema construct outside that list, and

@@ -8,6 +8,7 @@
     reason = "test code; a panic is a test failure"
 )]
 
+mod charsets;
 mod modern;
 mod parse;
 mod schema;
