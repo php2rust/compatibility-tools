@@ -3,14 +3,13 @@
 //!
 //! The constructor reads `P[nY][nM][nW][nD][T[nH][nM][nS]]` (in that order,
 //! at least one part, at least one after `T`, weeks added to days as PHP 8
-//! does) with spaces and tabs around it; any other text is PHP's
-//! `DateMalformedIntervalStringException` "Unknown or bad format (...)",
-//! except texts PHP reads in other ways (`R` recurrences, `/` periods, the
-//! `P0001-02-03T04:05:06` form), texts of only blanks and dots (PHP: "Failed
-//! to parse interval") and numbers of more than nine digits, which
-//! are refused ([`Unsupported`]). Written from the PHP manual and checked on
-//! the answers PHP 8.4.27 gave in the oracle (doctrine-dbal's
-//! tests/data/php.json, key `date_interval`).
+//! does) and `P0001-02-03T04:05:06`. Around it can be blanks, dots, commas,
+//! slashes, recurrences (`R5`) and dates (`20200102T030405Z`), and there can
+//! be more than one duration. A text without a duration is PHP's "Failed to
+//! parse interval (...)", any other text "Unknown or bad format (...)". Two
+//! dates without a duration, for which PHP gives their difference, are
+//! refused ([`Unsupported`]). Written from the PHP manual and checked on the
+//! answers of PHP 8.4.27 (`scripts/record.sh value-date-interval`).
 //!
 //! Upstream: none
 
@@ -42,102 +41,21 @@ impl DateInterval {
     /// `new DateInterval($duration)`: the interval, or the message of
     /// the `DateMalformedIntervalStringException` PHP throws.
     pub fn new(duration: &[u8]) -> Result<Result<Self, PhpString>, Unsupported> {
-        let refused = || Unsupported(String::from_utf8_lossy(duration).into_owned());
-        let bad = || {
-            let mut message = b"Unknown or bad format (".to_vec();
-            message.extend_from_slice(duration);
-            message.push(b')');
+        let thrown = |reason: &[u8]| {
+            let message = [reason, b" (", duration, b")"].concat();
             Ok(Err(PhpString::from(message)))
         };
-        if duration.iter().any(|&b| {
-            b == b'/' || b == 0 || !b.is_ascii() || matches!(b, b'\n' | b'\r' | 0x0b | 0x0c)
-        }) {
-            return Err(refused());
-        }
-        // Only blanks and dots: "Failed to parse interval" (not ported).
-        if !duration.is_empty() && duration.iter().all(|b| matches!(b, b' ' | b'\t' | b'.')) {
-            return Err(refused());
-        }
-        let blank = |b: &u8| matches!(b, b' ' | b'\t');
-        let start = duration.iter().take_while(|b| blank(b)).count();
-        let end = duration.len()
-            - duration[start..]
-                .iter()
-                .rev()
-                .take_while(|b| blank(b))
-                .count();
-        let text = &duration[start..end];
-        if text.first().is_some_and(|b| b.eq_ignore_ascii_case(&b'R')) {
-            return Err(refused());
-        }
-        let Some(rest) = text.strip_prefix(b"P") else {
-            return bad();
+        let Some(texts) = Texts::read(duration) else {
+            return thrown(b"Unknown or bad format");
         };
-        if rest.contains(&b'-') || rest.contains(&b':') {
-            return Err(refused());
+        match texts {
+            Texts {
+                duration: Some(interval),
+                ..
+            } => Ok(Ok(interval)),
+            Texts { dates: ..2, .. } => thrown(b"Failed to parse interval"),
+            Texts { .. } => Err(Unsupported(String::from_utf8_lossy(duration).into_owned())),
         }
-        let mut interval = Self::default();
-        let mut weeks = 0;
-        let mut at = 0;
-        let mut in_time = false;
-        // The designators still allowed, in order.
-        let date_order = b"YMWD";
-        let time_order = b"HMS";
-        let mut next = 0;
-        let mut parts = 0;
-        let mut time_parts = 0;
-        while at < rest.len() {
-            if rest[at] == b'T' && !in_time {
-                in_time = true;
-                next = 0;
-                at += 1;
-                continue;
-            }
-            let digits_start = at;
-            while rest.get(at).is_some_and(u8::is_ascii_digit) {
-                at += 1;
-            }
-            let digits = &rest[digits_start..at];
-            if digits.len() > 9 {
-                return Err(refused());
-            }
-            let Some(&designator) = rest.get(at) else {
-                return bad();
-            };
-            if digits.is_empty() {
-                return bad();
-            }
-            at += 1;
-            let order: &[u8] = if in_time { time_order } else { date_order };
-            let Some(position) = order[next..].iter().position(|&d| d == designator) else {
-                return bad();
-            };
-            next += position + 1;
-            let value = digits
-                .iter()
-                .fold(0i64, |n, &d| n * 10 + i64::from(d - b'0'));
-            match (in_time, designator) {
-                (false, b'Y') => interval.y = value,
-                (false, b'M') => interval.m = value,
-                (false, b'W') => weeks = value,
-                (false, b'D') => interval.d = value,
-                (true, b'H') => interval.h = value,
-                (true, b'M') => interval.i = value,
-                _ => interval.s = value,
-            }
-            parts += 1;
-            if in_time {
-                time_parts += 1;
-            }
-        }
-        if parts == 0 || (in_time && time_parts == 0) {
-            return bad();
-        }
-        interval.d += 7 * weeks;
-        if interval.d > i64::from(i32::MAX) {
-            return Err(refused());
-        }
-        Ok(Ok(interval))
     }
 
     /// `format($format)` for `%Y %y %M %m %D %d %H %h %I %i %S %s %F %f %R
@@ -177,6 +95,156 @@ impl DateInterval {
     }
 }
 
+/// What a text of the constructor holds.
+#[derive(Default)]
+struct Texts {
+    /// The durations. Of two, the second one sets its years, months, hours,
+    /// minutes and seconds again and adds its days.
+    duration: Option<DateInterval>,
+    /// The number of dates.
+    dates: usize,
+}
+
+impl Texts {
+    /// `None` when a part is none of the known ones.
+    fn read(mut text: &[u8]) -> Option<Self> {
+        // The blanks at the ends do not count, but one character stays.
+        let blank = |b: u8| b.is_ascii_whitespace() || b == 0x0b;
+        while let [first, rest @ ..] = text
+            && !rest.is_empty()
+            && blank(*first)
+        {
+            text = rest;
+        }
+        while let [rest @ .., last] = text
+            && !rest.is_empty()
+            && blank(*last)
+        {
+            text = rest;
+        }
+        if text.is_empty() {
+            return None;
+        }
+        let mut texts = Self::default();
+        while let Some((&first, rest)) = text.split_first() {
+            text = match first {
+                b' ' | b'\t' | b'\n' | b'\0' | b',' | b'.' | b'/' => rest,
+                b'R' => match digits(rest) {
+                    ([], _) => return None,
+                    (_, rest) => rest,
+                },
+                b'P' => {
+                    let interval = texts.duration.get_or_insert_default();
+                    match numbers(rest, b"0000-00-00T00:00:00") {
+                        Some((date, rest)) if is_date(&date) => {
+                            [
+                                interval.y, interval.m, interval.d, interval.h, interval.i,
+                                interval.s,
+                            ] = date;
+                            rest
+                        }
+                        _ => interval.read(rest)?,
+                    }
+                }
+                _ => {
+                    let (date, rest) = numbers(text, b"00000000T000000Z")
+                        .or_else(|| numbers(text, b"0000-00-00T00:00:00Z"))?;
+                    if date[1] == 0 || date[2] == 0 || !is_date(&date) {
+                        return None;
+                    }
+                    texts.dates += 1;
+                    rest
+                }
+            };
+        }
+        Some(texts)
+    }
+}
+
+/// The ranges of the numbers of a date and time. Only a duration can have
+/// the month or the day 0.
+const fn is_date(&[_, month, day, hour, minute, second]: &[i64; 6]) -> bool {
+    month <= 12 && day <= 31 && hour <= 24 && minute <= 59 && second <= 59
+}
+
+/// The digits that a text starts with, and the rest.
+fn digits(text: &[u8]) -> (&[u8], &[u8]) {
+    let end = text.iter().take_while(|b| b.is_ascii_digit()).count();
+    text.split_at(end)
+}
+
+/// The number of some digits.
+fn number(digits: &[u8]) -> i64 {
+    digits
+        .iter()
+        .fold(0, |number, digit| number * 10 + i64::from(digit - b'0'))
+}
+
+/// The numbers (four digits, then two digits each) of a text that starts
+/// with `pattern`, in which `0` is any digit, and the rest of the text.
+fn numbers<'a>(text: &'a [u8], pattern: &[u8]) -> Option<([i64; 6], &'a [u8])> {
+    let (text, rest) = text.split_at_checked(pattern.len())?;
+    let matches = text
+        .iter()
+        .zip(pattern)
+        .all(|(byte, pattern)| match pattern {
+            b'0' => byte.is_ascii_digit(),
+            _ => byte == pattern,
+        });
+    if !matches {
+        return None;
+    }
+    let digits: Vec<u8> = text.iter().copied().filter(u8::is_ascii_digit).collect();
+    let two = |at: usize| number(&digits[at..at + 2]);
+    let numbers = [
+        number(&digits[..4]),
+        two(4),
+        two(6),
+        two(8),
+        two(10),
+        two(12),
+    ];
+    Some((numbers, rest))
+}
+
+impl DateInterval {
+    /// Reads the parts after a `P` and gives the rest of the text: numbers
+    /// of up to twelve digits with their signs, each sign once and in this
+    /// order, at least one, and at least one after `T`.
+    fn read<'a>(&mut self, mut text: &'a [u8]) -> Option<&'a [u8]> {
+        let mut signs: &[u8] = b"YMWD";
+        let mut in_time = false;
+        let mut parts = 0;
+        loop {
+            if !in_time && let Some(rest) = text.strip_prefix(b"T") {
+                (text, signs, in_time, parts) = (rest, b"HMS", true, 0);
+            }
+            let (digits, rest) = digits(text);
+            let part = rest.split_first().and_then(|(sign, rest)| {
+                let position = signs.iter().position(|known| known == sign)?;
+                Some((*sign, &signs[position + 1..], rest))
+            });
+            let Some((sign, next, rest)) = part.filter(|_| (1..=12).contains(&digits.len())) else {
+                // A date can follow a duration.
+                return (parts > 0).then_some(text);
+            };
+            signs = next;
+            let number = number(digits);
+            match (in_time, sign) {
+                (false, b'Y') => self.y = number,
+                (false, b'M') => self.m = number,
+                (false, b'W') => self.d += 7 * number,
+                (false, _) => self.d += number,
+                (true, b'H') => self.h = number,
+                (true, b'M') => self.i = number,
+                (true, _) => self.s = number,
+            }
+            text = rest;
+            parts += 1;
+        }
+    }
+}
+
 impl PhpObject for DateInterval {
     fn class(&self) -> &str {
         Self::CLASS
@@ -196,5 +264,32 @@ impl PhpObject for DateInterval {
         properties.insert("days", false.into());
         properties.insert("from_string", false.into());
         properties
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_durations_as_php_does() {
+        let data: serde_json::Value =
+            serde_json::from_str(include_str!("../../tests/value/data/date_interval.json"))
+                .unwrap();
+        for case in data["cases"].as_array().unwrap() {
+            let digits = case[0].as_str().unwrap();
+            let text: Vec<u8> = (0..digits.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&digits[i..i + 2], 16).unwrap())
+                .collect();
+            let shown = String::from_utf8_lossy(&text);
+            let outcome = match DateInterval::new(&text) {
+                Ok(Ok(interval)) => interval.format("%y %m %d %h %i %s"),
+                Ok(Err(message)) if message.as_bytes().starts_with(b"Failed") => "empty".into(),
+                Ok(Err(_)) => "malformed".into(),
+                Err(_) => "dates".into(),
+            };
+            assert_eq!(case[1], outcome, "{shown:?}");
+        }
     }
 }
