@@ -1,0 +1,906 @@
+af	{1} {0}	{1} {0}	{1} {0}	{1} {0}		eergister	gister	vandag	môre	oormôre	
+af_NA
+af_ZA
+agq	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ā zūɛɛ	nɛ	tsʉtsʉ		
+agq_CM
+ak	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			nnora	ɛnnɛ	Ɔkyena		
+ak_GH
+am	{1} {0}	{1} {0}	{1} {0}	{1} {0}		ከትናንት ወዲያ	ትናንት	ዛሬ	ነገ	ከነገ ወዲያ	
+am_ET
+ar	{1}، {0}	{1}، {0}	{1}، {0}	{1}، {0}		أول أمس	أمس	اليوم	غدًا	بعد الغد	
+ar_001
+ar_AE
+ar_BH
+ar_DJ
+ar_DZ
+ar_EG
+ar_EH
+ar_ER
+ar_IL
+ar_IQ
+ar_JO
+ar_KM
+ar_KW
+ar_LB
+ar_LY
+ar_MA
+ar_MR
+ar_OM
+ar_PS
+ar_QA
+ar_SA
+ar_SD
+ar_SO
+ar_SS
+ar_SY
+ar_TD
+ar_TN
+ar_YE
+as	{1} {0}	{1} {0}	{1} {0}	{1} {0}		পৰহি	কালি	আজি	কাইলৈ	পৰহিলৈ	
+as_IN
+asa	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ighuo	Iyoo	Yavo		
+asa_TZ
+ast	{1}, {0}	{1}, {0}	{1}, {0}	{1} {0}		antayeri	ayeri	güei	mañana	pasao mañana	
+ast_ES
+az	{1} {0}	{1} {0}	{1} {0}	{1} {0}			dünən	bu gün	sabah		
+az_Cyrl	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+az_Cyrl_AZ
+az_Latn
+az_Latn_AZ
+ba	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			кисә	бөгөн	иртәгә		
+ba_RU
+bas	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yààni	lɛ̀n	yàni		
+bas_CM
+be	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		пазаўчора	учора	сёння	заўтра	паслязаўтра	
+be_BY
+bem	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	Lelo	tomorrow		
+bem_ZM
+bez	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Igolo	Neng’u ni	Hilawu		
+bez_TZ
+bg	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		онзи ден	вчера	днес	утре	вдругиден	
+bg_BG
+bgc	{1} {0}	{1} {0}	{1} {0}	{1} {0}			काह्ल (बित्या होड)	आज	काह्ल (आण आला)		
+bgc_IN
+bho	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+bho_IN
+blo	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			galaɩ	ʊrɔŋ	gacǝŋ		
+blo_BJ
+bm	{1} {0}	{1} {0}	{1} {0}	{1} {0}			kunu	bi	sini		
+bm_ML
+bn	{1} {0}	{1} {0}	{1} {0}	{1} {0}		গত পরশু	গতকাল	আজ	আগামীকাল	আগামী পরশু	
+bn_BD
+bn_IN
+bo	{1} {0}	{1} {0}	{1} {0}	{1} {0}		ཁས་ཉིན་	ཁས་ས་	དེ་རིང་	སང་ཉིན་	གནངས་ཉིན་	
+bo_CN
+bo_IN
+br	{1}, {0}	{1}, {0}	{1}, {0}	{1} {0}		dercʼhent-decʼh	decʼh	hiziv	warcʼhoazh		
+br_FR
+brx	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			मैया	दिनै	गाबोन		
+brx_IN
+bs	{1}, {0}	{1}, {0}	{1} {0}	{1} {0}		prekjučer	jučer	danas	sutra	prekosutra	
+bs_Cyrl	{1} {0}	{1} {0}	{1} {0}	{1} {0}		прекјуче	јуче	данас	сутра	прекосутра	
+bs_Cyrl_BA
+bs_Latn
+bs_Latn_BA
+bua	{1} {0}	{1} {0}	{1} {0}	{1} {0}			үсэгэлдэр	мүнөө	үглөөдэр		
+bua_RU
+ca	{1}, {0}	{1}, {0}	{1}, {0}	{1} {0}		abans-d’ahir	ahir	avui	demà	demà passat	
+ca_AD
+ca_ES
+ca_FR
+ca_IT
+ccp	{1} {0}	{1} {0}	{1} {0}	{1} {0}		𑄉𑄬𑄣𑄧𑄘𑄬 𑄛𑄧𑄢𑄴𑄥𑄪	𑄉𑄬𑄣𑄴𑄣𑄳𑄠𑄇𑄬𑄣𑄳𑄠𑄬	𑄃𑄬𑄌𑄴𑄥𑄳𑄠	𑄃𑄬𑄎𑄬𑄖𑄴𑄖𑄳𑄠𑄇𑄬𑄣𑄳𑄠𑄬	𑄃𑄬𑄎𑄬𑄖𑄴𑄖𑄳𑄠𑄬 𑄛𑄧𑄢𑄴𑄥𑄪	
+ccp_BD
+ccp_IN
+ce	{1} {0}	{1} {0}	{1} {0}	{1} {0}			селхана	тахана	кхана		
+ce_RU
+ceb	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			gahapon	karong adlawa	ugma		
+ceb_PH
+cgg	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Nyomwabazyo	Erizooba	Nyenkyakare		
+cgg_UG
+chr	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			ᏒᎯ	ᎪᎯ ᎢᎦ	ᏌᎾᎴᎢ		
+chr_US
+ckb	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+ckb_IQ
+ckb_IR
+cs	{1} {0}	{1} {0}	{1} {0}	{1} {0}		předevčírem	včera	dnes	zítra	pozítří	
+cs_CZ
+csw	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ᐅᑖᑯᓯᕽ	ᐊᓄᐦᐨ	ᐚᐸᐦᑫ		
+csw_CA
+cv	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			ӗнер	паян	ыран		
+cv_RU
+cy	{1}, {0}	{1}, {0}	{1} {0}	{1} {0}		echdoe	ddoe	heddiw	yfory	drennydd	
+cy_GB
+da	{1} {0}	{1} {0}	{1} {0}	{1} {0}		i forgårs	i går	i dag	i morgen	i overmorgen	
+da_DK
+da_GL
+dav	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Iguo	Idime	Kesho		
+dav_KE
+de	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		vorgestern	gestern	heute	morgen	übermorgen	
+de_AT
+de_BE
+de_CH
+de_DE
+de_IT
+de_LI
+de_LU
+dje	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Bi	Hõo	Suba		
+dje_NE
+doi	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			जंदा कल	अज्ज	औंदे कल		
+doi_IN
+dsb	{1} {0}	{1} {0}	{1} {0}	{1} {0}			cora	źinsa	witśe		
+dsb_DE
+dua	{1} {0}	{1} {0}	{1} {0}	{1} {0}			kíɛlɛ nítómb́í	wɛ́ŋgɛ̄	kíɛlɛ		
+dua_CM
+dyo	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Fucen	Jaat	Kajom		
+dyo_SN
+dz	{1} {0}	{1} {0}	{1} {0}	{1} {0}		ཁ་ཉིམ	ཁ་ཙ་	ད་རིས་	ནངས་པ་	གནངས་ཚེ	
+dz_BT
+ebu	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ĩgoro	Ũmũnthĩ	Rũciũ		
+ebu_KE
+ee	{0} {1}	{0} {1}	{0} {1}	{0} {1}		nyitsɔ si va yi	etsɔ si va yi	egbe	etsɔ si gbɔna	nyitsɔ si gbɔna	
+ee_GH
+ee_TG
+el	{1} - {0}	{1} - {0}	{1}, {0}	{1}, {0}		προχθές	χθες	σήμερα	αύριο	μεθαύριο	
+el_CY
+el_GR
+en	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			yesterday	today	tomorrow		
+en_001
+en_150
+en_AE
+en_AG
+en_AI
+en_AS
+en_AT
+en_AU
+en_BB
+en_BE
+en_BI
+en_BM
+en_BS
+en_BW
+en_BZ
+en_CA
+en_CC
+en_CH
+en_CK
+en_CM
+en_CX
+en_CY
+en_CZ
+en_DE
+en_DG
+en_DK
+en_DM
+en_EE
+en_ER
+en_ES
+en_FI
+en_FJ
+en_FK
+en_FM
+en_FR
+en_GB
+en_GD
+en_GE
+en_GG
+en_GH
+en_GI
+en_GM
+en_GS
+en_GU
+en_GY
+en_HK
+en_HU
+en_ID
+en_IE
+en_IL
+en_IM
+en_IN
+en_IO
+en_IT
+en_JE
+en_JM
+en_JP
+en_KE
+en_KI
+en_KN
+en_KY
+en_LC
+en_LR
+en_LS
+en_LT
+en_LV
+en_MG
+en_MH
+en_MO
+en_MP
+en_MS
+en_MT
+en_MU
+en_MV	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+en_MW
+en_MY
+en_NA
+en_NF
+en_NG
+en_NL
+en_NO
+en_NR
+en_NU
+en_NZ
+en_PG
+en_PH
+en_PK
+en_PL
+en_PN
+en_PR
+en_PT
+en_PW
+en_RO
+en_RW
+en_SB
+en_SC
+en_SD
+en_SE
+en_SG
+en_SH
+en_SI
+en_SK
+en_SL
+en_SS
+en_SX
+en_SZ
+en_TC
+en_TK
+en_TO
+en_TT
+en_TV
+en_TZ
+en_UA
+en_UG
+en_UM
+en_US
+en_US_POSIX
+en_VC
+en_VG
+en_VI
+en_VU
+en_WS
+en_ZA
+en_ZM
+en_ZW
+eo	{1} {0}	{1} {0}	{1}, {0}	{1} {0}			hieraŭ	hodiaŭ	morgaŭ		
+eo_001
+es	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteayer	ayer	hoy	mañana	pasado mañana	
+es_419
+es_AR
+es_BO
+es_BR
+es_BZ
+es_CL
+es_CO
+es_CR
+es_CU
+es_DO
+es_EA
+es_EC
+es_ES
+es_GQ
+es_GT
+es_HN
+es_IC
+es_MX
+es_NI
+es_PA
+es_PE
+es_PH
+es_PR
+es_PY
+es_SV	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		antier	ayer	hoy	mañana	pasado mañana	
+es_US
+es_UY
+es_VE
+et	{1} {0}	{1} {0}	{1} {0}	{1} {0}		üleeile	eile	täna	homme	ülehomme	
+et_EE
+eu	{1} ({0})	{1} ({0})	{1} ({0})	{1} ({0})		herenegun	atzo	gaur	bihar	etzi	
+eu_ES
+ewo	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Angogé	Aná	Okírí		
+ewo_CM
+fa	{1}، ساعت {0}	{1}، ساعت {0}	{1}،‏ {0}	{1}،‏ {0}		پریروز	دیروز	امروز	فردا	پس‌فردا	
+fa_AF
+fa_IR
+ff	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Haŋki	Hannde	Jaŋngo		
+ff_Adlm	{1} {0}	{1} {0}	{1} {0}	{1} {0}			𞤸𞤢𞤲𞤳𞤭	𞤸𞤢𞤲𞤣𞤫	𞤶𞤢𞤲𞤺𞤮		
+ff_Adlm_BF
+ff_Adlm_CM
+ff_Adlm_GH
+ff_Adlm_GM
+ff_Adlm_GN
+ff_Adlm_GW
+ff_Adlm_LR
+ff_Adlm_MR
+ff_Adlm_NE
+ff_Adlm_NG
+ff_Adlm_SL
+ff_Adlm_SN
+ff_Latn
+ff_Latn_BF
+ff_Latn_CM
+ff_Latn_GH
+ff_Latn_GM
+ff_Latn_GN
+ff_Latn_GW
+ff_Latn_LR
+ff_Latn_MR
+ff_Latn_NE
+ff_Latn_NG
+ff_Latn_SL
+ff_Latn_SN
+fi	{1} {0}	{1} {0}	{1} {0}	{1} {0}		toissa päivänä	eilen	tänään	huomenna	ylihuomenna	
+fi_FI
+fil	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		Araw bago ang kahapon	kahapon	ngayong araw	bukas	Samakalawa	
+fil_PH
+fo	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		fyrradagin	í gjár	í dag	í morgin	í ovurmorgin	
+fo_DK
+fo_FO
+fr	{1}, {0}	{1}, {0}	{1}, {0}	{1} {0}		avant-hier	hier	aujourd’hui	demain	après-demain	
+fr_BE
+fr_BF
+fr_BI
+fr_BJ
+fr_BL
+fr_CA
+fr_CD
+fr_CF
+fr_CG
+fr_CH
+fr_CI
+fr_CM
+fr_DJ
+fr_DZ
+fr_FR
+fr_GA
+fr_GF
+fr_GN
+fr_GP
+fr_GQ
+fr_HT
+fr_KM
+fr_LU
+fr_MA
+fr_MC
+fr_MF
+fr_MG
+fr_ML	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		avant-hier	hier	aujourd’hui	demain	après-demain	
+fr_MQ
+fr_MR
+fr_MU
+fr_NC
+fr_NE
+fr_PF
+fr_PM
+fr_RE
+fr_RW
+fr_SC
+fr_SN
+fr_SY
+fr_TD
+fr_TG
+fr_TN
+fr_VU
+fr_WF
+fr_YT
+fur	{1} {0}	{1} {0}	{1} {0}	{1} {0}		îr l’altri	îr	vuê	doman	passantdoman	
+fur_IT
+fy	{1} {0}	{1} {0}	{1} {0}	{1} {0}		eergisteren	gisteren	vandaag	morgen	Oermorgen	
+fy_NL
+ga	{1} {0}	{1} {0}	{1} {0}	{1} {0}		arú inné	inné	inniu	amárach	arú amárach	
+ga_GB
+ga_IE
+gaa	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+gaa_GH
+gd	{1} {0}	{1} {0}	{1} {0}	{1} {0}		a-bhòin-dè	an-dè	an-diugh	a-màireach	an-earar	an-eararais
+gd_GB
+gl	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		antonte	onte	hoxe	mañá	pasadomañá	
+gl_ES
+gsw	{1} {0}	{1} {0}	{1} {0}	{1} {0}		vorgeschter	geschter	hüt	moorn	übermoorn	
+gsw_CH
+gsw_FR
+gsw_LI
+gu	{1} {0}	{1} {0}	{1} {0}	{1} {0}		ગયા પરમદિવસે	ગઈકાલે	આજે	આવતીકાલે	પરમદિવસે	
+gu_IN
+guz	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Igoro	Rero	Mambia		
+guz_KE
+gv	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+gv_IM
+ha	{1} {0}	{1}, {0}	{1}, {0}	{1}, {0}			jiya	yau	gobe		
+ha_GH
+ha_NE
+ha_NG
+haw	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+haw_US
+he	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		שלשום	אתמול	היום	מחר	מחרתיים	
+he_IL
+hi	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		परसों	कल	आज	कल	परसों	
+hi_IN
+hi_Latn	{1}, {0}	{1}, {0}	{1} {0}	{1} {0}		parson	kal	aaj	aane wala kal	aane wala parson	
+hi_Latn_IN
+hr	{1} {0}	{1} {0}	{1} {0}	{1} {0}		prekjučer	jučer	danas	sutra	prekosutra	
+hr_BA
+hr_HR
+hsb	{1} {0}	{1} {0}	{1} {0}	{1} {0}			wčera	dźensa	jutře		
+hsb_DE
+hu	{1} {0}	{1} {0}	{1} {0}	{1} {0}		tegnapelőtt	tegnap	ma	holnap	holnapután	
+hu_HU
+hy	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		նախանցյալ օրը	երեկ	այսօր	վաղը	վաղը չէ մյուս օրը	
+hy_AM
+ia	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			heri	hodie	deman		
+ia_001
+id	{1} {0}	{1} {0}	{1} {0}	{1} {0}		kemarin dulu	kemarin	hari ini	besok	lusa	
+id_ID
+ie	{1} {0}	{1} {0}	{1} {0}	{1} {0}		anteyer	yer	hodie	deman	posdeman	
+ie_EE
+ig	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			Ụnyaahụ	Taa	Echi		
+ig_NG
+ii	{1} {0}	{1} {0}	{1} {0}	{1} {0}		ꎴꂿꋍꑍ	ꀋꅔꉇ	ꀃꑍ	ꃆꏂꑍ	ꌕꀿꑍ	
+ii_CN
+is	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		í fyrradag	í gær	í dag	á morgun	eftir tvo daga	
+is_IS
+it	{1} {0}	{1} {0}	{1}, {0}	{1}, {0}		l’altro ieri	ieri	oggi	domani	dopodomani	
+it_CH
+it_IT
+it_SM
+it_VA
+ja	{1} {0}	{1} {0}	{1} {0}	{1} {0}		一昨日	昨日	今日	明日	明後日	
+ja_JP
+jgo	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	lɔꞋɔ	tomorrow		
+jgo_CM
+jmc	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ukou	Inu	Ngama		
+jmc_TZ
+jv	{1} {0}	{1} {0}	{1}, {0}	{1}, {0}			wingi	dino iki	sesuk		
+jv_ID
+ka	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		გუშინწინ	გუშინ	დღეს	ხვალ	ზეგ	
+ka_GE
+kab	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Iḍelli	Ass-a	Azekka		
+kab_DZ
+kam	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ĩyoo	Ũmũnthĩ	Ũnĩ		
+kam_KE
+kde	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Lido	Nelo	Nundu		
+kde_TZ
+kea	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			onti	oji	manhan		
+kea_CV
+kgp	{1} {0}	{1} {0}	{1} {0}	{1} {0}		rãké ũn tá	rãketá	uri	vajkỹ	vaj ũn ka	
+kgp_BR
+khq	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Bi	Hõo	Suba		
+khq_ML
+ki	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ira	Ũmũthĩ	Rũciũ		
+ki_KE
+kk	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		алдыңгүні	кеше	бүгін	ертең	бүрсігүні	
+kk_Arab	{1}، {0}	{1}، {0}	{1}, {0}	{1}, {0}			كەشە	بۇگىن	ەرتەڭ		
+kk_Arab_CN
+kk_Cyrl
+kk_Cyrl_KZ
+kk_KZ
+kkj	{1} {0}	{1} {0}	{1} {0}	{1} {0}			kwey	muka	nɛmɛnɔ		
+kkj_CM
+kl	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+kl_GL
+kln	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Amut	Raini	Mutai		
+kln_KE
+km	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		ម្សិល​ម៉្ងៃ	ម្សិលមិញ	ថ្ងៃ​នេះ	ថ្ងៃ​ស្អែក	​ខាន​ស្អែក	
+km_KH
+kn	{1} {0}	{1} {0}	{1} {0}	{1} {0}		ಮೊನ್ನೆ	ನಿನ್ನೆ	ಇಂದು	ನಾಳೆ	ನಾಡಿದ್ದು	
+kn_IN
+ko	{1} {0}	{1} {0}	{1} {0}	{1} {0}		그저께	어제	오늘	내일	모레	
+ko_CN
+ko_KP
+ko_KR
+kok	{1} {0}	{1} {0}	{1} {0}	{1} {0}			काल	आयज	फाल्यां		
+kok_Deva
+kok_Deva_IN
+kok_Latn	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			kal	aiz	faleam		
+kok_Latn_IN
+ks	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			راتھ	اَز	پگاہ		
+ks_Arab
+ks_Arab_IN
+ks_Deva	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			राथ	अज़	पगाह		
+ks_Deva_IN
+ksb	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ghuo	Evi eo	Keloi		
+ksb_TZ
+ksf	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Rinkɔɔ́	Gɛ́ɛnǝ	Ridúrǝ́		
+ksf_CM
+ksh	{1} {0}	{1} {0}	{1} {0}	{1} {0}		vörjestere	jestere	hück	morje	övvermorje	
+ksh_DE
+ku	{1} {0}	{1} {0}	{1} {0}	{1} {0}			duh	îro	sibê		
+ku_Latn
+ku_Latn_IQ
+ku_Latn_SY
+ku_Latn_TR
+ku_TR
+kw	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+kw_GB
+kxv	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			raaala	inju	vie		
+kxv_Deva	{1} आँ {0}	{1} आँ {0}	{1}, {0}	{1}, {0}			रा-आला	इञ्जु	वि-ए		
+kxv_Deva_IN
+kxv_Latn
+kxv_Latn_IN
+kxv_Orya	{1} ଆଁ {0}	{1} ଆଁ {0}	{1}, {0}	{1}, {0}			ରାଆଲା	ଇଞ୍ଜୁ	ୱି ଏ		
+kxv_Orya_IN
+kxv_Telu	{1} త {0}	{1} త {0}	{1}, {0}	{1}, {0}			నిన్న	ఈ రోజు	రేపు		
+kxv_Telu_IN
+ky	{1} {0}	{1} {0}	{1} {0}	{1} {0}		мурдагы күнү	кечээ	бүгүн	эртең	бүрсүгүнү	
+ky_KG
+lag	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Niijo	Isikʉ	Lamʉtoondo		
+lag_TZ
+lb	{1} {0}	{1} {0}	{1} {0}	{1} {0}			gëschter	haut	muer		
+lb_LU
+lg	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ggulo	Lwaleero	Nkya		
+lg_UG
+lij	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+lij_IT
+lkt	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ȟtálehaŋ	Lé aŋpétu kiŋ	Híŋhaŋni kiŋháŋ		
+lkt_US
+lmo	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+lmo_IT
+ln	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Lóbi elékí	Lɛlɔ́	Lóbi ekoyâ		
+ln_AO
+ln_CD
+ln_CF
+ln_CG
+lo	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		ມື້ກ່ອນ	ມື້ວານ	ມື້ນີ້	ມື້ອື່ນ	ມື້ຮື	
+lo_LA
+lrc	{1} {0}	{1} {0}	{1} {0}	{1} {0}			دیروٙز	أمروٙ	شوٙصوٙ		
+lrc_IQ
+lrc_IR
+lt	{1} {0}	{1} {0}	{1} {0}	{1} {0}		užvakar	vakar	šiandien	rytoj	poryt	
+lt_LT
+lu	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Makelela	Lelu	Malaba		
+lu_CD
+luo	{1} {0}	{1} {0}	{1} {0}	{1} {0}			nyoro	kawuono	kiny		
+luo_KE
+luy	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Mgorova	Lero	Mgamba		
+luy_KE
+lv	{1} {0}	{1} {0}	{1} {0}	{1} {0}		aizvakar	vakar	šodien	rīt	parīt	
+lv_LV
+mai	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			काल्हिक दिन	आजुक दिन	काल्हिक दिन		
+mai_IN
+mas	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ŋolé	Táatá	Tááisérè		
+mas_KE
+mas_TZ
+mer	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ĩgoro	Narua	Rũjũ		
+mer_KE
+mfe	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Yer	Zordi	Demin		
+mfe_MU
+mg	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Omaly	Anio	Rahampitso		
+mg_MG
+mgh	{1} {0}	{1} {0}	{1} {0}	{1} {0}			n’chana	lel’lo	me’llo		
+mgh_MZ
+mgo	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ikwiri	tèchɔ̀ŋ	isu	isu ywi	
+mgo_CM
+mi	{1} {0}	{1} {0}	{1} {0}	{1} {0}			inanahi	i tēnei rā	āpōpō		
+mi_NZ
+mk	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		завчера	вчера	денес	утре	задутре	
+mk_MK
+ml	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		മിനിഞ്ഞാന്ന്	ഇന്നലെ	ഇന്ന്	നാളെ	മറ്റന്നാൾ	
+ml_IN
+mn	{1} {0}	{1} {0}	{1} {0}	{1} {0}		уржигдар	өчигдөр	өнөөдөр	маргааш	нөгөөдөр	
+mn_MN
+mni	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			ঙরাং	ঙসি	হয়েং		
+mni_Beng
+mni_Beng_IN
+mr	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			काल	आज	उद्या		
+mr_IN
+ms	{1} {0}	{1} {0}	{1}, {0}	{1}, {0}		kelmarin	semalam	hari ini	esok	lusa	
+ms_BN
+ms_ID
+ms_MY
+ms_SG
+mt	{1} {0}	{1} {0}	{1} {0}	{1} {0}			lbieraħ	illum	għada		
+mt_MT
+mua	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Tǝsoo	Tǝ’nahko	Tǝ’nane		
+mua_CM
+my	{1} {0}	{1} {0}	{1} {0}	{1} {0}		တစ်နေ့က	မနေ့က	ယနေ့	မနက်ဖြန်	သန်ဘက်ခါ	
+my_MM
+mzn	{1} {0}	{1} {0}	{1} {0}	{1} {0}			دیروز	اَمروز	فِردا		
+mzn_IR
+naq	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	Neetsee	tomorrow		
+naq_NA
+nb	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		i forgårs	i går	i dag	i morgen	i overmorgen	
+nb_NO
+nb_SJ
+nd	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Izolo	Lamuhla	Kusasa		
+nd_ZW
+nds	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+nds_DE
+nds_NL
+ne	{1} {0}	{1} {0}	{1}, {0}	{1}, {0}		अस्ति	हिजो	आज	भोलि	पर्सि	
+ne_IN
+ne_NP
+nl	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		eergisteren	gisteren	vandaag	morgen	overmorgen	
+nl_AW
+nl_BE
+nl_BQ
+nl_CW
+nl_NL
+nl_SR
+nl_SX
+nmg	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Nakugú	Dɔl	Namáná		
+nmg_CM
+nn	{1} {0}	{1} 'kl'. {0}	{1}, {0}	{1}, {0}		i førgår	i går	i dag	i morgon	i overmorgon	
+nn_NO
+nnh	{1},{0}	{1}, {0}	{1} {0}	{1} {0}			jǔɔ gẅie à ka tɔ̌g	lyɛ̌ʼɔɔn	jǔɔ gẅie à ne ntóo		
+nnh_CM
+no	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		i forgårs	i går	i dag	i morgen	i overmorgen	
+nqo	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ߞߎߣߎ߲߬	ߓߌ߬	ߛߌߣߌ߲߫		
+nqo_GN
+nso	{1} 'ka' {0}	{1} 'ka' {0}	{1}, {0}	{1}, {0}			maabane	lehono	gosasa		
+nso_ZA
+nus	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Pan	Walɛ	Ruun		
+nus_SS
+nyn	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Nyomwabazyo	Erizooba	Nyenkyakare		
+nyn_UG
+oc	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+oc_ES
+oc_FR
+om	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			kaleessa	har’a	boru		
+om_ET
+om_KE
+or	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			ଗତକାଲି	ଆଜି	ଆସନ୍ତାକାଲି		
+or_IN
+os	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		Ӕндӕрӕбон	Знон	Абон	Сом	Иннӕбон	
+os_GE
+os_RU
+pa	{1} {0}	{1} {0}	{1}, {0}	{1}, {0}			ਬੀਤਿਆ ਕੱਲ੍ਹ	ਅੱਜ	ਭਲਕੇ		
+pa_Arab	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+pa_Arab_PK
+pa_Guru
+pa_Guru_IN
+pcm	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			Yẹ́stadè	Todè	Tumọ́ro		
+pcm_NG
+pl	{1} {0}	{1} {0}	{1}, {0}	{1}, {0}		przedwczoraj	wczoraj	dzisiaj	jutro	pojutrze	
+pl_PL
+pms	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+pms_IT
+prg	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+prg_PL
+ps	{1} {0}	{1} {0}	{1} {0}	{1} {0}			پرون	نن	سبا		
+ps_AF
+ps_PK
+pt	{1} {0}	{1} {0}	{1} {0}	{1} {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+pt_AO	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+pt_BR
+pt_CH	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+pt_CV	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+pt_GQ	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+pt_GW	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+pt_LU	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+pt_MO	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+pt_MZ	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+pt_PT	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+pt_ST	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+pt_TL	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		anteontem	ontem	hoje	amanhã	depois de amanhã	
+qu	{1} {0}	{0} {1}	{1} {0}	{1} {0}			qayna punchaw	kunan punchaw	paqarin		
+qu_BO
+qu_EC
+qu_PE
+raj	{1} {0}	{1} {0}	{1} {0}	{1} {0}			काल	आज	काल		
+raj_IN
+rm	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		stersas	ier	oz	damaun	puschmaun	
+rm_CH
+rn	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ejo (haheze)	Uyu musi	Ejo (hazoza)		
+rn_BI
+ro	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		alaltăieri	ieri	azi	mâine	poimâine	
+ro_MD
+ro_RO
+rof	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Hiyo	Linu	Ng’ama		
+rof_TZ
+ru	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		позавчера	вчера	сегодня	завтра	послезавтра	
+ru_BY
+ru_KG
+ru_KZ
+ru_MD
+ru_RU
+ru_UA
+rw	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ejo	uyu munsi	ejo		
+rw_RW
+rwk	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ukou	Inu	Ngama		
+rwk_TZ
+sa	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			गतदिनम्	अद्य	श्वः		
+sa_IN
+sah	{1} {0}	{1} {0}	{1} {0}	{1} {0}		Иллэрээ күн	Бэҕэһээ	Бүгүн	Сарсын	Өйүүн	
+sah_RU
+saq	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ng’ole	Duo	Taisere		
+saq_KE
+sat	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ᱦᱚᱞᱟ	ᱛᱮᱦᱮᱧ	ᱜᱟᱯᱟ		
+sat_Olck
+sat_Olck_IN
+sbp	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Imehe	Ineng’uni	Pamulaawu		
+sbp_TZ
+sc	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			eris	oe	cras		
+sc_IT
+scn	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ajeri	oji	dumani		
+scn_IT
+sd	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ڪل	اڄ	سڀاڻي		
+sd_Arab
+sd_Arab_PK
+sd_Deva	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			कल	अॼु	सुभाणे		
+sd_Deva_IN
+se	{1} {0}	{1} {0}	{1} {0}	{1} {0}		oovdebpeivvi	ikte	odne	ihttin	paijeelittáá	
+se_FI	{1} {0}	{1} {0}	{1} {0}	{1} {0}		ovddet beaivvi	ikte	odne	ihttin	don beaivve	
+se_NO
+se_SE
+seh	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Zuro	Lero	Manguana		
+seh_MZ
+ses	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Bi	Hõo	Suba		
+ses_ML
+sg	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Bîrï	Lâsô	Kêkerêke		
+sg_CF
+shi	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ⵉⴹⵍⵍⵉ	ⴰⵙⵙⴰ	ⴰⵙⴽⴽⴰ		
+shi_Latn	{1} {0}	{1} {0}	{1} {0}	{1} {0}			iḍlli	assa	askka		
+shi_Latn_MA
+shi_Tfng
+shi_Tfng_MA
+shn	{1} {0}	{1} {0}	{1} {0}	{1} {0}			မိူဝ်ႈဝႃး	မိူဝ်ႈၼႆႉ	မိူဝ်ႈၽုၵ်ႈ		
+shn_MM
+shn_TH
+si	{1} {0}	{1} {0}	{1} {0}	{1} {0}		පෙරේදා	ඊයේ	අද	හෙට	අනිද්දා	
+si_LK
+sk	{1}, {0}	{1}, {0}	{1}, {0}	{1} {0}		predvčerom	včera	dnes	zajtra	pozajtra	
+sk_SK
+sl	{1} {0}	{1} {0}	{1}, {0}	{1}, {0}		predvčerajšnjim	včeraj	danes	jutri	pojutrišnjem	
+sl_SI
+smn	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+smn_FI
+sn	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Nezuro	Nhasi	Mangwana		
+sn_ZW
+so	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Shalay	Maanta	Berri		
+so_DJ
+so_ET
+so_KE
+so_SO
+sq	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			dje	sot	nesër		
+sq_AL
+sq_MK
+sq_XK
+sr	{1} {0}	{1} {0}	{1} {0}	{1} {0}		прекјуче	јуче	данас	сутра	прекосутра	
+sr_Cyrl
+sr_Cyrl_BA
+sr_Cyrl_ME
+sr_Cyrl_RS
+sr_Cyrl_XK
+sr_Latn	{1} {0}	{1} {0}	{1} {0}	{1} {0}		prekjuče	juče	danas	sutra	prekosutra	
+sr_Latn_BA
+sr_Latn_ME
+sr_Latn_RS
+sr_Latn_XK
+st	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+st_LS
+st_ZA
+su	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			kamari	dinten ieu	énjing		
+su_Latn
+su_Latn_ID
+sv	{1} {0}	{1} {0}	{1} {0}	{1} {0}		i förrgår	i går	i dag	i morgon	i övermorgon	
+sv_AX
+sv_FI
+sv_SE
+sw	{1} {0}	{1} {0}	{1} {0}	{1} {0}		juzi	jana	leo	kesho	kesho kutwa	
+sw_CD
+sw_KE
+sw_TZ
+sw_UG
+syr	{1}، {0}	{1}، {0}	{1}، {0}	{1}، {0}			ܐܬܡܠܝ	ܐܕܝܘܡ	ܩܘܕܡܐ		
+syr_IQ
+syr_SY
+szl	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+szl_PL
+ta	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		நேற்று முன்தினம்	நேற்று	இன்று	நாளை	நாளை மறுநாள்	
+ta_IN
+ta_LK
+ta_MY
+ta_SG
+te	{1} {0}	{1} {0}	{1} {0}	{1} {0}		మొన్న	నిన్న	ఈ రోజు	రేపు	ఎల్లుండి	
+te_IN
+teo	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Jaan	Lolo	Moi		
+teo_KE
+teo_UG
+tg	{1} {0}	{1} {0}	{1} {0}	{1} {0}			дирӯз	имрӯз	фардо		
+tg_TJ
+th	{1} {0}	{1} {0}	{1} {0}	{1} {0}		เมื่อวานซืน	เมื่อวาน	วันนี้	พรุ่งนี้	มะรืนนี้	
+th_TH
+ti	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ትማሊ	ሎሚ	ጽባሕ		
+ti_ER
+ti_ET
+tk	{1} {0}	{1} {0}	{1} {0}	{1} {0}			düýn	şu gün	ertir		
+tk_TM
+tn	{1} 'ka' {0}	{1} 'ka' {0}	{1}, {0}	{1}, {0}			maabane	gompieno	kamoso		
+tn_BW
+tn_ZA
+to	{1}, {0}	{1}, {0}	{1}, {0}	{1} {0}		ʻaneheafi	ʻaneafi	ʻahó ni	ʻapongipongi	ʻahepongipongi	
+to_TO
+tok	{1} {0}	{1} {0}	{1} {0}	{1} {0}			tenpo suno pini	tenpo suno ni	tenpo suno kama		
+tok_001
+tr	{1} {0}	{1} {0}	{1} {0}	{1} {0}		evvelsi gün	dün	bugün	yarın	öbür gün	
+tr_CY
+tr_TR
+tt	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			кичә	бүген	иртәгә		
+tt_RU
+twq	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Bi	Hõo	Suba		
+twq_NE
+tyv	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			yesterday	today	tomorrow		
+tyv_RU
+tzm	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Assenaṭ	Assa	Asekka		
+tzm_MA
+ug	{1} {0}	{1} {0}	{1}، {0}	{1}، {0}			تۈنۈگۈن	بۈگۈن	ئەتە		
+ug_CN
+uk	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}		позавчора	учора	сьогодні	завтра	післязавтра	
+uk_UA
+ur	{1} {0}	{1} {0}	{1} {0}	{1} {0}		گزشتہ پرسوں	گزشتہ کل	آج	آئندہ کل	آنے والا پرسوں	
+ur_IN
+ur_PK
+uz	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			kecha	bugun	ertaga		
+uz_Arab	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+uz_Arab_AF
+uz_Cyrl	{1} {0}	{1} {0}	{1} {0}	{1} {0}			кеча	бугун	эртага		
+uz_Cyrl_UZ
+uz_Latn
+uz_Latn_UZ
+vai	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ꖴꖸ	ꗦꗷ	ꔻꕯ		
+vai_Latn	{1} {0}	{1} {0}	{1} {0}	{1} {0}			kunu	wɛlɛ	sina		
+vai_Latn_LR
+vai_Vaii
+vai_Vaii_LR
+vec	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			jeri	uncó	doman		
+vec_IT
+vi	{0} {1}	{0} {1}	{0} {1}	{0} {1}		Hôm kia	Hôm qua	Hôm nay	Ngày mai	Ngày kia	
+vi_VN
+vmw	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+vmw_MZ
+vun	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Ukou	Inu	Ngama		
+vun_TZ
+wae	{1} {0}	{1} {0}	{1} {0}	{1} {0}		Vorgešter	Gešter	Hitte	Móre	Ubermóre	
+wae_CH
+wo	{1} - {0}	{1} - {0}	{1} - {0}	{1} - {0}			démb	tay	suba		
+wo_SN
+xh	{1} {0}	{1} {0}	{1} {0}	{1} {0}			izolo	namhlanje	ngomso		
+xh_ZA
+xnr	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}			पिछला कल	अज्ज	अगले कल		
+xnr_IN
+xog	{1} {0}	{1} {0}	{1} {0}	{1} {0}			Edho	Olwaleelo (leelo)	Enkyo		
+xog_UG
+yav	{1} {0}	{1} {0}	{1} {0}	{1} {0}			púyoó	ínaan	nakinyám		
+yav_CM
+yi	{1} {0}	{1} {0}	{1}, {0}	{1} {0}			נעכטן	היינט	מארגן		
+yi_UA
+yo	{1} {0}	{1} {0}	{1} {0}	{1} {0}		íjẹta	Àná	Òní	Ọ̀la	òtúùnla	
+yo_BJ	{1} {0}	{1} {0}	{1} {0}	{1} {0}		íjɛta	Àná	Òní	Ɔ̀la	òtúùnla	
+yo_NG
+yrl	{1} {0}	{1} {0}	{1} {0}	{1} {0}		amũ kuesê	kuesê	wií	wirãdé	wirãdé ariré	
+yrl_BR
+yrl_CO
+yrl_VE
+yue	{1} {0}	{1} {0}	{1} {0}	{1} {0}		前天	尋日	今日	聽日	後天	
+yue_Hans	{1} {0}	{1} {0}	{1} {0}	{1} {0}		前天	寻日	今日	听日	后天	
+yue_Hans_CN
+yue_Hant
+yue_Hant_CN
+yue_Hant_HK
+yue_Hant_MO
+za	{1} {0}	{1} {0}	{1} {0}	{1} {0}			yesterday	today	tomorrow		
+za_CN
+zgh	{1} {0}	{1} {0}	{1} {0}	{1} {0}			ⵉⴹⵍⵍⵉ	ⴰⵙⵙⴰ	ⴰⵙⴽⴽⴰ		
+zgh_MA
+zh	{1} {0}	{1} {0}	{1} {0}	{1} {0}		前天	昨天	今天	明天	后天	
+zh_Hans
+zh_Hans_CN
+zh_Hans_HK
+zh_Hans_MO
+zh_Hans_MY
+zh_Hans_SG
+zh_Hant	{1} {0}	{1} {0}	{1} {0}	{1} {0}		前天	昨天	今天	明天	後天	
+zh_Hant_HK	{1} {0}	{1} {0}	{1} {0}	{1} {0}		前日	昨日	今日	明日	後日	
+zh_Hant_MO	{1} {0}	{1} {0}	{1} {0}	{1} {0}		前日	昨日	今日	明日	後日	
+zh_Hant_MY
+zh_Hant_TW
+zu	{1} {0}	{1} {0}	{1} {0}	{1} {0}		usuku olwandulela olwayizolo	izolo	namhlanje	kusasa	usuku olulandela olwakusasa	
+zu_ZA

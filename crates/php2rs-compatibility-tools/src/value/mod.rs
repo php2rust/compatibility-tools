@@ -31,6 +31,7 @@ pub mod lazy_properties;
 pub mod net;
 pub mod numeric;
 pub mod object;
+pub mod object_id;
 pub mod ops;
 pub mod path;
 pub mod pcre;
@@ -42,6 +43,7 @@ pub mod stream;
 pub mod stream_files;
 pub mod stream_wrapper;
 pub mod string;
+pub mod strip_tags;
 pub mod url;
 #[expect(clippy::module_inception, reason = "the path that the ports use")]
 pub mod value;

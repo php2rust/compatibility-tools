@@ -339,6 +339,12 @@ impl PhpObject for HashContext {
         PhpArray::new()
     }
 
+    fn debug_info(&self) -> Option<PhpArray> {
+        let mut info = PhpArray::new();
+        info.insert("algo", "md5".into());
+        Some(info)
+    }
+
     fn deep_clone(&self, _: &mut DeepCloner) -> Result<Object, NotInstantiable> {
         self.copy()
             .map(new_object)

@@ -8,14 +8,15 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::collections::BTreeMap;
-use std::env;
+use std::{env, fs};
 
 use php2rs_compatibility_tools::intl_format::{Error, IntlCalendar, IntlDateFormatter};
 use serde_json::Value as Json;
 
-/// 1946-12-15T11:01Z: the recording was made 2026-12-15 11:01Z, and ICU
-/// puts two-digit years in the 100 years from 80 years before now.
-const CENTURY_START: i64 = -727_275_540_000;
+/// 1946-12-15T11:01Z: the first recording was made 2026-12-15 11:01Z, and
+/// ICU puts two-digit years in the 100 years from 80 years before now. The
+/// others have the instant in `century`.
+const CENTURY_START: i64 = -727_275_540;
 
 fn style(name: &str) -> i32 {
     match name {
@@ -27,7 +28,7 @@ fn style(name: &str) -> i32 {
     }
 }
 
-fn formatter(case: &Json) -> Result<IntlDateFormatter, Error> {
+fn formatter(case: &Json, lenient: bool, century: i64) -> Result<IntlDateFormatter, Error> {
     let locale = case["locale"].as_str().unwrap();
     let zone = case["zone"].as_str().unwrap();
     let (date, time) = (
@@ -49,14 +50,33 @@ fn formatter(case: &Json) -> Result<IntlDateFormatter, Error> {
     } else {
         IntlDateFormatter::new(Some(locale), date, time, Some(zone), None, pattern)?
     };
-    f.set_lenient(false);
-    f.set_two_digit_year_start(CENTURY_START);
+    f.set_lenient(lenient);
+    f.set_two_digit_year_start(century * 1000);
     Ok(f)
 }
 
 #[test]
 fn parse() {
-    let data: Json = serde_json::from_str(include_str!("data/date_parse.json")).unwrap();
+    match env::var("DATE_PARSE_STRICT_JSON") {
+        Ok(path) => check(&fs::read_to_string(path).unwrap(), false),
+        Err(_) => check(include_str!("data/date_parse.json"), false),
+    }
+}
+
+/// PHP's default. `DATE_PARSE_JSON` (`DATE_PARSE_STRICT_JSON` above) is a file with other answers, such as
+/// the recorder's with another seed (`intl_format_date_parse_lenient.php`)
+/// or `intl_format_date_parse.php lenient`.
+#[test]
+fn lenient_parse() {
+    match env::var("DATE_PARSE_JSON") {
+        Ok(path) => check(&fs::read_to_string(path).unwrap(), true),
+        Err(_) => check(include_str!("data/date_parse_lenient.json"), true),
+    }
+}
+
+fn check(data: &str, lenient: bool) {
+    let data: Json = serde_json::from_str(data).unwrap();
+    let century = data["century"].as_i64().unwrap_or(CENTURY_START);
     let (mut ok, mut failures, mut refused) = (0, Vec::new(), BTreeMap::<String, usize>::new());
     for case in data["cases"].as_array().unwrap() {
         let ctx = format!(
@@ -66,7 +86,7 @@ fn parse() {
             case["zone"].as_str().unwrap(),
         );
         let answers = case["answers"].as_array().unwrap();
-        let f = match formatter(case) {
+        let f = match formatter(case, lenient, century) {
             Ok(f) => f,
             Err(Error::Unsupported(why)) => {
                 *refused.entry(why).or_default() += answers.len();

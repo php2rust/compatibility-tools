@@ -93,8 +93,19 @@ mod tests {
     use std::sync::Arc;
     use std::thread;
 
-    use super::super::{DEFAULT_BACKTRACK_LIMIT, ini_set};
+    use super::super::{Compiled, DEFAULT_BACKTRACK_LIMIT, Engine, ini_set};
     use super::*;
+
+    impl Pcre {
+        /// The shared pattern of the translator.
+        fn compiled(&self) -> &Arc<Compiled> {
+            match &self.0 {
+                Engine::Translated(translated) => &translated.0,
+                #[cfg(feature = "regex-pcre2")]
+                Engine::Native(_) => panic!("the pattern is not translated"),
+            }
+        }
+    }
 
     fn compile(pattern: &str) -> Pcre {
         Pcre::compile(pattern.as_bytes(), true, DEFAULT_BACKTRACK_LIMIT).unwrap()
@@ -104,7 +115,7 @@ mod tests {
     fn a_pattern_is_compiled_once() {
         let first = Pcre::new(b"/^a pattern that is compiled once$/").unwrap();
         let second = Pcre::new(b"/^a pattern that is compiled once$/").unwrap();
-        assert!(Arc::ptr_eq(&first.0, &second.0));
+        assert!(Arc::ptr_eq(first.compiled(), second.compiled()));
     }
 
     #[test]
@@ -113,7 +124,7 @@ mod tests {
         let second = thread::spawn(|| Pcre::new(b"/^a pattern of two threads$/").unwrap())
             .join()
             .unwrap();
-        assert!(Arc::ptr_eq(&first.0, &second.0));
+        assert!(Arc::ptr_eq(first.compiled(), second.compiled()));
     }
 
     #[test]
@@ -122,9 +133,12 @@ mod tests {
         assert_eq!(ini_set("pcre.jit", "0").as_deref(), Some("1"));
         let without_jit = Pcre::new(b"/^a pattern under two settings$/").unwrap();
         assert_eq!(ini_set("pcre.jit", "1").as_deref(), Some("0"));
-        assert!(!Arc::ptr_eq(&with_jit.0, &without_jit.0));
+        assert!(!Arc::ptr_eq(with_jit.compiled(), without_jit.compiled()));
         assert_eq!(
-            (with_jit.0.exhausts, without_jit.0.exhausts),
+            (
+                with_jit.compiled().exhausts,
+                without_jit.compiled().exhausts
+            ),
             (None, Some(1))
         );
     }

@@ -1,9 +1,11 @@
 //! The encodings libxml decodes itself, as PHP 8.4.27's libxml 2.9.14
 //! detects and applies them: the byte-order mark or the first four bytes,
-//! then the `encoding` of the XML declaration. Encodings PHP decodes
-//! through iconv are refused rather than approximated.
+//! then the `encoding` of the XML declaration. Those PHP decodes through
+//! iconv are in `charsets`.
 //!
 //! Upstream: none
+
+use crate::charsets::{self, Charset, Table};
 
 /// What the first four bytes say (`xmlDetectCharEncoding`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -99,7 +101,7 @@ pub(crate) fn latin1_to_utf8(b: &[u8]) -> Vec<u8> {
 }
 
 /// How a declared encoding name is handled.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy)]
 pub(crate) enum Declared {
     /// `UTF-8` / `UTF8`: no conversion.
     Utf8,
@@ -113,8 +115,11 @@ pub(crate) enum Declared {
     /// libxml's built-in ASCII decoder: input stops at the first byte
     /// above 0x7F, without a diagnostic (recorded).
     Ascii,
-    /// Anything else: iconv's business in PHP.
+    /// iconv's business in PHP.
+    OneByte(&'static Table),
+    /// One of iconv's with more than one byte per character.
     Other,
+    Unknown,
 }
 
 pub(crate) fn declared(name: &str) -> Declared {
@@ -127,6 +132,10 @@ pub(crate) fn declared(name: &str) -> Declared {
         "ISO-8859-1" | "ISO-LATIN-1" | "ISO LATIN 1" | "ISO_8859-1" | "ISO8859-1" | "LATIN1"
         | "L1" => Declared::Latin1,
         "ASCII" | "US-ASCII" => Declared::Ascii,
-        _ => Declared::Other,
+        _ => match charsets::find(name) {
+            Charset::OneByte(table) => Declared::OneByte(table),
+            Charset::Other => Declared::Other,
+            Charset::Unknown => Declared::Unknown,
+        },
     }
 }

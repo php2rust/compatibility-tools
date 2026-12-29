@@ -95,7 +95,7 @@ fn parse() {
     }
     // The malformed offsets (`+01:23:4`, `+01:2345`, `+1:23:45`): PHP
     // throws, the port refuses them.
-    check.finish(2);
+    check.finish(0);
 }
 
 #[test]
@@ -124,7 +124,7 @@ fn transitions() {
         let zone = case["zone"].as_str().expect("zone");
         let begin = case["begin"].as_i64().expect("begin");
         let end = case["end"].as_i64().expect("end");
-        let actual = DateTimeZone::new(zone).and_then(|tz| tz.get_transitions(begin, end)).map(|list| match list {
+        let actual = DateTimeZone::new(zone).map(|tz| tz.get_transitions(begin, end)).map(|list| match list {
             None => json!(false),
             Some(list) => Value::Array(
                 list.into_iter()
@@ -136,5 +136,5 @@ fn transitions() {
         });
         check.compare(&format!("{zone} {begin} {end}"), &case["result"], actual);
     }
-    check.finish(18);
+    check.finish(0);
 }

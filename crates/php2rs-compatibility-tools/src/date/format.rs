@@ -8,7 +8,7 @@ use std::fmt::Write;
 
 use super::civil::{Fields, days_from_civil, days_in_month, is_leap, iso_week, weekday};
 use super::datetime::DateTimeImmutable;
-use super::zone::offset_text;
+use super::zone::{DateTimeZone, offset_text};
 
 pub(crate) const DAY_NAMES: [&str; 7] = [
     "Sunday",
@@ -66,7 +66,19 @@ const fn suffix(day: i64) -> &'static str {
     }
 }
 
+/// `gmdate($format, $timestamp)`: `format()` in UTC, with `T` written as
+/// "GMT".
+pub fn gmdate(format: &str, timestamp: i64) -> String {
+    let date = DateTimeImmutable::from_parts(timestamp, 0, DateTimeZone::utc());
+    write_format(&date, format, Some("GMT"))
+}
+
 pub(crate) fn format(date: &DateTimeImmutable, format: &str) -> String {
+    write_format(date, format, None)
+}
+
+/// `format()`, with `T` written as `abbreviation` when there is one.
+fn write_format(date: &DateTimeImmutable, format: &str, abbreviation: Option<&str>) -> String {
     let info = date.zone_info();
     let local = date.local_seconds(&info);
     let f = Fields::from_local(local, date.get_microsecond());
@@ -134,7 +146,7 @@ pub(crate) fn format(date: &DateTimeImmutable, format: &str) -> String {
                 write!(out, "{}", offset_text(info.offset, true))
             }
             'p' => write!(out, "Z"),
-            'T' => write!(out, "{}", info.abbreviation),
+            'T' => write!(out, "{}", abbreviation.unwrap_or(&info.abbreviation)),
             'Z' => write!(out, "{}", info.offset),
             // `c` and `r` print the year as `%04d`: `-001`.
             'c' => write!(out, "{:04}{}", f.year, self::format(date, "-m-d\\TH:i:sP")),

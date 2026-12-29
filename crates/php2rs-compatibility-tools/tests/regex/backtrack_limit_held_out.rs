@@ -49,8 +49,11 @@ fn outcome(jit: &str, limit: &str, column: usize) -> Outcome {
     outcome
 }
 
-/// The outcome with no wrong answer.
+/// The outcome with no wrong answer. 19 patterns are not translated; PCRE2
+/// answers them with the feature `regex-pcre2`.
 const fn right(answered: usize, refused: usize) -> Outcome {
+    let native = if cfg!(feature = "regex-pcre2") { 19 } else { 0 };
+    let (answered, refused) = (answered + native, refused - native);
     Outcome {
         answered,
         refused,

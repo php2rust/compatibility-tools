@@ -126,8 +126,7 @@ fn locales() {
             .iter()
             .enumerate()
         {
-            let got = NumberFormatter::new(Some(locale), style(name))
-                .and_then(|f| f.pattern().map(|p| Some(p.to_owned())));
+            let got = NumberFormatter::new(Some(locale), style(name)).map(|f| Some(f.pattern()));
             t.check(&format!("{locale} {name}"), &row["patterns"][i], got);
         }
         let f = NumberFormatter::new(Some(locale), NumberFormatter::CURRENCY);
@@ -288,7 +287,7 @@ fn errors() {
                 t.check(
                     &format!("{ctx} pattern"),
                     &row["pattern"],
-                    f.pattern().map(|p| Some(p.to_owned())),
+                    Ok(Some(f.pattern())),
                 );
                 t.check(
                     &format!("{ctx} locale"),

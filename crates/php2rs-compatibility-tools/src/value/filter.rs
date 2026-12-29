@@ -1,11 +1,9 @@
-//! `filter_var()`, for the filters Symfony's `ParameterBag::filter()` and
-//! `InputBag::filter()` are used with: `FILTER_UNSAFE_RAW` (the default),
-//! `FILTER_VALIDATE_INT`, `FILTER_VALIDATE_BOOL`,
-//! `FILTER_SANITIZE_NUMBER_INT` and `FILTER_CALLBACK`, and the address
-//! filters `FILTER_VALIDATE_EMAIL`, `FILTER_VALIDATE_URL` ([`address`])
-//! and `FILTER_VALIDATE_IP` ([`net`]). Written from the PHP manual and from 8.4.27's answers recorded by
-//! `oracle/recorders/filter_var.php` (tests/data/filter.json), no PHP
-//! source.
+//! `filter_var()` with every filter, flag and option of PHP: the numbers
+//! ([`number`]), the addresses ([`address`]), `FILTER_VALIDATE_REGEXP` (with
+//! the feature `regex`), the `FILTER_SANITIZE_*` filters ([`sanitize`]) and
+//! `FILTER_CALLBACK`. Written from the PHP manual and from 8.4.27's answers
+//! recorded by `oracle/recorders/filter_var.php`, `filter_var_address.php`
+//! and `filter_var_more.php`, no PHP source.
 //!
 //! What was recorded:
 //!
@@ -25,20 +23,26 @@
 //! - `FILTER_VALIDATE_INT` and `FILTER_VALIDATE_BOOL` ignore spaces, tabs,
 //!   `\n`, `\r` and `\v` around the value (not `\f` or NUL).
 //!
-//! Any other filter, flag, callback form or input is refused with
-//! [`Unsupported`], never approximated.
+//! - A flag or option that the filter does not know has no effect. An
+//!   unknown filter warns and gives `false`.
+//!
+//! A callback that is the name of a function, and a pattern that
+//! `crate::regex` does not translate, are refused with [`Unsupported`],
+//! never approximated.
 //!
 //! Upstream: none
 
 mod address;
+mod letters;
+mod number;
+mod sanitize;
 
 use std::{error, fmt};
 
 use crate::value::array::{Key, PhpArray};
-use crate::value::object::Closure;
 use crate::value::string::PhpString;
 use crate::value::value::{Thrown, Value};
-use crate::value::{net, numeric};
+use crate::value::{error_handler, ops};
 
 // The constants' values, as PHP 8.4 defines them (checked against the
 // recording).
@@ -157,12 +161,7 @@ pub const CONSTANTS: &[(&str, i64)] = &[
     ("FILTER_FLAG_EMAIL_UNICODE", FILTER_FLAG_EMAIL_UNICODE),
 ];
 
-/// The flags that choose how arrays and failures are handled, which every
-/// filter accepts.
-const SHAPE_FLAGS: i64 =
-    FILTER_REQUIRE_SCALAR | FILTER_REQUIRE_ARRAY | FILTER_FORCE_ARRAY | FILTER_NULL_ON_FAILURE;
-
-/// A filter, flag or option this port does not reproduce.
+/// A callback or pattern that this port does not reproduce.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Unsupported(pub String);
 
@@ -206,165 +205,83 @@ impl From<Thrown> for FilterError {
     }
 }
 
-/// The filters this port reproduces.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Filter {
-    UnsafeRaw,
-    ValidateInt,
-    ValidateBool,
-    SanitizeNumberInt,
-    Callback,
-    ValidateEmail,
-    ValidateUrl,
-    ValidateIp,
-}
-
-impl Filter {
-    fn of(id: i64) -> Result<Self, Unsupported> {
-        Ok(match id {
-            FILTER_UNSAFE_RAW => Self::UnsafeRaw,
-            FILTER_VALIDATE_INT => Self::ValidateInt,
-            FILTER_VALIDATE_BOOL => Self::ValidateBool,
-            FILTER_SANITIZE_NUMBER_INT => Self::SanitizeNumberInt,
-            FILTER_CALLBACK => Self::Callback,
-            FILTER_VALIDATE_EMAIL => Self::ValidateEmail,
-            FILTER_VALIDATE_URL => Self::ValidateUrl,
-            FILTER_VALIDATE_IP => Self::ValidateIp,
-            other => {
-                let name = CONSTANTS
-                    .iter()
-                    .find(|(name, value)| *value == other && !name.starts_with("FILTER_FLAG"))
-                    .map_or_else(
-                        || format!("filter id {other}"),
-                        |(name, _)| (*name).to_owned(),
-                    );
-                return Err(Unsupported(name));
-            }
-        })
-    }
-
-    /// The filter's own flags this port reproduces.
-    const fn own_flags(self) -> i64 {
-        match self {
-            Self::ValidateInt => FILTER_FLAG_ALLOW_OCTAL | FILTER_FLAG_ALLOW_HEX,
-            Self::UnsafeRaw | Self::SanitizeNumberInt => FILTER_FLAG_STRIP_LOW,
-            Self::ValidateUrl => FILTER_FLAG_PATH_REQUIRED | FILTER_FLAG_QUERY_REQUIRED,
-            Self::ValidateIp => FILTER_FLAG_IPV4 | FILTER_FLAG_IPV6,
-            Self::ValidateBool | Self::Callback | Self::ValidateEmail => 0,
-        }
-    }
-}
-
-/// `filter_var()`'s options, read once.
+/// `filter_var()`'s options.
 struct Options {
-    filter: Filter,
+    filter: i64,
     flags: i64,
     /// The options array had a `flags` entry (or the options were flags).
     has_flags: bool,
-    default: Option<Value>,
-    min_range: Option<i64>,
-    max_range: Option<i64>,
-    callback: Option<Closure>,
-}
-
-/// `(int)` of a range option: an int, a float truncated, or a numeric
-/// string (recorded: `'5'` and `12.5` bound as 5 and 12).
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "PHP's int and float conversions and comparisons"
-)]
-fn option_int(value: &Value, name: &str) -> Result<i64, Unsupported> {
-    match value {
-        Value::Int(i) => Ok(*i),
-        Value::Float(f) if f.is_finite() => Ok(*f as i64),
-        Value::String(s) if numeric::is_numeric(s.as_bytes()) => {
-            Ok(numeric::string_to_int(s.as_bytes()))
-        }
-        other => Err(Unsupported(format!(
-            "a {} {name} option",
-            other.debug_type()
-        ))),
-    }
+    /// The entry `options`: an array, or the callback.
+    entry: Option<Value>,
 }
 
 impl Options {
-    fn read(filter: Filter, options: &Value) -> Result<Self, Unsupported> {
-        let mut read = Self {
-            filter,
-            flags: 0,
-            has_flags: false,
-            default: None,
-            min_range: None,
-            max_range: None,
-            callback: None,
+    fn read(filter: i64, options: &Value) -> Result<Self, Thrown> {
+        let (flags, entry) = match options {
+            Value::Null => (None, None),
+            Value::Array(array) => (
+                array
+                    .get(&Key::from("flags"))
+                    .map(|flags| number::converted(flags, "int", ops::to_int))
+                    .transpose()?,
+                array.get(&Key::from("options")).cloned(),
+            ),
+            other => {
+                let flags = number::flags_argument(other)?.ok_or_else(|| {
+                    Thrown::new(
+                        "TypeError",
+                        format!(
+                            "filter_var(): Argument #3 ($options) must be of type array|int, {} given",
+                            other.debug_type()
+                        ),
+                        0,
+                    )
+                })?;
+                (Some(flags), None)
+            }
         };
-        match options {
-            Value::Int(flags) => {
-                read.flags = *flags;
-                read.has_flags = true;
-            }
-            Value::Array(array) => {
-                if let Some(flags) = array.get(&Key::from("flags")) {
-                    read.flags = match flags {
-                        Value::Int(i) => *i,
-                        other => {
-                            return Err(Unsupported(format!("{} flags", other.debug_type())));
-                        }
-                    };
-                    read.has_flags = true;
-                }
-                match (filter, array.get(&Key::from("options"))) {
-                    (Filter::Callback, Some(Value::Object(object))) => {
-                        read.callback = object.downcast_ref::<Closure>().cloned();
-                    }
-                    (Filter::Callback, _) | (_, None) => {}
-                    (_, Some(Value::Array(options))) => read.read_options(options)?,
-                    (_, Some(other)) => {
-                        return Err(Unsupported(format!("{} options", other.debug_type())));
-                    }
-                }
-            }
-            Value::Null => {}
-            other => return Err(Unsupported(format!("{} options", other.debug_type()))),
-        }
-        if filter == Filter::Callback && read.callback.is_none() {
-            return Err(Unsupported("FILTER_CALLBACK without a Closure".to_owned()));
-        }
-        let known = SHAPE_FLAGS | filter.own_flags();
-        if read.flags & !known != 0 {
-            return Err(Unsupported(format!("flags {}", read.flags & !known)));
-        }
-        Ok(read)
+        Ok(Self {
+            filter,
+            flags: flags.unwrap_or(0),
+            has_flags: flags.is_some(),
+            entry,
+        })
     }
 
-    fn read_options(&mut self, options: &PhpArray) -> Result<(), Unsupported> {
-        for (key, value) in options.iter() {
-            match key.as_str().map(PhpString::as_bytes) {
-                Some(b"default") => self.default = Some(value.clone()),
-                Some(b"min_range") if self.filter == Filter::ValidateInt => {
-                    self.min_range = Some(option_int(value, "min_range")?);
-                }
-                Some(b"max_range") if self.filter == Filter::ValidateInt => {
-                    self.max_range = Some(option_int(value, "max_range")?);
-                }
-                _ => {
-                    return Err(Unsupported(format!(
-                        "the {:?} option",
-                        key.to_value().to_php_string().unwrap_or_default()
-                    )));
-                }
-            }
-        }
-        Ok(())
+    const fn has(&self, flag: i64) -> bool {
+        self.flags & flag != 0
     }
 
-    const fn null_on_failure(&self) -> bool {
-        self.flags & FILTER_NULL_ON_FAILURE != 0
+    fn option(&self, name: &str) -> Option<&Value> {
+        match &self.entry {
+            Some(Value::Array(options)) => options.get(&Key::from(name)),
+            _ => None,
+        }
+    }
+
+    /// An option that counts only when it is a string.
+    fn text(&self, name: &str) -> Option<&[u8]> {
+        match self.option(name) {
+            Some(Value::String(text)) => Some(text.as_bytes()),
+            _ => None,
+        }
+    }
+
+    #[expect(
+        clippy::unused_self,
+        reason = "the message is about one of these options"
+    )]
+    fn value_error(&self, option: &str, problem: &str) -> Thrown {
+        Thrown::new(
+            "ValueError",
+            format!("filter_var(): \"{option}\" option {problem}"),
+            0,
+        )
     }
 
     /// A value of the wrong shape.
     const fn wrong_shape(&self) -> Value {
-        if self.null_on_failure() {
+        if self.has(FILTER_NULL_ON_FAILURE) {
             Value::Null
         } else {
             Value::Bool(false)
@@ -373,37 +290,82 @@ impl Options {
 
     /// A value the filter rejected.
     fn failed(&self) -> Value {
-        match &self.default {
-            Some(default) => default.clone(),
-            None => self.wrong_shape(),
-        }
+        self.option("default")
+            .cloned()
+            .filter(|_| self.filter != FILTER_CALLBACK)
+            .unwrap_or_else(|| self.wrong_shape())
+    }
+
+    /// What the callback of `FILTER_CALLBACK` gives for `text`.
+    fn call(&self, text: PhpString) -> Result<Value, FilterError> {
+        let arguments = [Value::String(text)];
+        let answer = match &self.entry {
+            Some(Value::Object(object)) => object.call_method("__invoke", &arguments),
+            Some(Value::Array(pair)) => {
+                let [Some(object), Some(method)] = [0, 1].map(|index| pair.get(&Key::from(index)))
+                else {
+                    return Err(not_callable().into());
+                };
+                match (object, method) {
+                    (Value::Object(object), Value::String(method)) if pair.len() == 2 => {
+                        object.call_method(&method.to_string_lossy(), &arguments)
+                    }
+                    (Value::String(_), Value::String(_)) => {
+                        return Err(Unsupported("the name of a static method".to_owned()).into());
+                    }
+                    _ => None,
+                }
+            }
+            Some(Value::String(_)) => {
+                return Err(Unsupported("the name of a function".to_owned()).into());
+            }
+            _ => None,
+        };
+        Ok(answer.ok_or_else(not_callable)??)
     }
 }
 
+fn not_callable() -> Thrown {
+    Thrown::new(
+        "TypeError",
+        "filter_var(): Option must be a valid callback",
+        0,
+    )
+}
+
+/// Whether PHP takes this number as one of a filter: in these ranges, a
+/// number with no filter is `FILTER_UNSAFE_RAW`.
+const fn is_filter(filter: i64) -> bool {
+    matches!(filter, 256..=277 | 512..=523 | FILTER_CALLBACK)
+}
+
 /// `filter_var($value, $filter, $options)`. `options` is PHP's argument:
-/// an int of flags, or an array with `flags` and `options` entries. An
-/// exception of a callback ends the call, also within an array.
+/// an int of flags, or an array with `flags` and `options` entries; null is
+/// none. An exception of a callback ends the call, also within an array.
 pub fn filter_var(value: &Value, filter: i64, options: &Value) -> Result<Value, FilterError> {
-    let options = Options::read(Filter::of(filter)?, options)?;
-    let flags = options.flags;
+    let options = Options::read(filter, options)?;
+    if !is_filter(filter) {
+        error_handler::warning(format!("filter_var(): Unknown filter with ID {filter}"))?;
+        return Ok(Value::Bool(false));
+    }
     Ok(match value {
         Value::Array(array) => {
-            let walk = flags & FILTER_REQUIRE_SCALAR == 0
-                && (flags & (FILTER_REQUIRE_ARRAY | FILTER_FORCE_ARRAY) != 0
-                    || (options.filter == Filter::Callback && !options.has_flags));
+            let walk = !options.has(FILTER_REQUIRE_SCALAR)
+                && (options.has(FILTER_REQUIRE_ARRAY | FILTER_FORCE_ARRAY)
+                    || (filter == FILTER_CALLBACK && !options.has_flags));
             if walk {
                 Value::Array(walk_array(array, &options)?)
             } else {
                 options.wrong_shape()
             }
         }
+        _ if options.has(FILTER_REQUIRE_ARRAY) => options.wrong_shape(),
         scalar => {
-            if flags & FILTER_REQUIRE_ARRAY != 0 {
-                options.wrong_shape()
-            } else if flags & FILTER_FORCE_ARRAY != 0 {
-                Value::Array(PhpArray::list([filter_scalar(scalar, &options)?]))
+            let filtered = filter_scalar(scalar, &options)?;
+            if options.has(FILTER_FORCE_ARRAY) {
+                Value::Array(PhpArray::list([filtered]))
             } else {
-                filter_scalar(scalar, &options)?
+                filtered
             }
         }
     })
@@ -427,142 +389,98 @@ fn filter_scalar(value: &Value, options: &Options) -> Result<Value, FilterError>
         return Ok(options.failed());
     };
     let bytes = text.as_bytes();
-    let result = match options.filter {
-        Filter::UnsafeRaw => Some(Value::String(strip_low(bytes, options.flags))),
-        Filter::SanitizeNumberInt => {
-            let kept: Vec<u8> = strip_low(bytes, options.flags)
-                .as_bytes()
-                .iter()
-                .copied()
-                .filter(|b| b.is_ascii_digit() || matches!(b, b'+' | b'-'))
-                .collect();
-            Some(Value::String(PhpString::from(kept)))
+    let flags = options.flags;
+    let sanitized = |bytes| Ok(Value::String(PhpString::from(bytes)));
+    let or_null = |bytes: Option<Vec<u8>>| {
+        Ok(bytes.map_or(Value::Null, |bytes| Value::String(PhpString::from(bytes))))
+    };
+    let is_valid = match options.filter {
+        FILTER_VALIDATE_INT => {
+            let int = number::validate_int(bytes, options)?;
+            return Ok(int.map_or_else(|| options.failed(), Value::Int));
         }
-        Filter::ValidateInt => validate_int(trim(bytes), options).map(Value::Int),
+        FILTER_VALIDATE_FLOAT => {
+            let float = number::validate_float(bytes, options)?;
+            return Ok(float.map_or_else(|| options.failed(), Value::Float));
+        }
         // Without FILTER_NULL_ON_FAILURE, `false` is also the failure
         // value, so a valid false gives the default (recorded).
-        Filter::ValidateBool => validate_bool(trim(bytes))
-            .filter(|&b| b || options.default.is_none() || options.null_on_failure())
-            .map(Value::Bool),
-        Filter::Callback => options
-            .callback
-            .as_ref()
-            .map(|callback| callback.call(&[Value::String(text.clone())]))
-            .transpose()?,
-        Filter::ValidateEmail => {
-            address::validate_email(bytes).then(|| Value::String(text.clone()))
+        FILTER_VALIDATE_BOOL => {
+            return Ok(number::validate_bool(bytes)
+                .filter(|&b| {
+                    b || options.option("default").is_none() || options.has(FILTER_NULL_ON_FAILURE)
+                })
+                .map_or_else(|| options.failed(), Value::Bool));
         }
-        Filter::ValidateUrl => {
-            address::validate_url(bytes, options.flags).then(|| Value::String(text.clone()))
+        FILTER_CALLBACK => return options.call(text),
+        FILTER_SANITIZE_STRING => return or_null(sanitize::string(bytes, flags)),
+        FILTER_SANITIZE_ENCODED => return sanitized(sanitize::percent_encoded(bytes, flags)),
+        FILTER_SANITIZE_SPECIAL_CHARS => return sanitized(sanitize::special_chars(bytes, flags)),
+        FILTER_SANITIZE_FULL_SPECIAL_CHARS => {
+            return sanitized(sanitize::full_special_chars(bytes, flags));
         }
-        Filter::ValidateIp => net::validate_ip(
-            bytes,
-            options.flags & FILTER_FLAG_IPV4 != 0,
-            options.flags & FILTER_FLAG_IPV6 != 0,
-        )
-        .then(|| Value::String(text.clone())),
+        FILTER_SANITIZE_EMAIL => return sanitized(sanitize::email(bytes)),
+        FILTER_SANITIZE_URL => return sanitized(sanitize::url(bytes)),
+        FILTER_SANITIZE_NUMBER_INT => return sanitized(sanitize::number_int(bytes)),
+        FILTER_SANITIZE_NUMBER_FLOAT => return sanitized(sanitize::number_float(bytes, flags)),
+        FILTER_SANITIZE_ADD_SLASHES => return sanitized(sanitize::add_slashes(bytes)),
+        FILTER_VALIDATE_EMAIL => address::validate_email(bytes, flags),
+        FILTER_VALIDATE_URL => address::validate_url(bytes, flags),
+        FILTER_VALIDATE_IP => address::validate_ip(bytes, flags),
+        FILTER_VALIDATE_DOMAIN => address::validate_domain(bytes, flags),
+        FILTER_VALIDATE_MAC => address::validate_mac(bytes, options)?,
+        FILTER_VALIDATE_REGEXP => validate_regexp(bytes, options)?,
+        // FILTER_UNSAFE_RAW, and the numbers with no filter of their own.
+        _ => return or_null(sanitize::unsafe_raw(bytes, flags)),
     };
-    Ok(result.unwrap_or_else(|| options.failed()))
+    Ok(if is_valid {
+        Value::String(text)
+    } else {
+        options.failed()
+    })
 }
 
-fn strip_low(bytes: &[u8], flags: i64) -> PhpString {
-    if flags & FILTER_FLAG_STRIP_LOW == 0 {
-        return PhpString::from(bytes);
+/// `FILTER_VALIDATE_REGEXP`: whether the option `regexp` matches.
+fn validate_regexp(bytes: &[u8], options: &Options) -> Result<bool, FilterError> {
+    let pattern = options
+        .text("regexp")
+        .ok_or_else(|| options.value_error("regexp", "is missing"))?;
+    is_match(pattern, bytes)
+}
+
+#[cfg(feature = "regex")]
+fn is_match(pattern: &[u8], subject: &[u8]) -> Result<bool, FilterError> {
+    use crate::regex::{Pcre, PcreError};
+
+    match Pcre::new(pattern) {
+        // A failure while matching is no match, with no warning.
+        Ok(pattern) => Ok(pattern.is_match(subject).unwrap_or(false)),
+        Err(PcreError::Compile(message)) => {
+            error_handler::warning(format!("filter_var(): {message}"))?;
+            Ok(false)
+        }
+        Err(PcreError::Unsupported(what)) => {
+            Err(Unsupported(format!("the pattern: {what}")).into())
+        }
     }
-    PhpString::from(
-        bytes
-            .iter()
-            .copied()
-            .filter(|&b| b >= 32)
-            .collect::<Vec<u8>>(),
-    )
 }
 
-/// The whitespace the validating filters ignore around a value.
-const fn is_filter_space(byte: u8) -> bool {
-    matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | b'\x0B')
+#[cfg(not(feature = "regex"))]
+fn is_match(_: &[u8], _: &[u8]) -> Result<bool, FilterError> {
+    Err(Unsupported("FILTER_VALIDATE_REGEXP without the feature `regex`".to_owned()).into())
 }
 
+/// The bytes without the whitespace that the validating filters ignore
+/// around a number or boolean.
 fn trim(bytes: &[u8]) -> &[u8] {
+    let is_space = |byte: &u8| matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | b'\x0B');
     let start = bytes
         .iter()
-        .position(|&b| !is_filter_space(b))
+        .position(|byte| !is_space(byte))
         .unwrap_or(bytes.len());
     let end = bytes
         .iter()
-        .rposition(|&b| !is_filter_space(b))
+        .rposition(|byte| !is_space(byte))
         .map_or(start, |last| last + 1);
     &bytes[start..end]
-}
-
-fn validate_bool(bytes: &[u8]) -> Option<bool> {
-    match bytes.to_ascii_lowercase().as_slice() {
-        b"1" | b"true" | b"on" | b"yes" => Some(true),
-        b"" | b"0" | b"false" | b"off" | b"no" => Some(false),
-        _ => None,
-    }
-}
-
-fn validate_int(bytes: &[u8], options: &Options) -> Option<i64> {
-    let flags = options.flags;
-    let value = if flags & FILTER_FLAG_ALLOW_HEX != 0
-        && bytes.len() > 2
-        && bytes[0] == b'0'
-        && matches!(bytes[1], b'x' | b'X')
-    {
-        unsigned(&bytes[2..], 16)?
-    } else if flags & FILTER_FLAG_ALLOW_OCTAL != 0 && bytes.len() > 1 && bytes[0] == b'0' {
-        let digits = match bytes[1] {
-            b'o' | b'O' => &bytes[2..],
-            _ => &bytes[1..],
-        };
-        unsigned(digits, 8)?
-    } else {
-        decimal(bytes)?
-    };
-    let in_range = options.min_range.is_none_or(|min| value >= min)
-        && options.max_range.is_none_or(|max| value <= max);
-    in_range.then_some(value)
-}
-
-/// Digits of `radix` with no sign, read as an unsigned 64-bit number and
-/// taken as an int (so `0xffffffffffffffff` is `-1`, as recorded).
-fn unsigned(digits: &[u8], radix: u32) -> Option<i64> {
-    if digits.is_empty() {
-        return None;
-    }
-    let mut value: u64 = 0;
-    for &b in digits {
-        let digit = char::from(b).to_digit(radix)?;
-        value = value
-            .checked_mul(u64::from(radix))?
-            .checked_add(u64::from(digit))?;
-    }
-    Some(value.cast_signed())
-}
-
-/// An optional sign, then `0` or digits without a leading zero.
-fn decimal(bytes: &[u8]) -> Option<i64> {
-    let (negative, digits) = match bytes.first() {
-        Some(b'-') => (true, &bytes[1..]),
-        Some(b'+') => (false, &bytes[1..]),
-        _ => (false, bytes),
-    };
-    if digits.is_empty() || !digits.iter().all(u8::is_ascii_digit) {
-        return None;
-    }
-    if digits[0] == b'0' && digits.len() > 1 {
-        return None;
-    }
-    let mut value: i64 = 0;
-    for &b in digits {
-        let digit = i64::from(b - b'0');
-        value = value.checked_mul(10)?;
-        value = if negative {
-            value.checked_sub(digit)?
-        } else {
-            value.checked_add(digit)?
-        };
-    }
-    Some(value)
 }

@@ -53,6 +53,14 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
         None
     }
 
+    /// What `var_dump()` shows in place of the properties: the array of
+    /// `__debugInfo()`, or what a built-in class shows of its private state.
+    /// A name such as `"\0Class\0name"` is a private property. `None` for a
+    /// class that shows its [`PhpObject::properties`].
+    fn debug_info(&self) -> Option<PhpArray> {
+        None
+    }
+
     /// `(string) $object` for a class that implements `\Stringable`
     /// (`__toString()`); `None` for any other class.
     fn to_php_string(&self) -> Option<PhpString> {
@@ -249,6 +257,8 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
 pub struct Thrown {
     pub class: String,
     pub message: PhpString,
+    /// The code when it is an int, else 0: [`Thrown::get_code`] gives the
+    /// code of every exception.
     pub code: i64,
     /// The preceding exception, if one was supplied or chained.
     pub previous: Option<Box<Self>>,
@@ -292,23 +302,20 @@ impl Thrown {
 
     /// `throw $object`: the class, and what `getMessage()`, `getCode()` and
     /// `getPrevious()` of the object give. A method that it does not have
-    /// gives an empty message, the code 0 and no previous exception, and so
-    /// does a code that is no int (`PDOException`). [`Self::properties`]
-    /// stays empty: they are the object's.
+    /// gives an empty message, the code 0 and no previous exception.
+    /// [`Self::properties`] stays empty, except for a code that is no int
+    /// ([`Self::with_code`]): they are the object's.
     pub fn from_object(object: Object) -> Self {
         let get = |name| object.call_method(name, &[]).and_then(Result::ok);
         let message = get("getMessage").and_then(|message| message.to_php_string());
-        let code = match get("getCode") {
-            Some(Value::Int(code)) => code,
-            _ => 0,
-        };
+        let code = get("getCode").unwrap_or(Value::Int(0));
         let previous = match get("getPrevious") {
             Some(Value::Object(previous)) => Some(Box::new(Self::from_object(previous))),
             _ => None,
         };
         Self {
             previous,
-            ..Self::new(object.class(), message.unwrap_or_default(), code)
+            ..Self::new(object.class(), message.unwrap_or_default(), 0).with_code(code)
         }
         .with_object(object)
     }
@@ -317,6 +324,29 @@ impl Thrown {
     #[must_use]
     pub fn with_object(mut self, object: Object) -> Self {
         self.object = Some(object);
+        self
+    }
+
+    /// `getCode()`: an int, or what a class such as `PDOException` puts in
+    /// its property `$code`, the text of an SQLSTATE (`HY000`).
+    pub fn get_code(&self) -> Value {
+        self.property("code")
+            .cloned()
+            .unwrap_or(Value::Int(self.code))
+    }
+
+    /// Sets the code. One that is no int is the property `code`, and the
+    /// field [`Self::code`] is 0.
+    #[must_use]
+    pub fn with_code(mut self, code: impl Into<Value>) -> Self {
+        self.properties.remove(&Key::from("code"));
+        self.code = 0;
+        match code.into() {
+            Value::Int(code) => self.code = code,
+            code => {
+                self.properties.insert("code", code);
+            }
+        }
         self
     }
 

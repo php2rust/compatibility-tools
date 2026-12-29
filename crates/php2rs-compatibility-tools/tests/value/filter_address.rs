@@ -1,8 +1,7 @@
 //! `filter_var()` with `FILTER_VALIDATE_EMAIL`, `FILTER_VALIDATE_URL` and
 //! `FILTER_VALIDATE_IP` against PHP 8.4.27's answers recorded by
 //! `oracle/recorders/filter_var_address.php`
-//! (`scripts/record.sh value-filter-address`): the "answered" inputs give
-//! PHP's result, the "refused" ones `Unsupported`.
+//! (`scripts/record.sh value-filter-address`).
 //!
 //! Upstream: none
 
@@ -44,9 +43,9 @@ fn php(json: &Json) -> Result<Value, vectors::Error> {
 }
 
 #[test]
-fn answered_inputs_match_php() -> TestResult {
+fn addresses_match_php() -> TestResult {
     let data = data()?;
-    let cases = data["answered"].as_array().ok_or("answered")?;
+    let cases = data.as_array().ok_or("cases")?;
     let mut differ = Vec::new();
     for case in cases {
         let (value, options, expected) = (php(&case[0])?, php(&case[2])?, php(&case[3])?);
@@ -65,20 +64,5 @@ fn answered_inputs_match_php() -> TestResult {
         cases.len(),
         differ[..differ.len().min(40)].join("\n")
     );
-    Ok(())
-}
-
-#[test]
-fn refused_inputs_are_unsupported() -> TestResult {
-    let data = data()?;
-    let mut answered = Vec::new();
-    for case in data["refused"].as_array().ok_or("refused")? {
-        let (value, options) = (php(&case[0])?, php(&case[2])?);
-        let filter = case[1].as_i64().ok_or("filter")?;
-        if let Ok(actual) = filter_var(&value, filter, &options) {
-            answered.push(format!("{value:?} {filter} {options:?}: {actual:?}"));
-        }
-    }
-    assert!(answered.is_empty(), "answered:\n{}", answered.join("\n"));
     Ok(())
 }

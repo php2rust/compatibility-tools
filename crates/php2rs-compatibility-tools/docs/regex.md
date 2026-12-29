@@ -15,6 +15,7 @@ source (PLAN.md decision 8). MIT.
 | The backtracking limit counts for each start position on its own, as in PHP: a long subject alone does not exhaust it | `tests/regex/long_subject.rs`: 26 searches through subjects of up to a million bytes, recorded from PHP 8.4.27 with and without the JIT (`oracle/recorders/php_regex_long_subject.php`), with league/commonmark's email autolinks |
 | A quantifier after a lookaround or a group without characters (`(?=a)*`, `(?:^)+`); POSIX classes, properties and scripts under `/u`, also with `/i`. The Unicode version is that of the Rust crates, which is newer than PCRE's: PHP does not know the characters that were added since | `tests/regex/groups_and_classes.rs`: 3,000 generated searches and the code points of 43 sets, recorded from PHP 8.4.27 (`oracle/recorders/php_regex_groups_and_classes.php`) |
 | `captures_from()`, `replace()`, `replace_callback()`, `preg_quote()` | the same corpus, and the Finder and String tests that use them |
+| `\X`, `\N{U+hh}`, `\g{name}`, `(?^)`, conditions on a group, the captures of an empty last iteration (`(a*)+`), a lookbehind without a longest match is an error; with the feature `regex-pcre2` also recursion, verbs, `\C`, branch reset, callouts, `/J`, `/r` and the messages for patterns with an error | `tests/regex/more_syntax.rs`: every group of every match in 1,994 searches, and 186 patterns with an error, recorded from PHP 8.4.27 (`oracle/recorders/php_regex_more_syntax.php`, which also makes random patterns) |
 
 The two rules for a lowered limit are observed, not documented PCRE
 behaviour: they were derived from the cases in `tests/regex/backtrack_limit.rs`
@@ -30,7 +31,8 @@ and systematic ones (`tests/regex/backtrack_limit_held_out.rs`).
 | Without the JIT, limit 0 | 1880 | 0 | 19 |
 | Without the JIT, limit 1 | 1880 | 0 | 19 |
 
-The 20 are patterns this crate does not translate.
+The 19 are patterns this crate does not translate; with `regex-pcre2` they
+are answered, and right.
 
 Any other search under a limit below 1000000 is refused with a
 `MatchError` ("... is not supported by this port ..."), because PCRE's
@@ -39,6 +41,33 @@ default limit up, the limit is fancy-regex's, which counts other steps
 than PCRE's: a pattern can exhaust one and not the other (PHP fails on
 `/(?:x+x+)+(?=y)/` with 30 `x`, this port answers "no match").
 
-What is not translated (recursion, conditionals, other verbs, `\X`, `\C`,
-branch reset, callouts, `/J`, `/r`) is refused
-rather than approximated.
+## The feature `regex-pcre2`
+
+What is not translated is recursion, the verbs, `\C`, branch reset, callouts,
+conditions other than a group, references under `/J`, and `/r` with `/i`.
+Without the feature `regex-pcre2` such a pattern is refused
+(`PcreError::Unsupported`) rather than approximated.
+
+With it, PCRE2 itself runs these patterns, through the crate
+[`pcre2`](https://crates.io/crates/pcre2) (MIT or Unlicense). It is a C
+library: the crate links the one of the system, or builds its own copy, which
+needs a C compiler. `PCRE2_SYS_STATIC=1` always builds the copy. The other
+patterns stay with `fancy-regex`. An application turns the feature on for all
+the ports it uses with one line in its `Cargo.toml`.
+
+`fancy-regex` alone was not enough: it writes a recursion out to a depth of
+20, and keeps the captures of a call, which PCRE2 does not.
+
+The crate has PCRE2 10.46 and PHP 8.4.27 has 10.44. Known differences between
+the two are corrected here (`/i` with `\p{Lu}`, the place in some messages).
+Of 36,000 random searches 12 differ, all with a recursion without an end or
+with `(*SKIP)` and `(*THEN)` in repeated groups. Refused are `(*LIMIT_MATCH=…)`
+and the like, `(*SKIP)` with `/A`, and a letter case in a class
+(`[\p{Lu}a]`) with `/i`.
+
+The crate `pcre2` uses the system's PCRE2 when `pkg-config` finds one. PHP
+8.4 brings its own version. With a system version before 10.43 the modifier
+`r` is refused and `\w` with the modifier `u` does not match a combining
+mark. Set `PCRE2_SYS_STATIC=1` for the build (in the `[env]` table of
+`.cargo/config.toml`), as this repository does: then the bundled version is
+compiled.

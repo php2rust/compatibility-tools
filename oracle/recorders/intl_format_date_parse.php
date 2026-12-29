@@ -7,7 +7,8 @@
 // pattern, a time zone and a calendar ("gregorian": the GREGORIAN constant;
 // "proleptic": an IntlGregorianCalendar whose Gregorian change is
 // -PHP_FLOAT_MAX, as symfony/form's DateTimeToLocalizedStringTransformer
-// makes it), then setLenient(false). Its texts are the fixed texts below
+// makes it), then setLenient(false), or lenient with the argument `lenient`.
+// Its texts are the fixed texts below
 // and, per instant, what the formatter writes, with spaces, case, digits
 // and ends changed.
 //
@@ -19,6 +20,7 @@
 
 ini_set('display_errors', 'stderr');
 ini_set('serialize_precision', '-1');
+define('LENIENT', 'lenient' === ($argv[1] ?? null));
 Locale::setDefault('en_US');
 date_default_timezone_set('UTC');
 
@@ -96,7 +98,7 @@ function formatter(string $locale, $date, $time, ?string $pattern, string $zone,
     } catch (Throwable $e) {
         return null;
     }
-    $f->setLenient(false);
+    $f->setLenient(LENIENT);
 
     return $f;
 }
@@ -175,4 +177,4 @@ foreach (['en_US', 'de_AT', 'de_DE'] as $locale) {
 }
 
 ksort($errors);
-echo json_encode(['icu' => INTL_ICU_VERSION, 'errors' => $errors, 'cases' => $cases], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION), "\n";
+echo json_encode(['icu' => INTL_ICU_VERSION, 'century' => (new DateTimeImmutable('-80 years'))->getTimestamp(), 'errors' => $errors, 'cases' => $cases], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION), "\n";

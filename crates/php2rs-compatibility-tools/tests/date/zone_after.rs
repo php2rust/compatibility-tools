@@ -57,5 +57,5 @@ fn zone_corrections_after_other_texts() {
     );
     // Words and dates with a zone directly after them (`now+05:00`), and a
     // letter directly after a zone.
-    assert_eq!(390, refused, "refused cases changed");
+    assert_eq!(0, refused, "refused cases changed");
 }

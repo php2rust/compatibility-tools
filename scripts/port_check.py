@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FMT_TOOLCHAIN = "nightly"
 
 # The features of php2rs-compatibility-tools, one for each module.
-FEATURES = ("value", "vectors", "regex", "hash", "date", "intl", "intl-format",
+FEATURES = ("value", "vectors", "regex", "regex-pcre2", "hash", "date", "intl", "intl-format",
             "dom", "dom-html", "curl", "http-stream", "runtime", "test-support")
 
 

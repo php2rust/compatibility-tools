@@ -949,6 +949,18 @@ impl Parser {
                     encoding::latin1_to_utf8(&self.input.buf[self.input.pos..self.input.end]);
                 self.replace_rest(&rest);
             }
+            Declared::Unknown => {
+                self.fatal(32, &format!("Unsupported encoding {name}"));
+                self.halt();
+                return;
+            }
+            Declared::OneByte(table)
+                if !self.has_decoder
+                    && let Some(rest) =
+                        table.decode(&self.input.buf[self.input.pos..self.input.end]) =>
+            {
+                self.replace_rest(rest.as_bytes());
+            }
             Declared::Ascii if !self.has_decoder => {
                 let pos = self.input.pos;
                 let stop = self.input.buf[pos..self.input.end]

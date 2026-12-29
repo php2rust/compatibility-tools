@@ -5,6 +5,7 @@
 //! Upstream: none (PHP's ext/intl)
 
 use std::cell::Cell;
+use std::iter;
 use std::sync::OnceLock;
 
 use icu_calendar::AnyCalendarKind;
@@ -14,7 +15,7 @@ use jiff::tz::{Offset, TimeZone as JiffZone};
 
 use crate::intl_format::date_parse::{Context, Outcome, Symbols};
 use crate::intl_format::date_pattern::{Compiled, Instant, ROC_ERA_START};
-use crate::intl_format::date_patterns::{self, STYLES};
+use crate::intl_format::date_patterns::{self, Relative, STYLES};
 use crate::intl_format::zone_parse::{Gmt, Name, TimeType};
 use crate::intl_format::{Error, IntlCalendar, NumberFormatter, parse_calendar, week};
 use crate::{date, intl};
@@ -30,6 +31,33 @@ pub(crate) struct Zone {
     icu: TimeZone,
 }
 
+impl Zone {
+    /// The local time of an instant, and its offset in seconds.
+    fn local(&self, millis: i64) -> (i64, i32) {
+        // The zone's offset from jiff (its rules go on past the end of its
+        // range, 9999-12-30 22:00 UTC); the local time from that.
+        let clamped = millis.clamp(
+            jiff::Timestamp::MIN.as_millisecond(),
+            jiff::Timestamp::MAX.as_millisecond(),
+        );
+        let offset = jiff::Timestamp::from_millisecond(clamped)
+            .map_or(0, |ts| self.tz.to_offset(ts).seconds());
+        (millis + i64::from(offset) * 1000, offset)
+    }
+}
+
+/// ICU's `RelativeDateFormat`.
+#[derive(Debug, Clone)]
+struct RelativeDate {
+    values: Relative,
+    /// The date's pattern without the time's.
+    date: String,
+    /// The locale's calendar where it is not the Gregorian one: ICU
+    /// formats the days without a word with it, whatever the formatter's
+    /// calendar is.
+    other_calendar: Option<AnyCalendarKind>,
+}
+
 /// The `$calendar` of `new IntlDateFormatter()` and `setCalendar()`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Calendar {
@@ -41,6 +69,7 @@ pub enum Calendar {
 
 /// `IntlDateFormatter`.
 #[derive(Debug)]
+#[expect(clippy::struct_excessive_bools, reason = "independent facts")]
 pub struct IntlDateFormatter {
     locale: &'static str,
     /// The locale string it was made with (its calendar's locale).
@@ -54,8 +83,13 @@ pub struct IntlDateFormatter {
     zone: Zone,
     pattern: String,
     compiled: Compiled,
+    /// For a `RELATIVE_*` date type.
+    relative: Option<RelativeDate>,
     /// `isLenient()`.
     lenient: bool,
+    /// Whether the calendar takes fields out of range: `setLenient()`, but
+    /// true at first, also for `RELATIVE_*`.
+    lenient_calendar: bool,
     /// `getErrorCode()`: 0, or `U_PARSE_ERROR` after a failed parse.
     error: Cell<i32>,
     /// ICU's default century start for two-digit years: milliseconds and
@@ -88,6 +122,43 @@ const fn style_index(style: i32) -> Option<usize> {
         _ => None,
     }
 }
+
+/// The style of a `RELATIVE_*` date type (0: FULL).
+/// The exceptions of the constructor for its date and time types.
+fn check_styles(date_type: i32, time_type: i32) -> Result<(), Error> {
+    for (t, what) in [(date_type, "date"), (time_type, "time")] {
+        if style_index(t).is_none()
+            && relative_index(t).is_none()
+            && t != IntlDateFormatter::PATTERN
+        {
+            return Err(Error::IntlException(format!(
+                "datefmt_create: invalid {what} format style: U_ILLEGAL_ARGUMENT_ERROR"
+            )));
+        }
+    }
+    if date_type == IntlDateFormatter::PATTERN && time_type != IntlDateFormatter::PATTERN {
+        return Err(Error::IntlException("datefmt_create: time format must be IntlDateFormatter::PATTERN if date format is IntlDateFormatter::PATTERN: U_ILLEGAL_ARGUMENT_ERROR".to_owned()));
+    }
+    Ok(())
+}
+
+/// The exception of the constructor for its calendar.
+fn check_calendar(calendar: &Calendar) -> Result<(), Error> {
+    if let &Calendar::Type(c) = calendar
+        && c != IntlDateFormatter::GREGORIAN
+        && c != IntlDateFormatter::TRADITIONAL
+    {
+        return Err(Error::IntlException("datefmt_create: Invalid value for calendar type; it must be one of IntlDateFormatter::TRADITIONAL (locale's default calendar) or IntlDateFormatter::GREGORIAN. Alternatively, it can be an IntlCalendar object: U_ILLEGAL_ARGUMENT_ERROR".to_owned()));
+    }
+    Ok(())
+}
+
+fn relative_index(style: i32) -> Option<usize> {
+    let index = usize::try_from(style - IntlDateFormatter::RELATIVE_FULL).ok()?;
+    (index < 4).then_some(index)
+}
+
+const MILLIS_PER_DAY: i64 = 86_400_000;
 
 /// `GMT`, `GMT+h`, `GMT+hh`, `GMT+hh:mm`, `GMT+hhmm` (either sign): ICU's
 /// custom zones, in seconds east of UTC.
@@ -239,31 +310,14 @@ impl IntlDateFormatter {
                 intl::MAX_LOCALE_LEN
             )));
         }
-        let relative = |t: i32| (Self::RELATIVE_FULL..=Self::RELATIVE_SHORT).contains(&t);
-        for (t, what) in [(date_type, "date"), (time_type, "time")] {
-            if relative(t) {
-                return Err(Error::Unsupported(
-                    "the RELATIVE_* date types (ICU's relative day names)".to_owned(),
-                ));
-            }
-            if style_index(t).is_none() && t != Self::PATTERN {
-                return Err(Error::IntlException(format!(
-                    "datefmt_create: invalid {what} format style: U_ILLEGAL_ARGUMENT_ERROR"
-                )));
-            }
-        }
+        check_styles(date_type, time_type)?;
         let zone_id = match (timezone, &calendar) {
             (Some(z), _) => z.to_owned(),
             (None, Calendar::Object(c)) => c.get_time_zone_id().to_owned(),
             (None, Calendar::Type(_)) => date::date_default_timezone_get().get_name(),
         };
         let zone = zone(&zone_id)?;
-        if let Calendar::Type(c) = calendar
-            && c != Self::GREGORIAN
-            && c != Self::TRADITIONAL
-        {
-            return Err(Error::IntlException("datefmt_create: Invalid value for calendar type; it must be one of IntlDateFormatter::TRADITIONAL (locale's default calendar) or IntlDateFormatter::GREGORIAN. Alternatively, it can be an IntlCalendar object: U_ILLEGAL_ARGUMENT_ERROR".to_owned()));
-        }
+        check_calendar(&calendar)?;
         let invalid = || {
             Error::ValueError(format!(
                 "IntlDateFormatter::__construct(): Argument #1 ($locale) \"{locale}\" is invalid"
@@ -289,16 +343,35 @@ impl IntlDateFormatter {
                 )));
             }
         }
-        let pattern = match pattern {
-            Some(p) if !p.is_empty() => p.to_owned(),
+        let style = |date: usize, time: usize| {
+            let pattern = resolved.patterns.get(date * 5 + time);
+            pattern.copied().unwrap_or_default().to_owned()
+        };
+        let relative = match (relative_index(date_type), style_index(time_type)) {
+            (Some(date), Some(time)) => {
+                let time = (time > 0).then(|| style(0, time));
+                let values =
+                    Relative::new(resolved.id, date, time.as_deref()).ok_or_else(invalid)?;
+                let kind = AnyCalendarKind::try_new(CalendarPreferences::from(&icu_locale))
+                    .unwrap_or(AnyCalendarKind::Gregorian);
+                let relative = RelativeDate {
+                    values,
+                    date: style(date + 1, 0),
+                    other_calendar: (kind != AnyCalendarKind::Gregorian).then_some(kind),
+                };
+                Some(relative)
+            }
+            _ => None,
+        };
+        let pattern = match (&relative, pattern) {
+            // ICU's relative formatter takes no pattern.
+            (Some(relative), _) => relative.values.pattern(&relative.date),
+            (None, Some(p)) if !p.is_empty() => p.to_owned(),
+            _ if time_type == Self::PATTERN => String::new(),
+            // A relative time type is ICU's default pattern.
             _ => match (style_index(date_type), style_index(time_type)) {
-                (Some(d), Some(t)) => resolved
-                    .patterns
-                    .get(d * 5 + t)
-                    .copied()
-                    .unwrap_or_default()
-                    .to_owned(),
-                _ => String::new(),
+                (Some(date), Some(time)) => style(date, time),
+                _ => style(0, 0),
             },
         };
         debug_assert_eq!(resolved.patterns.len(), STYLES);
@@ -311,7 +384,7 @@ impl IntlDateFormatter {
             gmt,
             resolved.names,
         )?;
-        compiled.set_roc(calendar_object.get_type() == "roc");
+        compiled.set_roc(relative.is_none() && calendar_object.get_type() == "roc");
         Ok(Self {
             locale: date_patterns::actual(resolved.id),
             requested: locale,
@@ -322,7 +395,9 @@ impl IntlDateFormatter {
             zone,
             pattern,
             compiled,
-            lenient: true,
+            lenient: relative.is_none(),
+            lenient_calendar: true,
+            relative,
             error: Cell::new(0),
             century: None,
             parse_data: OnceLock::new(),
@@ -383,7 +458,8 @@ impl IntlDateFormatter {
         let icu_locale = self.compiled.locale().clone();
         let (calendar, object) = Self::calendar_of(&self.requested, &icu_locale, calendar)?;
         self.compiled.set_week(object.week());
-        self.compiled.set_roc(object.get_type() == "roc");
+        self.compiled
+            .set_roc(self.relative.is_none() && object.get_type() == "roc");
         self.parse_data = OnceLock::new();
         self.calendar = calendar;
         self.calendar_object = object;
@@ -398,13 +474,12 @@ impl IntlDateFormatter {
 
     /// `getLocale(Locale::ACTUAL_LOCALE)`: the locale ICU found the
     /// patterns in (`fr` for `fr_FR`); `root` for the date and time types
-    /// `NONE`, as ICU reports it.
+    /// `NONE`, `PATTERN` and `RELATIVE_*`, as ICU reports it.
     #[must_use]
     pub const fn get_locale(&self) -> &str {
-        if self.date_type == Self::NONE && self.time_type == Self::NONE {
-            "root"
-        } else {
-            self.locale
+        match (style_index(self.date_type), style_index(self.time_type)) {
+            (Some(date), Some(time)) if date + time > 0 => self.locale,
+            _ => "root",
         }
     }
 
@@ -479,6 +554,20 @@ impl IntlDateFormatter {
     fn format_millis(&self, millis: i64) -> Result<String, Error> {
         self.error.set(0);
         let proleptic = self.calendar_object.cutover() == parse_calendar::Cutover::PROLEPTIC;
+        if let Some(relative) = &self.relative {
+            let now = jiff::Timestamp::now().as_millisecond();
+            let day = |millis| self.zone.local(millis).0.div_euclid(MILLIS_PER_DAY);
+            if let Some(pattern) = relative.values.word_pattern(day(millis) - day(now)) {
+                let compiled = self.compiled.sibling(&pattern)?;
+                return Self::format_with(&compiled, &self.zone, millis, proleptic);
+            }
+            if let Some(kind) = relative.other_calendar {
+                return Err(Error::Unsupported(format!(
+                    "a day without a word in the {kind:?} calendar (RELATIVE_* for \"{}\")",
+                    self.requested
+                )));
+            }
+        }
         Self::format_with(&self.compiled, &self.zone, millis, proleptic)
     }
 
@@ -490,16 +579,11 @@ impl IntlDateFormatter {
         millis: i64,
         proleptic: bool,
     ) -> Result<String, Error> {
-        // The zone's offset from jiff (its rules go on past the end of its
-        // range, 9999-12-30 22:00 UTC); the local time from that.
-        let clamped = millis.clamp(
-            jiff::Timestamp::MIN.as_millisecond(),
-            jiff::Timestamp::MAX.as_millisecond(),
+        let (local, offset) = zone.local(millis);
+        let (days, in_day) = (
+            local.div_euclid(MILLIS_PER_DAY),
+            local.rem_euclid(MILLIS_PER_DAY),
         );
-        let offset = jiff::Timestamp::from_millisecond(clamped)
-            .map_or(0, |ts| zone.tz.to_offset(ts).seconds());
-        let local = millis + i64::from(offset) * 1000;
-        let (days, in_day) = (local.div_euclid(86_400_000), local.rem_euclid(86_400_000));
         // ICU's calendar is Julian before 1582-10-15, unless it is
         // proleptic.
         let julian =
@@ -543,6 +627,10 @@ impl IntlDateFormatter {
     ///
     /// `Error::Unsupported` for a pattern field this port does not write.
     pub fn set_pattern(&mut self, pattern: &str) -> Result<bool, Error> {
+        // ICU's relative formatter takes no pattern.
+        if self.relative.is_some() {
+            return Ok(true);
+        }
         self.compiled = self.compiled.sibling(pattern)?;
         pattern.clone_into(&mut self.pattern);
         self.parse_data = OnceLock::new();
@@ -569,6 +657,7 @@ impl IntlDateFormatter {
     /// `setLenient($lenient)`.
     pub const fn set_lenient(&mut self, lenient: bool) {
         self.lenient = lenient;
+        self.lenient_calendar = lenient;
     }
 
     /// `isLenient()`.
@@ -642,15 +731,9 @@ impl IntlDateFormatter {
     ///
     /// # Errors
     ///
-    /// `Error::Unsupported` for a lenient formatter (PHP's default:
-    /// `setLenient(false)` first), an offset inside a character, and the
-    /// pattern fields and zone names README.md lists.
+    /// `Error::Unsupported` for a `RELATIVE_*` date type in a calendar that
+    /// is not Gregorian, an offset inside a character, and the pattern fields and zone names README.md lists.
     pub fn parse(&self, text: &str, offset: Option<&mut usize>) -> Result<Option<i64>, Error> {
-        if self.lenient {
-            return Err(Error::Unsupported(
-                "parse() of a lenient formatter (setLenient(false) first)".to_owned(),
-            ));
-        }
         let start_byte = offset.as_deref().copied().unwrap_or(0);
         if start_byte > text.len() {
             self.error.set(0);
@@ -663,6 +746,83 @@ impl IntlDateFormatter {
         }
         let chars: Vec<char> = text.chars().collect();
         let start = text[..start_byte].chars().count();
+        let (millis, index) = match &self.relative {
+            None => self.parse_chars(&chars, start)?,
+            Some(relative) => self.parse_relative(relative, &chars, start)?,
+        };
+        self.error
+            .set(if millis.is_some() { 0 } else { U_PARSE_ERROR });
+        if let Some(offset) = offset {
+            *offset = chars[..index.min(chars.len())]
+                .iter()
+                .map(|c| c.len_utf8())
+                .sum();
+        }
+        // ICU's time is a float of milliseconds.
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_precision_loss,
+            reason = "as PHP's casts"
+        )]
+        let seconds = |millis: i64| (millis as f64 / 1000.0) as i64;
+        Ok(millis.map(seconds))
+    }
+
+    /// `parse()` with a `RELATIVE_*` date type. A word for a day alone is
+    /// that day at the current time; before a time, it is as if the text
+    /// had the day's date.
+    fn parse_relative(
+        &self,
+        relative: &RelativeDate,
+        chars: &[char],
+        start: usize,
+    ) -> Result<(Option<i64>, usize), Error> {
+        if relative.other_calendar.is_some() || self.calendar_object.get_type() == "roc" {
+            return Err(Error::Unsupported(
+                "parse() with a RELATIVE_* date type in another calendar".to_owned(),
+            ));
+        }
+        let find = |at: &mut dyn Iterator<Item = usize>| {
+            let starts: Vec<usize> = at.collect();
+            relative.values.words().find_map(|(day, word)| {
+                let word: Vec<char> = word.chars().collect();
+                let at = starts.iter().find(|&&at| chars[at..].starts_with(&word))?;
+                Some((day, *at, word.len()))
+            })
+        };
+        let day_at = |day: i64| {
+            let now = jiff::Timestamp::now().as_millisecond();
+            let wall = self.zone.local(now).0 + day * MILLIS_PER_DAY;
+            wall - parse_calendar::Zone::Tz(self.zone.tz.clone()).offset_from_local(wall)
+        };
+        if !relative.values.has_time() {
+            return match find(&mut iter::once(start)) {
+                Some((day, at, len)) => Ok((Some(day_at(day)), at + len)),
+                None => self.parse_chars(chars, start),
+            };
+        }
+        let Some((day, at, len)) = find(&mut (start..chars.len())) else {
+            return self.parse_chars(chars, start);
+        };
+        let compiled = self.compiled.sibling(&relative.date)?;
+        let proleptic = self.calendar_object.cutover() == parse_calendar::Cutover::PROLEPTIC;
+        let date = Self::format_with(&compiled, &self.zone, day_at(day), proleptic)?;
+        let mut text = chars[..at].to_vec();
+        text.extend(date.chars());
+        let end = text.len();
+        text.extend(&chars[at + len..]);
+        let (millis, index) = self.parse_chars(&text, start)?;
+        // The place in the text with the word.
+        let index = if index >= end {
+            index - end + at + len
+        } else {
+            index.min(at)
+        };
+        Ok((millis, index))
+    }
+
+    /// The milliseconds, or `None`, and where the parse ended or failed.
+    fn parse_chars(&self, chars: &[char], start: usize) -> Result<(Option<i64>, usize), Error> {
         let roc = self.calendar_object.get_type() == "roc";
         let data = self
             .parse_data
@@ -685,27 +845,14 @@ impl IntlDateFormatter {
             zone: parse_calendar::Zone::Tz(self.zone.tz.clone()),
             century: self.century(roc),
             roc,
+            // The format in ICU's relative one stays lenient.
+            lenient: self.lenient || self.relative.is_some(),
+            lenient_calendar: self.lenient_calendar,
         };
-        let byte_at = |index: usize| {
-            chars[..index.min(chars.len())]
-                .iter()
-                .map(|c| c.len_utf8())
-                .sum()
-        };
-        let (result, index) = match context.parse(&chars, start)? {
-            Outcome::Parsed { millis, index } => {
-                self.error.set(0);
-                (Some(millis / 1000), index)
-            }
-            Outcome::Failed { error_index } => {
-                self.error.set(U_PARSE_ERROR);
-                (None, error_index)
-            }
-        };
-        if let Some(offset) = offset {
-            *offset = byte_at(index);
-        }
-        Ok(result)
+        Ok(match context.parse(chars, start)? {
+            Outcome::Parsed { millis, index } => (Some(millis), index),
+            Outcome::Failed { error_index } => (None, error_index),
+        })
     }
 
     /// The names of a list of instants (year, month, day, hour) in a

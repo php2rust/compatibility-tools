@@ -1,19 +1,24 @@
-//! `var_dump()` of scalars and arrays, as text (what PHP prints, without
-//! output buffering).
+//! `var_dump()`, as text (what PHP prints, without output buffering).
 //!
 //! Written from PHP 8.4.27's observed output (`tests/data/var_dump.json`,
 //! `oracle/recorders/php_value_var_dump.php`, `scripts/record.sh
-//! value-var-dump`). No PHP source code is used. Objects are refused
-//! ([`Unsupported`]): their output shows object handles (`#3`) and
-//! property visibility, which a [`Value`] does not carry.
+//! value-var-dump`). No PHP source code is used.
+//!
+//! An object shows its number ([`spl_object_id()`]) and
+//! [`PhpObject::debug_info()`]. Two things PHP shows are not here, because a
+//! [`Value`] does not have them: `uninitialized(int)` for a typed property
+//! without a value, and the `&` before a reference. A closure is refused
+//! ([`Unsupported`]): PHP shows the file and the line that made it.
 //!
 //! Upstream: none
 
 use std::{error, fmt};
 
-use crate::value::array::Key;
+use crate::value::array::{Key, PhpArray};
 use crate::value::numeric::var_dump_float;
-use crate::value::value::Value;
+use crate::value::object::EnumCase;
+use crate::value::object_id::spl_object_id;
+use crate::value::value::{Object, PhpObject, Value};
 
 /// A value `var_dump()` cannot print here: an object, with its class.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -36,58 +41,149 @@ impl error::Error for Unsupported {}
 
 /// `var_dump(...$values)`: each value in turn.
 pub fn var_dump(values: &[Value]) -> Result<Vec<u8>, Unsupported> {
-    let mut out = Vec::new();
+    let mut dumper = Dumper::default();
     for value in values {
-        dump(value, 0, &mut out)?;
+        dumper.value(value, 0)?;
     }
-    Ok(out)
+    Ok(dumper.out)
 }
 
-fn indent(out: &mut Vec<u8>, depth: usize) {
-    out.resize(out.len() + depth, b' ');
+#[derive(Default)]
+struct Dumper {
+    out: Vec<u8>,
+    /// The numbers of the objects that are being printed.
+    open: Vec<i64>,
 }
 
-fn dump(value: &Value, depth: usize, out: &mut Vec<u8>) -> Result<(), Unsupported> {
-    indent(out, depth);
-    match value {
-        Value::Null => out.extend_from_slice(b"NULL\n"),
-        Value::Bool(true) => out.extend_from_slice(b"bool(true)\n"),
-        Value::Bool(false) => out.extend_from_slice(b"bool(false)\n"),
-        Value::Int(i) => out.extend_from_slice(format!("int({i})\n").as_bytes()),
-        Value::Float(f) => {
-            out.extend_from_slice(format!("float({})\n", var_dump_float(*f)).as_bytes());
-        }
-        Value::String(s) => {
-            out.extend_from_slice(format!("string({}) \"", s.len()).as_bytes());
-            out.extend_from_slice(s.as_bytes());
-            out.extend_from_slice(b"\"\n");
-        }
-        Value::Array(array) => {
-            out.extend_from_slice(format!("array({}) {{\n", array.len()).as_bytes());
-            for (key, item) in array.iter() {
-                indent(out, depth + 2);
-                match key {
-                    Key::Int(i) => out.extend_from_slice(format!("[{i}]=>\n").as_bytes()),
-                    Key::Str(s) => {
-                        out.extend_from_slice(b"[\"");
-                        out.extend_from_slice(s.as_bytes());
-                        out.extend_from_slice(b"\"]=>\n");
-                    }
-                }
-                dump(item, depth + 2, out)?;
+impl Dumper {
+    fn indent(&mut self, depth: usize) {
+        self.out.resize(self.out.len() + depth, b' ');
+    }
+
+    fn text(&mut self, text: impl AsRef<[u8]>) {
+        self.out.extend_from_slice(text.as_ref());
+    }
+
+    fn value(&mut self, value: &Value, depth: usize) -> Result<(), Unsupported> {
+        self.indent(depth);
+        match value {
+            Value::Null => self.text("NULL\n"),
+            Value::Bool(b) => self.text(format!("bool({b})\n")),
+            Value::Int(i) => self.text(format!("int({i})\n")),
+            Value::Float(f) => self.text(format!("float({})\n", var_dump_float(*f))),
+            Value::String(s) => {
+                self.text(format!("string({}) \"", s.len()));
+                self.text(s.as_bytes());
+                self.text("\"\n");
             }
-            indent(out, depth);
-            out.extend_from_slice(b"}\n");
+            Value::Array(array) => {
+                self.text(format!("array({}) {{\n", array.len()));
+                for (key, item) in array.iter() {
+                    self.indent(depth + 2);
+                    self.key(key);
+                    self.value(item, depth + 2)?;
+                }
+                self.indent(depth);
+                self.text("}\n");
+            }
+            Value::Resource(r) => {
+                let kind = r.resource_type();
+                self.text(format!("resource({}) of type ({kind})\n", r.id()));
+            }
+            Value::Object(object) => self.object(object, depth)?,
         }
-        Value::Resource(r) => {
-            let kind = r.resource_type();
-            out.extend_from_slice(format!("resource({}) of type ({kind})\n", r.id()).as_bytes());
-        }
-        Value::Object(object) => {
-            return Err(Unsupported {
-                class: object.class().to_owned(),
-            });
+        Ok(())
+    }
+
+    fn key(&mut self, key: &Key) {
+        match key {
+            Key::Int(i) => self.text(format!("[{i}]=>\n")),
+            Key::Str(s) => {
+                self.text("[\"");
+                self.text(s.as_bytes());
+                self.text("\"]=>\n");
+            }
         }
     }
-    Ok(())
+
+    /// The name of a property: one that is not public is written
+    /// `"\0Class\0name"` (private) or `"\0*\0name"` (protected) in an array.
+    fn property_name(&mut self, name: &[u8]) {
+        let hidden = name.strip_prefix(b"\0").and_then(|rest| {
+            let end = rest.iter().position(|&c| c == 0)?;
+            Some((&rest[..end], &rest[end + 1..]))
+        });
+        self.text("[\"");
+        match hidden {
+            None => {
+                self.text(name);
+                self.text("\"");
+            }
+            Some((b"*", name)) => {
+                self.text(name);
+                self.text("\":protected");
+            }
+            Some((class, name)) => {
+                self.text(name);
+                self.text("\":\"");
+                self.text(class);
+                self.text("\":private");
+            }
+        }
+        self.text("]=>\n");
+    }
+
+    fn object(&mut self, object: &Object, depth: usize) -> Result<(), Unsupported> {
+        let class = object.class();
+        if let Some(case) = object.downcast_ref::<EnumCase>() {
+            self.text(format!("enum({class}::{})\n", case.name()));
+            return Ok(());
+        }
+        let number = spl_object_id(object);
+        if self.open.contains(&number) {
+            self.text("*RECURSION*\n");
+            return Ok(());
+        }
+        let Some(shown) = Shown::of(&**object) else {
+            return Err(Unsupported {
+                class: class.to_owned(),
+            });
+        };
+        self.open.push(number);
+        let (Shown::Properties(array) | Shown::DebugInfo(array)) = &shown;
+        self.text(format!("object({class})#{number} ({}) {{\n", array.len()));
+        for (key, item) in array.iter() {
+            self.indent(depth + 2);
+            match (key, &shown) {
+                (Key::Str(name), _) => self.property_name(name.as_bytes()),
+                // The name of a property is always text.
+                (Key::Int(i), Shown::Properties(_)) => {
+                    self.property_name(i.to_string().as_bytes());
+                }
+                (Key::Int(_), Shown::DebugInfo(_)) => self.key(key),
+            }
+            self.value(item, depth + 2)?;
+        }
+        self.indent(depth);
+        self.text("}\n");
+        self.open.pop();
+        Ok(())
+    }
+}
+
+/// What `var_dump()` shows of an object.
+enum Shown {
+    Properties(PhpArray),
+    DebugInfo(PhpArray),
+}
+
+impl Shown {
+    /// `None` for an object that shows something that is not known here.
+    fn of(object: &dyn PhpObject) -> Option<Self> {
+        if let Some(info) = object.debug_info() {
+            return Some(Self::DebugInfo(info));
+        }
+        let is_known = !matches!(object.class(), "Closure" | "Generator");
+        is_known.then(|| Self::Properties(object.properties()))
+    }
 }

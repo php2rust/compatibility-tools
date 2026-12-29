@@ -44,11 +44,10 @@ at the `<meta>`); `SaveError` for
 charset other than UTF-8, ISO-8859-1 and US-ASCII. libxml's parse errors
 are not produced (both callers drop them).
 
-The charsets are `encoding_rs`'s, with what iconv reads differently corrected
-where a charset is one byte per character. What stays different: the
-Vietnamese windows-1258 keeps its combining marks apart (iconv composes
-them), `koi8-ru` is read as KOI8-U, `koi8` is not decoded, a charset
-that `encoding_rs` does not know is refused (libxml ignores one that iconv does
-not know either), and in the
+The charsets with one byte per character are iconv's as recorded
+(`data/dom/charsets.tsv`), and a name that iconv and ICU do not know changes
+nothing, as in libxml; the others are `encoding_rs`'s. What stays different:
+two characters that iconv puts together (`windows-1255`, `windows-1258`) are
+refused, a charset that `encoding_rs` does not know is refused, and in the
 East Asian charsets some bytes that are not valid there (a lone 0x80 to
 0x9F) and some vendor characters.

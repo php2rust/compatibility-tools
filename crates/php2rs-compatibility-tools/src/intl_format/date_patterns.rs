@@ -12,7 +12,7 @@ use icu_locale::{LocaleCanonicalizer, LocaleExpander};
 use icu_locale_core::LanguageIdentifier;
 
 use crate::intl;
-use crate::intl_format::Error;
+use crate::intl_format::{Error, number_data};
 
 /// The number of patterns per locale: date type x time type, each NONE,
 /// FULL, LONG, MEDIUM, SHORT.
@@ -22,6 +22,14 @@ pub const STYLES: usize = 25;
 /// hourFormat, and `z` for Europe/London in winter (the GMT metazone's
 /// short name, or the GMT format where the locale has none).
 pub const GMT: usize = 3;
+
+/// The number of values per locale for the relative date types: how the
+/// date and the time are joined for each date style, and the words for the
+/// days -3 to 3 (empty: none).
+const RELATIVE: usize = STYLE_COUNT + 7;
+
+/// FULL, LONG, MEDIUM and SHORT.
+const STYLE_COUNT: usize = 4;
 
 /// The number of names per locale ICU4X has none for: the flexible day
 /// periods (`B`, `BBBB`, `BBBBB`: each hour's at half past, then noon's)
@@ -96,6 +104,69 @@ fn names_table() -> &'static Table {
 fn gmt_table() -> &'static Table {
     static TABLE: OnceLock<Table> = OnceLock::new();
     TABLE.get_or_init(|| Table::read(include_str!("../../data/intl_format/date_gmt.tsv"), GMT))
+}
+
+fn relative_table() -> &'static Table {
+    static TABLE: OnceLock<Table> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        Table::read(
+            include_str!("../../data/intl_format/date_relative.tsv"),
+            RELATIVE,
+        )
+    })
+}
+
+/// What the `RELATIVE_*` date types write in a locale.
+#[derive(Debug, Clone)]
+pub struct Relative {
+    /// The date's pattern (`{1}`) and the time's (`{0}`) joined.
+    join: String,
+    /// The words for the days -3 to 3 (`""`: none).
+    words: Vec<&'static str>,
+}
+
+impl Relative {
+    /// For a locale ICU ships and a date style (0: FULL), with the time's
+    /// pattern (`None`: only the date).
+    pub fn new(id: &str, style: usize, time: Option<&str>) -> Option<Self> {
+        let values = relative_table().values(id)?;
+        let (joins, words) = values.split_at_checked(STYLE_COUNT)?;
+        Some(Self {
+            join: time.map_or_else(
+                || "{1}".to_owned(),
+                |time| {
+                    joins
+                        .get(style)
+                        .map_or("", |join| join)
+                        .replace("{0}", time)
+                },
+            ),
+            words: words.to_vec(),
+        })
+    }
+
+    /// The pattern with a date pattern.
+    pub fn pattern(&self, date: &str) -> String {
+        self.join.replace("{1}", date)
+    }
+
+    /// Whether a time follows or precedes the date.
+    pub fn has_time(&self) -> bool {
+        self.join != "{1}"
+    }
+
+    /// The days that have a word, counted from today, with the word.
+    pub fn words(&self) -> impl Iterator<Item = (i64, &'static str)> {
+        (-3..)
+            .zip(self.words.iter().copied())
+            .filter(|(_, word)| !word.is_empty())
+    }
+
+    /// The pattern for a day, counted from today, that has a word.
+    pub fn word_pattern(&self, day: i64) -> Option<String> {
+        let word = self.words.get(usize::try_from(day + 3).ok()?)?;
+        (!word.is_empty()).then(|| self.pattern(&format!("'{}'", word.replace('\'', "''"))))
+    }
 }
 
 /// The locale ICU formats with, found from a locale string.
@@ -377,7 +448,13 @@ pub fn resolve(locale: &str, invalid: impl Fn() -> Error) -> Result<Resolved, Er
     let mut gregorian_keyword = false;
     for (key, value) in keywords {
         if key == "numbers" {
-            numbers = Some(value.to_ascii_lowercase());
+            let system = value.to_ascii_lowercase();
+            if number_data::digits_of(&system).is_none() {
+                return Err(Error::Unsupported(format!(
+                    "the numbering system \"{system}\" in dates"
+                )));
+            }
+            numbers = Some(system);
         } else if key == "calendar" && value.eq_ignore_ascii_case("gregorian") {
             gregorian_keyword = true;
         } else {

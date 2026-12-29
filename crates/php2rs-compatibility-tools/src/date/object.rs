@@ -47,26 +47,14 @@ pub(crate) fn date_of_object(object: &dyn PhpObject) -> Option<DateTimeImmutable
         .or_else(|| {
             object
                 .downcast_ref::<datetime::DateTimeImmutable>()
-                .and_then(from_value_date)
+                .map(DateTimeImmutable::from)
         })
         .or_else(|| {
             object
                 .downcast_ref::<datetime::DateTime>()
-                .and_then(|date| from_value_date(&date.get()))
+                .map(|date| DateTimeImmutable::from(&date.get()))
         })
         .or_else(|| object.internal_parent().and_then(date_of_object))
-}
-
-/// A date of [`crate::value::datetime`] as this module's type: the same
-/// instant in the zone of the same name. `None` when this module does not
-/// read the zone's name.
-fn from_value_date(date: &datetime::DateTimeImmutable) -> Option<DateTimeImmutable> {
-    let zone = DateTimeZone::new(&date.zone().name()).ok()?;
-    Some(DateTimeImmutable::from_parts(
-        date.timestamp(),
-        date.microsecond(),
-        zone,
-    ))
 }
 
 /// The zone a value holds, for a `DateTimeZone` object.

@@ -51,16 +51,7 @@ const KNOWN: &[(&str, &str)] = &[
         "external parameter entity",
         "refused: external parameter entity (PHP reads the file when validating)",
     ),
-    (
-        "unknown encoding",
-        "refused: encodings beyond UTF-8/16, ISO-8859-1 and ASCII are iconv's in PHP",
-    ),
-    ("windows-1252", "refused: iconv encoding"),
-    ("windows-1252 undefined byte", "refused: iconv encoding"),
-    (
-        "declaration encoding iso-8859-15",
-        "refused: iconv encoding",
-    ),
+    ("windows-1252 undefined byte", "refused: no character"),
     ("utf-16le bom lone surrogate", "refused: invalid UTF-16"),
     (
         "billion laughs",

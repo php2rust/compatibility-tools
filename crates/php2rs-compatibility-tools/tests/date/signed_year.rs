@@ -37,5 +37,5 @@ fn dates_with_a_signed_year() {
     );
     // The two years at the ends of the 64-bit timestamp, which PHP overflows,
     // and years of one and three digits before a time.
-    assert_eq!(6, refused.len(), "refused cases changed: {refused:#?}");
+    assert_eq!(2, refused.len(), "refused cases changed: {refused:#?}");
 }
