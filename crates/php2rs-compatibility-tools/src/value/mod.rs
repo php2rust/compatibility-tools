@@ -31,6 +31,7 @@ pub mod lazy_properties;
 pub mod net;
 pub mod numeric;
 pub mod object;
+pub mod object_id;
 pub mod ops;
 pub mod path;
 pub mod pcre;

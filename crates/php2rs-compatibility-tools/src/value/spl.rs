@@ -134,6 +134,17 @@ impl PhpObject for SplDoublyLinkedList {
         PhpArray::new()
     }
 
+    fn debug_info(&self) -> Option<PhpArray> {
+        let items = self.items.read().clone();
+        let mut info = PhpArray::new();
+        info.insert("\0SplDoublyLinkedList\0flags", self.iterator_mode().into());
+        info.insert(
+            "\0SplDoublyLinkedList\0dllist",
+            Value::Array(PhpArray::list(items)),
+        );
+        Some(info)
+    }
+
     fn instance_of(&self, class: &str) -> bool {
         matches!(
             class.trim_start_matches('\\'),
@@ -252,6 +263,16 @@ impl SplObjectStorage {
     }
 }
 
+/// Objects with their data, as `var_dump()` shows them.
+fn entries_info(entries: Vec<(Object, Value)>, object_name: &str, data_name: &str) -> PhpArray {
+    PhpArray::list(entries.into_iter().map(|(object, data)| {
+        let mut entry = PhpArray::new();
+        entry.insert(object_name, Value::Object(object));
+        entry.insert(data_name, data);
+        Value::Array(entry)
+    }))
+}
+
 impl PhpObject for SplObjectStorage {
     fn class(&self) -> &str {
         Self::CLASS
@@ -260,6 +281,15 @@ impl PhpObject for SplObjectStorage {
     /// `(array)` gives no entries.
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    fn debug_info(&self) -> Option<PhpArray> {
+        let mut info = PhpArray::new();
+        info.insert(
+            "\0SplObjectStorage\0storage",
+            Value::Array(entries_info(self.entries(), "obj", "inf")),
+        );
+        Some(info)
     }
 
     fn instance_of(&self, class: &str) -> bool {
@@ -489,6 +519,10 @@ impl PhpObject for WeakMap {
     /// `(array)` gives no entries.
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    fn debug_info(&self) -> Option<PhpArray> {
+        Some(entries_info(self.entries(), "key", "value"))
     }
 
     fn instance_of(&self, class: &str) -> bool {

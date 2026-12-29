@@ -167,6 +167,12 @@ impl PhpObject for ArrayObject {
         array_like_properties(&self.storage, &self.flags)
     }
 
+    fn debug_info(&self) -> Option<PhpArray> {
+        let mut info = PhpArray::new();
+        info.insert("\0ArrayObject\0storage", Value::Array(self.storage()));
+        Some(info)
+    }
+
     fn instance_of(&self, class: &str) -> bool {
         array_like_instance_of(class, "IteratorAggregate")
     }
@@ -292,6 +298,12 @@ impl PhpObject for ArrayIterator {
 
     fn properties(&self) -> PhpArray {
         array_like_properties(&self.storage, &self.flags)
+    }
+
+    fn debug_info(&self) -> Option<PhpArray> {
+        let mut info = PhpArray::new();
+        info.insert("\0ArrayIterator\0storage", Value::Array(self.storage()));
+        Some(info)
     }
 
     fn instance_of(&self, class: &str) -> bool {

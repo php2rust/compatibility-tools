@@ -53,6 +53,14 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
         None
     }
 
+    /// What `var_dump()` shows in place of the properties: the array of
+    /// `__debugInfo()`, or what a built-in class shows of its private state.
+    /// A name such as `"\0Class\0name"` is a private property. `None` for a
+    /// class that shows its [`PhpObject::properties`].
+    fn debug_info(&self) -> Option<PhpArray> {
+        None
+    }
+
     /// `(string) $object` for a class that implements `\Stringable`
     /// (`__toString()`); `None` for any other class.
     fn to_php_string(&self) -> Option<PhpString> {

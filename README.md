@@ -37,7 +37,7 @@ history.
 
 | Module | What it copies from PHP |
 |---|---|
-| [`value`](crates/php2rs-compatibility-tools/docs/value.md) | Values (`Value`, `PhpArray` with PHP's key rules, objects with identity), `==` and the string/number conversions, and built-in functions: `json_encode`/`json_decode`, `serialize`, `var_dump`, `filter_var`, `parse_str`, `parse_url`, `http_build_query`, `array_slice`, `array_merge`, `round`, `random_bytes`, `version_compare`, `html_entity_decode`, base64, `DateTime`/`DateInterval` and date parsing, BcMath |
+| [`value`](crates/php2rs-compatibility-tools/docs/value.md) | Values (`Value`, `PhpArray` with PHP's key rules, objects with identity), `==` and the string/number conversions, and built-in functions: `json_encode`/`json_decode`, `serialize`, `var_dump`, `filter_var`, `strip_tags`, `parse_str`, `parse_url`, `http_build_query`, `array_slice`, `array_merge`, `round`, `random_bytes`, `version_compare`, `html_entity_decode`, base64, `DateTime`/`DateInterval` and date parsing, BcMath |
 | [`hash`](crates/php2rs-compatibility-tools/docs/hash.md) | `hash()`, `hash_hmac()`, `hash_init()` and `hash_equals()`, on existing digest crates |
 | [`regex`](crates/php2rs-compatibility-tools/docs/regex.md) | `preg_*` patterns (delimiters, modifiers, PCRE2 syntax), translated to `fancy-regex`; what cannot be translated is refused, or runs with PCRE2 itself (feature `regex-pcre2`) |
 | [`date`](crates/php2rs-compatibility-tools/docs/date.md) | The date extension: `DateTimeImmutable`, `DateTimeZone` (IANA zones from jiff's bundled tzdb), the parser of every date text, `modify()`, `format()`, `createFromFormat()`, the default time zone |
