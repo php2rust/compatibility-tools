@@ -12,6 +12,7 @@ mod enums;
 mod error_handler;
 mod error_state;
 mod exception_chain;
+mod exception_codes;
 mod filter;
 mod filter_address;
 mod format_hour;
