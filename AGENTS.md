@@ -24,7 +24,7 @@ These crates copy PHP's runtime behaviour in Rust. Rules:
   A third exception, by the owner's decision (15 Dec 2026):
   the module `intl_format`'s date parsing (`src/date_parse.rs`,
   `src/parse_calendar.rs`, `src/zone_parse.rs`) is ported from ICU 78's C++
-  sources (`smpdtfmt.cpp`, `calendar.cpp`, `gregocal.cpp`, `tzfmt.cpp`;
+  sources (`smpdtfmt.cpp`, `smpdtfst.cpp`, `calendar.cpp`, `gregocal.cpp`, `tzfmt.cpp`;
   Unicode License V3, `crates/php2rs-compatibility-tools/src/intl_format/LICENSE-ICU`),
   because only ICU's exact rules parse every text as PHP does; the ICU
   source itself is not committed. No other crate takes code from libxml2,

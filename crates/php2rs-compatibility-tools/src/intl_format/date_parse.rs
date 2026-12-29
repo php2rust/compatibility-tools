@@ -1,9 +1,10 @@
-//! `IntlDateFormatter::parse()` when the formatter is not lenient: ICU's
-//! `SimpleDateFormat::parse()` with its parse attributes `ALLOW_WHITESPACE`
-//! and `ALLOW_NUMERIC` off, field by field into a calendar
-//! (`parse_calendar`), then the calendar's time.
+//! `IntlDateFormatter::parse()`: ICU's `SimpleDateFormat::parse()`, lenient
+//! or with its parse attributes `ALLOW_WHITESPACE` and `ALLOW_NUMERIC` off,
+//! field by field into a calendar (`parse_calendar`), then the calendar's
+//! time.
 //!
-//! Ported from ICU 78's `i18n/smpdtfmt.cpp` and `i18n/datefmt.cpp`
+//! Ported from ICU 78's `i18n/smpdtfmt.cpp`, `i18n/smpdtfst.cpp` and
+//! `i18n/datefmt.cpp`
 //! (Unicode License V3, `LICENSE-ICU`). Upstream: none (ICU, which PHP's
 //! ext/intl parses with)
 
@@ -35,6 +36,7 @@ pub struct Symbols {
 
 /// What a parse reads besides the text.
 #[derive(Debug)]
+#[expect(clippy::struct_excessive_bools, reason = "independent facts")]
 pub struct Context<'a> {
     pub pattern: Vec<char>,
     pub symbols: &'a Symbols,
@@ -49,6 +51,11 @@ pub struct Context<'a> {
     pub century: (i64, i64),
     /// The calendar is ICU's `roc` (`TaiwanCalendar`).
     pub roc: bool,
+    /// `isLenient()` and the parse attributes `ALLOW_WHITESPACE` and
+    /// `ALLOW_NUMERIC`.
+    pub lenient: bool,
+    /// Whether the calendar takes fields out of range.
+    pub lenient_calendar: bool,
 }
 
 /// What `udat_parse()` gives: the milliseconds and the index after the
@@ -106,6 +113,35 @@ fn is_at_numeric_field(pattern: &[char], at: usize) -> bool {
     run_at(pattern, at).is_some_and(|(c, n)| is_pattern_char(c) && is_numeric(c, n))
 }
 
+/// `isAfterNonNumericField()`.
+fn is_after_non_numeric_field(pattern: &[char], at: usize) -> bool {
+    let Some(&c) = pattern[..at].last() else {
+        return false;
+    };
+    let count = pattern[..at].iter().rev().take_while(|&&p| p == c).count();
+    is_pattern_char(c) && !is_numeric(c, count)
+}
+
+/// `u_isWhitespace()`: without the spaces that do not break a line.
+const fn is_breaking_space(c: char) -> bool {
+    match c {
+        '\u{85}' | '\u{A0}' | '\u{2007}' | '\u{202F}' => false,
+        '\u{1C}'..='\u{1F}' => true,
+        _ => c.is_whitespace(),
+    }
+}
+
+/// `SimpleDateFormatStaticSets::getIgnorables()`: what a lenient parse
+/// skips before a field whose literal is not in the text.
+const fn is_ignorable(field: char, c: char) -> bool {
+    c.is_whitespace()
+        || match field {
+            'y' | 'M' | 'd' | 'c' | 'L' => matches!(c, '-' | ',' | '.' | '/'),
+            'k' | 'H' | 'm' | 's' | 'h' | 'K' => matches!(c, '-' | '.' | ':'),
+            _ => false,
+        }
+}
+
 fn fold(c: char) -> char {
     let mut lower = c.to_lowercase();
     match (lower.next(), lower.next()) {
@@ -143,6 +179,12 @@ fn best_match(text: &[char], start: usize, data: &[String], from: usize) -> Opti
     best
 }
 
+/// The low 32 bits: what ICU's `int32_t` keeps.
+#[expect(clippy::cast_possible_truncation, reason = "as ICU's cast")]
+fn low_bits(value: i64) -> i64 {
+    i64::from(value as i32)
+}
+
 fn to_i64(start: usize) -> i64 {
     i64::try_from(start).unwrap_or(i64::MAX)
 }
@@ -163,28 +205,22 @@ fn unsupported(c: char, count: usize) -> Error {
 }
 
 impl Context<'_> {
-    /// `SimpleDateFormat::parseInt()`: the value (an `int32`, as
-    /// `Formattable::getLong()` gives it) and the end.
+    /// `SimpleDateFormat::parseInt()`: the value, as
+    /// `Formattable::getLong()` gives it, and the end.
     fn parse_int(&self, text: &[char], start: usize, allow_negative: bool) -> Option<(i64, usize)> {
         let mut setup = self.setup.clone();
         if !allow_negative {
             setup.negative_prefix = false;
         }
         let (value, taken) = number_parse::parse(&setup, text, start).ok()?;
-        let clamp = |v: i64| v.clamp(i64::from(i32::MIN), i64::from(i32::MAX));
+        // ICU takes the low 32 bits of the number, an integer of 64 bits
+        // or, where it does not fit, a float.
         let value = match value {
-            Value::Number(d) => d.to_i64(true).map_or_else(
-                || {
-                    if d.is_negative() {
-                        i64::from(i32::MIN)
-                    } else {
-                        i64::from(i32::MAX)
-                    }
-                },
-                clamp,
+            Value::Number(d) => low_bits(
+                d.to_i64(false)
+                    .unwrap_or_else(|| d.to_f64().to_bits().cast_signed()),
             ),
-            Value::Infinity { negative: false } => i64::from(i32::MAX),
-            Value::Infinity { negative: true } | Value::NaN => i64::from(i32::MIN),
+            Value::Infinity { .. } | Value::NaN => 0,
         };
         Some((value, start + taken))
     }
@@ -266,7 +302,7 @@ impl Context<'_> {
             {
                 value = v;
                 got_number = true;
-                if Self::out_of_range(st, c, value) {
+                if !self.lenient && Self::out_of_range(st, c, value) {
                     return fail;
                 }
                 pos = end;
@@ -331,7 +367,7 @@ impl Context<'_> {
             }
             'M' | 'L' => {
                 if got_number {
-                    st.cal.set(field::MONTH, value - 1);
+                    st.cal.set(field::MONTH, low_bits(value - 1));
                     return end;
                 }
                 let (wide, short) = if c == 'M' {
@@ -361,7 +397,9 @@ impl Context<'_> {
                         return Ok(to_i64(start + len));
                     }
                 }
-                return fail;
+                if !self.lenient {
+                    return fail;
+                }
             }
             'k' => {
                 if value == 24 {
@@ -384,9 +422,10 @@ impl Context<'_> {
                         value *= 10;
                     }
                 } else {
-                    for _ in 3..digits {
-                        value /= 10;
-                    }
+                    let divisor = (3..digits).fold(1, |divisor, _| low_bits(divisor * 10));
+                    value = value.checked_div(divisor).ok_or_else(|| {
+                        Error::Unsupported("a fraction of so many digits".to_owned())
+                    })?;
                 }
                 st.cal.set(field::MILLISECOND, value);
                 return end;
@@ -416,7 +455,9 @@ impl Context<'_> {
                         return Ok(to_i64(start + len));
                     }
                 }
-                return fail;
+                if !self.lenient || c == 'E' {
+                    return fail;
+                }
             }
             'a' => {
                 for data in [
@@ -444,7 +485,7 @@ impl Context<'_> {
             }
             'Q' | 'q' => {
                 if got_number {
-                    st.cal.set(field::MONTH, (value - 1) * 3);
+                    st.cal.set(field::MONTH, low_bits((value - 1) * 3));
                     return end;
                 }
                 let base = if c == 'Q' { 0 } else { 3 };
@@ -454,7 +495,9 @@ impl Context<'_> {
                         return Ok(to_i64(start + len));
                     }
                 }
-                return fail;
+                if !self.lenient {
+                    return fail;
+                }
             }
             'z' | 'Z' | 'O' | 'X' | 'x' | 'V' => {
                 let style = match (c, count) {
@@ -496,36 +539,40 @@ impl Context<'_> {
             }
             _ => {}
         }
-        // The generic fields: d, m, s, D, F, w, W, u.
+        // The generic fields: d, m, s, D, F, w, W, u, and a lenient
+        // parse's numbers in the place of names.
         let Ok(parsed) = self.number_at(text, start, count, mode) else {
             return fail;
         };
         let Some((val, end)) = parsed.filter(|&(_, end)| end != start) else {
             return fail;
         };
-        if mode == Mode::Abutting && end < start + count {
+        if mode == Mode::Abutting && !self.lenient && end < start + count {
             return fail;
         }
-        if Self::out_of_range(st, c, val) {
+        if !self.lenient && Self::out_of_range(st, c, val) {
             return fail;
         }
-        let f = match c {
-            'd' => field::DATE,
-            'm' => field::MINUTE,
-            's' => field::SECOND,
-            'D' => field::DAY_OF_YEAR,
-            'F' => field::DAY_OF_WEEK_IN_MONTH,
-            'w' => field::WEEK_OF_YEAR,
-            'W' => field::WEEK_OF_MONTH,
-            'u' => field::EXTENDED_YEAR,
+        let (f, val) = match c {
+            'M' | 'L' => (field::MONTH, low_bits(val - 1)),
+            'Q' | 'q' => (field::MONTH, low_bits((val - 1) * 3)),
+            'e' | 'c' => (field::DOW_LOCAL, val),
+            'd' => (field::DATE, val),
+            'm' => (field::MINUTE, val),
+            's' => (field::SECOND, val),
+            'D' => (field::DAY_OF_YEAR, val),
+            'F' => (field::DAY_OF_WEEK_IN_MONTH, val),
+            'w' => (field::WEEK_OF_YEAR, val),
+            'W' => (field::WEEK_OF_MONTH, val),
+            'u' => (field::EXTENDED_YEAR, val),
             _ => return Err(unsupported(c, count)),
         };
         st.cal.set(f, val);
         Ok(to_i64(end))
     }
 
-    /// `matchLiterals()` when not lenient: the end of the literal in the
-    /// pattern and in the text, or `None`.
+    /// `matchLiterals()`: the end of the literal in the pattern and in the
+    /// text, or `None`.
     fn match_literals(
         &self,
         at: usize,
@@ -554,6 +601,15 @@ impl Context<'_> {
             i += 1;
         }
         let mut t = text_offset;
+        if self.lenient {
+            let end = literal.iter().rposition(|&c| !is_breaking_space(c));
+            literal.truncate(end.map_or(0, |end| end + 1));
+            let start = literal.iter().take_while(|&&c| is_breaking_space(c));
+            literal.drain(..start.count());
+            while text.get(t).is_some_and(|&c| is_breaking_space(c)) {
+                t += 1;
+            }
+        }
         let mut p = 0;
         while p < literal.len() && t < text.len() {
             let mut need_white_space = false;
@@ -567,21 +623,36 @@ impl Context<'_> {
                 {
                     t += 1;
                 }
-                if t == t_start {
+                if !self.lenient && t == t_start {
                     return None;
                 }
                 if p >= literal.len() {
                     break;
                 }
             }
-            if t >= text.len() || literal[p] != text[t] {
+            let c = text.get(t).copied();
+            if c != Some(literal[p]) {
+                let is_dot =
+                    t == text_offset && c == Some('.') && is_after_non_numeric_field(pattern, at);
+                if self.lenient && (is_dot || c.is_some_and(is_pattern_white_space)) {
+                    t += 1;
+                    continue;
+                }
+                if self.lenient {
+                    break;
+                }
                 return None;
             }
             p += 1;
             t += 1;
         }
         if p == 0 {
-            t = text_offset;
+            // The literal is not there: skip what may be before the field.
+            let field = pattern.get(i).copied().filter(|&c| is_pattern_char(c));
+            let skipped = text[text_offset..]
+                .iter()
+                .take_while(|&&c| field.is_some_and(|field| is_ignorable(field, c)));
+            t = text_offset + skipped.count();
         }
         Some((i, t))
     }
@@ -601,7 +672,8 @@ impl Context<'_> {
                 self.cutover,
                 self.zone.clone(),
             )
-            .with_roc(self.roc),
+            .with_roc(self.roc)
+            .with_lenient(self.lenient_calendar),
             ambiguous_year: false,
             tz_time_type: TimeType::Unknown,
         };
@@ -674,7 +746,13 @@ impl Context<'_> {
                 pos = to_i64(text_end);
             }
         }
-        let pos = usize::try_from(pos).unwrap_or(0);
+        let mut pos = usize::try_from(pos).unwrap_or(0);
+        if self.lenient
+            && text.get(pos) == Some(&'.')
+            && is_after_non_numeric_field(pattern, pattern.len())
+        {
+            pos += 1;
+        }
         let mut ok = true;
         if st.ambiguous_year {
             let mut copy = st.cal.clone();
@@ -690,6 +768,15 @@ impl Context<'_> {
         if ok && st.tz_time_type != TimeType::Unknown {
             match st.cal.local_millis() {
                 Ok(local) => {
+                    // The name is of a metazone, and ICU takes the zone that
+                    // stands for it (Europe/Paris for `CET`), whose older
+                    // offsets are not the formatter's zone's.
+                    if local < 0 && matches!(&st.cal.zone, Zone::Tz(tz) if *tz != tz::TimeZone::UTC)
+                    {
+                        return Err(Error::Unsupported(
+                            "a time zone name with a date before 1970".to_owned(),
+                        ));
+                    }
                     let (raw, savings) = resolve_type(&st.cal.zone, local, st.tz_time_type);
                     st.cal.set(field::ZONE_OFFSET, raw);
                     st.cal.set(field::DST_OFFSET, savings);
@@ -732,7 +819,7 @@ fn resolve_type(zone: &Zone, local: i64, time_type: TimeType) -> (i64, i64) {
         );
     };
     let info_at = |millis: i64| {
-        let ts = jiff::Timestamp::from_millisecond(millis).unwrap_or(jiff::Timestamp::UNIX_EPOCH);
+        let ts = parse_calendar::clamped(millis);
         let info = tz.to_offset_info(ts);
         (
             i64::from(info.offset().seconds()) * 1000,
@@ -751,6 +838,7 @@ fn resolve_type(zone: &Zone, local: i64, time_type: TimeType) -> (i64, i64) {
                 i64::from(t.offset().seconds()) * 1000
             })
     };
+    let local = parse_calendar::in_range(local);
     // The offset before the local time (ICU's former, preferring the
     // standard or daylight one asked for).
     let candidates = match parse_calendar::civil(local)

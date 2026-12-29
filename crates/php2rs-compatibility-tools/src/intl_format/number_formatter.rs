@@ -186,6 +186,7 @@ enum Affix<'a> {
 }
 
 /// The currency a number is formatted in.
+#[expect(clippy::struct_excessive_bools, reason = "independent facts")]
 struct Currency<'a> {
     code: &'a str,
     symbol: &'a str,

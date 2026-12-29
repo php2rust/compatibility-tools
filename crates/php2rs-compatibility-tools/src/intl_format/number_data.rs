@@ -109,6 +109,12 @@ fn numbering() -> &'static Numbering {
     })
 }
 
+/// The ten digits of a numbering system (`None` for a rule set, as
+/// `roman`).
+pub fn digits_of(system: &str) -> Option<&'static str> {
+    numbering().systems.get(system).copied()
+}
+
 /// A locale's number data.
 #[derive(Debug, Clone)]
 pub struct Locale {

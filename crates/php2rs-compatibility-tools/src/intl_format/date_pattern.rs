@@ -11,13 +11,14 @@ use icu_datetime::fieldsets::enums::CompositeFieldSet;
 use icu_datetime::pattern::{DateTimePattern, FixedCalendarDateTimeNames};
 use icu_decimal::DecimalFormatter;
 use icu_decimal::options::{DecimalFormatterOptions, GroupingStrategy};
+use icu_locale_core::extensions::unicode::key;
 use icu_time::zone::models::AtTime;
 use icu_time::zone::{UtcOffset, ZoneNameTimestamp};
 use icu_time::{Time, TimeZone, TimeZoneInfo, ZonedDateTime};
 use writeable::TryWriteable;
 
-use crate::intl_format::Error;
 use crate::intl_format::week::{self, WeekRules};
+use crate::intl_format::{Error, number_data};
 
 /// One piece of a pattern.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -173,6 +174,9 @@ pub struct Compiled {
     gmt: [String; 3],
     names: FixedCalendarDateTimeNames<Gregorian, CompositeFieldSet>,
     digits: DecimalFormatter,
+    /// The digits of the `numbers` keyword's system: ICU4X has not every
+    /// system's, and writes Latin digits then.
+    system: Option<&'static str>,
     week: WeekRules,
     /// ICU's names ICU4X has none for (`date_patterns::NAMES`).
     extra: Vec<&'static str>,
@@ -220,6 +224,12 @@ impl Compiled {
         options.grouping_strategy = Some(GroupingStrategy::Never);
         let digits = DecimalFormatter::try_new(locale.into(), options)
             .map_err(|e| Error::Unsupported(format!("ICU4X's digits for this locale ({e})")))?;
+        let system = locale
+            .extensions
+            .unicode
+            .keywords
+            .get(&key!("nu"))
+            .and_then(|system| number_data::digits_of(&system.to_string()));
         let mut parts = Vec::new();
         for token in tokenize(pattern) {
             let (c, n) = match token {
@@ -319,6 +329,7 @@ impl Compiled {
             gmt,
             names,
             digits,
+            system,
             week,
             extra,
             locale: locale.clone(),
@@ -420,7 +431,19 @@ impl Compiled {
         let mut d = fixed_decimal::Decimal::from(value);
         d.absolute
             .pad_start(i16::try_from(width).unwrap_or(i16::MAX));
-        self.digits.format(&d).to_string()
+        let text = self.digits.format(&d).to_string();
+        match self.system {
+            Some(system) => text
+                .chars()
+                .map(|c| {
+                    let digit = c.to_digit(10).and_then(|digit| usize::try_from(digit).ok());
+                    digit
+                        .and_then(|digit| system.chars().nth(digit))
+                        .unwrap_or(c)
+                })
+                .collect(),
+            None => text,
+        }
     }
 
     /// ICU's localized GMT format of an offset (seconds east of UTC): the

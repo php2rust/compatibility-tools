@@ -438,7 +438,8 @@ fn default_localized_gmt(text: &[char], start: usize) -> Option<(i64, usize)> {
     }
 }
 
-/// `parseDefaultOffsetFields()` with `:`.
+/// `parseDefaultOffsetFields()` with `:`. Minutes or seconds that are not
+/// two digits count as -1, as in ICU: `4:56:3` is 4:55:59.
 fn default_offset_fields(text: &[char], start: usize) -> (i64, usize) {
     let max = text.len();
     let mut idx = start;
@@ -451,12 +452,14 @@ fn default_offset_fields(text: &[char], start: usize) -> (i64, usize) {
         idx += len;
         if idx + 1 < max && text[idx] == ':' {
             let Some((v, len)) = offset_field(text, idx + 1, 2, 2, MAX_OFFSET_MINUTE) else {
+                m = -1;
                 break 'parse;
             };
             m = v;
             idx += 1 + len;
             if idx + 1 < max && text[idx] == ':' {
                 let Some((v, len)) = offset_field(text, idx + 1, 2, 2, MAX_OFFSET_SECOND) else {
+                    s = -1;
                     break 'parse;
                 };
                 s = v;

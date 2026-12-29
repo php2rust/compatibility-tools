@@ -6,6 +6,8 @@ mod date;
 mod date_julian;
 mod date_parse;
 mod date_proleptic;
+mod date_relative;
+mod date_relative_parse;
 mod date_roc;
 mod date_setters;
 mod getters;

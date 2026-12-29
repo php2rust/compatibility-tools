@@ -57,12 +57,16 @@ writes `data/date_actual.tsv` from it, `scripts/intl_format_approximately.py`
 | `format()` with an int, a float (`NAN` is `""`) or a `DateTimeInterface` (its instant, in the formatter's zone) | `inputs` (6) |
 | Every field ICU knows in every width: eras, years (`y`, `Y`, `u`, `r`), quarters, months, weeks, days, weekdays (`E`, `e`, `c`), AM/PM (`a`), noon (`b`), flexible day periods (`B`), hours (`h`, `H`, `k`, `K`), minutes, seconds, fractions, milliseconds in the day (`A`), Julian days (`g`); `j`, `J`, `C` write nothing; quoting | `corpus`: 110 patterns x 30 locales x 7 instants (1653 to 9999), all 22,680 equal; `periods`: 8 patterns x 10 locales x 11 times around noon and midnight, all equal |
 | Time zones: `z`...`zzzz` (with ICU's fallback to the GMT format where a locale has no name, and before 1970), `Z`...`ZZZZZ`, `O`, `OOOO`, `V`, `VV`, `VVV`, `X`...`XXXXX`, `x`...`xxxxx`; IANA zones, their aliases, `GMT+hh:mm` zones | `zones`: 27 fields x 10 locales x 19 zones, winter and summer: all 9,120 of the supported fields equal |
+| The `RELATIVE_*` date types: the word for a day near today, joined with the time as the locale joins them; the date for the other days; `setPattern()` and `$pattern` change nothing; a relative time type is ICU's default pattern | date_relative.json `locales`: 632 equal (patterns, the words of the days -5 to 5, a text per date type), 274 refused (the locales below); `zones`: 96, `absolute`: 120 equal and 48 refused, `setters`: 7, all equal |
+| Every pair of date and time types, with and without a pattern: the pattern, `getLocale()`, `isLenient()`, the exceptions | date_relative.json `constructor`: 84, all equal |
+| `@numbers=` with each numbering system with ten digits | date_relative.json `numbers`: 78 equal, 6 refused |
 | `TRADITIONAL` for a locale whose calendar is the Gregorian one | `traditional`: 624 equal |
 | `setPattern()`, `setTimeZone()` (an identifier, or `null` for `date_default_timezone_get()`), `setLenient()`, `isLenient()` | date_setters.json: 8 formatters x 17 steps, all equal |
 | `format()` before 1582-10-15 with ICU's default calendar, the Julian one before that day: every field, but the ones counted from the start of the year (`D`, `w`, `Y`) in 1582 | date_julian.json: 4 locales x 4 zones x 20 patterns x 23 instants (-1000 to 1789), all equal, or refused (1582) |
 | `format()` before 1582-10-15 with an `IntlGregorianCalendar` after `setGregorianChange(-PHP_FLOAT_MAX)` (proleptic Gregorian); `Z` with offset seconds (local mean time); UTC names before 1970 | date_proleptic.json: 4 locales x 4 zones x 18 patterns x 13 instants (1 to 1600), all equal |
 | The `roc` calendar as an `IntlCalendar` object (`IntlCalendar::createInstance($zone, '...@calendar=roc')`): `format()` and `parse()` with its years (from 1912, ICU's `TaiwanCalendar`), two-digit years in its default century | date_roc.json: 3 locales x 2 calendar locales x 3 zones, 15 format patterns x 17 instants (4,260 equal, 330 refused) and 8 parse patterns x 18 texts (2,592 equal) |
-| `parse($string, &$offset)` after `setLenient(false)` (ICU 78's `SimpleDateFormat::parse()`, ported): every field this port writes but `U`, `r`, `g`, `A`, `b`, `B`, `v` and `V`...`VVVV` other than `VV`; the result in seconds (truncated), `false` with `U_PARSE_ERROR` and the byte offset where it failed; abutting numeric fields, two-digit years in the 100 years from 80 years before now, ICU's era and white space rules; the calendar checked as ICU's non-lenient calendar; Gregorian change at ICU's default or `-PHP_FLOAT_MAX` (`IntlCalendar::setGregorianChange()`); zones: the localized GMT format and its zero format, ISO 8601 offsets, zone identifiers, and the names of the formatter's zone and UTC | date_parse.json: 1,888 formatters (19 locales, all style pairs, 68 patterns, 5 zones, 2 calendars), 346,707 texts: all 344,312 compared equal, 2,395 refused (names of other zones) |
+| `parse($string, &$offset)`, lenient (PHP's default) and after `setLenient(false)` (ICU 78's `SimpleDateFormat::parse()`, ported): every field this port writes but `U`, `r`, `g`, `A`, `b`, `B`, `v` and `V`...`VVVV` other than `VV`; the result in seconds (truncated), `false` with `U_PARSE_ERROR` and the byte offset where it failed; abutting numeric fields, two-digit years in the 100 years from 80 years before now, ICU's era and white space rules; the calendar checked as ICU's non-lenient calendar, or fields out of range moving the others; Gregorian change at ICU's default or `-PHP_FLOAT_MAX` (`IntlCalendar::setGregorianChange()`); zones: the localized GMT format and its zero format, ISO 8601 offsets, zone identifiers, and the names of the formatter's zone and UTC | date_parse.json: 1,888 formatters (19 locales, all style pairs, 68 patterns, 5 zones, 2 calendars), 346,707 texts: 342,733 equal, 3,974 refused (names of other zones, and names with a date before 1970); date_parse_lenient.json: 1,000 formatters with 25 random texts each, 24,811 equal and 189 refused (other seeds of the recorder, 400,000 lenient and 100,000 strict texts: no difference) |
+| `parse()` with a `RELATIVE_*` date type: a word alone is that day at the current time, a word with a time is that day's date; a word must be written as the locale writes it | date_relative_parse.json: 910 formatters (each 5th locale), 41,395 texts: 31,195 equal, 10,200 refused (the locales below); all locales (205,320 texts): no difference |
 
 ## IntlCalendar
 
@@ -111,7 +115,11 @@ These are refused (`Error::Unsupported`), never formatted differently:
 - the `v`, `vvvv` and `VVVV` fields (generic zone names): where ICU names
   the country (`United Kingdom Time`, `Ukraine Time`) ICU4X names a
   short country name or the city (`UK Time`, `Kyiv Time`);
-- the `RELATIVE_*` date types (ICU's "today", "yesterday");
+- with a `RELATIVE_*` date type, a day without a word where the locale's
+  calendar is not the Gregorian one (`fa`, `th`: ICU writes it in that
+  calendar, whatever `$calendar` is), `parse()` in such a locale and with
+  a `roc` calendar;
+- `@numbers=` with a numbering system without digits (`roman`, `jpan`);
 - `TRADITIONAL` where the locale's calendar is not the Gregorian one
   (Buddhist for `th`, Persian for `fa` and `ps`, and others);
 - locale keywords other than `numbers` and `calendar=gregorian`
@@ -125,9 +133,11 @@ These are refused (`Error::Unsupported`), never formatted differently:
   the era names (`G`), and `parse()` of `G` and `Y`;
 - the day of year and week fields (`D`, `w`, `Y`) in 1582 with a calendar
   that is not proleptic (ICU's year 1582 is ten days shorter);
-- `parse()` of a lenient formatter (PHP's default; ICU's lenient rules are
-  not ported), and from an offset inside a character;
+- `parse()` from an offset inside a character;
 - in `parse()`: the names of other zones than the formatter's and UTC,
+  the name of the formatter's zone with a date before 1970 (ICU takes the
+  older offsets of the zone that stands for the name, such as
+  `Europe/Paris` for `CET`),
   and the fields `U`, `r`, `g`, `A`, `b`, `B`, `v`, `V`, `VVV`, `VVVV`;
 - `IntlCalendar::setGregorianChange()` with another date than ICU's
   default and `-PHP_FLOAT_MAX`;

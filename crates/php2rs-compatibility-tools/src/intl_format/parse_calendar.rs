@@ -1,6 +1,7 @@
 //! ICU's Gregorian calendar as `IntlDateFormatter::parse()` fills it: the
 //! fields the pattern sets, each with the order it was set in (its stamp),
-//! resolved and checked (the calendar is not lenient) into an instant.
+//! resolved, and checked where the calendar is not lenient, into an
+//! instant.
 //!
 //! Ported from ICU 78's `i18n/calendar.cpp` and `i18n/gregocal.cpp`
 //! (Unicode License V3, `LICENSE-ICU`). Upstream: none (ICU, which PHP's
@@ -134,8 +135,8 @@ impl Zone {
     }
 
     /// ICU's `getOffsetFromLocal()` with the former offset for a skipped
-    /// and for a repeated local time.
-    fn offset_from_local_former(&self, wall: i64) -> i64 {
+    /// local time and the latter for a repeated one.
+    pub fn offset_from_local(&self, wall: i64) -> i64 {
         match self {
             Self::Offset(o) => *o,
             Self::Tz(tz) => {
@@ -146,8 +147,9 @@ impl Zone {
                 };
                 match tz.to_ambiguous_timestamp(dt).offset() {
                     AmbiguousOffset::Unambiguous { offset } => i64::from(offset.seconds()) * 1000,
-                    AmbiguousOffset::Gap { before, .. } | AmbiguousOffset::Fold { before, .. } => {
-                        i64::from(before.seconds()) * 1000
+                    AmbiguousOffset::Gap { before: offset, .. }
+                    | AmbiguousOffset::Fold { after: offset, .. } => {
+                        i64::from(offset.seconds()) * 1000
                     }
                 }
             }
@@ -161,7 +163,7 @@ const CYCLE: i64 = 146_097 * ONE_DAY;
 /// A time after jiff's last year moved back by whole 400-year cycles
 /// (same dates, same weekdays) into its last cycle: past the zone data,
 /// ICU applies the zone's final rule, which is the same every year.
-const fn in_range(millis: i64) -> i64 {
+pub const fn in_range(millis: i64) -> i64 {
     // 9600-01-01T00:00Z, the start of jiff's last whole cycle, plus a day
     // for the zone offsets.
     const LAST: i64 = 240_779_520_000_000;
@@ -177,7 +179,7 @@ const fn in_range(millis: i64) -> i64 {
     }
 }
 
-fn clamped(millis: i64) -> Timestamp {
+pub fn clamped(millis: i64) -> Timestamp {
     let m = millis.clamp(
         Timestamp::MIN.as_millisecond(),
         Timestamp::MAX.as_millisecond(),
@@ -221,6 +223,8 @@ pub struct ParseCalendar {
     invert_gregorian: bool,
     /// ICU's `TaiwanCalendar` (the `roc` calendar): its own extended year.
     roc: bool,
+    /// Fields out of range move the others (January 32 is February 1).
+    lenient: bool,
 }
 
 /// Why the calendar has no time: a field is out of range (ICU's
@@ -241,6 +245,7 @@ impl ParseCalendar {
             is_gregorian: true,
             invert_gregorian: false,
             roc: false,
+            lenient: false,
         }
     }
 
@@ -248,6 +253,13 @@ impl ParseCalendar {
     #[must_use]
     pub const fn with_roc(mut self, roc: bool) -> Self {
         self.roc = roc;
+        self
+    }
+
+    /// `setLenient()`.
+    #[must_use]
+    pub const fn with_lenient(mut self, lenient: bool) -> Self {
+        self.lenient = lenient;
         self
     }
 
@@ -573,22 +585,26 @@ impl ParseCalendar {
         } else {
             0
         };
-        let mut julian_day = self.month_start(year, if use_month { month } else { 0 });
+        // ICU keeps this sum in 32 bits.
+        let mut julian_day = wrapped(self.month_start(year, if use_month { month } else { 0 }));
         if best == DATE {
             let day = if self.is_set(DATE) {
                 self.get_or(DATE, 1)
             } else {
                 1
             };
-            return Ok(day + julian_day);
+            return int32(day + julian_day);
         }
         if best == DAY_OF_YEAR {
-            return Ok(self.get(DAY_OF_YEAR) + julian_day);
+            return int32(self.get(DAY_OF_YEAR) + julian_day);
         }
         let first_day = self.first_day;
         let mut first = day_of_week(julian_day + 1) - first_day;
         if first < 0 {
             first += 7;
+        }
+        if self.resolve_fields(DOW_PRECEDENCE) == Some(DOW_LOCAL) {
+            int32(self.get(DOW_LOCAL) - 1)?;
         }
         let dow_local = self.local_dow();
         let mut date = 1 - first + dow_local;
@@ -611,7 +627,7 @@ impl ParseCalendar {
                         && self.stamps[YEAR_WOY] != INTERNALLY_SET))
             {
                 let woy = self.get(best);
-                let next_julian_day = self.month_start(year + 1, 0);
+                let next_julian_day = wrapped(self.month_start(year + 1, 0));
                 let mut next_first = day_of_week(next_julian_day + 1) - first_day;
                 if next_first < 0 {
                     next_first += 7;
@@ -632,7 +648,7 @@ impl ParseCalendar {
                     }
                     test_date += (woy - 1) * 7;
                     if julian_day + test_date > next_julian_day {
-                        julian_day = self.month_start(year - 1, 0);
+                        julian_day = wrapped(self.month_start(year - 1, 0));
                         first = day_of_week(julian_day + 1) - first_day;
                         if first < 0 {
                             first += 7;
@@ -644,9 +660,9 @@ impl ParseCalendar {
             if 7 - first < self.min_days {
                 date += 7;
             }
-            date += 7 * (self.get(best) - 1);
+            date = int32(date + int32(7 * (self.get(best) - 1))?)?;
         }
-        Ok(julian_day + date)
+        int32(julian_day + int32(date)?)
     }
 
     /// `Calendar::computeMillisInDay()`.
@@ -680,28 +696,51 @@ impl ParseCalendar {
         copy.time()
     }
 
-    /// `Calendar::getTime()` of a calendar that is not lenient: the
-    /// milliseconds since the epoch.
+    /// `Calendar::getTime()`: the milliseconds since the epoch.
     pub fn time(&mut self) -> Result<i64, Illegal> {
-        self.validate_fields()?;
+        if !self.lenient {
+            self.validate_fields()?;
+        }
         let best = self.resolve_fields(DATE_PRECEDENCE).unwrap_or(DATE);
         let julian_day = self.gregorian_julian_day(best)?;
         let millis = (julian_day - EPOCH_JULIAN_DAY) * ONE_DAY;
         let millis_in_day = self.millis_in_day();
-        let wall = millis + millis_in_day;
+        let wall = float_sum(millis, millis_in_day);
         if self.stamps[ZONE_OFFSET] >= MINIMUM_USER_STAMP
             || self.stamps[DST_OFFSET] >= MINIMUM_USER_STAMP
         {
-            return Ok(wall - self.get(ZONE_OFFSET) - self.get(DST_OFFSET));
+            let standard = float_sum(wall, -self.get(ZONE_OFFSET));
+            return Ok(float_sum(standard, -self.get(DST_OFFSET)));
         }
-        let zone_offset = self.zone.offset_from_local_former(wall);
-        let time = wall - zone_offset;
-        if self.zone.offset_at(time) != zone_offset {
+        let zone_offset = self.zone.offset_from_local(wall);
+        let time = float_sum(wall, -zone_offset);
+        if !self.lenient && self.zone.offset_at(time) != zone_offset {
             // A local time the zone skips.
             return Err(Illegal);
         }
         Ok(time)
     }
+}
+
+/// A sum ICU checks for an overflow of its 32 bits.
+fn int32(value: i64) -> Result<i64, Illegal> {
+    i32::try_from(value).map(i64::from).map_err(|_| Illegal)
+}
+
+/// A sum of ICU's times, which are floats.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    reason = "as ICU's float"
+)]
+const fn float_sum(a: i64, b: i64) -> i64 {
+    (a as f64 + b as f64) as i64
+}
+
+/// A sum ICU cuts to 32 bits.
+#[expect(clippy::cast_possible_truncation, reason = "as ICU's cast")]
+fn wrapped(value: i64) -> i64 {
+    i64::from(value as i32)
 }
 
 /// `Calendar::julianDayToDayOfWeek()`: 1 (Sunday) ... 7.
