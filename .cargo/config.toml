@@ -10,3 +10,7 @@
 # workspace ignore them. A CFLAGS that is set in the environment takes
 # precedence over this value.
 CFLAGS = "-DCURL_ENABLE_NTLM -DHAVE_DES_ECB_ENCRYPT"
+# pcre2-sys links the system's libpcre2 when pkg-config finds one. An older
+# one (before 10.43) has no modifier `r` and matches `\w` in another way
+# than PHP 8.4, which brings its own PCRE2: build the bundled version.
+PCRE2_SYS_STATIC = "1"

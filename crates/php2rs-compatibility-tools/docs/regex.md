@@ -64,3 +64,10 @@ Of 36,000 random searches 12 differ, all with a recursion without an end or
 with `(*SKIP)` and `(*THEN)` in repeated groups. Refused are `(*LIMIT_MATCH=…)`
 and the like, `(*SKIP)` with `/A`, and a letter case in a class
 (`[\p{Lu}a]`) with `/i`.
+
+The crate `pcre2` uses the system's PCRE2 when `pkg-config` finds one. PHP
+8.4 brings its own version. With a system version before 10.43 the modifier
+`r` is refused and `\w` with the modifier `u` does not match a combining
+mark. Set `PCRE2_SYS_STATIC=1` for the build (in the `[env]` table of
+`.cargo/config.toml`), as this repository does: then the bundled version is
+compiled.
