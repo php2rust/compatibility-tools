@@ -136,18 +136,20 @@ impl Texts {
                 b'P' => {
                     let interval = texts.duration.get_or_insert_default();
                     match numbers(rest, b"0000-00-00T00:00:00") {
-                        Some(([y, m, d, h, i, s], rest)) if is_date(m, d, h, i, s) => {
-                            (interval.y, interval.m, interval.d) = (y, m, d);
-                            (interval.h, interval.i, interval.s) = (h, i, s);
+                        Some((date, rest)) if is_date(&date) => {
+                            [
+                                interval.y, interval.m, interval.d, interval.h, interval.i,
+                                interval.s,
+                            ] = date;
                             rest
                         }
                         _ => interval.read(rest)?,
                     }
                 }
                 _ => {
-                    let ([_, m, d, h, i, s], rest) = numbers(text, b"00000000T000000Z")
+                    let (date, rest) = numbers(text, b"00000000T000000Z")
                         .or_else(|| numbers(text, b"0000-00-00T00:00:00Z"))?;
-                    if m == 0 || d == 0 || !is_date(m, d, h, i, s) {
+                    if date[1] == 0 || date[2] == 0 || !is_date(&date) {
                         return None;
                     }
                     texts.dates += 1;
@@ -161,7 +163,7 @@ impl Texts {
 
 /// The ranges of the numbers of a date and time. Only a duration can have
 /// the month or the day 0.
-const fn is_date(month: i64, day: i64, hour: i64, minute: i64, second: i64) -> bool {
+const fn is_date(&[_, month, day, hour, minute, second]: &[i64; 6]) -> bool {
     month <= 12 && day <= 31 && hour <= 24 && minute <= 59 && second <= 59
 }
 
