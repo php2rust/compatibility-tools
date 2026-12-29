@@ -15,9 +15,10 @@
 //! Under `/u` a POSIX class and a property have Unicode's characters, a
 //! script has its `Script_Extensions`, and `/i` changes none of them (as in
 //! PCRE2 10.44). What is not translated
-//! (recursion, conditionals, other verbs, `\X`, `\C`, branch reset,
-//! callouts, `/J`, `/r`) is refused with
-//! [`PcreError::Unsupported`] rather than approximated.
+//! (recursion, other verbs, `\C`, branch reset, callouts, most conditions
+//! that are not a group, references under `/J`, `/r` with `/i`) goes to
+//! PCRE2 itself with the feature `regex-pcre2`, and is refused with
+//! [`PcreError::Unsupported`] without it.
 //!
 //! Upstream: none
 
@@ -30,6 +31,8 @@ use std::sync::{LazyLock, OnceLock};
 use std::{error, str};
 mod cache;
 mod ini;
+#[cfg(feature = "regex-pcre2")]
+mod native;
 mod nesting;
 
 use std::fmt;
@@ -82,6 +85,12 @@ impl MatchError {
         Self(ini::error_msg(code).to_owned())
     }
 
+    fn unsupported_limit(limit: u64) -> Self {
+        Self(format!(
+            "pcre.backtrack_limit={limit} is not supported by this port for this search"
+        ))
+    }
+
     /// `preg_last_error()` after this failure.
     pub fn code(&self) -> i64 {
         (0..=ini::PREG_JIT_STACKLIMIT_ERROR)
@@ -104,7 +113,20 @@ enum BetweenCrlf {
 /// compiled, as PHP keeps the compiled form of the patterns of a process, so
 /// a pattern that a function compiles on each call is compiled once.
 #[derive(Debug, Clone)]
-pub struct Pcre(
+pub struct Pcre(Engine);
+
+/// What runs a pattern.
+#[derive(Debug, Clone)]
+enum Engine {
+    Translated(Translated),
+    /// PCRE2, for a pattern that is not translated.
+    #[cfg(feature = "regex-pcre2")]
+    Native(native::Native),
+}
+
+/// A pattern that was translated for `fancy-regex`.
+#[derive(Debug, Clone)]
+struct Translated(
     #[expect(
         clippy::disallowed_types,
         reason = "one compiled pattern, shared by the cache and every caller on every thread"
@@ -231,61 +253,247 @@ impl Pcre {
 
     /// Whether the pattern was compiled under these settings.
     fn is_compiled_with(&self, jit: bool, limit: u64) -> bool {
-        self.0.jit == jit && self.0.limit == limit
+        match &self.0 {
+            Engine::Translated(translated) => {
+                translated.0.jit == jit && translated.0.limit == limit
+            }
+            #[cfg(feature = "regex-pcre2")]
+            Engine::Native(native) => native.is_compiled_with(jit, limit),
+        }
     }
 
+    #[cfg(not(feature = "regex-pcre2"))]
+    fn compile(pattern: &[u8], jit: bool, limit: u64) -> Result<Self, PcreError> {
+        let (body, modifiers) = Modifiers::split(pattern)?;
+        Translated::new(body, modifiers, jit, limit).map(|t| Self(Engine::Translated(t)))
+    }
+
+    /// PCRE2 gets the patterns that are not translated, and those with an
+    /// error: it knows PHP's message.
+    #[cfg(feature = "regex-pcre2")]
+    fn compile(pattern: &[u8], jit: bool, limit: u64) -> Result<Self, PcreError> {
+        let (body, modifiers) = Modifiers::split(pattern)?;
+        let engine = match Translated::new(body, modifiers, jit, limit) {
+            Ok(translated) => Engine::Translated(translated),
+            Err(_) => Engine::Native(native::Native::new(body, modifiers, jit, limit)?),
+        };
+        Ok(Self(engine))
+    }
+
+    /// The number of groups, the whole match included.
+    pub fn group_count(&self) -> usize {
+        self.group_names().len()
+    }
+
+    /// Each group's name, indexed by group number (index 0, the whole
+    /// match, has none): `preg_match()` reports a named group under its
+    /// name and then under its number. With `/J`, groups can share a
+    /// name; the one that matched gives its value.
+    pub fn group_names(&self) -> Vec<Option<&[u8]>> {
+        match &self.0 {
+            Engine::Translated(translated) => {
+                let mut names = vec![None; translated.0.regex.captures_len()];
+                for (number, name) in &translated.0.names {
+                    if let Some(slot) = names.get_mut(*number) {
+                        *slot = Some(name.as_slice());
+                    }
+                }
+                names
+            }
+            #[cfg(feature = "regex-pcre2")]
+            Engine::Native(native) => native.group_names(),
+        }
+    }
+
+    /// The `fancy-regex` pattern this was translated to, or the pattern
+    /// that PCRE2 runs.
+    pub fn translated(&self) -> &str {
+        match &self.0 {
+            Engine::Translated(translated) => &translated.0.translated,
+            #[cfg(feature = "regex-pcre2")]
+            Engine::Native(native) => native.text(),
+        }
+    }
+
+    fn is_utf8(&self) -> bool {
+        match &self.0 {
+            Engine::Translated(translated) => translated.0.utf8,
+            #[cfg(feature = "regex-pcre2")]
+            Engine::Native(native) => native.is_utf8(),
+        }
+    }
+
+    /// One search, which sets `preg_last_error()`. `not_empty` is the search
+    /// of [`Self::captures_not_empty_at`].
+    fn next_captures(
+        &self,
+        not_empty: bool,
+        subject: Subject<'_>,
+        offset: usize,
+    ) -> Result<Option<Groups>, MatchError> {
+        let result = match &self.0 {
+            Engine::Translated(translated) => translated.search(not_empty, subject, offset),
+            #[cfg(feature = "regex-pcre2")]
+            Engine::Native(native) => native.search(not_empty, subject.bytes(), offset),
+        };
+        ini::set_last_error(
+            result
+                .as_ref()
+                .map_or_else(MatchError::code, |_| PREG_NO_ERROR),
+        );
+        result
+    }
+
+    /// `preg_match($pattern, $subject)`: `Ok(true)` for 1, `Ok(false)` for
+    /// 0, `Err` for `false`.
+    pub fn is_match(&self, subject: &[u8]) -> Result<bool, MatchError> {
+        Ok(self.captures_from(subject, 0)?.is_some())
+    }
+
+    /// The groups of the first match at or after `offset`.
+    pub fn captures_from(
+        &self,
+        subject: &[u8],
+        offset: usize,
+    ) -> Result<Option<Groups>, MatchError> {
+        self.next_captures(false, self.subject(subject)?, offset)
+    }
+
+    /// The groups of a non-empty match that starts its search at `offset`
+    /// (PCRE's `NOTEMPTY_ATSTART | ANCHORED`, which `preg_match_all()` and
+    /// `preg_replace()` use after an empty match). With `\K` the reported
+    /// start may lie before `offset`.
+    pub fn captures_not_empty_at(
+        &self,
+        subject: &[u8],
+        offset: usize,
+    ) -> Result<Option<Groups>, MatchError> {
+        self.next_captures(true, self.subject(subject)?, offset)
+    }
+
+    /// Every match, as `preg_match_all()` and `preg_replace()` find them:
+    /// after an empty match the search tries again at the same offset for
+    /// a non-empty match, and only then moves on one character.
+    pub fn captures_all(&self, subject: &[u8]) -> Result<Vec<Groups>, MatchError> {
+        // Checked once: a check for each match makes a long subject slow.
+        let subject = self.subject(subject)?;
+        let bytes = subject.bytes();
+        let mut found = Vec::new();
+        let mut pos = 0;
+        let mut not_empty = false;
+        while pos <= bytes.len() {
+            let groups = if not_empty {
+                self.next_captures(true, subject, pos)?
+            } else {
+                self.next_captures(false, subject, pos)?
+            };
+            let Some((start, end)) = groups.as_ref().and_then(|g| g.first().copied().flatten())
+            else {
+                if !not_empty {
+                    break;
+                }
+                // Nothing but the empty match here: move on one character
+                not_empty = false;
+                pos += if self.is_utf8() {
+                    bytes[pos..]
+                        .iter()
+                        .skip(1)
+                        .position(|b| b & 0xc0 != 0x80)
+                        .map_or(bytes.len() - pos, |n| n + 1)
+                        .max(1)
+                } else {
+                    1
+                };
+                continue;
+            };
+            not_empty = end == start;
+            pos = end;
+            found.extend(groups);
+        }
+        Ok(found)
+    }
+
+    /// The subject as a search takes it: under `/u` it must be UTF-8.
+    fn subject<'s>(&self, subject: &'s [u8]) -> Result<Subject<'s>, MatchError> {
+        if !self.is_utf8() {
+            return Ok(Subject::Bytes(subject));
+        }
+        str::from_utf8(subject).map(Subject::Text).map_err(|_| {
+            ini::set_last_error(PREG_BAD_UTF8_ERROR);
+            MatchError::from_code(PREG_BAD_UTF8_ERROR)
+        })
+    }
+
+    /// `preg_replace_callback($pattern, $callback, $subject)`.
+    pub fn replace_callback(
+        &self,
+        subject: &[u8],
+        mut callback: impl FnMut(&[Option<&[u8]>]) -> Vec<u8>,
+    ) -> Result<Vec<u8>, MatchError> {
+        let mut out = Vec::with_capacity(subject.len());
+        let mut last = 0;
+        for groups in self.captures_all(subject)? {
+            let Some((start, end)) = groups[0] else {
+                continue;
+            };
+            let texts: Vec<Option<&[u8]>> = groups
+                .iter()
+                .map(|g| g.map(|(s, e)| &subject[s..e]))
+                .collect();
+            // With `\K` a match may start before the previous one ended
+            out.extend_from_slice(subject.get(last..start).unwrap_or_default());
+            out.extend(callback(&texts));
+            last = end;
+        }
+        out.extend_from_slice(&subject[last.min(subject.len())..]);
+        Ok(out)
+    }
+
+    /// `preg_replace($pattern, $replacement, $subject)` with `$n`
+    /// references in the replacement.
+    pub fn replace(&self, subject: &[u8], replacement: &[u8]) -> Result<Vec<u8>, MatchError> {
+        self.replace_callback(subject, |groups| {
+            let mut out = Vec::new();
+            let mut i = 0;
+            while i < replacement.len() {
+                let c = replacement[i];
+                if (c == b'$' || c == b'\\')
+                    && replacement.get(i + 1).is_some_and(u8::is_ascii_digit)
+                {
+                    let mut j = i + 1;
+                    let mut n = 0usize;
+                    while j < replacement.len() && j < i + 3 && replacement[j].is_ascii_digit() {
+                        n = n * 10 + usize::from(replacement[j] - b'0');
+                        j += 1;
+                    }
+                    if let Some(Some(g)) = groups.get(n) {
+                        out.extend_from_slice(g);
+                    }
+                    i = j;
+                } else {
+                    out.push(c);
+                    i += 1;
+                }
+            }
+            out
+        })
+    }
+}
+
+impl Translated {
     #[expect(
         clippy::disallowed_types,
         reason = "one compiled pattern, shared by the cache and every caller on every thread"
     )]
-    #[expect(
-        clippy::too_many_lines,
-        reason = "one pattern's steps in the order of pcre2_compile()"
-    )]
-    fn compile(pattern: &[u8], jit: bool, limit: u64) -> Result<Self, PcreError> {
-        let (body, modifiers) = split_delimiters(pattern)?;
-        let mut flags = Flags::default();
-        let mut anchored = false;
-        let mut utf8 = false;
-        let mut dollar_endonly = false;
-        let mut dup_names = false;
-        let mut restrict = false;
-        for &m in modifiers {
-            match m {
-                b'i' => flags.i = true,
-                b'm' => flags.m = true,
-                b's' => flags.s = true,
-                b'x' => flags.x = true,
-                b'U' => flags.ungreedy = true,
-                b'n' => flags.no_capture = true,
-                b'A' => anchored = true,
-                b'D' => dollar_endonly = true,
-                b'u' => utf8 = true,
-                b'S' | b'X' | b' ' | b'\n' | b'\r' => {}
-                b'e' => {
-                    return Err(PcreError::Compile(
-                        "The /e modifier is no longer supported".into(),
-                    ));
-                }
-                b'J' => dup_names = true,
-                b'r' => restrict = true,
-                0 => return Err(PcreError::Compile("NUL is not a valid modifier".into())),
-                _ => {
-                    return Err(PcreError::Compile(format!(
-                        "Unknown modifier '{}'",
-                        m as char
-                    )));
-                }
-            }
-        }
-        if utf8 && str::from_utf8(body).is_err() {
-            return Err(PcreError::Compile(
-                "UTF-8 error: the pattern is not valid UTF-8".into(),
-            ));
-        }
-        // `/r` keeps an ASCII character from matching a non-ASCII one
-        // without regard to case, which only `/u` lets it do
-        let restrict = restrict && utf8;
+    fn new(body: &[u8], modifiers: Modifiers, jit: bool, limit: u64) -> Result<Self, PcreError> {
+        let Modifiers {
+            flags,
+            anchored,
+            dollar_endonly,
+            utf8,
+            dup_names,
+            restrict,
+        } = modifiers;
         if restrict && flags.i {
             return unsupported("the modifiers 'i', 'u' and 'r' together");
         }
@@ -306,6 +514,8 @@ impl Pcre {
                 stack: Vec::new(),
                 guard_groups,
                 prev: Prev::None,
+                starts: Vec::new(),
+                last_capture: None,
                 captures: 0,
                 names: Vec::new(),
                 dup_names,
@@ -361,58 +571,7 @@ impl Pcre {
         })))
     }
 
-    /// The number of groups, the whole match included.
-    pub fn group_count(&self) -> usize {
-        self.0.regex.captures_len()
-    }
-
-    /// Each group's name, indexed by group number (index 0, the whole
-    /// match, has none): `preg_match()` reports a named group under its
-    /// name and then under its number. With `/J`, groups can share a
-    /// name; the one that matched gives its value.
-    pub fn group_names(&self) -> Vec<Option<&[u8]>> {
-        let mut names = vec![None; self.group_count()];
-        for (number, name) in &self.0.names {
-            if let Some(slot) = names.get_mut(*number) {
-                *slot = Some(name.as_slice());
-            }
-        }
-        names
-    }
-
-    /// The `fancy-regex` pattern this was translated to.
-    pub fn translated(&self) -> &str {
-        &self.0.translated
-    }
-
-    /// `preg_match($pattern, $subject)`: `Ok(true)` for 1, `Ok(false)` for
-    /// 0, `Err` for `false`.
-    pub fn is_match(&self, subject: &[u8]) -> Result<bool, MatchError> {
-        Ok(self.captures_from(subject, 0)?.is_some())
-    }
-
-    /// The groups of the first match at or after `offset`.
-    pub fn captures_from(
-        &self,
-        subject: &[u8],
-        offset: usize,
-    ) -> Result<Option<Groups>, MatchError> {
-        self.next_captures(false, self.subject(subject)?, offset)
-    }
-
-    /// The groups of a non-empty match that starts its search at `offset`
-    /// (PCRE's `NOTEMPTY_ATSTART | ANCHORED`, which `preg_match_all()` and
-    /// `preg_replace()` use after an empty match). With `\K` the reported
-    /// start may lie before `offset`.
-    pub fn captures_not_empty_at(
-        &self,
-        subject: &[u8],
-        offset: usize,
-    ) -> Result<Option<Groups>, MatchError> {
-        self.next_captures(true, self.subject(subject)?, offset)
-    }
-
-    /// The pattern as [`Self::captures_not_empty_at`] runs it, with a
+    /// The pattern as [`Pcre::captures_not_empty_at`] runs it, with a
     /// backtracking limit; `None` when it only matches the empty string.
     fn build_not_empty(&self, limit: u64) -> Result<Option<fancy_regex::Regex>, String> {
         let anchored = format!(r"\G(?:{})", self.0.translated);
@@ -436,62 +595,9 @@ impl Pcre {
         builder.build().map_err(|e| e.to_string())
     }
 
-    /// Every match, as `preg_match_all()` and `preg_replace()` find them:
-    /// after an empty match the search tries again at the same offset for
-    /// a non-empty match, and only then moves on one character.
-    pub fn captures_all(&self, subject: &[u8]) -> Result<Vec<Groups>, MatchError> {
-        // Checked once: a check for each match makes a long subject slow.
-        let subject = self.subject(subject)?;
-        let bytes = subject.bytes();
-        let mut found = Vec::new();
-        let mut pos = 0;
-        let mut not_empty = false;
-        while pos <= bytes.len() {
-            let groups = if not_empty {
-                self.next_captures(true, subject, pos)?
-            } else {
-                self.next_captures(false, subject, pos)?
-            };
-            let Some((start, end)) = groups.as_ref().and_then(|g| g.first().copied().flatten())
-            else {
-                if !not_empty {
-                    break;
-                }
-                // Nothing but the empty match here: move on one character
-                not_empty = false;
-                pos += if self.0.utf8 {
-                    bytes[pos..]
-                        .iter()
-                        .skip(1)
-                        .position(|b| b & 0xc0 != 0x80)
-                        .map_or(bytes.len() - pos, |n| n + 1)
-                        .max(1)
-                } else {
-                    1
-                };
-                continue;
-            };
-            not_empty = end == start;
-            pos = end;
-            found.extend(groups);
-        }
-        Ok(found)
-    }
-
-    /// The subject as a search takes it: under `/u` it must be UTF-8.
-    fn subject<'s>(&self, subject: &'s [u8]) -> Result<Subject<'s>, MatchError> {
-        if !self.0.utf8 {
-            return Ok(Subject::Bytes(subject));
-        }
-        str::from_utf8(subject).map(Subject::Text).map_err(|_| {
-            ini::set_last_error(PREG_BAD_UTF8_ERROR);
-            MatchError::from_code(PREG_BAD_UTF8_ERROR)
-        })
-    }
-
-    /// One search, which sets `preg_last_error()`. `not_empty` is the search
-    /// of [`Self::captures_not_empty_at`].
-    fn next_captures(
+    /// One search. `not_empty` is the search of
+    /// [`Pcre::captures_not_empty_at`].
+    fn search(
         &self,
         not_empty: bool,
         subject: Subject<'_>,
@@ -507,7 +613,7 @@ impl Pcre {
         } else {
             Some(&self.0.regex)
         };
-        let result = regex.map_or(Ok(None), |regex| {
+        regex.map_or(Ok(None), |regex| {
             let mut from = offset;
             loop {
                 let result = self.run(regex, not_empty, subject, from);
@@ -526,13 +632,7 @@ impl Pcre {
                     _ => break result,
                 }
             }
-        });
-        ini::set_last_error(
-            result
-                .as_ref()
-                .map_or_else(MatchError::code, |_| PREG_NO_ERROR),
-        );
-        result
+        })
     }
 
     fn run(
@@ -612,65 +712,8 @@ impl Pcre {
         if matches && self.0.exhausts.is_some_and(|known| limit <= known) {
             MatchError::from_code(PREG_BACKTRACK_LIMIT_ERROR)
         } else {
-            MatchError(format!(
-                "pcre.backtrack_limit={limit} is not supported by this port for this search"
-            ))
+            MatchError::unsupported_limit(limit)
         }
-    }
-
-    /// `preg_replace_callback($pattern, $callback, $subject)`.
-    pub fn replace_callback(
-        &self,
-        subject: &[u8],
-        mut callback: impl FnMut(&[Option<&[u8]>]) -> Vec<u8>,
-    ) -> Result<Vec<u8>, MatchError> {
-        let mut out = Vec::with_capacity(subject.len());
-        let mut last = 0;
-        for groups in self.captures_all(subject)? {
-            let Some((start, end)) = groups[0] else {
-                continue;
-            };
-            let texts: Vec<Option<&[u8]>> = groups
-                .iter()
-                .map(|g| g.map(|(s, e)| &subject[s..e]))
-                .collect();
-            // With `\K` a match may start before the previous one ended
-            out.extend_from_slice(subject.get(last..start).unwrap_or_default());
-            out.extend(callback(&texts));
-            last = end;
-        }
-        out.extend_from_slice(&subject[last.min(subject.len())..]);
-        Ok(out)
-    }
-
-    /// `preg_replace($pattern, $replacement, $subject)` with `$n`
-    /// references in the replacement.
-    pub fn replace(&self, subject: &[u8], replacement: &[u8]) -> Result<Vec<u8>, MatchError> {
-        self.replace_callback(subject, |groups| {
-            let mut out = Vec::new();
-            let mut i = 0;
-            while i < replacement.len() {
-                let c = replacement[i];
-                if (c == b'$' || c == b'\\')
-                    && replacement.get(i + 1).is_some_and(u8::is_ascii_digit)
-                {
-                    let mut j = i + 1;
-                    let mut n = 0usize;
-                    while j < replacement.len() && j < i + 3 && replacement[j].is_ascii_digit() {
-                        n = n * 10 + usize::from(replacement[j] - b'0');
-                        j += 1;
-                    }
-                    if let Some(Some(g)) = groups.get(n) {
-                        out.extend_from_slice(g);
-                    }
-                    i = j;
-                } else {
-                    out.push(c);
-                    i += 1;
-                }
-            }
-            out
-        })
     }
 }
 
@@ -722,8 +765,117 @@ pub fn preg_quote(s: &[u8], delimiter: Option<u8>) -> Vec<u8> {
     out
 }
 
+/// What the letters after a pattern stand for.
+#[derive(Debug, Clone, Copy, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "one field per PCRE modifier letter"
+)]
+struct Modifiers {
+    flags: Flags,
+    anchored: bool,
+    dollar_endonly: bool,
+    utf8: bool,
+    dup_names: bool,
+    /// `/r` with `/u`: it keeps an ASCII character from matching a
+    /// non-ASCII one without regard to case, which only `/u` lets it do.
+    restrict: bool,
+}
+
+impl Modifiers {
+    /// The pattern between the delimiters, and its modifiers.
+    fn split(pattern: &[u8]) -> Result<(&[u8], Self), PcreError> {
+        let (body, letters) = split_delimiters(pattern)?;
+        let mut modifiers = Self::default();
+        let flags = &mut modifiers.flags;
+        for &m in letters {
+            match m {
+                b'i' => flags.i = true,
+                b'm' => flags.m = true,
+                b's' => flags.s = true,
+                b'x' => flags.x = true,
+                b'U' => flags.ungreedy = true,
+                b'n' => flags.no_capture = true,
+                b'A' => modifiers.anchored = true,
+                b'D' => modifiers.dollar_endonly = true,
+                b'u' => modifiers.utf8 = true,
+                b'S' | b'X' | b' ' | b'\n' | b'\r' => {}
+                b'e' => {
+                    return Err(PcreError::Compile(
+                        "The /e modifier is no longer supported".into(),
+                    ));
+                }
+                b'J' => modifiers.dup_names = true,
+                b'r' => modifiers.restrict = true,
+                0 => {
+                    return Err(PcreError::Compile(
+                        "NUL byte is not a valid modifier".into(),
+                    ));
+                }
+                _ => {
+                    return Err(PcreError::Compile(format!(
+                        "Unknown modifier '{}'",
+                        m as char
+                    )));
+                }
+            }
+        }
+        modifiers.restrict &= modifiers.utf8;
+        if modifiers.utf8
+            && let Err(e) = str::from_utf8(body)
+        {
+            let offset = e.valid_up_to();
+            return Err(PcreError::Compile(format!(
+                "Compilation failed: UTF-8 error: {} at offset {offset}",
+                utf8_error(&body[offset..])
+            )));
+        }
+        Ok((body, modifiers))
+    }
+}
+
 const fn is_space(c: u8) -> bool {
     matches!(c, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
+}
+
+/// PCRE2's message for bytes that do not start with a UTF-8 character. PCRE2
+/// reads up to six bytes for a character, as the first UTF-8 had them.
+fn utf8_error(bytes: &[u8]) -> String {
+    let Some((&first, rest)) = bytes.split_first() else {
+        return String::new();
+    };
+    let more = match first {
+        ..0xc0 => return "isolated byte with 0x80 bit set".to_owned(),
+        0xc0..0xe0 => 1,
+        0xe0..0xf0 => 2,
+        0xf0..0xf8 => 3,
+        0xf8..0xfc => 4,
+        0xfc..0xfe => 5,
+        0xfe.. => return "illegal byte (0xfe or 0xff)".to_owned(),
+    };
+    if rest.len() < more {
+        let missing = more - rest.len();
+        let s = if missing == 1 { "" } else { "s" };
+        return format!("{missing} byte{s} missing at end");
+    }
+    if let Some(at) = rest[..more].iter().position(|byte| byte & 0xc0 != 0x80) {
+        return format!("byte {} top bits not 0x80", at + 2);
+    }
+    let second = rest[0];
+    let is_overlong = match first {
+        0xc0 | 0xc1 => true,
+        0xe0 => second < 0xa0,
+        0xf0 => second < 0x90,
+        0xf8 => second < 0x88,
+        0xfc => second < 0x84,
+        _ => false,
+    };
+    match (more, first) {
+        _ if is_overlong => format!("overlong {}-byte sequence", more + 1),
+        (4 | 5, _) => format!("{}-byte character is not allowed (RFC 3629)", more + 1),
+        (2, _) => "code points 0xd800-0xdfff are not defined".to_owned(),
+        _ => "code points greater than 0x10ffff are not defined".to_owned(),
+    }
 }
 
 /// The pattern between the delimiters, and the modifiers after them.
@@ -808,6 +960,10 @@ fn count_groups(p: &[u8]) -> usize {
                 }
             }
             b']' if in_class => in_class = false,
+            b'(' if p[i..].starts_with(b"(?(") && !in_class => {
+                // The parentheses of a condition; `(?(?=` is a lookaround.
+                i += if p.get(i + 3) == Some(&b'?') { 1 } else { 2 };
+            }
             b'(' if !in_class => {
                 let rest = &p[i + 1..];
                 if !rest.starts_with(b"?") && !rest.starts_with(b"*")
@@ -860,6 +1016,9 @@ enum Group {
     NotCapturing,
     /// A lookaround, and where it starts in the output.
     Lookaround(usize),
+    /// `(?(1)…|…)`, in its first or in its second branch.
+    ConditionalYes,
+    ConditionalNo,
 }
 
 /// Whether a place in a character class is between `\Q` and `\E`.
@@ -959,6 +1118,11 @@ struct Translator<'a> {
     /// in it, such as `(?:^)*`.
     guard_groups: bool,
     prev: Prev,
+    /// Where each open group starts in the output, and the number of groups
+    /// that capture before it.
+    starts: Vec<(usize, usize)>,
+    /// The last closed group with a capture in it: its text in the output.
+    last_capture: Option<(usize, usize)>,
     captures: usize,
     /// The named groups: their number and name.
     names: Vec<(usize, Vec<u8>)>,
@@ -1020,6 +1184,16 @@ enum ClassItem {
     Raw(String),
 }
 
+/// Whether a translated group can match without a character. When this is not
+/// known, the answer is yes.
+fn can_be_empty(group: &str) -> bool {
+    group.contains(r"\b")
+        || group.contains(r"\B")
+        || fancy_regex::Regex::new(group)
+            .and_then(|regex| regex.is_match(""))
+            .unwrap_or(true)
+}
+
 /// What a POSIX class matches under `/u`, as the contents of a class.
 const fn posix_unicode(name: &[u8]) -> &'static str {
     match name {
@@ -1055,6 +1229,26 @@ const SPACE_U: &str =
 /// punctuation character and symbol, and most format characters.
 const GRAPH_U: &str = r"\p{L}\p{M}\p{N}\p{P}\p{S}[\p{Cf}--[\x{61C}\x{180E}\x{2066}-\x{2069}]]";
 const PRINT_U: &str = r"\p{L}\p{M}\p{N}\p{P}\p{S}\p{Zs}[\p{Cf}--[\x{61C}\x{2066}-\x{2069}]]";
+/// `\X` under `/u`: a grapheme cluster, by the rules of Unicode's UAX #29
+/// without the one for Indic conjuncts, which PCRE2 10.44 does not have.
+/// Regional indicators make pairs from the first one on, also when the
+/// match starts after it.
+static GRAPHEME: LazyLock<String> = LazyLock::new(|| {
+    const FLAG: &str = r"[\x{1F1E6}-\x{1F1FF}]";
+    const HANGUL: &str = concat!(
+        r"(?:\p{gcb=L}*(?:\p{gcb=V}+|\p{gcb=LV}\p{gcb=V}*|\p{gcb=LVT})\p{gcb=T}*",
+        r"|\p{gcb=L}+|\p{gcb=T}+)"
+    );
+    const PICTURE: &str =
+        r"\p{Extended_Pictographic}(?:\p{gcb=Extend}*\x{200D}\p{Extended_Pictographic})*";
+    const CONTROL: &str = r"\p{gcb=CN}\r\n";
+    let flags = format!("{FLAG}(?:(?<=(?<!{FLAG})(?:{FLAG}{FLAG})*{FLAG}){FLAG})?");
+    format!(
+        "(?-i:(?>\\r\\n|[{CONTROL}]|\\p{{gcb=PP}}*(?:{flags}|{HANGUL}|{PICTURE}|[^{CONTROL}])\
+         [\\p{{gcb=Extend}}\\x{{200D}}\\p{{gcb=SM}}]*))"
+    )
+});
+
 const HSPACE_B: &str = r"\t\x20\xA0";
 const HSPACE_U: &str = r"\t\x20\x{A0}\x{1680}\x{180E}\x{2000}-\x{200A}\x{202F}\x{205F}\x{3000}";
 const VSPACE_B: &str = r"\n\x0B\x0C\r\x85";
@@ -1147,22 +1341,22 @@ impl Translator<'_> {
                 b'(' => self.group_open()?,
                 b')' => {
                     self.pos += 1;
-                    let Some((saved, group)) = self.stack.pop() else {
-                        return compile_err("unmatched closing parenthesis");
-                    };
-                    self.flags = saved;
-                    if group == Group::NotCapturing && self.guard_groups {
-                        self.out.push_str("|(?!)");
-                    }
-                    self.out.push(')');
-                    self.prev = match group {
-                        Group::Lookaround(start) => Prev::Lookaround(start),
-                        _ => Prev::Atom,
-                    };
+                    self.group_close()?;
                 }
                 b'|' => {
                     self.pos += 1;
                     self.out.push('|');
+                    if let Some((_, group)) = self.stack.last_mut() {
+                        match group {
+                            Group::ConditionalYes => *group = Group::ConditionalNo,
+                            Group::ConditionalNo => {
+                                return compile_err(
+                                    "conditional subpattern contains more than two branches",
+                                );
+                            }
+                            _ => {}
+                        }
+                    }
                     self.top_level_alternation |= self.stack.is_empty();
                     self.prev = Prev::None;
                 }
@@ -1222,6 +1416,28 @@ impl Translator<'_> {
         if !self.stack.is_empty() {
             return compile_err("missing closing parenthesis");
         }
+        Ok(())
+    }
+
+    /// Closes a group; the parenthesis is read.
+    fn group_close(&mut self) -> Result<(), PcreError> {
+        let Some((saved, group)) = self.stack.pop() else {
+            return compile_err("unmatched closing parenthesis");
+        };
+        self.flags = saved;
+        if group == Group::NotCapturing && self.guard_groups {
+            self.out.push_str("|(?!)");
+        }
+        self.out.push(')');
+        if let Some((start, captures)) = self.starts.pop()
+            && captures < self.captures
+        {
+            self.last_capture = Some((start, self.out.len()));
+        }
+        self.prev = match group {
+            Group::Lookaround(start) => Prev::Lookaround(start),
+            _ => Prev::Atom,
+        };
         Ok(())
     }
 
@@ -1308,6 +1524,20 @@ impl Translator<'_> {
         }
         if self.prev != Prev::Atom {
             return compile_err("quantifier does not follow a repeatable item");
+        }
+        // In a lookbehind, PCRE2 needs the most characters that can match.
+        if (matches!(q, "*" | "+") || q.ends_with(",}")) && self.is_in_lookbehind() {
+            return compile_err("length of lookbehind assertion is not limited");
+        }
+        if !matches!(q, "?" | "{1}" | "{0,1}" | "{0}")
+            && let Some((start, end)) = self.last_capture
+            && end == self.out.len()
+            && can_be_empty(&self.out[start..])
+        {
+            // The last iteration can be empty, and its captures count. The
+            // engine that fancy-regex gives a simple group to stops before
+            // it; a lookahead keeps the group away from that engine.
+            self.out.insert_str(end - 1, "(?=)");
         }
         self.out.push_str(q);
         let mut lazy = self.flags.ungreedy;
@@ -1494,7 +1724,12 @@ impl Translator<'_> {
                 self.prev = Prev::Atom;
             }
             b'N' => {
-                if self.peek() == Some(b'{') {
+                if self.p[self.pos..].starts_with(b"{U+") {
+                    return self.code_point();
+                }
+                // `\N{2}` is `\N` two times.
+                if self.peek() == Some(b'{') && !self.peek_at(1).is_some_and(|c| c.is_ascii_digit())
+                {
                     return unsupported("\\N{...}");
                 }
                 self.out.push_str(self.newline.not_newline());
@@ -1547,6 +1782,15 @@ impl Translator<'_> {
                 }
                 self.prev = Prev::Atom;
             }
+            b'g' if self.peek() == Some(b'{')
+                && self
+                    .peek_at(1)
+                    .is_some_and(|c| !c.is_ascii_digit() && !matches!(c, b'-' | b'+')) =>
+            {
+                self.pos += 1;
+                let name = self.group_name(b'}')?;
+                self.named_reference(&name)?;
+            }
             b'g' => {
                 let n = self.group_reference()?;
                 let _ = write!(self.out, "\\{n}");
@@ -1581,7 +1825,18 @@ impl Translator<'_> {
                 self.out.push_str(r"\K");
                 self.prev = Prev::NotRepeatable;
             }
-            b'X' | b'C' => return unsupported(&format!("\\{}", c as char)),
+            b'X' if self.is_in_lookbehind() => {
+                return compile_err("length of lookbehind assertion is not limited");
+            }
+            b'X' => {
+                self.out.push_str(if self.utf8 {
+                    &GRAPHEME
+                } else {
+                    r"(?>\r\n|(?s:.))"
+                });
+                self.prev = Prev::Atom;
+            }
+            b'C' => return unsupported("\\C"),
             _ => match self.escaped_char(c)? {
                 Some(v) => {
                     let l = self.lit(v);
@@ -1602,6 +1857,96 @@ impl Translator<'_> {
             },
         }
         Ok(())
+    }
+
+    /// `\N{U+hh}`; the cursor is at the brace.
+    fn code_point(&mut self) -> Result<(), PcreError> {
+        if !self.utf8 {
+            return compile_err("\\N{U+dddd} is supported only in Unicode (UTF) mode");
+        }
+        let hex = &self.p[self.pos + 3..];
+        let length = hex.iter().take_while(|c| c.is_ascii_hexdigit()).count();
+        if length == 0 || hex.get(length) != Some(&b'}') {
+            return compile_err("non-hex character in \\x{} (closing brace missing?)");
+        }
+        let value = str::from_utf8(&hex[..length])
+            .ok()
+            .and_then(|hex| u32::from_str_radix(hex, 16).ok())
+            .unwrap_or(u32::MAX);
+        self.pos += length + 4;
+        let value = self.check_code_point(value)?;
+        let literal = self.lit(value);
+        self.out.push_str(&literal);
+        self.prev = Prev::Atom;
+        Ok(())
+    }
+
+    /// `(?(1)`, `(?(-1)`, `(?(<name>)`, `(?('name')` or `(?(name)`: a group
+    /// that depends on whether another one has matched. The cursor is at the
+    /// second parenthesis.
+    fn conditional(&mut self) -> Result<(), PcreError> {
+        self.pos += 1;
+        let rest = &self.p[self.pos..];
+        let condition = match rest.first() {
+            Some(b'0'..=b'9' | b'-' | b'+') => {
+                let end = rest.iter().position(|&c| c == b')').unwrap_or(rest.len());
+                let sign = rest[0];
+                let digits = &rest[usize::from(!sign.is_ascii_digit())..end];
+                let Some(n) = str::from_utf8(digits)
+                    .ok()
+                    .and_then(|digits| digits.parse::<usize>().ok())
+                    .filter(|&n| n > 0)
+                else {
+                    return unsupported("conditional groups with this condition");
+                };
+                let number = match sign {
+                    b'-' => (self.captures + 1).checked_sub(n).filter(|&n| n > 0),
+                    b'+' => Some(self.captures + n),
+                    _ => Some(n),
+                };
+                self.pos += end + 1;
+                number.filter(|&n| n <= count_groups(self.p))
+            }
+            Some(open @ (b'<' | b'\'')) => {
+                let close = if *open == b'<' { b'>' } else { b'\'' };
+                self.pos += 1;
+                let name = self.group_name(close)?;
+                if self.peek() != Some(b')') {
+                    return compile_err("missing closing parenthesis for condition");
+                }
+                self.pos += 1;
+                self.number_of(&name)?
+            }
+            // `R` and `DEFINE` are for recursion, and `VERSION` asks PCRE2.
+            Some(c) if c.is_ascii_lowercase() => {
+                let name = self.group_name(b')')?;
+                self.number_of(&name)?
+            }
+            _ => return unsupported("conditional groups with this condition"),
+        };
+        let Some(number) = condition else {
+            return compile_err("reference to non-existent subpattern");
+        };
+        self.starts.push((self.out.len(), self.captures));
+        self.stack.push((self.flags, Group::ConditionalYes));
+        let _ = write!(self.out, "(?({number})");
+        self.prev = Prev::None;
+        Ok(())
+    }
+
+    /// The number of a group that comes before the cursor. The number of a
+    /// later one is not known yet.
+    fn number_of(&self, name: &[u8]) -> Result<Option<usize>, PcreError> {
+        if self.dup_names {
+            return unsupported("a condition on a named group with the modifier 'J'");
+        }
+        self.names
+            .iter()
+            .find(|(_, known)| known == name)
+            .map_or_else(
+                || unsupported("a condition on a named group that comes later"),
+                |&(number, _)| Ok(Some(number)),
+            )
     }
 
     /// `\g` references to numbered groups: `\gN`, `\g{N}`, `\g{-N}`.
@@ -1697,13 +2042,29 @@ impl Translator<'_> {
             } else {
                 Group::Capturing
             };
+        let itself = usize::from(group == Group::Capturing);
+        self.starts
+            .push((self.out.len(), self.captures.saturating_sub(itself)));
         self.stack.push((self.flags, group));
         self.out.push_str(text);
         self.prev = Prev::None;
     }
 
+    /// Whether the innermost open lookaround is a lookbehind.
+    fn is_in_lookbehind(&self) -> bool {
+        self.stack
+            .iter()
+            .rev()
+            .find_map(|(_, group)| match group {
+                Group::Lookaround(start) => Some(self.out[*start..].starts_with("(?<")),
+                _ => None,
+            })
+            .unwrap_or(false)
+    }
+
     /// Opens a lookaround.
     fn open_lookaround(&mut self, text: &str) {
+        self.starts.push((self.out.len(), self.captures));
         self.stack
             .push((self.flags, Group::Lookaround(self.out.len())));
         self.out.push_str(text);
@@ -1716,9 +2077,9 @@ impl Translator<'_> {
             Some(b'*') => {
                 if self
                     .peek_at(1)
-                    .is_some_and(|c| c.is_ascii_uppercase() || c == b':')
+                    .is_some_and(|c| c.is_ascii_alphabetic() || c == b':')
                 {
-                    return unsupported("backtracking control verbs");
+                    return unsupported("verbs and named assertions");
                 }
                 return compile_err("quantifier does not follow a repeatable item");
             }
@@ -1781,10 +2142,12 @@ impl Translator<'_> {
                 Some(b'>') => return unsupported("recursion"),
                 _ => return compile_err("unrecognized character after (?P"),
             },
+            b'-' if self.peek_at(1).is_some_and(|c| c.is_ascii_digit()) => {
+                return unsupported("recursion");
+            }
             b'R' | b'&' | b'+' | b'0'..=b'9' => return unsupported("recursion"),
-            b'(' => return unsupported("conditional groups"),
+            b'(' => self.conditional()?,
             b'C' => return unsupported("callouts"),
-            b'^' => return unsupported("(?^ flag reset"),
             _ => self.inline_flags()?,
         }
         Ok(())
@@ -1823,12 +2186,21 @@ impl Translator<'_> {
     fn inline_flags(&mut self) -> Result<(), PcreError> {
         let mut flags = self.flags;
         let mut negate = false;
+        let is_reset = self.peek() == Some(b'^');
+        if is_reset {
+            self.pos += 1;
+            flags = Flags {
+                ungreedy: flags.ungreedy,
+                ..Flags::default()
+            };
+        }
         loop {
             let Some(c) = self.peek() else {
                 return compile_err("missing closing parenthesis");
             };
             self.pos += 1;
             match c {
+                b'-' if is_reset => return compile_err("invalid hyphen in option setting"),
                 b'-' if !negate => negate = true,
                 b'i' if !negate && self.restrict => {
                     return unsupported("(?i) with the modifiers 'u' and 'r'");
@@ -1839,7 +2211,7 @@ impl Translator<'_> {
                 b'x' => flags.x = !negate,
                 b'U' => flags.ungreedy = !negate,
                 b'n' => flags.no_capture = !negate,
-                b'J' => return unsupported("(?J)"),
+                b'J' | b'r' | b'a' => return unsupported(&format!("(?{})", char::from(c))),
                 b')' | b':' => {
                     let mut on = String::new();
                     let mut off = String::new();
@@ -2154,19 +2526,6 @@ mod tests {
                 Some(&b"d"[..])
             ]
         );
-        let translated: Vec<Option<&str>> = pcre.0.regex.capture_names().collect();
-        let names: Vec<Option<String>> = pcre
-            .group_names()
-            .into_iter()
-            .map(|n| n.map(|n| String::from_utf8_lossy(n).into_owned()))
-            .collect();
-        assert_eq!(
-            names,
-            translated
-                .iter()
-                .map(|n| n.map(str::to_owned))
-                .collect::<Vec<_>>()
-        );
     }
 }
 
@@ -2191,15 +2550,12 @@ mod group_name_tests {
         );
         let n = Some(b"n".as_slice());
         assert_eq!(pcre.group_names(), [None, n, n]);
-        assert!(matches!(
-            Pcre::new(br"/(?<n>a)\k<n>/J"),
-            Err(PcreError::Unsupported(_))
-        ));
 
         assert!(Pcre::new(b"/k/ir").unwrap().is_match(b"K").unwrap());
         assert!(Pcre::new(b"/k/ru").unwrap().is_match(b"k").unwrap());
-        for pattern in [&b"/k/iur"[..], b"/(?i)k/ur"] {
-            assert!(matches!(Pcre::new(pattern), Err(PcreError::Unsupported(_))));
+        for pattern in [&b"/k/iur"[..], b"/(?i)k/ur", br"/(?<n>a)\k<n>/J"] {
+            let is_refused = matches!(Pcre::new(pattern), Err(PcreError::Unsupported(_)));
+            assert_eq!(is_refused, !cfg!(feature = "regex-pcre2"));
         }
     }
 

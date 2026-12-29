@@ -76,6 +76,7 @@
 #   scripts/record.sh regex-match-all crates/php2rs-compatibility-tools/tests/regex/data/match_all.json
 #   scripts/record.sh regex-backtrack-limit crates/php2rs-compatibility-tools/tests/regex/data/backtrack_limit.json
 #   scripts/record.sh regex-backtrack-limit-held-out crates/php2rs-compatibility-tools/tests/regex/data/backtrack_limit_held_out.json
+#   scripts/record.sh regex-more-syntax crates/php2rs-compatibility-tools/tests/regex/data/more_syntax.json
 #   scripts/record.sh regex-long-subject crates/php2rs-compatibility-tools/tests/regex/data/long_subject.json
 #   scripts/record.sh regex-groups-and-classes crates/php2rs-compatibility-tools/tests/regex/data/groups_and_classes.json
 #   scripts/record.sh curl         crates/php2rs-compatibility-tools/tests/curl/data/{constants,setopt,replay}.json, src/constants.rs (the php-curl service: libcurl 8.22.0)
@@ -306,6 +307,10 @@ regex_backtrack_limit() {
 
 regex_backtrack_limit_held_out() {
     record oracle php_regex_backtrack_limit_held_out.php crates/php2rs-compatibility-tools/tests/regex/data/backtrack_limit_held_out.json 'len(d["cases"]), "held-out pcre.backtrack_limit cases"'
+}
+
+regex_more_syntax() {
+    record oracle php_regex_more_syntax.php crates/php2rs-compatibility-tools/tests/regex/data/more_syntax.json 'len(d["cases"]), "searches with more syntax"'
 }
 
 regex_long_subject() {
@@ -565,6 +570,7 @@ case "${1:-}" in
     value-base64-strict) value_base64_strict ;;
     hash) hash_functions ;;
     regex-offset) regex_offset ;;
+    regex-more-syntax) regex_more_syntax ;;
     regex-match-all) regex_match_all ;;
     regex-backtrack-limit) regex_backtrack_limit ;;
     regex-backtrack-limit-held-out) regex_backtrack_limit_held_out ;;
