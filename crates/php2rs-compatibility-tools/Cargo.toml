@@ -20,7 +20,7 @@ autotests = false
 [features]
 default = []
 # One feature for each module.
-value = ["dep:getrandom", "dep:jiff"]
+value = ["dep:getrandom", "dep:jiff", "dep:regex-automata"]
 regex = ["dep:fancy-regex"]
 hash = [
     "value",
@@ -32,6 +32,7 @@ hash = [
     "dep:subtle",
     "dep:twox-hash",
 ]
+# The dates of `value` need it, so it comes with that feature.
 date = ["value"]
 intl = [
     "value",
@@ -80,6 +81,8 @@ jiff = { version = "1.0.3", default-features = false, features = ["std", "tzdb-b
 # vectors, test-support.
 serde_json = { version = "1.0.154", optional = true }
 # regex.
+# The longest match of a list of date formats (date).
+regex-automata = { version = "0.4.19", default-features = false, features = ["std", "syntax", "hybrid"], optional = true }
 fancy-regex = { version = "0.20.2", optional = true }
 # hash.
 crc32fast = { version = "1.5.0", optional = true }

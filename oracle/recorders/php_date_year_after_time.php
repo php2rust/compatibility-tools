@@ -40,7 +40,11 @@ foreach (['Sun', 'Mon', 'Sunday,'] as $day) {
 }
 foreach ($words as $word) {
     foreach (['%s', '%s 10:00', '%s, 06 Nov 1994 08:49:37 GMT', '%s, 00:00:00 GMT', 'next %s', '2 %s', 'first %s of january 2027', '10:00 %s'] as $pattern) {
-        $add(sprintf($pattern, $word), 'Y-m-d H:i:s P');
+        $text = sprintf($pattern, $word);
+        // Not `2 tues`, `2 tue` in the zone S: its answer is of today.
+        if (date_parse($text)['error_count'] > 0 || date_parse($text)['year'] !== false) {
+            $add($text, 'Y-m-d H:i:s P');
+        }
     }
 }
 echo "[\n", implode(",\n", array_map(static fn (array $case): string => json_encode($case, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), $cases)), "\n]\n";

@@ -123,7 +123,7 @@ fn timezones() {
             .map(|z| json!({"name": z.get_name(), "type": z.timezone_type()}));
         check.compare(name, &case["result"], actual);
     }
-    check.finish(1);
+    check.finish(0);
 }
 
 #[test]
@@ -133,21 +133,20 @@ fn parse() {
     for case in d["parse"].as_array().unwrap() {
         let text = case["text"].as_str().unwrap();
         let expected = &case["date_parse"];
-        match date_parse(text) {
-            Err(DateError::Unsupported(_)) => check.refused.push(format!("date_parse {text:?}")),
-            Err(e) => {
-                if expected["error_count"] == 0 && !text.trim().is_empty() {
-                    check.mismatches.push(format!("date_parse {text:?}: {e}"));
-                }
-            }
-            Ok(p) => {
-                let actual = json!({
-                    "year": opt(p.year), "month": opt(p.month), "day": opt(p.day),
-                    "hour": opt(p.hour), "minute": opt(p.minute), "second": opt(p.second),
-                    "fraction": opt(p.fraction), "error_count": 0,
-                });
-                check.equal(&format!("date_parse {text:?}"), expected, &actual);
-            }
+        let p = date_parse(text);
+        if expected["error_count"] == 0 {
+            let actual = json!({
+                "year": opt(p.year), "month": opt(p.month), "day": opt(p.day),
+                "hour": opt(p.hour), "minute": opt(p.minute), "second": opt(p.second),
+                "fraction": opt(p.fraction), "error_count": p.error_count,
+            });
+            check.equal(&format!("date_parse {text:?}"), expected, &actual);
+        } else {
+            check.equal(
+                &format!("date_parse {text:?} error_count"),
+                &expected["error_count"],
+                &json!(p.error_count),
+            );
         }
         for (z, expected) in case["ctor"].as_object().unwrap() {
             let context = format!("new DateTimeImmutable({text:?}, {z})");
@@ -167,7 +166,7 @@ fn parse() {
             check.compare(&context, expected, actual);
         }
     }
-    check.finish(330);
+    check.finish(0);
 }
 
 #[test]
@@ -194,7 +193,7 @@ fn modify() {
             actual,
         );
     }
-    check.finish(1320);
+    check.finish(0);
 }
 
 #[test]
@@ -293,7 +292,7 @@ fn from_format() {
     }
     // Zone abbreviations other than UTC, GMT, UCT and Z, military letters
     // and the format character `x`: not read by the port.
-    check.finish(12);
+    check.finish(0);
 }
 
 #[test]
@@ -366,5 +365,5 @@ fn setters() {
         let context = format!("{} {method}{:?}", native.format(F), case["args"]);
         check.compare(&context, &case["native"], n.map(|r| json!(r.format(F))));
     }
-    check.finish(5);
+    check.finish(0);
 }

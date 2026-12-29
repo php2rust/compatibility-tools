@@ -19,24 +19,11 @@ use jiff::{civil, tz};
 
 use super::civil::{Fields, SECONDS_PER_DAY};
 use super::error::DateError;
+use super::from_format;
 use crate::value::datetime;
 
-/// The time zone abbreviations PHP knows, as
-/// `array_keys(DateTimeZone::listAbbreviations())` lists them in PHP
-/// 8.4.27 (the same list as php-value's `dateparse`).
-pub(crate) const ABBREVIATIONS: &[&str] = &[
-    "acdt", "acst", "addt", "adt", "aedt", "aest", "ahdt", "ahst", "akdt", "akst", "amt", "apt",
-    "ast", "awdt", "awst", "awt", "bdst", "bdt", "bmt", "bst", "cast", "cat", "cddt", "cdt",
-    "cemt", "cest", "cet", "cmt", "cpt", "cst", "cwt", "chst", "dmt", "eat", "eddt", "edt", "eest",
-    "eet", "emt", "ept", "est", "ewt", "ffmt", "fmt", "gdt", "gmt", "gst", "hdt", "hkst", "hkt",
-    "hmt", "hpt", "hst", "hwt", "iddt", "idt", "imt", "ist", "jdt", "jmt", "jst", "kdt", "kmt",
-    "kst", "lst", "mddt", "mdst", "mdt", "mest", "met", "mmt", "mpt", "msd", "msk", "mst", "mwt",
-    "nddt", "ndt", "npt", "nst", "nwt", "nzdt", "nzmt", "nzst", "pddt", "pdt", "pkst", "pkt",
-    "plmt", "pmt", "ppmt", "ppt", "pst", "pwt", "qmt", "rmt", "sast", "sdmt", "sjmt", "smt", "sst",
-    "tbmt", "tmt", "uct", "utc", "wast", "wat", "wemt", "west", "wet", "wib", "wita", "wit", "wmt",
-    "yddt", "ydt", "ypt", "yst", "ywt", "a", "b", "c", "d", "e", "f", "g", "h", "i", "k", "l", "m",
-    "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
-];
+/// The largest offset that `new DateTimeZone()` takes: `+99:59:59`.
+const MAX_OFFSET: i32 = 99 * 3600 + 59 * 60 + 59;
 
 /// One abbreviation: the key (lower case), the name PHP gives it, its UTC
 /// offset in seconds with DST included, and its DST flag.
@@ -65,16 +52,53 @@ static ABBREVIATION_TABLE: LazyLock<Vec<Abbreviation>> = LazyLock::new(|| {
         .collect()
 });
 
-/// The zones (and links) whose rules use a negative DST save.
-const NEGATIVE_DST: &[&str] = &[
-    "Africa/Casablanca",
-    "Africa/El_Aaiun",
-    "Africa/Windhoek",
-    "Europe/Dublin",
-    "Eire",
-    "Europe/Prague",
-    "Europe/Bratislava",
+/// A time in which a zone's daylight saving time is the *earlier* one: the
+/// summer time is the standard time, and the winter has a negative save.
+/// jiff's database marks the summer there, PHP's marks the winter.
+struct NegativeSave {
+    zones: &'static [&'static str],
+    start: i64,
+    end: i64,
+    /// The offset of the standard time.
+    standard: i32,
+}
+
+const NEGATIVE_SAVES: &[NegativeSave] = &[
+    // Since the end of October 2018, until September 2026.
+    NegativeSave {
+        zones: &["Africa/Casablanca", "Africa/El_Aaiun"],
+        start: 1_540_692_000,
+        end: 1_789_866_000,
+        standard: 3600,
+    },
+    NegativeSave {
+        zones: &["Africa/Windhoek"],
+        start: 764_200_800,
+        end: 1_508_796_000,
+        standard: 7200,
+    },
+    NegativeSave {
+        zones: &["Europe/Dublin", "Eire"],
+        start: -37_242_000,
+        end: i64::MAX,
+        standard: 3600,
+    },
+    // The winter of 1946.
+    NegativeSave {
+        zones: &["Europe/Prague", "Europe/Bratislava"],
+        start: -728_517_600,
+        end: -721_260_000,
+        standard: 3600,
+    },
 ];
+
+impl NegativeSave {
+    fn of(zone: &str) -> Option<&'static Self> {
+        NEGATIVE_SAVES
+            .iter()
+            .find(|save| save.zones.iter().any(|z| z.eq_ignore_ascii_case(zone)))
+    }
+}
 
 /// One entry of `DateTimeZone::getTransitions()`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -160,30 +184,18 @@ impl DateTimeZone {
                 "DateTimeZone::__construct(): Unknown or bad timezone ({timezone})"
             ))
         };
-        if timezone == "UTC" {
-            return Ok(Self::utc());
-        }
-        let first = timezone.as_bytes().first().copied();
-        match first {
-            None => return Err(bad()),
-            Some(b'+' | b'-') => {
-                return match parse_offset(timezone) {
-                    Some(Ok(seconds)) => Ok(Self::offset(seconds)),
-                    Some(Err(())) => Err(DateError::InvalidTimeZone(format!(
-                        "DateTimeZone::__construct(): Timezone offset is out of range ({timezone})"
-                    ))),
-                    None => Err(DateError::unsupported("time zone offset", timezone)),
-                };
+        // PHP reads the text as `createFromFormat()` reads a zone.
+        let mut end = 0;
+        let zone = from_format::zone(timezone.as_bytes(), &mut end);
+        match zone.filter(|_| end == timezone.len()) {
+            Some(zone) if zone.fixed_offset().is_some_and(|o| o.abs() > MAX_OFFSET) => {
+                Err(DateError::InvalidTimeZone(format!(
+                    "DateTimeZone::__construct(): Timezone offset is out of range ({timezone})"
+                )))
             }
-            Some(c) if !c.is_ascii_alphabetic() => {
-                return Err(DateError::unsupported("time zone", timezone));
-            }
-            Some(_) => {}
+            Some(zone) => Ok(zone),
+            None => Err(bad()),
         }
-        if let Some(zone) = Self::abbreviation(timezone) {
-            return Ok(zone);
-        }
-        Self::identifier(timezone).ok_or_else(bad)
     }
 
     /// An IANA identifier, found without regard to case and named as
@@ -219,6 +231,20 @@ impl DateTimeZone {
     pub(crate) const fn offset(seconds: i32) -> Self {
         Self {
             kind: Kind::Offset(seconds),
+        }
+    }
+
+    /// The zone with the offset 0.
+    pub(crate) fn without_offset(self) -> Self {
+        match self.kind {
+            Kind::Abbr { name, .. } => Self {
+                kind: Kind::Abbr {
+                    name,
+                    offset: 0,
+                    dst: false,
+                },
+            },
+            Kind::Id { .. } | Kind::Offset(_) => Self::offset(0),
         }
     }
 
@@ -259,26 +285,19 @@ impl DateTimeZone {
         matches!(self.kind, Kind::Id { .. })
     }
 
-    /// `getTransitions($timestampBegin, $timestampEnd)`: `Ok(None)` (PHP's
+    /// `getTransitions($timestampBegin, $timestampEnd)`: `None` (PHP's
     /// `false`) for offset and abbreviation zones. For an identifier, the
     /// state at `$timestampBegin` first, then each transition from
     /// `$timestampBegin` to `$timestampEnd`, both included (a transition at
     /// `$timestampBegin` is listed twice, as PHP does).
-    ///
-    /// Refused for the zones whose rules use a negative DST save (Morocco,
-    /// Ireland, Namibia, Prague in 1946): jiff's database marks the other
-    /// period of the year as DST there, PHP's marks the negative one.
     pub fn get_transitions(
         &self,
         timestamp_begin: i64,
         timestamp_end: i64,
-    ) -> Result<Option<Vec<Transition>>, DateError> {
+    ) -> Option<Vec<Transition>> {
         let Kind::Id { tz, name } = &self.kind else {
-            return Ok(None);
+            return None;
         };
-        if NEGATIVE_DST.iter().any(|z| z.eq_ignore_ascii_case(name)) {
-            return Err(DateError::unsupported("getTransitions() of the zone", name));
-        }
         let entry = |ts: i64, info: OffsetInfo| Transition {
             ts,
             time: utc_text(ts),
@@ -288,28 +307,30 @@ impl DateTimeZone {
         };
         let mut transitions = vec![entry(timestamp_begin, self.info(timestamp_begin))];
         if timestamp_end < timestamp_begin {
-            return Ok(Some(transitions));
+            return Some(transitions);
         }
         let Ok(start) =
             jiff::Timestamp::new(timestamp_begin.saturating_sub(1).clamp(-LIMIT, LIMIT), 0)
         else {
-            return Ok(Some(transitions));
+            return Some(transitions);
         };
-        for transition in tz.following(start) {
-            let ts = transition.timestamp().as_second();
-            if ts > timestamp_end {
-                break;
+        let save = NegativeSave::of(name);
+        let mut times: Vec<i64> = tz
+            .following(start)
+            .map(|transition| transition.timestamp().as_second())
+            .take_while(|ts| *ts <= timestamp_end)
+            .collect();
+        if let Some(save) = save {
+            // The start changes the flag, also when it changes no offset.
+            if (timestamp_begin..=timestamp_end).contains(&save.start) {
+                times.push(save.start);
+                times.sort_unstable();
+                times.dedup();
             }
-            transitions.push(entry(
-                ts,
-                OffsetInfo {
-                    offset: transition.offset().seconds(),
-                    dst: transition.dst().is_dst(),
-                    abbreviation: transition.abbreviation().to_owned(),
-                },
-            ));
+            times.retain(|ts| self.info(*ts) != self.info(ts - 1));
         }
-        Ok(Some(transitions))
+        transitions.extend(times.into_iter().map(|ts| entry(ts, self.info(ts))));
+        Some(transitions)
     }
 
     /// The offset, DST flag and abbreviation in effect at an instant.
@@ -331,14 +352,21 @@ impl DateTimeZone {
                 dst: *dst,
                 abbreviation: name.clone(),
             },
-            Kind::Id { tz, .. } => {
+            Kind::Id { tz, name } => {
                 let (shifted, _) = shift(sse);
                 match jiff::Timestamp::new(shifted, 0) {
                     Ok(ts) => {
                         let info = tz.to_offset_info(ts);
+                        let offset = info.offset().seconds();
+                        let dst = match NegativeSave::of(name) {
+                            Some(save) if (save.start..save.end).contains(&sse) => {
+                                offset < save.standard
+                            }
+                            _ => info.dst().is_dst(),
+                        };
                         OffsetInfo {
-                            offset: info.offset().seconds(),
-                            dst: info.dst().is_dst(),
+                            offset,
+                            dst,
                             abbreviation: info.abbreviation().to_owned(),
                         }
                     }
@@ -463,46 +491,6 @@ fn offset_name(seconds: i32) -> String {
     } else {
         format!("{}:{s:02}", offset_text(seconds, true))
     }
-}
-
-/// `+H`, `+HH`, `+HHMM`, `+HH:MM` or `+HH:MM:SS`: `Some(Ok(seconds))`,
-/// `Some(Err(()))` when PHP says the offset is out of range, `None` for a
-/// form this port does not read.
-pub(crate) fn parse_offset(text: &str) -> Option<Result<i32, ()>> {
-    let bytes = text.as_bytes();
-    let sign = match bytes.first()? {
-        b'+' => 1,
-        b'-' => -1,
-        _ => return None,
-    };
-    let rest = &bytes[1..];
-    let digits = |b: &[u8]| -> Option<i32> {
-        if b.is_empty() || !b.iter().all(u8::is_ascii_digit) {
-            return None;
-        }
-        str::from_utf8(b).ok()?.parse().ok()
-    };
-    // (hour digits, minute digits, second digits) by the text's shape.
-    let (hours, minutes, seconds): (&[u8], &[u8], &[u8]) = match rest {
-        [_] | [_, _] => (rest, &[], &[]),
-        [_, _, _] => (&rest[..1], &rest[1..], &[]),
-        [_, b':', _, _] => (&rest[..1], &rest[2..], &[]),
-        [_, _, _, _] => (&rest[..2], &rest[2..], &[]),
-        [_, _, b':', _, _] => (&rest[..2], &rest[3..], &[]),
-        [_, _, b':', _, _, b':', _, _] => (&rest[..2], &rest[3..5], &rest[6..]),
-        _ => return None,
-    };
-    let number = |b: &[u8]| if b.is_empty() { Some(0) } else { digits(b) };
-    let (h, m, s) = (number(hours)?, number(minutes)?, number(seconds)?);
-    if s > 59 {
-        return None;
-    }
-    // Minutes past 59 carry into the hour; PHP refuses more than 99:59.
-    let seconds = h * 3600 + m * 60 + s;
-    if seconds > 99 * 3600 + 59 * 60 + 59 {
-        return Some(Err(()));
-    }
-    Some(Ok(sign * seconds))
 }
 
 /// `date_default_timezone_get()`: `UTC` unless set, PHP's own default

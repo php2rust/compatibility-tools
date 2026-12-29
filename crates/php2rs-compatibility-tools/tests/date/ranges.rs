@@ -71,13 +71,7 @@ fn numbers() {
         differ.len(),
         differ[..differ.len().min(60)].join("\n")
     );
-    // A day or a month of one digit beside one that is too high.
-    let expected = [
-        ("%d/%d/2024", 1550),
-        ("%d.%d.2024", 870),
-        ("%d-%d-2024", 1550),
-    ];
-    assert_eq!(expected.map(|(p, n)| (p.to_owned(), n)).to_vec(), refused);
+    assert_eq!(Vec::<(String, u32)>::new(), refused);
 }
 
 #[test]
@@ -89,7 +83,7 @@ fn texts() {
         let mut row = json!({"text": text});
         match DateTimeImmutable::new(text, None) {
             Ok(date) => {
-                let p = date_parse(text).expect(text);
+                let p = date_parse(text);
                 let fields = [p.year, p.month, p.day, p.hour, p.minute, p.second]
                     .map(|field| field.map_or(json!(false), |n| json!(n)));
                 row["date"] = json!(date.format(F));
@@ -111,5 +105,5 @@ fn texts() {
         differ.len(),
         differ[..differ.len().min(60)].join("\n")
     );
-    assert_eq!(59, refused.len(), "refused: {refused:#?}");
+    assert_eq!(0, refused.len(), "refused: {refused:#?}");
 }

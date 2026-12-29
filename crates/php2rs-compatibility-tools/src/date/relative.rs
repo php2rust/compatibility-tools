@@ -51,23 +51,12 @@ pub struct RelativeFields {
 impl RelativeInterval {
     /// `DateInterval::createFromDateString($datetime)`.
     pub fn create_from_date_string(datetime: &str) -> Result<Self, DateError> {
-        let unsupported = || DateError::unsupported("relative date text", datetime);
-        let parsed = parse(datetime).map_err(|e| {
-            e.interval_message(datetime)
-                .map_or_else(unsupported, DateError::MalformedIntervalString)
-        })?;
-        if parsed.have_date || parsed.have_time || parsed.zone.is_some() || parsed.timestamp {
+        let parsed = parse(datetime)
+            .map_err(|e| DateError::MalformedIntervalString(e.interval_message(datetime)))?;
+        if parsed.have_date || parsed.have_time || parsed.have_zone {
             return Err(DateError::MalformedIntervalString(format!(
                 "String '{datetime}' contains non-relative elements"
             )));
-        }
-        // `today`, `midnight`: a time without a written time, not recorded.
-        if (parsed.hour.is_some() && !parsed.day_name_time)
-            || parsed.year.is_some()
-            || parsed.month.is_some()
-            || parsed.day.is_some()
-        {
-            return Err(unsupported());
         }
         Ok(Self {
             text: datetime.to_owned(),
@@ -95,7 +84,9 @@ impl RelativeInterval {
     }
 
     const fn has_day_name(&self) -> bool {
-        self.relative.weekday.is_some() || !matches!(self.relative.special, Special::None)
+        self.relative.weekday.is_some()
+            || self.relative.weekdays.is_some()
+            || !matches!(self.relative.special, Special::None)
     }
 }
 

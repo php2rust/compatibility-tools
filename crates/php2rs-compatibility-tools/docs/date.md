@@ -6,22 +6,26 @@ parser behind the constructor and `modify()`, `format()`,
 `sub()`, `diff()` and the default time zone. Written from the PHP manual and from answers recorded from PHP
 8.4.27; no PHP source code is used. MIT.
 
+The dates of `value` (`DateTimeImmutable` and `DateTime` in
+`value::datetime`, `date_create()`, `strtotime()`) are read and written by
+this module, so it comes with the feature `value`.
+
 Moved from symfony-rs's symfony-clock crate (`src/php/`), which now
 re-exports it as `symfony_clock::php`.
 
 | Contract | Evidence |
 |---|---|
-| `DateTimeZone::new()`: IANA identifiers (any case, name kept as written), offsets, and every abbreviation of `listAbbreviations()` (`EST`, `EDT`, `GMT`, `Z`, military letters; type 2, with the offset and DST flag PHP gives each key, `data/abbreviations.tsv`); `getName()`, `timezone_type` | oracle `timezones` (52, 1 refused); `tests/date/data/zones.json` `abbreviations` (288) |
-| Zone abbreviations of two letters or more in date texts (`2026-05-14 09:00 EDT`, any case) and in `createFromFormat()`'s `T`; offsets after a time with seconds (`+01:23:45`, `+012345`; `:60` carries into the minutes). Refused: malformed offsets (`+01:23:4`, `+1:23:45`), where PHP throws | `zones.json` `parse` (487, 3 refused), `from_format` (238) |
-| `DateTimeZone::getTransitions($begin, $end)`: `false` for offset and abbreviation zones; the state at `$begin`, then every transition from `$begin` to `$end` (both included). Refused for zones with a negative DST save (Morocco, Ireland, Namibia, Prague, Bratislava), whose DST flags jiff's database gives the other way round | `zones.json` `transitions` (150, 18 refused) |
-| `date_parse()` and `new DateTimeImmutable($text, $zone)`: ISO dates, slash dates (`2000/01/01`), American dates (`12/31/2024`), pointed dates (`01-01-2021`, `1.1.2021`), textual dates (`March 10, 2014`, `March 2014`, `15 Aug 2005`, `15-Aug-05`; `Sep 8` without a year, refused when `s t n d r h` follow the day), times (`3:07`, `3:7`), zones, military letters, `@timestamp`, relative offsets and words in the recorded texts, `next`/`last`/`previous`/`this` with a unit, day names (`Mon, 15 Aug 2005 15:52:01 +0000`, `next monday`, `first monday of`), `first day of` and `last day of` (day 1 or the month's last day after the offsets); a word that a unit only starts (`+1 minut`) is that unit and then a zone word, as PHP's scanner reads it; PHP's error for a month, day, hour, minute or second that is too high (`2024-13-01`, `25:00`). Refused: ordinals, week numbers, 12-hour times | oracle `parse` (484 texts x 4 zones, 73 refused); `tests/date/data/date_ranges.json`: 21 patterns with 10,000 pairs of numbers each (3,970 refused) and 979 texts (59 refused) |
-| `DateInterval::createFromDateString()` (`RelativeInterval`): offsets (any number of digits before a unit), `ago`, `first day of`/`last day of`, day names and their abbreviations (`monday`, `Tue`, lists with commas), `next`/`last`/`previous`/`this` with a day name or `week`, `first`... `twelfth`/`next`/`last` `<day> of`; the `y m d h i s f` properties; PHP's errors for malformed texts (`1 dya`, `3600.5`, `-3600`) and "contains non-relative elements" | `tests/date/data/relative.json` `parse` (77 texts, 1 refused: `-2400`) |
+| `DateTimeZone::new()`: IANA identifiers (any case, name kept as written), offsets, and every abbreviation of `listAbbreviations()` (`EST`, `EDT`, `GMT`, `Z`, military letters; type 2, with the offset and DST flag PHP gives each key, `data/date/abbreviations.tsv`), also in parentheses; `getName()`, `timezone_type` | oracle `timezones` (52); `tests/date/data/zones.json` `abbreviations` (288) |
+| Zones in date texts and in `createFromFormat()`: abbreviations of any case, identifiers, offsets with seconds (`+01:23:45`, `+012345`; `:60` carries into the minutes) | `zones.json` `parse` (487), `from_format` (238); `zone_after.json` |
+| `DateTimeZone::getTransitions($begin, $end)`: `false` for offset and abbreviation zones; the state at `$begin`, then every transition from `$begin` to `$end` (both included). The DST flags of the zones with a negative save (Morocco, Ireland, Namibia, Prague, Bratislava) are PHP's | `zones.json` `transitions` (150); `gap.json` `transitions` and `flags` |
+| `date_parse()`, `new DateTimeImmutable($text, $zone)` and `modify()`: every format of the manual's page "Supported Date and Time Formats", with the longest match first as in PHP; PHP's warnings and errors with their positions, the zone and the relative part. The formats are one table (`src/date/parse.rs`), read by the lazy DFA of `regex-automata` | `date_texts.json` (examples of the manual and random texts); oracle `parse`, `modify` (9,020); `signed_year.json`, `year_after_time.json`, `date_ranges.json` |
+| `DateInterval::createFromDateString()` (`RelativeInterval`): the same texts; the `y m d h i s f` properties; PHP's errors for malformed texts and "contains non-relative elements" | `date_texts.json`; `tests/date/data/relative.json` `parse` (77 texts) |
 | A `DatePeriod` step (`period_step()` for a text interval, `period_step_iso()` for an ISO 8601 one: every field on the wall-clock date) and `add()` of a text interval (`add_relative()`: drops `first/last day of` without a day name) | `relative.json` `period` (342 runs of 8 dates), `iso_period` (42), `add` (342) |
-| `modify()`, with PHP's gap and fold rules | oracle `modify` (9,020, 1,460 refused) |
+| `modify()`, `setTime()`, `setDate()` and `setISODate()` at a DST gap and fold: a date that a setter puts in a gap keeps the written time until its next change | `gap.json`; oracle `modify` |
 | `format()`: all format characters | oracle `format` (44 instants, every character) |
-| `createFromFormat()` with `getLastErrors()` warnings and errors (also the warnings of a parse that gives a date: `create_from_format_with_errors()`), escaped characters, literal characters (digits and other bytes that are no format character; "The format separator does not match"), two-digit years (`y`: 70 to 99 are 19xx, the rest 20xx), textual months (`F`, `M`: names, three-letter forms, `sept`, Roman numerals), the day of the year (`z`, after the year), 12-hour clocks (`g`, `h`; "Hour cannot be higher than 12") with the meridian (`a`, `A`: `am`, `pm`, `a.m.`, `p.m.`), `+` (trailing data as a warning), a partial time (the time fields not given are 0), zones (`e P p T O`) given as offsets (`+02:00`, `-0530`, `GMT+2`), `Z`, `UTC`, a zone abbreviation of two letters or more or an IANA identifier | oracle `from_format` (554, 12 refused: military letters, the format character `x`, `z` before the year, a meridian before the hour or not `am`/`pm`) |
+| `createFromFormat()` with every format character of the manual's table, and `getLastErrors()`: the warnings and errors with their positions and counts, also the warnings of a parse that gives a date (`create_from_format_with_errors()`) | `from_format.json` (3,504 random formats and texts); oracle `from_format` (554) |
 | `createFromTimestamp()` of ints and floats, `DateRangeError` | oracle `timestamps` (636) |
-| `setTime()`, `setDate()`, `setISODate()`, `setTimestamp()`, `setMicrosecond()`, `setTimezone()` | oracle `setters` (264, 5 refused) |
+| `setTime()`, `setDate()`, `setISODate()`, `setTimestamp()`, `setMicrosecond()`, `setTimezone()` | oracle `setters` (264) |
 | `add()` and `sub()` of a `DateInterval` (`y m d` on the wall-clock date, `h i s f` as elapsed time, `invert`); refused: microseconds that end in a fold hour | oracle `shift` in `tests/date/data/intervals.json` (2,208 dates x add and sub, 0 refused) |
 | `diff()`: `y m d h i s f invert days` from a date whose zone has a fixed offset (offset zones, abbreviations, `UTC`): across two offsets the target is read in the first date's offset; a target in an identifier zone is first read at the offset it has then. Refused: from an identifier zone other than `UTC`, and two offsets that put the target in another month (PHP's fields are irregular there) | oracle `diff` (2,409, 321 refused) |
 | `date_default_timezone_get()` / `date_default_timezone_set()` (a process-wide `RwLock`, UTC by default) | oracle `default_timezone` |
@@ -45,20 +49,16 @@ writes `tests/date/data/intervals.json` (`tests/date/intervals.rs`).
 `scripts/record.sh date-relative` runs
 `oracle/recorders/php_date_relative.php` and writes
 `tests/date/data/relative.json`; `tests/date/relative.rs` replays it.
+`scripts/record.sh date-texts`, `date-from-format` and `date-gap` write
+`date_texts.json`, `from_format.json` and `gap.json`. The first two
+recorders take a seed and a number of texts: `DATE_TEXTS` and
+`DATE_FORMATS` name another file for `tests/date/texts.rs` and
+`tests/date/from_format.rs`, to compare more random texts with PHP.
 
 ## Differences
 
-- Date texts: the parser reads the part of PHP's grammar that the
-  recorded cases use. Other texts are refused with
-  `DateError::Unsupported`, never answered differently. The test pins the
-  number of refused cases in each section.
-- A setter that gives a local time in a DST gap is refused
-  (`DateError::Unsupported`); PHP keeps the written local time.
-- `date_parse()` returns the date and time fields only, not PHP's
-  `warnings`, `errors` or relative parts.
+- A text that gives a date outside the range of the timestamps is refused
+  with `DateError::Unsupported`; the numbers of PHP overflow there.
 - Zone data comes from jiff's bundled tzdb, so answers do not change with
   the host. PHP bundles its own copy; zones whose rules changed between
   the two copies can differ.
-- php2rs_compatibility_tools::value has an older, smaller date module (`datetime`,
-  `date_create`, `dateparse`) that Yaml, HttpFoundation and DBAL use.
-  The two will merge into this crate.

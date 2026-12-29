@@ -40,7 +40,5 @@ fn years_after_times() {
         mismatches.len(),
         mismatches.join("\n")
     );
-    // `pm` after a space, other texts after a time that are no year, a
-    // letter directly after the year, and `thurs` before another text.
-    assert_eq!(310, refused.len(), "refused cases changed: {refused:#?}");
+    assert_eq!(0, refused.len(), "refused cases changed: {refused:#?}");
 }

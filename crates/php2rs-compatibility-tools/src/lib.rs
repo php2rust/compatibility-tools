@@ -5,7 +5,8 @@
 
 #[cfg(feature = "curl")]
 pub mod curl;
-#[cfg(feature = "date")]
+// With `value`, whose dates it reads and writes.
+#[cfg(feature = "value")]
 #[forbid(unsafe_code)]
 pub mod date;
 #[cfg(feature = "dom")]

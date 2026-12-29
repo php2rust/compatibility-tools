@@ -1137,6 +1137,7 @@ dependencies = [
  "parking_lot",
  "pkcs8",
  "rcgen",
+ "regex-automata",
  "rstest",
  "rustls",
  "rustls-native-certs",

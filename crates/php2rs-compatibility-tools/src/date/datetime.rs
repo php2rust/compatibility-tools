@@ -23,7 +23,7 @@ use super::civil::{self, Fields, from_iso_week};
 use super::error::DateError;
 use super::format;
 use super::from_format::{self, FormatError, LastErrors};
-use super::parse::{DayOf, ParseError, Parsed, Special, Weekday, parse};
+use super::parse::{DayOf, Parsed, Special, Weekday, parse};
 use super::zone::{DateTimeZone, Hint, OffsetInfo, date_default_timezone_get};
 
 /// `DateTimeImmutable`. `==` and `<` compare instants, as PHP's do.
@@ -32,6 +32,10 @@ pub struct DateTimeImmutable {
     sse: i64,
     us: u32,
     zone: DateTimeZone,
+    /// The local time as `setDate()` or `setISODate()` wrote it, when it is
+    /// in the gap at the start of daylight saving time: PHP shows it, and
+    /// calculates with it, until another method makes a new date.
+    written: Option<i64>,
 }
 
 /// The `int|float` argument of `createFromTimestamp()`.
@@ -73,13 +77,6 @@ pub fn system_now() -> (i64, u32) {
 
 fn unsupported(text: &str) -> DateError {
     DateError::unsupported("date text", text)
-}
-
-fn parse_error(error: &ParseError, text: &str, prefix: &str) -> DateError {
-    match error.message(text) {
-        Some(message) => DateError::MalformedString(format!("{prefix}{message}")),
-        None => unsupported(text),
-    }
 }
 
 /// `%g`-style text of a float as PHP's argument errors print it:
@@ -124,7 +121,12 @@ impl DateTimeImmutable {
     /// The instant `sse` seconds and `us` microseconds after the epoch, shown
     /// in `zone`.
     pub const fn from_parts(sse: i64, us: u32, zone: DateTimeZone) -> Self {
-        Self { sse, us, zone }
+        Self {
+            sse,
+            us,
+            zone,
+            written: None,
+        }
     }
 
     /// `new DateTimeImmutable($datetime, $timezone)`, on the system clock.
@@ -145,7 +147,7 @@ impl DateTimeImmutable {
         now: (i64, u32),
     ) -> Result<Self, DateError> {
         let text = if datetime.is_empty() { "now" } else { datetime };
-        let parsed = parse(text).map_err(|e| parse_error(&e, text, ""))?;
+        let parsed = parse(text).map_err(|e| DateError::MalformedString(e.message(text)))?;
         let zone = parsed
             .zone
             .clone()
@@ -163,7 +165,6 @@ impl DateTimeImmutable {
             .unwrap_or_else(date_default_timezone_get);
         let base = Self::from_parts(now.0, now.1, clock);
         let mut f = base.fields();
-        let has_date = parsed.year.is_some() || parsed.month.is_some() || parsed.day.is_some();
         // A text without a year (`Sep 8`) keeps the base's year.
         if let Some(y) = parsed.year {
             f.year = y;
@@ -179,8 +180,11 @@ impl DateTimeImmutable {
             f.minute = parsed.minute.unwrap_or(0);
             f.second = parsed.second.unwrap_or(0);
             f.microsecond = parsed.fraction.unwrap_or(0);
-        } else if has_date {
+        } else if parsed.have_date {
             (f.hour, f.minute, f.second, f.microsecond) = (0, 0, 0, 0);
+        } else if parsed.year.is_some() {
+            // Only a year: the time of the clock, without its fraction.
+            f.microsecond = 0;
         }
         Self::build(f, &parsed, zone, hint).ok_or_else(|| unsupported(text))
     }
@@ -208,6 +212,10 @@ impl DateTimeImmutable {
                 r.month = 0;
             }
         }
+        Self::to_day_of(&mut f, r.day_of)?;
+        // The 30th of February is a day of March before anything is added.
+        let (local, microsecond) = f.to_local()?;
+        f = Fields::from_local(local, microsecond);
         if let Some(weekday) = r.weekday {
             f = Self::to_weekday(f, weekday, r.day)?;
         }
@@ -218,9 +226,16 @@ impl DateTimeImmutable {
         f.minute = f.minute.checked_add(r.minute)?;
         f.second = f.second.checked_add(r.second)?;
         f.microsecond = f.microsecond.checked_add(r.microsecond)?;
-        // `first day of` / `last day of`: day 1, or day 0 of the next
-        // month, after the offsets.
-        match r.day_of {
+        Self::to_day_of(&mut f, r.day_of)?;
+        if let Some(weekdays) = r.weekdays {
+            f = Self::add_weekdays(f, weekdays)?;
+        }
+        Self::from_fields(f, zone, hint)
+    }
+
+    /// `first day of` / `last day of`: day 1, or day 0 of the next month.
+    fn to_day_of(f: &mut Fields, day_of: DayOf) -> Option<()> {
+        match day_of {
             DayOf::None => {}
             DayOf::First => f.day = 1,
             DayOf::Last => {
@@ -228,30 +243,44 @@ impl DateTimeImmutable {
                 f.month = f.month.checked_add(1)?;
             }
         }
-        Self::from_fields(f, zone, hint)
+        Some(())
+    }
+
+    /// Moves the date by a number of working days. No days is the date
+    /// itself, or the Monday after a weekend.
+    fn add_weekdays(f: Fields, weekdays: i64) -> Option<Fields> {
+        let (local, microsecond) = f.to_local()?;
+        let mut day = local.div_euclid(civil::SECONDS_PER_DAY);
+        let is_weekend = |day: i64| matches!(civil::weekday(day), 0 | 6);
+        let step = if weekdays < 0 { -1 } else { 1 };
+        // Five working days are a week.
+        day = day.checked_add((weekdays / 5).checked_mul(7)?)?;
+        let mut rest = weekdays % 5;
+        if rest == 0 {
+            // From a weekend, the fifth working day is before the next one.
+            let back = if weekdays == 0 { 1 } else { -step };
+            while is_weekend(day) {
+                day += back;
+            }
+        }
+        while rest != 0 {
+            day += step;
+            if !is_weekend(day) {
+                rest -= step;
+            }
+        }
+        let time = local.rem_euclid(civil::SECONDS_PER_DAY);
+        let local = day.checked_mul(civil::SECONDS_PER_DAY)?.checked_add(time)?;
+        Some(Fields::from_local(local, microsecond))
     }
 
     /// Moves the date of `f` to a day name, as PHP does before it adds
     /// the relative offsets (`day` is the relative day offset).
     fn to_weekday(f: Fields, weekday: Weekday, day: i64) -> Option<Fields> {
         // The day of the week of the date the fields give, rolled over.
-        let (local, _) = Fields {
-            hour: 0,
-            minute: 0,
-            second: 0,
-            microsecond: 0,
-            ..f
-        }
-        .to_local()?;
-        let date = Fields::from_local(local, 0);
+        let (local, microsecond) = f.to_local()?;
         let current = civil::weekday(local.div_euclid(civil::SECONDS_PER_DAY));
         let mut target = weekday.day;
-        let mut out = Fields {
-            year: date.year,
-            month: date.month,
-            day: date.day,
-            ..f
-        };
         if weekday.behavior == 2 {
             // A Monday-based week: Sunday ends it.
             if current == 0 && target != 0 {
@@ -260,15 +289,16 @@ impl DateTimeImmutable {
             if target == 0 && current != 0 {
                 target = 7;
             }
-            out.day = out.day - current + target;
-            return Some(out);
+        } else if target < 0 {
+            // `monday ago`: the day in the week (from Sunday) before.
+            target = -target - 7;
+        } else if (day < 0 && target < current)
+            || (day >= 0 && target - current <= -i64::from(weekday.behavior))
+        {
+            target += 7;
         }
-        let mut difference = target - current;
-        if (day < 0 && difference < 0) || (day >= 0 && difference <= -i64::from(weekday.behavior)) {
-            difference += 7;
-        }
-        out.day += difference;
-        Some(out)
+        let days = (target - current).checked_mul(civil::SECONDS_PER_DAY)?;
+        Some(Fields::from_local(local.checked_add(days)?, microsecond))
     }
 
     /// The instant of local fields in a zone.
@@ -283,7 +313,8 @@ impl DateTimeImmutable {
     }
 
     pub(crate) fn local_seconds(&self, info: &OffsetInfo) -> i64 {
-        self.sse.saturating_add(i64::from(info.offset))
+        self.written
+            .unwrap_or_else(|| self.sse.saturating_add(i64::from(info.offset)))
     }
 
     /// The local calendar fields.
@@ -298,11 +329,15 @@ impl DateTimeImmutable {
 
     /// `modify($modifier)`.
     pub fn modify(&self, modifier: &str) -> Result<Self, DateError> {
-        let parsed = parse(modifier)
-            .map_err(|e| parse_error(&e, modifier, "DateTimeImmutable::modify(): "))?;
+        let parsed = parse(modifier).map_err(|e| {
+            DateError::MalformedString(format!(
+                "DateTimeImmutable::modify(): {}",
+                e.message(modifier)
+            ))
+        })?;
         let info = self.zone_info();
         let mut f = Fields::from_local(self.local_seconds(&info), self.us);
-        let zone = if parsed.timestamp {
+        let zone = if parsed.is_epoch() {
             DateTimeZone::offset(0)
         } else {
             self.zone.clone()
@@ -370,14 +405,6 @@ impl DateTimeImmutable {
         let mut f = Fields::from_local(self.local_seconds(&info), self.us);
         change(&mut f);
         let range = || DateError::Unsupported("date out of the supported range".to_owned());
-        // PHP keeps a local time set into a spring-forward gap as written,
-        // with the later offset: a state this port does not represent.
-        let (local, _) = f.to_local().ok_or_else(range)?;
-        if self.zone.in_gap(local) {
-            return Err(DateError::Unsupported(
-                "a local time in a DST gap set by setTime(), setDate() or setISODate()".to_owned(),
-            ));
-        }
         Self::from_fields(f, self.zone.clone(), Hint::Dst(info.dst)).ok_or_else(range)
     }
 
@@ -394,9 +421,22 @@ impl DateTimeImmutable {
         })
     }
 
+    /// The time of this date on another day. A time in a gap stays as
+    /// written, with the offset after the gap.
+    fn with_date(&self, year: i64, month: i64, day: i64) -> Result<Self, DateError> {
+        let mut date = self.with_fields(|f| (f.year, f.month, f.day) = (year, month, day))?;
+        let mut f = self.fields();
+        (f.year, f.month, f.day) = (year, month, day);
+        date.written = f
+            .to_local()
+            .map(|(local, _)| local)
+            .filter(|local| date.zone.in_gap(*local));
+        Ok(date)
+    }
+
     /// `setDate($year, $month, $day)`.
     pub fn set_date(&self, year: i64, month: i64, day: i64) -> Result<Self, DateError> {
-        self.with_fields(|f| (f.year, f.month, f.day) = (year, month, day))
+        self.with_date(year, month, day)
     }
 
     /// `setISODate($year, $week, $dayOfWeek)`.
@@ -410,13 +450,13 @@ impl DateTimeImmutable {
             ));
         }
         let days = from_iso_week(year, week, day_of_week);
-        self.with_fields(|f| (f.year, f.month, f.day) = (1970, 1, 1 + days))
+        self.with_date(1970, 1, 1 + days)
     }
 
     /// `setMicrosecond($microsecond)` of `DateTimeImmutable`.
     pub fn set_microsecond(&self, microsecond: i64) -> Result<Self, DateError> {
         match u32::try_from(microsecond) {
-            Ok(us) if us <= 999_999 => Ok(Self::from_parts(self.sse, us, self.zone.clone())),
+            Ok(us) if us <= 999_999 => Ok(Self { us, ..self.clone() }),
             _ => Err(DateError::Range(format!(
                 "DateTimeImmutable::setMicrosecond(): Argument #1 ($microsecond) must be between 0 and 999999, {microsecond} given"
             ))),
@@ -459,8 +499,13 @@ impl DateTimeImmutable {
         datetime: &str,
         timezone: Option<&DateTimeZone>,
     ) -> Result<Self, FormatError> {
-        from_format::create_from_format(format, datetime, timezone, system_now())
-            .map(|(date, _)| date)
+        from_format::create_from_format(
+            format.as_bytes(),
+            datetime.as_bytes(),
+            timezone,
+            system_now(),
+        )
+        .map(|(date, _)| date)
     }
 
     /// `createFromFormat($format, $datetime, $timezone)` with what
@@ -471,7 +516,12 @@ impl DateTimeImmutable {
         datetime: &str,
         timezone: Option<&DateTimeZone>,
     ) -> Result<(Self, LastErrors), FormatError> {
-        from_format::create_from_format(format, datetime, timezone, system_now())
+        from_format::create_from_format(
+            format.as_bytes(),
+            datetime.as_bytes(),
+            timezone,
+            system_now(),
+        )
     }
 
     /// `createFromInterface($object)`.
