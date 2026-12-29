@@ -2,9 +2,7 @@
 // filter_var() with FILTER_VALIDATE_EMAIL, FILTER_VALIDATE_URL and
 // FILTER_VALIDATE_IP, for
 // crates/php2rs-compatibility-tools/tests/value/data/filter_address.json
-// (scripts/record.sh value-filter-address). "answered" holds the inputs
-// the Rust port answers, "refused" those it refuses (PHP's answer is
-// recorded for them too). Each case is [value, filter, options, result].
+// (scripts/record.sh value-filter-address). Each case is [value, filter, options, result].
 
 $l63 = str_repeat('a', 63);
 $atext = ['a', 'user', 'first.last', 'a.b.c', 'x+tag', "o'neil", 'a!b', '#hash', '~t', 'x_y-z', 'UPPER', '09', 'a{b}', 'a|b', 'a=b', 'a?b', 'a^b', 'a`b', 'a$b', 'a%b', 'a&b', 'a*b', 'a/b', str_repeat('long', 16)];
@@ -123,7 +121,7 @@ function record(array $values, int $filter, array $optionSets): array
     return $cases;
 }
 
-$answered = array_merge(
+$cases = array_merge(
     record($emails, FILTER_VALIDATE_EMAIL, [0]),
     record(['user@example.com', 'plain'], FILTER_VALIDATE_EMAIL, $shapeOptions),
     record([['a' => 'user@example.com', 'b' => 'plain']], FILTER_VALIDATE_EMAIL, [FILTER_REQUIRE_ARRAY]),
@@ -133,11 +131,9 @@ $answered = array_merge(
     record($otherUrls, FILTER_VALIDATE_URL, array_slice($urlOptions, 0, 3)),
     record($ips, FILTER_VALIDATE_IP, [0, FILTER_FLAG_IPV4, FILTER_FLAG_IPV6, FILTER_FLAG_IPV4 | FILTER_FLAG_IPV6]),
     record(['1.2.3.4', 'x', null, ['1.2.3.4']], FILTER_VALIDATE_IP, $shapeOptions),
-);
-$refused = array_merge(
     record(['user@example.com'], FILTER_VALIDATE_EMAIL, [FILTER_FLAG_EMAIL_UNICODE]),
     record(['http://example.com/foo'], FILTER_VALIDATE_URL, [FILTER_FLAG_HOSTNAME]),
     record(['1.2.3.4'], FILTER_VALIDATE_IP, [FILTER_FLAG_NO_PRIV_RANGE, FILTER_FLAG_NO_RES_RANGE, FILTER_FLAG_GLOBAL_RANGE]),
 );
 
-echo json_encode(['answered' => $answered, 'refused' => $refused], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), "\n";
+echo json_encode($cases, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), "\n";

@@ -41,7 +41,10 @@ fn codes_are_ints_or_texts() {
         };
         let thrown = Thrown::new(class.as_str(), "", 0).with_code(code.clone());
         assert!(thrown.get_code().identical(&code), "{class}");
-        assert_eq!(thrown.code, if let Value::Int(int) = code { int } else { 0 });
+        assert_eq!(
+            thrown.code,
+            if let Value::Int(int) = code { int } else { 0 }
+        );
         let object = Exception {
             class,
             code: code.clone(),

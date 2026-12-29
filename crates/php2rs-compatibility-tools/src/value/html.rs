@@ -104,6 +104,67 @@ pub fn htmlspecialchars_with(
     out
 }
 
+/// `htmlentities($string, $flags, 'UTF-8', double_encode: false)` with the
+/// flag for `quotes`: a reference stays as it is, and a string that is not
+/// valid UTF-8 gives `''`.
+pub fn htmlentities_once(s: &[u8], quotes: Quotes) -> Vec<u8> {
+    let Ok(text) = str::from_utf8(s) else {
+        return Vec::new();
+    };
+    let mut out = Vec::with_capacity(s.len());
+    for (at, c) in text.char_indices() {
+        let name = match c {
+            '&' if is_reference(&s[at + 1..]) => None,
+            '"' if quotes == Quotes::None => None,
+            '\'' if quotes == Quotes::Both => Some(&b"#039"[..]),
+            c => entity_name(c),
+        };
+        if let Some(name) = name {
+            out.push(b'&');
+            out.extend_from_slice(name);
+            out.push(b';');
+        } else {
+            out.extend_from_slice(c.encode_utf8(&mut [0; 4]).as_bytes());
+        }
+    }
+    out
+}
+
+/// Whether `rest`, after a `&`, is the rest of a reference: to an entity of
+/// HTML 4.01, or to any number up to U+10FFFF.
+fn is_reference(rest: &[u8]) -> bool {
+    let Some(end) = rest.iter().position(|&byte| byte == b';') else {
+        return false;
+    };
+    let (digits, radix) = match &rest[..end] {
+        [b'#', b'x' | b'X', digits @ ..] => (digits, 16),
+        [b'#', digits @ ..] => (digits, 10),
+        name => {
+            return ENTITIES
+                .binary_search_by(|(entity, _)| (*entity).cmp(name))
+                .is_ok();
+        }
+    };
+    !digits.is_empty()
+        && digits
+            .iter()
+            .try_fold(0_u32, |value, &digit| {
+                let value = value * radix + char::from(digit).to_digit(radix)?;
+                (value <= 0x10_ffff).then_some(value)
+            })
+            .is_some()
+}
+
+fn entity_name(c: char) -> Option<&'static [u8]> {
+    if c.is_ascii() && !matches!(c, '"' | '&' | '<' | '>') {
+        return None;
+    }
+    ENTITIES
+        .iter()
+        .find(|(_, code)| *code == u32::from(c))
+        .map(|(name, _)| *name)
+}
+
 /// How many bytes PHP takes as one invalid sequence at the start of
 /// `bytes`, which is not valid there: a lead byte takes the bytes of its
 /// sequence with it, up to one that can start a character. Rust's
