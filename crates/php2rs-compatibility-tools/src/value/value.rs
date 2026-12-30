@@ -102,6 +102,13 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
         Vec::new()
     }
 
+    /// Whether all objects of this [`PhpObject::class`] have the same
+    /// [`PhpObject::methods`], as in PHP. A caller can then read them one
+    /// time for the class. By default this is not known.
+    fn methods_are_of_class(&self) -> bool {
+        false
+    }
+
     /// `$object->$name(...$arguments)` for a public method (PHP matches
     /// method names without case); `None` when there is no such method.
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
@@ -120,7 +127,13 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
     /// (`isset()` semantics: a null property reads as unset); `None` when
     /// there is none.
     fn property(&self, name: &[u8]) -> Option<Value> {
-        self.properties().get(&Key::from_bytes(name)).cloned()
+        self.properties().get_bytes(name).cloned()
+    }
+
+    /// Whether [`PhpObject::properties`] has the property `name`. Override it
+    /// for a class that knows this without an array of all its properties.
+    fn has_property(&self, name: &[u8]) -> bool {
+        self.properties().get_bytes(name).is_some()
     }
 
     /// `isset($object->$name) ? $object->$name : null`, as Twig's

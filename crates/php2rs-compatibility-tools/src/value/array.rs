@@ -392,6 +392,20 @@ impl PhpArray {
         self.0.position(key).map(|i| &self.0.entries[i].1)
     }
 
+    /// `$array[$name]` for the string `name`, as [`Self::get`] with
+    /// [`Key::from_bytes`]. It makes no key in an array of a few entries.
+    pub fn get_bytes(&self, name: &[u8]) -> Option<&Value> {
+        let data = &*self.0;
+        if matches!(data.lookup, Lookup::Scan) && canonical_int(name).is_none() {
+            return data
+                .entries
+                .iter()
+                .find(|(key, _)| matches!(key, Key::Str(held) if held.as_bytes() == name))
+                .map(|(_, value)| value);
+        }
+        self.get(&Key::from_bytes(name))
+    }
+
     pub fn contains_key(&self, key: &Key) -> bool {
         self.0.position(key).is_some()
     }
