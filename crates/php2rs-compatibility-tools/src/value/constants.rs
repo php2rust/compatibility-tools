@@ -29,6 +29,11 @@ impl Registry {
         Self::default()
     }
 
+    /// Whether there are no constants and no enums.
+    pub fn is_empty(&self) -> bool {
+        self.constants.is_empty() && self.enums.is_empty()
+    }
+
     /// PHP's core constants (all fixed but `PHP_EOL`): `PHP_INT_MAX`,
     /// `PHP_INT_MIN`, `PHP_INT_SIZE`, `PHP_FLOAT_*`, `PHP_EOL`, `M_PI`,
     /// `NAN`, `INF`, and `NULL` / `TRUE` / `FALSE`.
