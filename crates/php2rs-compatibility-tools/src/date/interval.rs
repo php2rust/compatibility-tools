@@ -30,11 +30,12 @@
 use super::civil::{Fields, days_in_month};
 use super::datetime::DateTimeImmutable;
 use super::error::DateError;
+use super::methods::call_interval;
 use super::zone::{DateTimeZone, Hint};
 use crate::value::date_interval::DateInterval;
 use crate::value::deep_clone::{DeepCloner, NotInstantiable};
 use crate::value::value::{Object, new_object};
-use crate::value::{Key, PhpArray, PhpObject, PhpString, Value};
+use crate::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 /// What `diff()` returns: the interval and its `days` property. As a PHP
 /// object it is a `DateInterval` whose `days` is that number.
@@ -53,6 +54,14 @@ impl PhpObject for DateDiff {
 
     fn class(&self) -> &str {
         DateInterval::CLASS
+    }
+
+    fn methods(&self) -> Vec<String> {
+        self.interval.methods()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        call_interval(&self.interval, Some(self.days), name, arguments)
     }
 
     /// The properties of the interval, `days` being the number of days.

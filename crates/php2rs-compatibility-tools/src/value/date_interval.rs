@@ -15,10 +15,11 @@
 
 use std::fmt::Write;
 
+use crate::date::methods::call_interval;
 use crate::value::array::PhpArray;
 use crate::value::dateparse::Unsupported;
 use crate::value::string::PhpString;
-use crate::value::value::PhpObject;
+use crate::value::value::{PhpObject, Thrown, Value};
 
 /// A `DateInterval` built from a duration: no `days` (`false`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -62,6 +63,11 @@ impl DateInterval {
     /// %r %a %%`; any other `%x` is copied, as PHP copies it. `%a` is
     /// "(unknown)": an interval built from a duration has no day count.
     pub fn format(&self, format: &str) -> String {
+        self.format_with_days(format, None)
+    }
+
+    /// `format($format)` of an interval with the property `days`.
+    pub(crate) fn format_with_days(&self, format: &str, days: Option<i64>) -> String {
         let mut out = String::new();
         let mut chars = format.chars();
         while let Some(c) = chars.next() {
@@ -86,7 +92,10 @@ impl DateInterval {
                 Some('f') => write!(out, "{}", self.microsecond),
                 Some('R') => write!(out, "{}", if self.invert { '-' } else { '+' }),
                 Some('r') => write!(out, "{}", if self.invert { "-" } else { "" }),
-                Some('a') => write!(out, "(unknown)"),
+                Some('a') => match days {
+                    Some(days) => write!(out, "{days}"),
+                    None => write!(out, "(unknown)"),
+                },
                 Some(other) if other != '%' => write!(out, "%{other}"),
                 Some(_) | None => write!(out, "%"),
             };
@@ -248,6 +257,14 @@ impl DateInterval {
 impl PhpObject for DateInterval {
     fn class(&self) -> &str {
         Self::CLASS
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["format".to_owned()]
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        call_interval(self, None, name, arguments)
     }
 
     fn properties(&self) -> PhpArray {

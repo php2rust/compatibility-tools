@@ -113,6 +113,28 @@ impl DateTimeImmutable {
         self.apply(relative, &interval.text)
     }
 
+    /// `sub($interval)` for an interval made by `createFromDateString()`.
+    /// PHP refuses the names of days with a warning and keeps the date.
+    pub fn sub_relative(&self, interval: &RelativeInterval) -> Result<Self, DateError> {
+        if interval.has_day_name() {
+            return Err(DateError::unsupported("sub() of", &interval.text));
+        }
+        let mut relative = interval.relative;
+        relative.day_of = DayOf::None;
+        for part in [
+            &mut relative.year,
+            &mut relative.month,
+            &mut relative.day,
+            &mut relative.hour,
+            &mut relative.minute,
+            &mut relative.second,
+            &mut relative.microsecond,
+        ] {
+            *part = -*part;
+        }
+        self.apply(relative, &interval.text)
+    }
+
     /// The date after this one in a `DatePeriod` of an interval made by
     /// `createFromDateString()`.
     pub fn period_step(&self, interval: &RelativeInterval) -> Result<Self, DateError> {
