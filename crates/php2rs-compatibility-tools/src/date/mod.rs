@@ -16,6 +16,7 @@ mod error;
 mod format;
 pub(crate) mod from_format;
 mod interval;
+pub(crate) mod methods;
 pub mod object;
 mod parse;
 pub mod period;

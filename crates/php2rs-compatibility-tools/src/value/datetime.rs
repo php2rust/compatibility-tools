@@ -11,14 +11,15 @@
 
 use std::cell::RefCell;
 use std::cmp::Ordering;
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::date;
+use crate::date::methods::{self, Answer, METHODS};
 use crate::date::zone::{DateTimeZone, Hint};
 use crate::date::{civil, object as date_object};
 use crate::value::array::PhpArray;
 use crate::value::clock;
-use crate::value::value::{PhpObject, Value};
+use crate::value::value::{PhpObject, Thrown, Value};
 
 /// A `DateTimeZone`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -346,21 +347,44 @@ impl PhpObject for DateTimeImmutable {
         date_properties(self)
     }
 
+    fn methods(&self) -> Vec<String> {
+        METHODS.map(str::to_owned).to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let answer = methods::call(
+            Self::CLASS,
+            &date::DateTimeImmutable::from(self),
+            name,
+            arguments,
+        )?;
+        Some(answer.map(|answer| match answer {
+            Answer::Value(value) => value,
+            Answer::Changed(date) => Self::from(&date).object(),
+        }))
+    }
+
     fn compare_to(&self, other: &dyn PhpObject) -> Option<Ordering> {
         Some(instant(self)?.cmp(&instant(other)?))
     }
 }
 
 /// A mutable `DateTime`: one object whose instant and zone methods such
-/// as `setTimezone()` change in place (`clone` gives a new object).
-#[derive(Debug)]
-pub struct DateTime(Mutex<DateTimeImmutable>);
+/// as `setTimezone()` change in place (PHP's `clone` is
+/// [`DateTime::deep_clone`]). A Rust clone is another handle of the same date.
+#[derive(Debug, Clone)]
+#[expect(
+    clippy::disallowed_types,
+    reason = "a method that changes the date gives an object with the same date"
+)]
+pub struct DateTime(Arc<Mutex<DateTimeImmutable>>);
 
 impl DateTime {
     pub const CLASS: &'static str = "DateTime";
 
-    pub const fn new(date: DateTimeImmutable) -> Self {
-        Self(Mutex::new(date))
+    #[expect(clippy::disallowed_types, reason = "see the type")]
+    pub fn new(date: DateTimeImmutable) -> Self {
+        Self(Arc::new(Mutex::new(date)))
     }
 
     /// A new `DateTime` object holding `date`.
@@ -425,6 +449,26 @@ impl PhpObject for DateTime {
 
     fn properties(&self) -> PhpArray {
         date_properties(&self.get())
+    }
+
+    fn methods(&self) -> Vec<String> {
+        METHODS.map(str::to_owned).to_vec()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let answer = methods::call(
+            Self::CLASS,
+            &date::DateTimeImmutable::from(&self.get()),
+            name,
+            arguments,
+        )?;
+        Some(answer.map(|answer| match answer {
+            Answer::Value(value) => value,
+            Answer::Changed(date) => {
+                self.set((&date).into());
+                Value::new_object(self.clone())
+            }
+        }))
     }
 
     fn compare_to(&self, other: &dyn PhpObject) -> Option<Ordering> {

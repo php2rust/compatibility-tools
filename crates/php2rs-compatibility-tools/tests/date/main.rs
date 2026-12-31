@@ -9,6 +9,7 @@ mod from_format;
 mod gap;
 mod intervals;
 mod list_identifiers;
+mod methods;
 mod objects;
 mod period;
 mod php_date;

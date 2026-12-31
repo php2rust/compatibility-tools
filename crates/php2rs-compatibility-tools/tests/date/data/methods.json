@@ -1,0 +1,1130 @@
+[
+    {
+        "name": "setTimezone",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setTimezone",
+                {
+                    "zone": "Asia/Tokyo"
+                }
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2023-01-31 19:20:30.500000 Asia/Tokyo"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setTimezone of a text",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setTimezone",
+                "Asia/Tokyo"
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "DateTimeImmutable::setTimezone(): Argument #1 ($timezone) must be of type DateTimeZone, string given"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "modify",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "modify",
+                "+1 month"
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2023-03-03 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "modify and format",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "modify",
+                "last day of next month"
+            ],
+            [
+                "format",
+                "l j F Y"
+            ]
+        ],
+        "result": "Tuesday 28 February 2023",
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "modify, wrong",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "modify",
+                "Bad Date"
+            ]
+        ],
+        "error": [
+            "DateMalformedStringException",
+            "DateTimeImmutable::modify(): Failed to parse time string (Bad Date) at position 0 (B): The timezone could not be found in the database"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "modify of a number",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "modify",
+                []
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "DateTimeImmutable::modify(): Argument #1 ($modifier) must be of type string, array given"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setTimestamp",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setTimestamp",
+                86400
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "1970-01-02 00:00:00.000000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setTimestamp of a text",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setTimestamp",
+                "x"
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "DateTimeImmutable::setTimestamp(): Argument #1 ($timestamp) must be of type int, string given"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setDate",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setDate",
+                2024,
+                2,
+                30
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2024-03-01 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setDate without a day",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setDate",
+                2024,
+                2
+            ]
+        ],
+        "error": [
+            "ArgumentCountError",
+            "DateTimeImmutable::setDate() expects exactly 3 arguments, 2 given"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setISODate",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setISODate",
+                2024,
+                5
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2024-01-29 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setISODate with a day",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setISODate",
+                2024,
+                5,
+                7
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2024-02-04 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setTime",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setTime",
+                25,
+                61
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2023-02-01 02:01:00.000000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setTime with all parts",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setTime",
+                1,
+                2,
+                3,
+                4
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2023-01-31 01:02:03.000004 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setTime of a text",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setTime",
+                "7",
+                5
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2023-01-31 07:05:00.000000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setMicrosecond",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setMicrosecond",
+                42
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.000042 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setMicrosecond, wrong",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "setMicrosecond",
+                1000000
+            ]
+        ],
+        "error": [
+            "DateRangeError",
+            "DateTimeImmutable::setMicrosecond(): Argument #1 ($microsecond) must be between 0 and 999999, 1000000 given"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "add",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "add",
+                {
+                    "interval": "P1M2DT3H"
+                }
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2023-03-05 13:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "add twice",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "add",
+                {
+                    "interval": "P1D"
+                }
+            ],
+            [
+                "add",
+                {
+                    "interval": "P1D"
+                }
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2023-02-02 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "add of a text",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "add",
+                "P1D"
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "DateTimeImmutable::add(): Argument #1 ($interval) must be of type DateInterval, string given"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "add of a relative interval",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "add",
+                {
+                    "text": "3 days 2 hours"
+                }
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2023-02-03 12:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "add of a weekday",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "add",
+                {
+                    "text": "next monday"
+                }
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2023-02-06 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "sub",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "sub",
+                {
+                    "interval": "P1Y2M"
+                }
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2021-12-01 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "sub of a relative interval",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "sub",
+                {
+                    "text": "3 days"
+                }
+            ]
+        ],
+        "result": [
+            "DateTimeImmutable",
+            "2023-01-28 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "diff",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "diff",
+                {
+                    "date": "2024-03-05 12:00"
+                }
+            ]
+        ],
+        "result": [
+            "DateInterval",
+            "+ 1 1 3 1 39 29 500000 399"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "diff of an earlier date",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "diff",
+                {
+                    "date": "2019-12-31"
+                }
+            ]
+        ],
+        "result": [
+            "DateInterval",
+            "- 3 1 0 10 20 30 500000 1127"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "absolute diff",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "diff",
+                {
+                    "date": "2019-12-31"
+                },
+                true
+            ]
+        ],
+        "result": [
+            "DateInterval",
+            "+ 3 1 0 10 20 30 500000 1127"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "diff and format",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "diff",
+                {
+                    "date": "2024-03-05"
+                }
+            ],
+            [
+                "format",
+                "%a days, %R%m months, %%"
+            ]
+        ],
+        "result": "398 days, +1 months, %",
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "diff of a text",
+        "class": "DateTimeImmutable",
+        "calls": [
+            [
+                "diff",
+                "2024-03-05"
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "DateTimeImmutable::diff(): Argument #1 ($targetObject) must be of type DateTimeInterface, string given"
+        ],
+        "date": [
+            "DateTimeImmutable",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setTimezone",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setTimezone",
+                {
+                    "zone": "Asia/Tokyo"
+                }
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2023-01-31 19:20:30.500000 Asia/Tokyo"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 19:20:30.500000 Asia/Tokyo"
+        ]
+    },
+    {
+        "name": "setTimezone of a text",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setTimezone",
+                "Asia/Tokyo"
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "DateTime::setTimezone(): Argument #1 ($timezone) must be of type DateTimeZone, string given"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "modify",
+        "class": "DateTime",
+        "calls": [
+            [
+                "modify",
+                "+1 month"
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2023-03-03 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2023-03-03 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "modify and format",
+        "class": "DateTime",
+        "calls": [
+            [
+                "modify",
+                "last day of next month"
+            ],
+            [
+                "format",
+                "l j F Y"
+            ]
+        ],
+        "result": "Tuesday 28 February 2023",
+        "date": [
+            "DateTime",
+            "2023-02-28 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "modify, wrong",
+        "class": "DateTime",
+        "calls": [
+            [
+                "modify",
+                "Bad Date"
+            ]
+        ],
+        "error": [
+            "DateMalformedStringException",
+            "DateTime::modify(): Failed to parse time string (Bad Date) at position 0 (B): The timezone could not be found in the database"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "modify of a number",
+        "class": "DateTime",
+        "calls": [
+            [
+                "modify",
+                []
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "DateTime::modify(): Argument #1 ($modifier) must be of type string, array given"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setTimestamp",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setTimestamp",
+                86400
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "1970-01-02 00:00:00.000000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "1970-01-02 00:00:00.000000 UTC"
+        ]
+    },
+    {
+        "name": "setTimestamp of a text",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setTimestamp",
+                "x"
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "DateTime::setTimestamp(): Argument #1 ($timestamp) must be of type int, string given"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setDate",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setDate",
+                2024,
+                2,
+                30
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2024-03-01 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2024-03-01 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setDate without a day",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setDate",
+                2024,
+                2
+            ]
+        ],
+        "error": [
+            "ArgumentCountError",
+            "DateTime::setDate() expects exactly 3 arguments, 2 given"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setISODate",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setISODate",
+                2024,
+                5
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2024-01-29 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2024-01-29 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setISODate with a day",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setISODate",
+                2024,
+                5,
+                7
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2024-02-04 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2024-02-04 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "setTime",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setTime",
+                25,
+                61
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2023-02-01 02:01:00.000000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2023-02-01 02:01:00.000000 UTC"
+        ]
+    },
+    {
+        "name": "setTime with all parts",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setTime",
+                1,
+                2,
+                3,
+                4
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2023-01-31 01:02:03.000004 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 01:02:03.000004 UTC"
+        ]
+    },
+    {
+        "name": "setTime of a text",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setTime",
+                "7",
+                5
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2023-01-31 07:05:00.000000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 07:05:00.000000 UTC"
+        ]
+    },
+    {
+        "name": "setMicrosecond",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setMicrosecond",
+                42
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2023-01-31 10:20:30.000042 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.000042 UTC"
+        ]
+    },
+    {
+        "name": "setMicrosecond, wrong",
+        "class": "DateTime",
+        "calls": [
+            [
+                "setMicrosecond",
+                1000000
+            ]
+        ],
+        "error": [
+            "DateRangeError",
+            "DateTime::setMicrosecond(): Argument #1 ($microsecond) must be between 0 and 999999, 1000000 given"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "add",
+        "class": "DateTime",
+        "calls": [
+            [
+                "add",
+                {
+                    "interval": "P1M2DT3H"
+                }
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2023-03-05 13:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2023-03-05 13:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "add twice",
+        "class": "DateTime",
+        "calls": [
+            [
+                "add",
+                {
+                    "interval": "P1D"
+                }
+            ],
+            [
+                "add",
+                {
+                    "interval": "P1D"
+                }
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2023-02-02 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2023-02-02 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "add of a text",
+        "class": "DateTime",
+        "calls": [
+            [
+                "add",
+                "P1D"
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "DateTime::add(): Argument #1 ($interval) must be of type DateInterval, string given"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "add of a relative interval",
+        "class": "DateTime",
+        "calls": [
+            [
+                "add",
+                {
+                    "text": "3 days 2 hours"
+                }
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2023-02-03 12:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2023-02-03 12:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "add of a weekday",
+        "class": "DateTime",
+        "calls": [
+            [
+                "add",
+                {
+                    "text": "next monday"
+                }
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2023-02-06 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2023-02-06 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "sub",
+        "class": "DateTime",
+        "calls": [
+            [
+                "sub",
+                {
+                    "interval": "P1Y2M"
+                }
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2021-12-01 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2021-12-01 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "sub of a relative interval",
+        "class": "DateTime",
+        "calls": [
+            [
+                "sub",
+                {
+                    "text": "3 days"
+                }
+            ]
+        ],
+        "result": [
+            "DateTime",
+            "2023-01-28 10:20:30.500000 UTC"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-28 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "diff",
+        "class": "DateTime",
+        "calls": [
+            [
+                "diff",
+                {
+                    "date": "2024-03-05 12:00"
+                }
+            ]
+        ],
+        "result": [
+            "DateInterval",
+            "+ 1 1 3 1 39 29 500000 399"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "diff of an earlier date",
+        "class": "DateTime",
+        "calls": [
+            [
+                "diff",
+                {
+                    "date": "2019-12-31"
+                }
+            ]
+        ],
+        "result": [
+            "DateInterval",
+            "- 3 1 0 10 20 30 500000 1127"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "absolute diff",
+        "class": "DateTime",
+        "calls": [
+            [
+                "diff",
+                {
+                    "date": "2019-12-31"
+                },
+                true
+            ]
+        ],
+        "result": [
+            "DateInterval",
+            "+ 3 1 0 10 20 30 500000 1127"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "diff and format",
+        "class": "DateTime",
+        "calls": [
+            [
+                "diff",
+                {
+                    "date": "2024-03-05"
+                }
+            ],
+            [
+                "format",
+                "%a days, %R%m months, %%"
+            ]
+        ],
+        "result": "398 days, +1 months, %",
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    },
+    {
+        "name": "diff of a text",
+        "class": "DateTime",
+        "calls": [
+            [
+                "diff",
+                "2024-03-05"
+            ]
+        ],
+        "error": [
+            "TypeError",
+            "DateTime::diff(): Argument #1 ($targetObject) must be of type DateTimeInterface, string given"
+        ],
+        "date": [
+            "DateTime",
+            "2023-01-31 10:20:30.500000 UTC"
+        ]
+    }
+]
