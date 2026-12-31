@@ -186,6 +186,11 @@ path = "tests/regex/match_all.rs"
 required-features = ["regex"]
 
 [[test]]
+name = "regex_replace"
+path = "tests/regex/replace.rs"
+required-features = ["regex"]
+
+[[test]]
 name = "regex_more_syntax"
 path = "tests/regex/more_syntax.rs"
 required-features = ["regex"]
