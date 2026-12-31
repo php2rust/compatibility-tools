@@ -256,3 +256,30 @@ fn json_encode_hex_tag() {
         )
     );
 }
+
+/// An object with a private property, as code outside the class sees it.
+#[derive(Debug)]
+struct WithSecret;
+
+impl PhpObject for WithSecret {
+    fn class(&self) -> &'static str {
+        "WithSecret"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::from_iter([("name", "Ada".into()), ("secret", "hash".into())])
+    }
+
+    fn public_properties(&self) -> PhpArray {
+        PhpArray::from_iter([("name", "Ada".into())])
+    }
+}
+
+#[test]
+fn json_encode_writes_only_the_public_properties() {
+    let encoded = encode(&Value::new_object(WithSecret), 0, 512);
+    assert_eq!(
+        Ok(Some(r#"{"name":"Ada"}"#.to_owned())),
+        encoded.map(|encoded| encoded.json)
+    );
+}

@@ -31,6 +31,21 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
     /// `get_object_vars()` list them for public properties.
     fn properties(&self) -> PhpArray;
 
+    /// The properties that code outside the class can read, which
+    /// `json_encode()` writes. By default they are those of
+    /// [`PhpObject::properties`] without a mangled name (one that starts with
+    /// NUL). A class whose `properties()` gives its private properties by
+    /// their plain names has to leave them out here.
+    fn public_properties(&self) -> PhpArray {
+        let mut public = PhpArray::new();
+        for (name, value) in self.properties().iter() {
+            if !matches!(name, Key::Str(name) if name.as_bytes().first() == Some(&0)) {
+                public.insert(name.clone(), value.clone());
+            }
+        }
+        public
+    }
+
     /// `serialize()` for a class that implements `\Serializable`: the
     /// payload, which `serialize()` writes as `C:`; `None` for any other
     /// class.
