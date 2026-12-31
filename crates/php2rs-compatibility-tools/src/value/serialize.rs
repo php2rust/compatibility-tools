@@ -28,6 +28,7 @@ use std::collections::HashMap;
     reason = "a constructor is registered once and shared by every copy of the class table"
 )]
 use std::sync::Arc;
+use std::sync::{LazyLock, PoisonError, RwLock};
 use std::{fmt, ptr, str};
 
 use crate::value::array::{Key, PhpArray};
@@ -112,6 +113,34 @@ impl Classes {
         let lower = String::from_utf8_lossy(class).to_ascii_lowercase();
         self.allowed.get(&lower)
     }
+}
+
+/// The classes that each crate of the program declares.
+static DECLARED: LazyLock<RwLock<Classes>> = LazyLock::new(RwLock::default);
+
+/// Defines a class for the whole program, as a class that PHP's autoloader
+/// can find. Only [`Unserializer::allow_all`] uses it: a list of allowed
+/// classes stays the limit where there is one.
+///
+/// A component that stores its objects through an interface of another one
+/// (a rate limiter in a cache pool) declares them here, because it cannot
+/// add them to the classes of that component.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "each edit adds one whole entry, so a poisoned lock holds a usable table"
+)]
+pub fn declare_class(class: &str, constructor: TryConstructor) {
+    let mut declared = DECLARED.write().unwrap_or_else(PoisonError::into_inner);
+    declared.allow_with_try(class, constructor);
+}
+
+#[expect(
+    clippy::disallowed_methods,
+    reason = "each edit adds one whole entry, so a poisoned lock holds a usable table"
+)]
+fn declared(class: &[u8]) -> Option<(String, Build)> {
+    let declared = DECLARED.read().unwrap_or_else(PoisonError::into_inner);
+    declared.get(class).cloned()
 }
 
 impl fmt::Debug for Classes {
@@ -361,7 +390,8 @@ pub type ClassHook<'a> = &'a dyn Fn(&str) -> Result<(), Thrown>;
 /// default), they are also the allowed ones: an object of another class
 /// becomes `__PHP_Incomplete_Class` and no hook runs. With
 /// [`Unserializer::allow_all`], any class is allowed and `stdClass` is
-/// always defined: for a class that is not defined the autoloader runs,
+/// always defined, as are the classes of [`declare_class`]: for a class
+/// that is not defined the autoloader runs,
 /// then the callback, then the autoloader again, and the object is
 /// incomplete (with the warning PHP gives when the callback did not define
 /// the class). Enum cases are looked up in the constants registry; the
@@ -941,6 +971,9 @@ impl Reader<'_> {
         }
         if name.eq_ignore_ascii_case(StdClass::CLASS.as_bytes()) {
             return Ok(ClassOf::StdClass);
+        }
+        if let Some((canonical, build)) = declared(&name) {
+            return Ok(ClassOf::Defined(canonical, build));
         }
         let text = String::from_utf8_lossy(&name);
         if let Some(autoload) = options.autoload {
