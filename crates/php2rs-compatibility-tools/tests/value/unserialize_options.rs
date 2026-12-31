@@ -18,10 +18,13 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::array::Key;
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::object::{EnumCase, GenericObject};
-use php2rs_compatibility_tools::value::serialize::{Classes, Unfinished, Unserializer};
+use php2rs_compatibility_tools::value::serialize::{
+    Classes, Unfinished, Unserializer, declare_class,
+};
 use php2rs_compatibility_tools::value::{
     PhpArray, PhpObject, Thrown, Value, base64, error_handler, php_array,
 };
+use rstest::rstest;
 use serde_json::{Value as Json, json};
 
 const DATA: &str = include_str!("data/unserialize_options.json");
@@ -265,4 +268,31 @@ fn unserialize_matches_php_with_its_options() {
             "{name}: callback calls"
         );
     }
+}
+
+/// A class that another crate declares is found as with PHP's autoloader:
+/// only where all classes are allowed.
+#[rstest]
+#[case::all_classes(true, "Declared\\ByACrate")]
+#[case::a_list_without_it(false, "__PHP_Incomplete_Class")]
+fn a_declared_class_is_found(#[case] allow_all: bool, #[case] expected: &str) {
+    declare_class(
+        "Declared\\ByACrate",
+        Arc::new(|properties| {
+            Ok(Arc::new(GenericObject::new(
+                "Declared\\ByACrate",
+                properties,
+            )))
+        }),
+    );
+    let (classes, constants) = (Classes::new(), Registry::empty());
+    let mut reader = Unserializer::new(&classes, &constants);
+    if allow_all {
+        reader = reader.allow_all();
+    }
+    let value = reader.unserialize(b"O:17:\"declared\\ByACrate\":0:{}");
+    let Ok(Some(Value::Object(object))) = value else {
+        panic!("no object");
+    };
+    assert_eq!(object.class(), expected);
 }
