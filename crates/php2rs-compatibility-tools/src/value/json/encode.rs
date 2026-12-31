@@ -314,14 +314,7 @@ impl Encoder {
                 return self.value(&serialized);
             }
         }
-        // a name starting with NUL is a mangled (non-public) one
-        let mut properties = PhpArray::new();
-        for (name, property) in object.properties().iter() {
-            if !matches!(name, Key::Str(s) if s.as_bytes().first() == Some(&0)) {
-                properties.insert(name.clone(), property.clone());
-            }
-        }
-        self.members(&properties, false)
+        self.members(&object.public_properties(), false)
     }
 
     /// An array or object: a level deeper.
