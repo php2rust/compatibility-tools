@@ -449,35 +449,74 @@ impl Pcre {
         Ok(out)
     }
 
-    /// `preg_replace($pattern, $replacement, $subject)` with `$n`
-    /// references in the replacement.
+    /// `preg_replace($pattern, $replacement, $subject)`; [`expand`] says
+    /// what the replacement can have.
     pub fn replace(&self, subject: &[u8], replacement: &[u8]) -> Result<Vec<u8>, MatchError> {
-        self.replace_callback(subject, |groups| {
-            let mut out = Vec::new();
-            let mut i = 0;
-            while i < replacement.len() {
-                let c = replacement[i];
-                if (c == b'$' || c == b'\\')
-                    && replacement.get(i + 1).is_some_and(u8::is_ascii_digit)
-                {
-                    let mut j = i + 1;
-                    let mut n = 0usize;
-                    while j < replacement.len() && j < i + 3 && replacement[j].is_ascii_digit() {
-                        n = n * 10 + usize::from(replacement[j] - b'0');
-                        j += 1;
-                    }
-                    if let Some(Some(g)) = groups.get(n) {
-                        out.extend_from_slice(g);
-                    }
-                    i = j;
-                } else {
-                    out.push(c);
-                    i += 1;
-                }
-            }
-            out
-        })
+        self.replace_callback(subject, |groups| expand(replacement, groups))
     }
+
+    /// `preg_replace($pattern, $replacement, $subject, $limit, $count)`: the
+    /// text and the number of replacements. A limit of `None` is PHP's `-1`.
+    pub fn replace_limited(
+        &self,
+        subject: &[u8],
+        replacement: &[u8],
+        limit: Option<usize>,
+    ) -> Result<(Vec<u8>, usize), MatchError> {
+        let mut count = 0;
+        let text = self.replace_callback(subject, |groups| {
+            if limit.is_some_and(|limit| count >= limit) {
+                return groups[0].unwrap_or_default().to_vec();
+            }
+            count += 1;
+            expand(replacement, groups)
+        })?;
+        Ok((text, count))
+    }
+}
+
+/// The replacement of `preg_replace()` for a match: `$1`, `\1` and `${1}`
+/// with one or two digits are the text of a group. A backslash before a
+/// backslash or a `$` is not written, and that character has no meaning then.
+pub fn expand(replacement: &[u8], groups: &[Option<&[u8]>]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(replacement.len());
+    let mut rest = replacement;
+    let mut after_backslash = false;
+    while let Some((&first, following)) = rest.split_first() {
+        if matches!(first, b'\\' | b'$') {
+            if after_backslash {
+                out.pop();
+                out.push(first);
+                rest = following;
+                after_backslash = false;
+                continue;
+            }
+            if let Some((group, length)) = reference(rest) {
+                out.extend_from_slice(groups.get(group).copied().flatten().unwrap_or_default());
+                rest = &rest[length..];
+                continue;
+            }
+        }
+        out.push(first);
+        after_backslash = first == b'\\';
+        rest = following;
+    }
+    out
+}
+
+/// `preg_get_backref()`: the number of the group and the length of the
+/// reference at the start of a text that starts with `$` or `\`.
+fn reference(text: &[u8]) -> Option<(usize, usize)> {
+    let in_braces = text.starts_with(b"${");
+    let start = if in_braces { 2 } else { 1 };
+    let digits = text[start..].iter().take(2);
+    let digits: Vec<u8> = digits.copied().take_while(u8::is_ascii_digit).collect();
+    let number = str::from_utf8(&digits).ok()?.parse().ok()?;
+    let end = start + digits.len();
+    if !in_braces {
+        return Some((number, end));
+    }
+    (text.get(end) == Some(&b'}')).then_some((number, end + 1))
 }
 
 impl Translated {
