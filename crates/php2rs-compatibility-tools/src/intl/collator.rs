@@ -20,9 +20,9 @@ pub enum CollatorError {
     /// PHP's `IntlException("Constructor failed")`: ICU cannot read the
     /// locale.
     ConstructorFailed,
-    /// A `_POSIX` locale (`en_US_POSIX`, ICU's default without `LANG`):
-    /// ICU4X has no POSIX collation (ASCII in code point order), so it is
-    /// refused rather than sorted differently. Not a PHP error.
+    /// No constructor gives this error now: ICU4X has the collation of
+    /// `en_US_POSIX`. It is here because the ports of `symfony/intl` and
+    /// `twig/intl-extra` name it.
     PosixUnsupported,
 }
 
@@ -116,10 +116,12 @@ fn icu_locale(locale: &str) -> Option<IcuLocale> {
             tag.push_str(value);
         }
     }
-    let mut extensions = Vec::new();
+    // ICU4X has the collation of `en_US_POSIX` (ASCII in the order of the
+    // code points) under the variant, and not under the extension `va`.
     if get("variant0").is_some_and(|v| v.eq_ignore_ascii_case("POSIX")) {
-        extensions.push("va-posix".to_owned());
+        tag.push_str("-posix");
     }
+    let mut extensions = Vec::new();
     if let Some((_, keywords)) = locale.split_once('@') {
         for keyword in keywords.split(';') {
             if let Some((key, value)) = keyword.split_once('=')
@@ -151,15 +153,6 @@ impl Collator {
             locale.to_owned()
         };
         let icu = icu_locale(&locale).ok_or(CollatorError::ConstructorFailed)?;
-        if icu
-            .extensions
-            .unicode
-            .keywords
-            .get(&icu_locale_core::extensions::unicode::key!("va"))
-            .is_some()
-        {
-            return Err(CollatorError::PosixUnsupported);
-        }
         let inner =
             CollatorBorrowed::try_new(CollatorPreferences::from(&icu), CollatorOptions::default())
                 .map_err(|_| CollatorError::ConstructorFailed)?;
