@@ -16,7 +16,7 @@ use std::sync::{LazyLock, PoisonError, RwLock, RwLockWriteGuard};
 use crate::value::array::{Key, PhpArray};
 use crate::value::deep_clone::{DeepCloner, NotInstantiable};
 use crate::value::ops::to_int;
-use crate::value::reflection::{ClassInfo, DynamicProperties, PropertyStore};
+use crate::value::reflection::{ClassInfo, DynamicProperties, MethodInfo, PropertyStore};
 use crate::value::string::PhpString;
 use crate::value::value::{Object, PhpObject, Thrown, Value, new_object};
 
@@ -756,7 +756,10 @@ pub type ClosureFn = dyn Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync;
     reason = "a PHP closure is an object: copies of the value share the instance"
 )]
 #[derive(Clone)]
-pub struct Closure(Arc<ClosureFn>);
+pub struct Closure {
+    function: Arc<ClosureFn>,
+    reflection: Option<Arc<MethodInfo>>,
+}
 
 impl Closure {
     pub const CLASS: &'static str = "Closure";
@@ -766,13 +769,35 @@ impl Closure {
         Self::throwing(move |arguments| Ok(f(arguments)))
     }
 
+    /// The closure with what `new \ReflectionFunction($closure)` tells: its
+    /// parameters and its return type. A closure that Rust code makes does
+    /// not know them by itself. They change nothing in a call.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "a PHP closure is an object: copies of the value share the instance"
+    )]
+    #[must_use]
+    pub fn with_reflection(mut self, function: MethodInfo) -> Self {
+        self.reflection = Some(Arc::new(function));
+        self
+    }
+
+    /// `new \ReflectionFunction($closure)`, when the code that made the
+    /// closure gave it ([`Self::with_reflection`]).
+    pub fn reflection(&self) -> Option<&MethodInfo> {
+        self.reflection.as_deref()
+    }
+
     /// A closure that can throw.
     #[expect(
         clippy::disallowed_types,
         reason = "a PHP closure is an object: copies of the value share the instance"
     )]
     pub fn throwing(f: impl Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync + 'static) -> Self {
-        Self(Arc::new(f))
+        Self {
+            function: Arc::new(f),
+            reflection: None,
+        }
     }
 
     /// A closure that does not throw, as a value.
@@ -789,7 +814,7 @@ impl Closure {
 
     /// `$closure(...$arguments)`: what the function returns or throws.
     pub fn call(&self, arguments: &[Value]) -> Result<Value, Thrown> {
-        (self.0)(arguments)
+        (self.function)(arguments)
     }
 }
 

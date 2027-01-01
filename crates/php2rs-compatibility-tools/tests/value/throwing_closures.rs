@@ -9,6 +9,7 @@ use std::sync::mpsc;
 
 use php2rs_compatibility_tools::value::filter::{FILTER_CALLBACK, FilterError, filter_var};
 use php2rs_compatibility_tools::value::object::Closure;
+use php2rs_compatibility_tools::value::reflection::{MethodInfo, ParameterInfo};
 use php2rs_compatibility_tools::value::{
     Object, PhpArray, PhpObject, PhpString, Thrown, Value, json,
 };
@@ -162,4 +163,22 @@ fn equality_ignores_the_object() {
     assert_eq!(plain, with_object);
     assert!(plain.object.is_none());
     assert_ne!(with_object, Thrown::new("RangeException", "other", 7));
+}
+
+/// A closure knows its parameters only when the code that made it gave
+/// them; a call stays the same.
+#[test]
+fn a_closure_gives_its_reflection() {
+    let parameter = ParameterInfo::new("steps").typed("int");
+    let info = MethodInfo::new("total").parameter(parameter);
+    let closure = Closure::new(|arguments| arguments[0].clone()).with_reflection(info.clone());
+    let copy = Value::new_object(closure);
+    let closure = copy.as_object().unwrap().downcast_ref::<Closure>().unwrap();
+    assert_eq!(
+        (
+            closure.reflection(),
+            closure.call(&[Value::Int(2)]).unwrap()
+        ),
+        (Some(&info), Value::Int(2))
+    );
 }
