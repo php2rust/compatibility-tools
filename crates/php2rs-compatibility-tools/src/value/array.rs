@@ -25,10 +25,12 @@
 
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, hash_map};
+use std::hash::{BuildHasher, RandomState};
 use std::ops::Deref;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 use std::{cmp, error, fmt, iter, mem, slice, str};
+
+use hashbrown::hash_table::{Entry, HashTable};
 
 use crate::value::numeric;
 use crate::value::string::PhpString;
@@ -183,6 +185,36 @@ enum Next {
 /// that is not), and there is no index to fill and to copy.
 const MAX_SCANNED: usize = 12;
 
+/// The hash of a key in an index. Its seed is new in each process, so nobody
+/// can prepare keys that all have the same hash.
+static HASHER: LazyLock<ahash::RandomState> = LazyLock::new(|| {
+    let seed = |number: u64| RandomState::new().hash_one(number);
+    ahash::RandomState::with_seeds(seed(0), seed(1), seed(2), seed(3))
+});
+
+/// The positions of entries, found by the hashes of their keys. The keys are
+/// only in the entries, so a copy of an index copies only numbers.
+#[derive(Clone)]
+struct Index(HashTable<usize>);
+
+impl Index {
+    /// The index of these entries, each with another key.
+    fn new(entries: &[(Key, Value)], capacity: usize) -> Self {
+        let mut positions = HashTable::with_capacity(capacity);
+        for (position, (key, _)) in entries.iter().enumerate() {
+            positions.insert_unique(HASHER.hash_one(key), position, |&held| {
+                HASHER.hash_one(&entries[held].0)
+            });
+        }
+        Self(positions)
+    }
+
+    fn position(&self, entries: &[(Key, Value)], key: &Key) -> Option<usize> {
+        let is_key = |&held: &usize| entries[held].0 == *key;
+        self.0.find(HASHER.hash_one(key), is_key).copied()
+    }
+}
+
 /// How an array finds the entry of a key.
 #[derive(Clone, Default)]
 enum Lookup {
@@ -193,7 +225,7 @@ enum Lookup {
     /// At most [`MAX_SCANNED`] entries: the keys are compared one by one.
     Scan,
     /// The position of each key in the entries.
-    Index(HashMap<Key, usize>),
+    Index(Index),
 }
 
 #[derive(Clone, Default)]
@@ -212,7 +244,7 @@ impl Data {
                 (position < self.entries.len()).then_some(position)
             }
             Lookup::Scan => self.entries.iter().position(|(held, _)| held == key),
-            Lookup::Index(index) => index.get(key).copied(),
+            Lookup::Index(index) => index.position(&self.entries, key),
         }
     }
 
@@ -223,10 +255,7 @@ impl Data {
         }
         // Room for as many keys as the entries have room for, so an array
         // made with its capacity fills the index without a second table.
-        let mut index = HashMap::with_capacity(self.entries.capacity());
-        let keys = self.entries.iter().map(|(key, _)| key.clone());
-        index.extend(keys.zip(0..));
-        Lookup::Index(index)
+        Lookup::Index(Index::new(&self.entries, self.entries.capacity()))
     }
 
     /// Adds the entry of a key that the array does not have. The array has
@@ -421,15 +450,19 @@ impl PhpArray {
                 _ => i.checked_add(1).map_or(Next::Occupied, Next::At),
             };
         }
-        if let Lookup::Index(index) = &mut data.lookup {
+        if let Lookup::Index(Index(positions)) = &mut data.lookup {
             // One hash of the key finds the entry, or the place of a new one.
-            match index.entry(key) {
-                hash_map::Entry::Occupied(entry) => {
-                    data.entries[*entry.get()].1 = value;
-                }
-                hash_map::Entry::Vacant(entry) => {
-                    data.entries.push((entry.key().clone(), value));
-                    entry.insert(data.entries.len() - 1);
+            let entries = &mut data.entries;
+            let place = positions.entry(
+                HASHER.hash_one(&key),
+                |&held| entries[held].0 == key,
+                |&held| HASHER.hash_one(&entries[held].0),
+            );
+            match place {
+                Entry::Occupied(place) => entries[*place.get()].1 = value,
+                Entry::Vacant(place) => {
+                    place.insert(entries.len());
+                    entries.push((key, value));
                 }
             }
         } else if let Some(position) = data.position(&key) {
@@ -461,13 +494,17 @@ impl PhpArray {
     pub fn remove(&mut self, key: &Key) -> Option<Value> {
         let position = self.0.position(key)?;
         let data = self.data();
+        if let Lookup::Index(Index(positions)) = &mut data.lookup
+            && let Ok(place) = positions.find_entry(HASHER.hash_one(key), |&held| held == position)
+        {
+            place.remove();
+        }
         let (_, value) = data.entries.remove(position);
         // The entries before the last one keep their positions.
         let was_last = position == data.entries.len();
-        if let Lookup::Index(index) = &mut data.lookup {
-            index.remove(key);
+        if let Lookup::Index(Index(positions)) = &mut data.lookup {
             if !was_last {
-                for held in index.values_mut().filter(|held| **held > position) {
+                for held in positions.iter_mut().filter(|held| **held > position) {
                     *held -= 1;
                 }
             }
@@ -615,6 +652,9 @@ impl PhpArray {
     /// `$this += $other`: the keys of `other` not in `self`, appended in
     /// `other`'s order.
     pub fn union(&mut self, other: &Self) {
+        if self.len() < other.len() {
+            self.data().entries.reserve(other.len());
+        }
         for (key, value) in other.iter() {
             if !self.contains_key(key) {
                 self.insert(key.clone(), value.clone());
@@ -638,11 +678,7 @@ impl PhpArray {
         let data = self.data();
         data.entries.sort_by(|(a, _), (b, _)| compare_keys(a, b));
         if let Lookup::Index(index) = &mut data.lookup {
-            for (position, (key, _)) in data.entries.iter().enumerate() {
-                if let Some(held) = index.get_mut(key) {
-                    *held = position;
-                }
-            }
+            *index = Index::new(&data.entries, data.entries.capacity());
         }
     }
 }
@@ -948,7 +984,7 @@ mod lookup_tests {
         let Lookup::Index(index) = &array.0.lookup else {
             panic!("an array of 40 string keys has an index");
         };
-        assert!(index.capacity() >= 40);
+        assert!(index.0.capacity() >= 40);
         assert_eq!(array.len(), 40);
     }
 

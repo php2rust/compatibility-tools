@@ -20,7 +20,7 @@ autotests = false
 [features]
 default = []
 # One feature for each module.
-value = ["dep:getrandom", "dep:jiff", "dep:regex-automata"]
+value = ["dep:ahash", "dep:getrandom", "dep:hashbrown", "dep:jiff", "dep:regex-automata"]
 regex = ["dep:fancy-regex"]
 # The patterns that `regex` does not translate, run by the C library PCRE2.
 regex-pcre2 = ["regex", "dep:pcre2"]
@@ -76,6 +76,11 @@ test-support = ["dep:serde_json"]
 vectors = ["value", "dep:serde_json"]
 
 [dependencies]
+# value: the index of an array. The keys can come from a request, so the hash
+# must have a secret seed; ahash is made for that, and it is faster than the
+# SipHash of the standard library. Only hashbrown has a table of positions.
+ahash = { version = "0.8.17", default-features = false, features = ["std"], optional = true }
+hashbrown = { version = "0.17.1", default-features = false, optional = true }
 # value: random_bytes() and random_int().
 getrandom = { version = "0.4.3", optional = true }
 # value, date, intl-format: IANA time zones from the bundled tzdb, so the
