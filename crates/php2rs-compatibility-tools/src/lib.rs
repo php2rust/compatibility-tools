@@ -17,6 +17,9 @@ pub mod dom;
 #[cfg(feature = "dom-html")]
 #[forbid(unsafe_code)]
 pub mod dom_html;
+#[cfg(feature = "embedded-files")]
+#[forbid(unsafe_code)]
+pub mod embedded_files;
 #[cfg(feature = "hash")]
 #[forbid(unsafe_code)]
 pub mod hash;

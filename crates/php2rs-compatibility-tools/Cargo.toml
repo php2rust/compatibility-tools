@@ -58,6 +58,7 @@ intl-format = [
 ]
 dom = []
 dom-html = ["dep:encoding_rs"]
+embedded-files = []
 curl = ["value", "dep:curl", "dep:curl-sys", "dep:openssl-probe", "dep:parking_lot"]
 http-stream = [
     "hash",
@@ -229,6 +230,11 @@ required-features = ["dom", "vectors"]
 name = "dom_html"
 path = "tests/dom_html/main.rs"
 required-features = ["dom-html", "vectors"]
+
+[[test]]
+name = "embedded_files"
+path = "tests/embedded_files/main.rs"
+required-features = ["embedded-files"]
 
 [[test]]
 name = "curl"
