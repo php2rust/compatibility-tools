@@ -80,7 +80,7 @@ vectors = ["value", "dep:serde_json"]
 # must have a secret seed; ahash is made for that, and it is faster than the
 # SipHash of the standard library. Only hashbrown has a table of positions.
 ahash = { version = "0.8.17", default-features = false, features = ["std"], optional = true }
-hashbrown = { version = "0.17.2", default-features = false, optional = true }
+hashbrown = { version = "0.17.1", default-features = false, optional = true }
 # value: random_bytes() and random_int().
 getrandom = { version = "0.4.3", optional = true }
 # value, date, intl-format: IANA time zones from the bundled tzdb, so the
