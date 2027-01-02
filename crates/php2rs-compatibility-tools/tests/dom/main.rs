@@ -15,6 +15,7 @@ mod schema;
 mod schema_all_extension;
 mod schema_boolean;
 mod schema_extension;
+mod schema_include;
 mod schema_integer;
 mod schema_length;
 mod schema_namechar;

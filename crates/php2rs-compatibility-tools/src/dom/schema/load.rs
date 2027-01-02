@@ -4,7 +4,7 @@
 //! everything else.
 //!
 //! Supported: `schema` (`targetNamespace`, `elementFormDefault`), `import`
-//! through the caller's resolver, global and local `element`
+//! and `include` through the caller's resolver, global and local `element`
 //! (`name`/`ref`, `type` or an anonymous type, `minOccurs` 0 or 1,
 //! `maxOccurs` 1 or `unbounded`, `unique`/`key`/`keyref`), `attribute`
 //! (`name`/`ref`, `type`, `use` optional or required, `default`, `fixed`),
@@ -37,6 +37,9 @@ struct SchemaDoc {
     qualified: bool,
     /// The file name errors carry.
     name: String,
+    /// The namespace of its references that have none: a schema without a
+    /// target namespace takes the one of the schema that includes it.
+    taken: Option<String>,
 }
 
 fn refused(line: u32, what: impl Into<String>) -> SchemaError {
@@ -70,7 +73,7 @@ fn attr<'d>(doc: &'d Document, n: NodeId, name: &str) -> Option<&'d str> {
         .map(|a| a.value.as_str())
 }
 
-/// Phase 1: the main document and its imports.
+/// Phase 1: the main document, its imports and the schemas it includes.
 fn read_docs(
     source: &[u8],
     resolve: &mut dyn FnMut(&str) -> Option<Vec<u8>>,
@@ -95,25 +98,33 @@ fn read_docs(
     let mut docs = Vec::new();
     let first = schema_doc(doc, MEMORY, None)?;
     docs.push(first);
-    let mut seen: HashSet<String> = HashSet::new();
+    // An included schema without a namespace counts once for each namespace
+    // that it gets.
+    let mut seen: HashSet<(String, Option<String>)> = HashSet::new();
     let mut i = 0;
     while i < docs.len() {
-        let mut imports = Vec::new();
+        let mut others = Vec::new();
         {
             let d = &docs[i];
             for c in xsd_children(&d.doc, d.root) {
-                if is_xsd(&d.doc, c, "import") {
+                let is_include = is_xsd(&d.doc, c, "include");
+                if is_include || is_xsd(&d.doc, c, "import") {
                     let line = d.doc.line(c);
-                    let ns = attr(&d.doc, c, "namespace").map(str::to_owned);
-                    let Some(loc) = attr(&d.doc, c, "schemaLocation") else {
-                        return Err(refused(line, "an import without schemaLocation"));
+                    let ns = if is_include {
+                        d.tns.clone()
+                    } else {
+                        attr(&d.doc, c, "namespace").map(str::to_owned)
                     };
-                    imports.push((loc.to_owned(), ns, line));
+                    let Some(loc) = attr(&d.doc, c, "schemaLocation") else {
+                        let element = local(&d.doc, c);
+                        return Err(refused(line, format!("<{element}> without schemaLocation")));
+                    };
+                    others.push((loc.to_owned(), ns, line, is_include));
                 }
             }
         }
-        for (loc, ns, line) in imports {
-            if !seen.insert(loc.clone()) {
+        for (loc, ns, line, is_include) in others {
+            if !seen.insert((loc.clone(), ns.clone())) {
                 continue;
             }
             let Some(bytes) = resolve(&loc) else {
@@ -123,23 +134,28 @@ fn read_docs(
                     column: 0,
                 }));
             };
+            // Schemas can include each other, back to the first one.
+            if is_include && bytes == source && ns == docs[0].tns {
+                continue;
+            }
             let doc = match load_xml(&bytes, LoadOptions::default()) {
                 Ok(Loaded {
                     document: Some(doc),
                     errors,
                 }) if errors.is_empty() => doc,
                 _ => {
-                    return Err(refused(
-                        line,
-                        format!("imported schema \"{loc}\" with errors"),
-                    ));
+                    return Err(refused(line, format!("schema \"{loc}\" with errors")));
                 }
             };
-            let d = schema_doc(doc, &loc, Some(line))?;
+            let mut d = schema_doc(doc, &loc, Some(line))?;
+            if is_include && d.tns.is_none() && ns.is_some() {
+                d.tns.clone_from(&ns);
+                d.taken.clone_from(&ns);
+            }
             if d.tns != ns {
                 return Err(refused(
                     line,
-                    "an import whose namespace is not the document's",
+                    "an import or an include whose namespace is not the document's",
                 ));
             }
             docs.push(d);
@@ -158,7 +174,10 @@ fn schema_doc(
         Some(r) if is_xsd(&doc, r, "schema") => r,
         _ => {
             if let Some(line) = import_line {
-                return Err(refused(line, "an imported document that is not a schema"));
+                return Err(refused(
+                    line,
+                    "an imported or included document that is not a schema",
+                ));
             }
             return Err(SchemaError::Invalid(vec![LibxmlError {
                 level: ErrorLevel::Error,
@@ -190,6 +209,7 @@ fn schema_doc(
         tns,
         qualified,
         name: name.to_owned(),
+        taken: None,
     })
 }
 
@@ -247,7 +267,7 @@ impl B<'_> {
         };
         match self.doc(src.0).lookup_namespace_uri(src.1, prefix) {
             Some(ns) => Ok(QName::new(Some(ns), local)),
-            None if prefix.is_none() => Ok(QName::new(None, local)),
+            None if prefix.is_none() => Ok(QName::new(self.docs[src.0].taken.as_deref(), local)),
             None => Err(self.no(src, format!("undeclared prefix in QName '{value}'"))),
         }
     }
@@ -1173,8 +1193,8 @@ pub(crate) fn parse(
             let comp_name = attr(&sd.doc, c, "name").map(|n| QName::new(sd.tns.as_deref(), n));
             match name.as_str() {
                 "annotation" => {}
-                "import" if !past_imports => {}
-                "include" | "redefine" => return Err(b.no(src, format!("<{name}>"))),
+                "import" | "include" if !past_imports => {}
+                "redefine" => return Err(b.no(src, "<redefine>")),
                 "notation" => return Err(b.no(src, "<notation>")),
                 "element" | "attribute" | "simpleType" | "complexType" | "group"
                 | "attributeGroup" => {
