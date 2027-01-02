@@ -112,6 +112,10 @@ pub(crate) struct Parsed {
     pub relative: Relative,
     pub have_relative: bool,
     pub zone: Option<DateTimeZone>,
+    /// The DST flag of the offset or abbreviation written before an
+    /// identifier (`-05:00 America/New_York`): it stays when the identifier
+    /// replaces the zone, and chooses the time in a fall-back hour.
+    pub dst: Option<bool>,
     /// The text names a zone, also one that does not exist.
     pub have_zone: bool,
     /// The text has a zone, also one inside a time.
@@ -1181,6 +1185,9 @@ impl Scanner {
             _ => zone_name(token.take_while(|b| b != b')')),
         };
         let found = zone.is_some();
+        if let Some(dst) = zone.as_ref().and_then(DateTimeZone::fixed_dst) {
+            self.out.parsed.dst = Some(dst);
+        }
         // An unknown zone after one of a time token leaves that zone without its
         // offset.
         let before = &mut self.out.parsed.zone;

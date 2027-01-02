@@ -154,7 +154,7 @@ impl DateTimeImmutable {
             .or_else(|| timezone.cloned())
             .unwrap_or_else(date_default_timezone_get);
         let hint = match &parsed.zone {
-            Some(z) if z.is_identifier() => Hint::Dst(true),
+            Some(z) if z.is_identifier() => Hint::Dst(parsed.dst.unwrap_or(true)),
             _ => Hint::None,
         };
         // The clock shows the time of the given zone, also for a text with

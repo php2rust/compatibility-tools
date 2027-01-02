@@ -56,9 +56,14 @@ $answer = function (string $format, string $text): array {
     return [$date ? [$date->format('Y-m-d H:i:s.u e'), ((array) $date)['timezone_type']] : null, $errors ?: null];
 };
 
-$fixed = fn (string $format): bool => preg_match('/(?<!\\\\)[!|]/', $format)
-    || (preg_match('/[yYxX]/', $format) && preg_match('/[mnMF]/', $format) && preg_match('/[dj]/', $format) && preg_match('/[HGhgisuv]/', $format))
-    || (preg_match('/[yYxX]/', $format) && preg_match('/z/', $format) && preg_match('/[HGhgisuv]/', $format));
+$fixed = function (string $format): bool {
+    // an escaped character reads no field
+    $format = preg_replace('/\\\\./s', '', $format);
+
+    return preg_match('/[!|]/', $format)
+        || (preg_match('/[yYxX]/', $format) && preg_match('/[mnMF]/', $format) && preg_match('/[dj]/', $format) && preg_match('/[HGhgisuv]/', $format))
+        || (preg_match('/[yYxX]/', $format) && preg_match('/z/', $format) && preg_match('/[HGhgisuv]/', $format));
+};
 
 $cases = [];
 $seen = [];
