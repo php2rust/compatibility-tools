@@ -83,6 +83,23 @@ fn a_ring_stays_until_the_request_ends() {
 }
 
 #[test]
+fn an_object_of_a_cache_keeps_its_value() {
+    request_objects::start();
+    let in_use = request_objects::permanent(new_holder);
+    set(&in_use, new_holder());
+    let object = ring();
+    request_objects::free();
+    let value = in_use.properties().values().next().cloned();
+    assert_eq!(
+        (
+            object.strong_count(),
+            matches!(value, Some(Value::Object(_)))
+        ),
+        (0, true)
+    );
+}
+
+#[test]
 fn a_long_chain_is_freed_without_recursion() {
     request_objects::start();
     let first = new_holder();
