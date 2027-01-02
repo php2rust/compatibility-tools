@@ -6,8 +6,6 @@
 //! A Rust type that stands for a PHP class describes it once, as a
 //! [`ClassInfo`] (usually in a `LazyLock`), and returns it from
 //! [`crate::value::PhpObject::class_info`].
-//!
-//! Upstream: none
 
 use std::iter;
 

@@ -1,10 +1,10 @@
-//! Native lazy ghost property completion (PHP 8.4.27 oracle vectors).
+//! When a native lazy ghost object of PHP counts as initialized.
 //!
 //! This tracks property names, leaving property storage and initialization
 //! callbacks to the owning object. Only declared non-static properties are
 //! supplied by the caller.
-//!
-//! Upstream: none
+
+// Sources: the answers of PHP 8.4.27.
 
 use std::collections::HashSet;
 

@@ -6,8 +6,6 @@
 //! recommendation: `dateTime` values are not whitespace-collapsed (a
 //! leading or trailing space is invalid); `NMTOKENS` accepts an empty list;
 //! `anyURI` accepts spaces.
-//!
-//! Upstream: none
 
 use std::cmp;
 use std::fmt::Write as _;

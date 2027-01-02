@@ -1,16 +1,16 @@
 //! Reading values recorded from PHP (feature `vectors`), and PHPUnit's
-//! `assertEquals` comparison, for tests that check Rust against the
-//! oracle. The format is oracle/recorders/lib/typed.php's:
+//! `assertEquals` comparison, for tests that check Rust against PHP. The
+//! format of a value is one of:
 //! `["null"]`, `["bool", b]`, `["int", i]`, `["float", "<hex bits>"]`,
-//! `["string", "<base64>"]`, `["array", [[key, value], ...]]`,
-//! `["object", class, [[name, value], ...]]`, `["enum", class, case,
-//! value|null]`, `["datetime", "Y-m-d\TH:i:s.uP", zone, U]`,
-//! `["arrayobject", [[key, value], ...]]`, `["stringable", "<base64>"]` (a
-//! `\Stringable` of class `Text`), `["tagged", tag, value]` (decoded as an object of class
+//! `["string", "<base64>"]`, `["array", [[key, value], ...]]`, `["object",
+//! class, [[name, value], ...]]`, `["enum", class, case, value|null]`,
+//! `["datetime", "Y-m-d\TH:i:s.uP", zone, U]`, `["arrayobject", [[key,
+//! value], ...]]`, `["stringable", "<base64>"]` (a `\Stringable` of class
+//! `Text`), `["tagged", tag, value]` (decoded as an object of class
 //! `Symfony\Component\Yaml\Tag\TaggedValue`), and `["throws", class,
 //! message]` for an exception.
-//!
-//! Upstream: none
+
+// Sources: the format of `oracle/recorders/lib/typed.php`.
 
 use std::error;
 
@@ -36,7 +36,7 @@ fn text(json: &Json) -> Result<&str, Error> {
         .ok_or_else(|| format!("expected a string, got {json}").into())
 }
 
-/// Decodes the recorders' base64.
+/// Decodes the base64 of a recorded value.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "a base64 digit is below 64, and the byte is the low byte"

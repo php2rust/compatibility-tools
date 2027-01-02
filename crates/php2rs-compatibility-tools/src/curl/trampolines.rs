@@ -7,8 +7,6 @@
 //! own handle.
 //!
 //! The bodies run in [`frames::guard`]: no panic reaches libcurl.
-//!
-//! Upstream: none
 
 use std::ffi::{CStr, c_char, c_double, c_int, c_void};
 use std::{ptr, slice};

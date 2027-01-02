@@ -1,14 +1,15 @@
-//! PHP's intl extension, the parts more than one php2rust port uses:
+//! A part of PHP's intl extension:
 //! `Locale::getDefault()`/`setDefault()`, `locale_parse()`,
 //! `locale_compose()`, `Collator` (`compare()`, `asort()`), and
 //! `idn_to_ascii()`/`idn_to_utf8()` ([`idn`], recorded on ICU 72.1).
 //!
-//! Written from PHP's manual and from what PHP 8.4.27 on ICU 78.3 answers
-//! (`oracle/recorders/php_intl.php`, `tests/data/intl.json`); no PHP or
-//! ICU source is used, except in [`zend_sort`](mod@zend_sort): PHP's sort algorithm,
-//! ported from php-src under the Zend Engine License 2.00 (its module
-//! docs, `src/LICENSE-Zend`). Collation comes from ICU4X 2.3, which ships
-//! the same CLDR (48) as ICU 78.3.
+//! Collation comes from ICU4X 2.3, which ships the same CLDR (48) as ICU
+//! 78.3. [`zend_sort`](mod@zend_sort) is PHP's sort algorithm, ported from
+//! php-src under the Zend Engine License 2.00.
+
+// Sources: PHP's manual and the answers of PHP 8.4.27 on ICU 78.3
+// (`oracle/recorders/php_intl.php`, `tests/intl/data/intl.json`); no PHP or
+// ICU source is used, except in `zend_sort`.
 
 mod collator;
 pub mod idn;

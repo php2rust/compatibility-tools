@@ -1,6 +1,4 @@
 //! `CurlShareHandle` and the `curl_share_*` functions.
-//!
-//! Upstream: none
 
 use std::cell::Cell;
 use std::fmt;

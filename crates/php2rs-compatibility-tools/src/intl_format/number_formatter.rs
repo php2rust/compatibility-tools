@@ -7,8 +7,6 @@
 //! The numbers are exact decimals (`fixed_decimal`): a float is its
 //! shortest round-trip decimal, as ICU takes it, and rounds as ICU rounds
 //! it (`ROUND_HALFEVEN` by default).
-//!
-//! Upstream: none (PHP's ext/intl)
 
 use std::cell::Cell;
 use std::cmp::Ordering;
@@ -32,6 +30,25 @@ pub enum Number {
 }
 
 /// `NumberFormatter`.
+///
+/// Its constants are in groups, and the same number can be in more than one
+/// group:
+///
+/// - the style for [`new()`](Self::new): `PATTERN_DECIMAL` to `DEFAULT_STYLE`;
+///
+/// - the type for `format()` and `parse()`: `TYPE_*`;
+///
+/// - the attribute for [`get_attribute()`](Self::get_attribute):
+///   `PARSE_INT_ONLY` to `LENIENT_PARSE`, with the values `ROUND_*` for
+///   `ROUNDING_MODE` and `PAD_*` for `PADDING_POSITION`;
+///
+/// - the attribute for [`get_text_attribute()`](Self::get_text_attribute):
+///   `POSITIVE_PREFIX` to `PUBLIC_RULESETS`;
+///
+/// - the symbol for [`get_symbol()`](Self::get_symbol): `*_SYMBOL`.
+///
+/// The [PHP manual](https://www.php.net/manual/en/class.numberformatter.php)
+/// describes each one.
 #[derive(Debug, Clone)]
 #[expect(clippy::struct_excessive_bools, reason = "ICU's parse flags")]
 pub struct NumberFormatter {

@@ -8,8 +8,6 @@
 //! the guard is dropped, and [`sleep`] and [`usleep`] move the mocked
 //! clock forward. Under the mock, `time()` is the clock cut to an integer
 //! and `microtime(true)` the clock itself, as `ClockMock` gives them.
-//!
-//! Upstream: none
 
 use std::cell::Cell;
 use std::sync::LazyLock;

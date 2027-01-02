@@ -2,8 +2,6 @@
 //! ISO-8859-1 and US-ASCII itself and leaves the others to iconv: those
 //! with one byte per character are in `charsets`, the others here are
 //! `encoding_rs`'s, without what iconv refuses.
-//!
-//! Upstream: none
 
 use encoding_rs::{Encoding, GB18030, GBK, ISO_2022_JP, SHIFT_JIS, X_USER_DEFINED};
 

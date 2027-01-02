@@ -10,8 +10,6 @@
 //! ASCII, so characters are read as bytes, and the bytes of a multi-byte
 //! character only ever land in text, attribute values, comments and
 //! processing instructions.
-//!
-//! Upstream: none
 
 use std::collections::HashSet;
 use std::str;

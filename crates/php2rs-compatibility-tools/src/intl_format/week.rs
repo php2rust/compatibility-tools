@@ -1,8 +1,6 @@
 //! ICU's week numbering (`w`, `W`, `Y`): weeks start on the region's first
 //! day (ICU4X's week data) and the first week of a year or month needs the
 //! region's minimum number of days (CLDR's `minDays`).
-//!
-//! Upstream: none (PHP's ext/intl)
 
 /// The regions whose first week needs four days (CLDR 48
 /// supplementalData.xml, `<minDays count="4">`); every other region's

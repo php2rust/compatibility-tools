@@ -1,8 +1,6 @@
 //! The `FILTER_SANITIZE_*` filters and `FILTER_UNSAFE_RAW`, learned from
 //! PHP 8.4.27's answers (`oracle/recorders/filter_var_more.php`), no PHP
 //! source.
-//!
-//! Upstream: none
 
 use super::{
     FILTER_FLAG_ALLOW_FRACTION, FILTER_FLAG_ALLOW_SCIENTIFIC, FILTER_FLAG_ALLOW_THOUSAND,

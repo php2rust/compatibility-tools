@@ -13,8 +13,6 @@
 //! (`restriction` with `enumeration`, `pattern`, `minInclusive`,
 //! `maxInclusive`, and `minLength`/`maxLength` on string types; `list`;
 //! `union`), and `annotation` (ignored).
-//!
-//! Upstream: none
 
 use std::collections::{HashMap, HashSet};
 use std::mem;

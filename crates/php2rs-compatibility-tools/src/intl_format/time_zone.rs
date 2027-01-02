@@ -2,8 +2,6 @@
 //! `getRawOffset()`, `getDSTSavings()` and `useDaylightTime()`, and
 //! `IntlCalendar::inDaylightTime()`, from the IANA database (as php-date
 //! reads it) and the date formatter's zone names.
-//!
-//! Upstream: none (PHP's ext/intl)
 
 use jiff::Timestamp;
 use jiff::civil::{Time, date};

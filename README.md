@@ -6,6 +6,22 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # php2rs-compatibility-tools
 
+PHP's runtime behaviour in Rust, for projects that port PHP code to Rust (by
+hand or with a converter): values and arrays, `preg_*`, dates, `intl`, DOM,
+curl and streams, with the results and the error messages of PHP 8.4.
+
+[Documentation](https://docs.rs/php2rs-compatibility-tools) ·
+[Source](https://github.com/php2rust/compatibility-tools)
+
+```rust
+use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::compare::loose_equals;
+
+// `"1" == "01"` is true, and `"abc" == 0` is false.
+assert!(loose_equals(&Value::string("1"), &Value::string("01")));
+assert!(!loose_equals(&Value::string("abc"), &Value::Int(0)));
+```
+
 ## Purpose
 
 The main purpose of php2rust is to support the migration of applications
@@ -21,8 +37,7 @@ they are not intended to be installed in an existing PHP application as
 package substitutes. Supported behavior is limited to each project's
 documented scope.
 
-Rust libraries that copy PHP's runtime behaviour, for projects that port PHP
-code to Rust (by hand or with a converter). Each rule is written from PHP
+Each rule is written from PHP
 8.4's observed behaviour and its manual, and tests replay answers recorded
 from real PHP 8.4.27. No PHP, PCRE, libxml or ICU source code is used, with
 three exceptions by the owner's decision (AGENTS.md): `intl`'s

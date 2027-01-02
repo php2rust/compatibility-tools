@@ -1,7 +1,5 @@
 //! XML 1.0 (fifth edition) character classes: `Char`, `S`, `NameStartChar`
 //! and `NameChar`, as libxml applies them without `XML_PARSE_OLD10`.
-//!
-//! Upstream: none
 
 /// `S`, tested on a byte as libxml does (`IS_BLANK_CH`).
 pub(crate) const fn is_blank(b: u8) -> bool {

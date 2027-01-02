@@ -46,6 +46,23 @@ These crates copy PHP's runtime behaviour in Rust. Rules:
 - Small commits; name the PHP function or area in the message.
 - Keep the MIT licence and its copyright lines.
 
+## Documentation
+
+docs.rs builds the documentation from the comments. Write it for a reader who
+knows PHP, does not know this repository, and sees only that page.
+
+- The front page of a crate says what the crate is, shows an example that
+  compiles, and tells where to start.
+- A clear name needs no comment. Write one for what the name does not say: the
+  unit, the range, a default, what `None` means, when an error comes, a
+  difference from PHP.
+- Do not write a comment that only repeats the name. The PHP name alone is
+  sufficient only when the PHP manual describes it.
+- For a long list of PHP constants, link to the PHP manual in the comment of
+  the module.
+- Keep the files of this repository (recorders, recorded data, plans) out of
+  `///` and `//!`. Put them in a `// Sources:` comment.
+
 ## Port check
 
 `python scripts/port_check.py` (any directory, Windows or Linux) runs the

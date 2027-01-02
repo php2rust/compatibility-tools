@@ -2,8 +2,6 @@
 //! type, its valid locale and its week settings, as `IntlDateFormatter`
 //! takes one (`new IntlDateFormatter(..., $calendar)`, `setCalendar()`,
 //! `getCalendarObject()`).
-//!
-//! Upstream: none (PHP's ext/intl)
 
 use icu_calendar::AnyCalendarKind;
 use icu_calendar::preferences::CalendarPreferences;

@@ -9,11 +9,11 @@
 //! zones) and digits, and with ICU's names ICU4X has none for (flexible
 //! day periods, quarters: `data/date_names.tsv`).
 //!
-//! `NumberFormatter` formats with ICU's patterns, symbols and currency
-//! data, recorded per locale (`data/number_*.tsv`), on exact decimals
-//! (`fixed_decimal`). See README.md for the contracts and the differences.
-//!
-//! Upstream: none (PHP's ext/intl)
+//! `NumberFormatter` formats with ICU's patterns, symbols and currency data,
+//! recorded per locale (`data/number_*.tsv`), on exact decimals
+//! (`fixed_decimal`).
+
+// Sources: the answers of PHP 8.4.27 on ICU 78.3.
 
 mod calendar;
 mod date_formatter;

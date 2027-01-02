@@ -2,8 +2,6 @@
 //! with PHP's rollover of out-of-range fields (month 0 is December of the
 //! year before, day 0 the last day of the month before, hour 24 the next
 //! day).
-//!
-//! Upstream: none
 
 pub(crate) const SECONDS_PER_DAY: i64 = 86_400;
 

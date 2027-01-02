@@ -23,8 +23,6 @@
 //! Particles are limited, when the schema is read, to `minOccurs` 0 or 1
 //! and `maxOccurs` 1 or `unbounded`, and a repeatable choice's branches to
 //! elements, wildcards, and nested choices, the shapes these rules were observed on.
-//!
-//! Upstream: none
 
 use super::{Max, Particle, QName, Schema, Term, Wildcard};
 

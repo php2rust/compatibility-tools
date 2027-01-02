@@ -5,8 +5,6 @@
 //! has no function for goes into the text of the pattern, as PCRE2's
 //! documentation (pcre2pattern) describes it: the limits, `(*UCP)`, the
 //! modifiers `/U`, `/n`, `/J` and `/r`, and the anchor of `/A`.
-//!
-//! Upstream: none
 
 use std::borrow::Cow;
 #[expect(

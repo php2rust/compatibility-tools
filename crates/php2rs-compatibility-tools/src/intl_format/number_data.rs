@@ -3,8 +3,6 @@
 //! `scripts/intl_format_number_data.py` from the recorded answers, and
 //! `data/number_approximately.tsv`, by `scripts/intl_format_approximately.py`,
 //! and `data/numbering_*.tsv`, by `scripts/intl_format_numbering.py`).
-//!
-//! Upstream: none (PHP's ext/intl)
 
 use std::collections::HashMap;
 use std::sync::OnceLock;

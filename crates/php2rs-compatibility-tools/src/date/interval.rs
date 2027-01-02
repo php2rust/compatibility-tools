@@ -24,8 +24,6 @@
 //! irregular, such as a year of -1), and an `add()`/`sub()`
 //! with microseconds that ends in a repeated (fold) hour, where PHP places
 //! the local time again.
-//!
-//! Upstream: none
 
 use super::civil::{Fields, days_in_month};
 use super::datetime::DateTimeImmutable;

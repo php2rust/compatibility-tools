@@ -8,10 +8,10 @@
 //! be more than one duration. A text without a duration is PHP's "Failed to
 //! parse interval (...)", any other text "Unknown or bad format (...)". Two
 //! dates without a duration, for which PHP gives their difference, are
-//! refused ([`Unsupported`]). Written from the PHP manual and checked on the
-//! answers of PHP 8.4.27 (`scripts/record.sh value-date-interval`).
-//!
-//! Upstream: none
+//! refused ([`Unsupported`]).
+
+// Sources: the PHP manual and the answers of PHP 8.4.27 (`scripts/record.sh
+// value-date-interval`).
 
 use std::fmt::Write;
 
@@ -24,6 +24,8 @@ use crate::value::value::{PhpObject, Thrown, Value};
 /// A `DateInterval` built from a duration: no `days` (`false`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct DateInterval {
+    /// `$y`: years. The next fields are `$m` months, `$d` days, `$h` hours,
+    /// `$i` minutes and `$s` seconds.
     pub y: i64,
     pub m: i64,
     pub d: i64,

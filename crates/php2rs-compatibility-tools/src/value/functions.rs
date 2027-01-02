@@ -5,8 +5,6 @@
 //!
 //! With a [`PhpArray`] or a float at hand, use its own methods and
 //! [`numeric::round`]; these are the same functions without the type check.
-//!
-//! Upstream: none
 
 use std::iter;
 

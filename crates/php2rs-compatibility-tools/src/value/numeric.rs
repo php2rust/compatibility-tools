@@ -1,5 +1,4 @@
-//! PHP's string/number conversions, written from PHP 8.4's recorded
-//! behaviour (`oracle/recorders/php_value.php` -> tests/data/php.json):
+//! PHP's conversions between strings and numbers. The rules:
 //!
 //! - A numeric string is optional whitespace (` \t\n\r\v\f`), an optional
 //!   sign, digits with an optional fraction (or a fraction alone), an
@@ -15,8 +14,9 @@
 //!   below 1e-4 and from 10^precision (14, or 17 for the shortest form).
 //! - `hexdec()` / `octdec()` skip characters that are not digits of their
 //!   base and continue in float once the int overflows.
-//!
-//! Upstream: none
+
+// Sources: the recorded behaviour of PHP 8.4
+// (`oracle/recorders/php_value.php`, `tests/value/data/php.json`).
 
 use std::{cmp, iter, str};
 
@@ -85,14 +85,22 @@ fn numeric_prefix(s: &[u8]) -> Option<(usize, usize, bool)> {
 /// `PHP_ROUND_HALF_UP`, `_DOWN`, `_EVEN` and `_ODD` are the first four.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub enum RoundingMode {
+    /// 2.5 is 3, and -2.5 is -3.
     #[default]
     HalfAwayFromZero,
+    /// 2.5 is 2, and -2.5 is -2.
     HalfTowardsZero,
+    /// 2.5 is 2, and 3.5 is 4.
     HalfEven,
+    /// 2.5 is 3, and 3.5 is 3.
     HalfOdd,
+    /// 2.9 is 2, and -2.9 is -2.
     TowardsZero,
+    /// 2.1 is 3, and -2.1 is -3.
     AwayFromZero,
+    /// 2.9 is 2, and -2.1 is -3, as `floor()`.
     NegativeInfinity,
+    /// 2.1 is 3, and -2.9 is -2, as `ceil()`.
     PositiveInfinity,
 }
 

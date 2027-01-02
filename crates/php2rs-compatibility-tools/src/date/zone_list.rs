@@ -27,8 +27,12 @@ struct Entry {
 pub struct Location {
     /// `country_code`: `??` for a zone of no country (`UTC`).
     pub country_code: &'static str,
+    /// Degrees north of the equator; negative in the south.
     pub latitude: f64,
+    /// Degrees east of Greenwich; negative in the west.
     pub longitude: f64,
+    /// The part of the country, such as `Eastern (most areas)`, or an empty
+    /// text.
     pub comments: &'static str,
 }
 

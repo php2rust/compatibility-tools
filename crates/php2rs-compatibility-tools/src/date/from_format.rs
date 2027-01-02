@@ -23,8 +23,6 @@
 //!
 //! A date outside the range of the timestamps, where PHP's numbers
 //! overflow, is refused as unsupported.
-//!
-//! Upstream: none
 
 use std::collections::BTreeMap;
 use std::str;
@@ -38,9 +36,14 @@ use super::zone::{DateTimeZone, Hint, date_default_timezone_get};
 /// `DateTimeImmutable::getLastErrors()` after a failed or warned parse.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LastErrors {
+    /// Also counts the warnings that another one at the same position
+    /// replaced.
     pub warning_count: usize,
+    /// The last warning at each byte position of the text.
     pub warnings: BTreeMap<usize, String>,
+    /// Also counts the errors that another one at the same position replaced.
     pub error_count: usize,
+    /// The last error at each byte position of the text.
     pub errors: BTreeMap<usize, String>,
 }
 

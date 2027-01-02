@@ -4,8 +4,6 @@
 //! `html40EntitiesTable`, and `HTMLtree.c`'s `htmlBooleanAttrs`, which
 //! `DOMDocument::loadHTML()` and `saveHTML()` use. libxml2 is copyright
 //! (C) 1998-2012 Daniel Veillard, MIT (LICENSE-libxml2).
-//!
-//! Upstream: none
 
 /// An element of the HTML 4 DTD: whether its end tag is written when it
 /// has no children (`saveEndTag`), whether it has no content (`empty`)

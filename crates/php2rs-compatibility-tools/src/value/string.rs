@@ -1,6 +1,4 @@
 //! PHP strings: immutable byte strings, cheap to clone.
-//!
-//! Upstream: none
 
 #![expect(
     clippy::disallowed_types,
@@ -223,10 +221,14 @@ pub fn truthy(s: &[u8]) -> bool {
     !(s.is_empty() || s == b"0")
 }
 
+/// `strnatcmp()`: compares in the natural order, in which `img2` is before
+/// `img10`.
 pub fn strnatcmp(a: &[u8], b: &[u8]) -> Ordering {
     natural(a, b, false)
 }
 
+/// `strnatcasecmp()`: as [`strnatcmp()`], without a difference between `a`
+/// and `A`.
 pub fn strnatcasecmp(a: &[u8], b: &[u8]) -> Ordering {
     natural(a, b, true)
 }

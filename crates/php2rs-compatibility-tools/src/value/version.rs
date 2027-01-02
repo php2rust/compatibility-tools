@@ -1,7 +1,8 @@
-//! PHP's `version_compare()`, written from the PHP manual and checked
-//! against PHP 8.4's answers on every pair of 40 versions with every
-//! operator (`tests/version_compare.rs`, recorded by
-//! `oracle/recorders/php_value_version_compare.php`).
+//! PHP's `version_compare()`.
+
+// Sources: the PHP manual, and the answers of PHP 8.4 for every pair of 40
+// versions with every operator
+// (`oracle/recorders/php_value_version_compare.php`).
 
 use std::cmp::Ordering;
 

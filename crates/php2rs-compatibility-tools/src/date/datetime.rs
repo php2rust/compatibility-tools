@@ -13,8 +13,6 @@
 //! UTC). Recorded from PHP 8.4.27 in tests/data/php.json.
 //!
 //! `add()`, `sub()` and `diff()` are in `interval.rs`.
-//!
-//! Upstream: none
 
 use std::cmp::Ordering;
 use std::time::{SystemTime, UNIX_EPOCH};

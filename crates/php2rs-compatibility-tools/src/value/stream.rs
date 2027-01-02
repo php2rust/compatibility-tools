@@ -10,14 +10,11 @@
 //! stream, and a context, is a [`Value::Resource`]. User wrappers are in
 //! [`crate::value::stream_wrapper`].
 //!
-//! Each function answers what PHP 8.4.27 answers in the oracle
-//! (tests/data/streams.json, `oracle/recorders/php_value_streams.php`),
-//! including the warnings and notices it raises. These go to the error
-//! handler ([`crate::value::error_handler`]), and what it throws is the
-//! function's [`Thrown`]; they are also kept per thread for
-//! [`take_warnings()`], handled or not. The handler runs when the function
-//! is done with the stream, so it may use the stream. [`fopen()`] cannot
-//! say what a handler throws, so its errors only go to the list:
+//! Warnings and notices go to the error handler
+//! ([`crate::value::error_handler`]), and what it throws is the function's [`Thrown`]; they are also kept per thread for
+//! [`take_warnings()`], handled or not. The handler runs when the function is
+//! done with the stream, so it may use the stream. [`fopen()`] cannot say
+//! what a handler throws, so its errors only go to the list:
 //! [`fopen_with_context()`] calls the handler. A closed stream gives PHP's
 //! `TypeError` ("supplied resource is not a valid stream resource") as a
 //! [`Thrown`].
@@ -38,8 +35,10 @@
 //! (PHP's `http://` wrapper: the module `http_stream`). Such
 //! streams answer as their crate says; this module only hands them the
 //! calls.
-//!
-//! Upstream: none
+
+// Sources: the answers of PHP 8.4.27
+// (`oracle/recorders/php_value_streams.php`,
+// `tests/value/data/streams.json`).
 
 use std::cell::{OnceCell, RefCell};
 use std::fs::{self, File, OpenOptions};

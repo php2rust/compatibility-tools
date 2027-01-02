@@ -2,20 +2,18 @@
 //! `hash_final()` and `hash_copy()`, and the object's `__serialize()` /
 //! `__unserialize()`, for the `md5` algorithm.
 //!
-//! MD5 is written from its specification (RFC 1321). The serialized state
-//! is PHP's, as PHP 8.4.27 gives it in the oracle
-//! (`oracle/recorders/php_value_hash_context.php`, `tests/data/hash_context.json`):
-//! `[algo, options, state, 2, members]`, where the md5 state is the byte
-//! count (its low 29 bits, then the rest), the four words `a`, `b`, `c`
-//! and `d` (as signed 32-bit integers), the 64-byte buffer (the bytes of
-//! the last block not hashed yet, then what the buffer held before) and
-//! 16 integers that PHP keeps at 0 on the oracle's machine.
-//!
 //! Other algorithms, `HASH_HMAC` and the context's members are not
 //! ported: `hash_init()` refuses another algorithm with PHP's
 //! `ValueError` text.
-//!
-//! Upstream: none
+
+// Sources: MD5's specification (RFC 1321), and the serialized state that PHP
+// 8.4.27 gives (`oracle/recorders/php_value_hash_context.php`,
+// `tests/value/data/hash_context.json`): `[algo, options, state, 2,
+// members]`, where the md5 state is the byte count (its low 29 bits, then
+// the rest), the four words `a`, `b`, `c` and `d` (as signed 32-bit
+// integers), the 64-byte buffer (the bytes of the last block not hashed yet,
+// then what the buffer held before) and 16 integers that PHP keeps at 0 on
+// the oracle's machine.
 
 use std::fmt::Write as _;
 use std::sync::{PoisonError, RwLock};

@@ -3,8 +3,7 @@
 //! collator calls equal in the order PHP leaves them.
 //!
 //! Ported from php-src's `Zend/zend_sort.c` at the `php-8.4.27` tag, the
-//! PHP version of this repository's oracle. This module is the one
-//! exception to the repository's no-PHP-source rule (AGENTS.md, README.md).
+//! PHP version that this crate copies. It is the only PHP source code here.
 //!
 //! Upstream: php-src `Zend/zend_sort.c` (PHP 8.4.27)
 //!

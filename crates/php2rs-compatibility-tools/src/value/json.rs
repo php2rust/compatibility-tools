@@ -1,8 +1,8 @@
-//! `json_encode()` ([`encode`], and [`encode_string`] for one string)
-//! and `json_decode()` ([`decode_assoc`], [`decode_object`]), written
-//! from PHP's documentation and its recorded answers (no PHP source).
-//!
-//! Upstream: none
+//! `json_encode()` ([`encode`], and [`encode_string`] for one string) and
+//! `json_decode()` ([`decode_assoc`], [`decode_object`]).
+
+// Sources: PHP's documentation and its recorded answers; no PHP source is
+// used.
 
 mod decode;
 mod encode;
@@ -26,8 +26,7 @@ pub struct JsonFlags {
     pub unescaped_unicode: bool,
 }
 
-/// `json_encode($string, $flags)`, as recorded from PHP 8.4.27
-/// (tests/data/php.json): `"` `\` and `\b \f \n \r \t` escaped by name,
+/// `json_encode($string, $flags)`, as PHP 8.4.27 gives it: `"` `\` and `\b \f \n \r \t` escaped by name,
 /// other control characters as `\u00XX`, DEL kept, `/` as `\/` unless
 /// `JSON_UNESCAPED_SLASHES`, non-ASCII as `\uXXXX` (surrogate pairs above
 /// U+FFFF) unless `JSON_UNESCAPED_UNICODE`, U+2028 and U+2029 always

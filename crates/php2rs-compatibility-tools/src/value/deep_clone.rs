@@ -3,19 +3,20 @@
 //! `deepclone_from_array()`) makes, so that a cache holds a value that
 //! later changes to the original objects do not reach.
 //!
-//! Scalars, `null`, enum cases and arrays of those are static: they are
-//! kept as they are. An object is copied once per graph (two references
-//! to one object give two references to one copy) by its
-//! [`PhpObject::deep_clone`](crate::value::PhpObject::deep_clone); a class that does not implement it cannot
-//! be copied, and the copy fails with the polyfill's
-//! `NotInstantiableException` message, `Type "<class>" is not
+//! Scalars, `null`, enum cases and arrays of those are static: they are kept
+//! as they are. An object is copied once per graph (two references to one
+//! object give two references to one copy) by its
+//! [`PhpObject::deep_clone`](crate::value::PhpObject::deep_clone); a class
+//! that does not implement it cannot be copied, and the copy fails with the
+//! polyfill's `NotInstantiableException` message, `Type "<class>" is not
 //! instantiable.`. A resource fails with `Type "<type> resource" is not
 //! instantiable.`. `stdClass`, generic objects, `ArrayObject` and
-//! `ArrayIterator` copy their properties; so can any object whose state
-//! is PHP values. Written from the polyfill's documented behaviour; a
-//! cycle between mutable objects is the implementing class's concern.
+//! `ArrayIterator` copy their properties; so can any object whose state is
+//! PHP values.
 //!
-//! Upstream: none
+//! A cycle between mutable objects is the implementing class's concern.
+
+// Sources: the polyfill's documented behaviour.
 
 use std::{error, fmt};
 

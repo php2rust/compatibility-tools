@@ -3,8 +3,6 @@
 //! The lists say what PHP passes to libcurl, observed by logging libcurl's
 //! calls while PHP 8.4.27 runs. [`crate::curl::ffi`] relies on them for the type of
 //! each variadic argument.
-//!
-//! Upstream: none
 
 use curl_sys::CURLoption;
 

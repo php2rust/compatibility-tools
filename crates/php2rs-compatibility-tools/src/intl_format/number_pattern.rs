@@ -3,8 +3,6 @@
 //! changes, and the pattern `getPattern()` writes for them. The syntax is
 //! UTS #35's (Number Format Patterns); what it leaves open is as recorded
 //! from PHP (`tests/intl_format/data/number_patterns.json`).
-//!
-//! Upstream: none (PHP's ext/intl)
 
 use std::iter::Peekable;
 use std::str::Chars;

@@ -3,7 +3,7 @@
 //! [`PhpObject::traverse`] gives every pair at once. A lazy object
 //! implements [`PhpObject::iterator`] instead: a [`PhpIterator`] with
 //! PHP's five `\Iterator` methods. [`foreach`] runs them in the order PHP's
-//! `foreach` does (recorded from PHP 8.4.27 in `tests/data/iteration.json`):
+//! `foreach` does:
 //!
 //! ```text
 //! rewind, valid, current, [key], body, next, valid, current, [key], body, ...
@@ -17,8 +17,6 @@
 //! [`Generator`] is PHP's `\Generator` over a Rust iterator: it computes
 //! a value only when the loop asks for it, and refuses a second traversal
 //! as PHP does.
-//!
-//! Upstream: none
 
 use std::fmt;
 #[expect(

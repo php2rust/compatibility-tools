@@ -7,31 +7,32 @@
 //!
 //! Which methods PHP calls, how often and with what, is copied: PHP reads
 //! 8192 bytes at a time into a buffer, asks `stream_eof()` after each read,
-//! seeks inside the buffer without a call, and flushes on close only after
-//! a write. The rules come from sequences of calls recorded at random from
-//! PHP 8.4.27 (`tests/data/stream_wrappers.json`,
-//! `oracle/recorders/php_value_stream_wrappers.php`): observed, not
-//! documented PHP behaviour.
+//! seeks inside the buffer without a call, and flushes on close only after a
+//! write.
 //!
 //! Registrations are per thread, as PHP's are per request.
 //!
 //! A wrapper's errors reach the error handler at once, as in PHP. The
 //! wrapper's methods and that handler may use the stream they run for, and
-//! the registrations: the calls inside see the position, buffer and flags
-//! the call around them has set so far, and that call goes on with what
-//! they leave (`tests/data/stream_reentry.json`,
-//! `oracle/recorders/php_value_stream_reentry.php`). Two things PHP has no
-//! answer for throw a `LogicException` at once: reading from the wrapper
-//! while it is being read from (PHP corrupts its buffer), and `fclose()`
-//! while one of the stream's methods runs (PHP uses freed memory). Another
-//! thread that uses the stream waits until the call is done.
+//! the registrations: the calls inside see the position, buffer and flags the
+//! call around them has set so far, and that call goes on with what they
+//! leave.
+//!
+//! Two things
+//! PHP has no answer for throw a `LogicException` at once: reading from the
+//! wrapper while it is being read from (PHP corrupts its buffer), and
+//! `fclose()` while one of the stream's methods runs (PHP uses freed memory).
+//! Another thread that uses the stream waits until the call is done.
 //!
 //! Not copied: `$options` and `$opened_path` of `stream_open()` and
 //! `$flags` of `url_stat()` (not passed), `STREAM_IS_URL`, PHP's cache of
 //! `stat()`, the directory, metadata, lock, truncate and option methods, and what `stream_close()` throws when a stream is dropped
 //! without `fclose()` (it is lost).
-//!
-//! Upstream: none
+
+// Sources: sequences of calls recorded at random from PHP 8.4.27
+// (`oracle/recorders/php_value_stream_wrappers.php`,
+// `oracle/recorders/php_value_stream_reentry.php`): observed, not documented
+// PHP behaviour.
 
 use std::cell::RefCell;
 use std::mem;
