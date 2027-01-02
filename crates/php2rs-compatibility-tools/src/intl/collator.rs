@@ -185,7 +185,7 @@ impl Collator {
     ///
     /// PHP's sort is not stable: values the collator calls equal come back
     /// in the order PHP's `zend_sort()` leaves them, which
-    /// [`zend_sort`](crate::intl::zend_sort) reproduces. A list that mixes
+    /// [`zend_sort`](fn@crate::intl::zend_sort) reproduces. A list that mixes
     /// numeric and other strings is refused: there ext/intl decides what is
     /// numeric with its own rules (not `is_numeric()`'s), which this port
     /// does not have.

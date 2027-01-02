@@ -1,6 +1,6 @@
 //! `filter_var()` with every filter, flag and option of PHP: the numbers
-//! ([`number`]), the addresses ([`address`]), `FILTER_VALIDATE_REGEXP` (with
-//! the feature `regex`), the `FILTER_SANITIZE_*` filters ([`sanitize`]) and
+//! (`number`), the addresses (`address`), `FILTER_VALIDATE_REGEXP` (with
+//! the feature `regex`), the `FILTER_SANITIZE_*` filters (`sanitize`) and
 //! `FILTER_CALLBACK`. Written from the PHP manual and from 8.4.27's answers
 //! recorded by `oracle/recorders/filter_var.php`, `filter_var_address.php`
 //! and `filter_var_more.php`, no PHP source.

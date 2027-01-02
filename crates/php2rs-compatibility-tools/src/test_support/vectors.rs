@@ -97,7 +97,7 @@ fn loaded() -> MutexGuard<'static, BTreeMap<PathBuf, &'static Json>> {
 /// Reads and parses a recorded JSON file once per test process; later
 /// calls with the same path return the same document.
 ///
-/// Use [`data_path!`](crate::test_support::data_path) or [`vectors!`](crate::test_support::vectors)
+/// Use [`data_path!`](crate::test_support::data_path) or [`vectors!`](macro@crate::test_support::vectors)
 /// for a file in the calling crate's `tests/data`.
 pub fn load(path: impl AsRef<Path>) -> Result<&'static Json, Error> {
     let path = path.as_ref();

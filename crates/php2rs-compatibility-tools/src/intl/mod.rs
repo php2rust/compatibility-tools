@@ -5,7 +5,7 @@
 //!
 //! Written from PHP's manual and from what PHP 8.4.27 on ICU 78.3 answers
 //! (`oracle/recorders/php_intl.php`, `tests/data/intl.json`); no PHP or
-//! ICU source is used, except in [`zend_sort`]: PHP's sort algorithm,
+//! ICU source is used, except in [`zend_sort`](mod@zend_sort): PHP's sort algorithm,
 //! ported from php-src under the Zend Engine License 2.00 (its module
 //! docs, `src/LICENSE-Zend`). Collation comes from ICU4X 2.3, which ships
 //! the same CLDR (48) as ICU 78.3.

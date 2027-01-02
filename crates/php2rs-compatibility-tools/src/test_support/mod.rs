@@ -1,10 +1,10 @@
 //! Test helpers shared by the php2rust ports, so each repository does not
 //! copy them into its `tests/common` or `tests/support`:
 //!
-//! - [`vectors`]: loading the JSON files that `oracle/recorders` and
+//! - [`vectors`](mod@vectors): loading the JSON files that `oracle/recorders` and
 //!   `scripts/record.sh` write into `tests/data`, and walking their data
 //!   provider rows.
-//! - [`assert`]: PHPUnit's `assertSame` and `assertEquals` with PHPUnit's
+//! - [`assert`](mod@assert): PHPUnit's `assertSame` and `assertEquals` with PHPUnit's
 //!   failure messages, and [`assert::check_rows`] for data providers.
 //! - [`exception`]: PHPUnit's `expectException` and
 //!   `expectExceptionMessage` for `Result`s.

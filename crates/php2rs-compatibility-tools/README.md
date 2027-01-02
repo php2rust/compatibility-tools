@@ -65,14 +65,17 @@ of the same name (`intl_format` is `intl-format`, and so on), and no feature
 is on by default. A feature turns on the modules it needs. The feature
 `vectors` adds the reader of values recorded from PHP, for tests.
 
-**Status.** Not published to crates.io (`publish = false`); the APIs will
-change. Use a git dependency on the `main` branch, as all php2rust
-repositories do; your `Cargo.lock` records the commit:
+**Status.** Version 0.1: the APIs will change. A release on crates.io is used
+with its version and the features of the modules you need:
 
 ```toml
 [dependencies]
-php2rs-compatibility-tools = { git = "https://github.com/php2rust/compatibility-tools", branch = "main", features = ["value", "regex"] }
+php2rs-compatibility-tools = { version = "0.1.0", features = ["value", "regex"] }
 ```
+
+For the newest state, and until the first release is on crates.io, add
+`git = "https://github.com/php2rust/compatibility-tools"` and
+`branch = "main"`; your `Cargo.lock` records the commit.
 
 The crates `php2rust-value`, `php2rust-regex` and so on are the old names of
 the modules. They only forward to this crate, for repositories that still use
