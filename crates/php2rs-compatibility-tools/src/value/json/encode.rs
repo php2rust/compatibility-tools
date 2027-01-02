@@ -49,8 +49,6 @@
 //!   the object's public properties. The same object twice side by side is
 //!   no recursion (`tests/data/json_recursion.json`,
 //!   `oracle/recorders/php_value_json_recursion.php`).
-//!
-//! Upstream: none
 
 use std::fmt::Write;
 use std::{iter, str};

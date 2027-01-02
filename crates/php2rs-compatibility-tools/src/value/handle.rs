@@ -15,8 +15,6 @@
 //! one request on one thread; a handle is meant to be used the same way.
 //! Do not call `with`/`with_mut` on a handle from inside a call on the same
 //! handle: PHP would allow it, a mutex does not, and the call would block.
-//!
-//! Upstream: none
 
 #![expect(
     clippy::disallowed_types,

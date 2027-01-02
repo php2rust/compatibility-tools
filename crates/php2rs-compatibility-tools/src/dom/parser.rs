@@ -8,8 +8,6 @@
 //! Written from the recorded answers in tests/data/parse.json and the XML
 //! 1.0 and Namespaces specifications; no libxml or PHP source is used.
 //! The document type declaration is in dtd.rs.
-//!
-//! Upstream: none
 
 use std::collections::{HashMap, HashSet};
 use std::mem;

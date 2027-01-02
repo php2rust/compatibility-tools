@@ -1,8 +1,6 @@
 //! ICU's date pattern syntax: fields (a letter repeated) and literal text
 //! (anything else; text in single quotes, `''` a quote), formatted field by
 //! field: numbers with the locale's digits, names with ICU4X's names.
-//!
-//! Upstream: none (PHP's ext/intl)
 
 use std::mem;
 

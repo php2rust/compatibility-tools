@@ -16,8 +16,6 @@
 //! **Threads.** The types are `Send` and not `Sync`: a handle may change
 //! threads, but only one thread uses it at a time. The locks around them are
 //! in [`crate::curl::easy`], [`crate::curl::multi`] and [`crate::curl::share`].
-//!
-//! Upstream: none
 
 use std::cell::{Cell, RefCell, UnsafeCell};
 use std::ffi::{CStr, CString, c_char, c_double, c_int, c_long, c_void};

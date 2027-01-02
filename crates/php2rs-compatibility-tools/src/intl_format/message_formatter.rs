@@ -14,8 +14,6 @@
 //! Not written (`MessageError::Unsupported`): number and date skeletons
 //! (`::`), `spellout`, `ordinal` and `duration`, the number patterns
 //! `NumberFormatter` does not read, and `MessageFormatter::parse()`.
-//!
-//! Upstream: none (PHP's ext/intl)
 
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;

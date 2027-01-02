@@ -2,8 +2,6 @@
 //! `enum_exists()` see them. PHP keeps these in global state; here a
 //! `Registry` is passed to whatever resolves them (Yaml's `!php/const` and
 //! `!php/enum`), and the application registers its own.
-//!
-//! Upstream: none
 
 use std::collections::HashMap;
 use std::f64::consts;
@@ -12,7 +10,7 @@ use crate::value::object::EnumCase;
 use crate::value::value::{Object, Value};
 
 /// `PHP_EOL`: the end of line of the platform PHP runs on, `"\r\n"` on
-/// Windows and `"\n"` elsewhere (PHP's manual; the Linux oracle gives
+/// Windows and `"\n"` elsewhere (PHP's manual; PHP on Linux gives
 /// `"\n"`).
 pub const PHP_EOL: &str = if cfg!(windows) { "\r\n" } else { "\n" };
 

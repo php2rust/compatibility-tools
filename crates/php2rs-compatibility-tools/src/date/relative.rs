@@ -19,8 +19,6 @@
 //!   goes to the Monday of the next Monday-based week.
 //! - `add()` does the same, but drops `first day of`/`last day of` when
 //!   the text has no day name, as PHP does.
-//!
-//! Upstream: none
 
 use super::datetime::DateTimeImmutable;
 use super::error::DateError;

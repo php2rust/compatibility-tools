@@ -6,17 +6,17 @@
 //! both must be of registered wrappers, but PHP's answer for a `rename()`
 //! from or to a plain file is given.
 //!
-//! Which methods PHP calls, how often, with what and with which context,
-//! its results and its warnings come from calls recorded at random from PHP
-//! 8.4.27 (`tests/value/data/stream_files.json`,
-//! `oracle/recorders/php_value_stream_files.php`): observed, not documented
-//! PHP behaviour.
+//! Which methods PHP calls, how often, with what and with which context, is
+//! copied, with its results and its warnings.
 //!
 //! Not copied: PHP's cache of `stat()` (each call asks the wrapper), the
 //! array and stream forms of `$data` and `FILE_USE_INCLUDE_PATH` of
 //! `file_put_contents()`.
-//!
-//! Upstream: none
+
+// Sources: calls recorded at random from PHP 8.4.27
+// (`oracle/recorders/php_value_stream_files.php`,
+// `tests/value/data/stream_files.json`): observed, not documented PHP
+// behaviour.
 
 use crate::value::array::PhpArray;
 use crate::value::error_handler::ErrorLevel;

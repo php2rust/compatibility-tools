@@ -1,8 +1,6 @@
 //! PHP 8's operators on values: the arithmetic and bitwise operators,
-//! concatenation, `<=>`, and the `(int)`, `(float)` and `(string)` casts,
-//! written from the PHP manual ("Arithmetic Operators", "Comparison
-//! Operators", "Type Juggling") and PHP 8.4.27's answers (the cases in
-//! `tests/ops.rs` were run in the oracle image):
+//! concatenation, `<=>`, and the `(int)`, `(float)` and `(string)` casts. The
+//! rules:
 //!
 //! - an arithmetic operand is converted to a number: null is 0, a bool 0
 //!   or 1, a numeric string its value, a leading-numeric string its prefix
@@ -24,8 +22,10 @@
 //!
 //! PHP's warnings are not reported, except "Array to string conversion",
 //! which goes to the current [`crate::value::error_handler`].
-//!
-//! Upstream: none
+
+// Sources: the PHP manual ("Arithmetic Operators", "Comparison Operators",
+// "Type Juggling") and the answers of PHP 8.4.27 (the cases in
+// `tests/value/ops.rs`).
 
 #![allow(
     clippy::many_single_char_names,

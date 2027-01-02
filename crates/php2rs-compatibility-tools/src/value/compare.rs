@@ -1,7 +1,4 @@
-//! PHP 8's loose equality (`==`), written from the PHP manual's
-//! "Comparison with Various Types" table and checked against PHP 8.4.27's
-//! answers (`oracle/recorders/php_value_loose_equals.php` ->
-//! `tests/data/loose_equals.json`):
+//! PHP 8's loose equality (`==`). The rules:
 //!
 //! - a bool or null against anything else compares truthiness, except
 //!   that null against a string is `''` against that string;
@@ -21,8 +18,10 @@
 //!   string; an object against an int or float counts as
 //!   1 (PHP warns); a class with its own comparison
 //!   ([`crate::value::PhpObject::compare_to`], dates) is equal when that says so.
-//!
-//! Upstream: none
+
+// Sources: the table "Comparison with Various Types" of the PHP manual, and
+// the answers of PHP 8.4.27 (`oracle/recorders/php_value_loose_equals.php`,
+// `tests/value/data/loose_equals.json`).
 
 use std::cmp;
 

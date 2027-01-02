@@ -9,8 +9,6 @@
 //! list when two accept the same length), and a byte that starts no format
 //! is an error of its own. An error does not end the reading, so a text
 //! can have more than one.
-//!
-//! Upstream: none
 
 use std::panic::{RefUnwindSafe, UnwindSafe};
 use std::sync::OnceLock;

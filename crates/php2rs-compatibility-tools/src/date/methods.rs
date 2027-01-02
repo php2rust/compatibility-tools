@@ -4,8 +4,6 @@
 //! (`scripts/record.sh date-methods`).
 //!
 //! [`PhpObject::call_method`]: crate::value::PhpObject::call_method
-//!
-//! Upstream: none
 
 use super::object::{date_of, thrown, zone_of};
 use super::period::PeriodInterval;

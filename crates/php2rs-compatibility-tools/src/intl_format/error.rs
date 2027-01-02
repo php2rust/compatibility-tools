@@ -1,6 +1,4 @@
 //! Why a call to the intl classes failed.
-//!
-//! Upstream: none (PHP's ext/intl)
 
 use std::error;
 use std::fmt::{self, Display, Formatter};
@@ -13,8 +11,10 @@ pub enum Error {
     /// PHP throws `ValueError` with this message.
     #[expect(clippy::enum_variant_names, reason = "PHP's class name")]
     ValueError(String),
-    /// Something this port does not do (README.md, Differences). Not a PHP
-    /// error.
+    /// Something this port does not do (see the [list of differences]). Not
+    /// a PHP error.
+    ///
+    /// [list of differences]: https://github.com/php2rust/compatibility-tools/blob/main/crates/php2rs-compatibility-tools/docs/intl-format.md
     Unsupported(String),
 }
 

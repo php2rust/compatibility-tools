@@ -1,6 +1,5 @@
-//! PHP arrays: ordered maps with int and string keys and value semantics
-//! (a clone is a copy; writes copy on demand). Written from PHP 8.4's
-//! recorded behaviour (tests/data/php.json):
+//! PHP arrays: ordered maps with int and string keys and value semantics (a
+//! clone is a copy; writes copy on demand). The rules:
 //!
 //! - a string key that is a canonical decimal int in range (`"7"`, `"-3"`,
 //!   not `"07"`, `"+1"`, `"-0"`, `" 1"`) becomes that int; `true`/`false`
@@ -15,8 +14,8 @@
 //! 1, 2, ... in order) finds an entry by its key, and an array of a few
 //! entries compares the keys one by one. Only a larger array that is not a
 //! list has a hash index, as PHP's packed and hash arrays.
-//!
-//! Upstream: none
+
+// Sources: the recorded behaviour of PHP 8.4 (`tests/value/data/php.json`).
 
 #![expect(
     clippy::disallowed_types,
@@ -60,6 +59,7 @@ impl Key {
         }
     }
 
+    /// The integer, or `None` for a string key.
     pub const fn as_int(&self) -> Option<i64> {
         match self {
             Self::Int(i) => Some(*i),
@@ -67,6 +67,7 @@ impl Key {
         }
     }
 
+    /// The string, or `None` for an integer key.
     pub const fn as_str(&self) -> Option<&PhpString> {
         match self {
             Self::Int(_) => None,

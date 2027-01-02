@@ -2,8 +2,6 @@
 //! their canonical string form, as `(string) $reflectionType` and the
 //! engine's messages give it, and the coercive-mode check that a
 //! parameter, a return value or a typed property makes of a value.
-//!
-//! Upstream: none
 
 use std::{error, fmt};
 

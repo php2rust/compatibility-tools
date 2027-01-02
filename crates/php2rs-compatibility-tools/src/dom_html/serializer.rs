@@ -8,8 +8,6 @@
 //! `<meta http-equiv="Content-Type">` names, or libxml's "HTML" encoder,
 //! which writes characters above U+007F as HTML 4 entities or decimal
 //! character references.
-//!
-//! Upstream: none
 
 use crate::dom_html::tables::ENTITIES;
 use crate::dom_html::{Document, Kind, NodeId, element, is_blank, is_boolean_attribute};

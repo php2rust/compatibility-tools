@@ -1,10 +1,8 @@
-//! PHP's values and the engine behaviour symfony-rs components rely on:
-//! byte strings, ordered arrays with PHP's key rules, objects, and the
-//! string/number conversions. Written from PHP 8.4's observed behaviour
-//! (vectors recorded in the oracle container); no PHP source code is used
-//! (PLAN.md decisions 3 and 8).
-//!
-//! Upstream: none
+//! PHP's values and the behaviour of its engine: byte
+//! strings, ordered arrays with PHP's key rules, objects, and the
+//! string/number conversions.
+
+// Sources: the observed behaviour of PHP 8.4; no PHP source code is used.
 
 pub mod args;
 pub mod array;

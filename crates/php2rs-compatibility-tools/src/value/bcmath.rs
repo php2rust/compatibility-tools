@@ -2,13 +2,13 @@
 //! string form, `scale` and `<=>`. Arithmetic is not ported.
 //!
 //! A string is well-formed when it is `[+-]?[0-9]*(\.[0-9]*)?` with nothing
-//! around it (so `""`, `"+"` and `"."` are zero); leading zeros are
-//! dropped, the fraction's digits are kept (`"5.5000"` has scale 4), and
-//! zero has no sign. Written from the PHP manual and the answers of PHP
-//! 8.4.27 with the bcmath extension (the oracle image does not build it;
-//! the cases are pinned in this module's tests).
-//!
-//! Upstream: none
+//! around it (so `""`, `"+"` and `"."` are zero); leading zeros are dropped,
+//! the fraction's digits are kept (`"5.5000"` has scale 4), and zero has no
+//! sign.
+
+// Sources: the PHP manual and the answers of PHP 8.4.27 with the bcmath
+// extension (the oracle image does not build it; the cases are in the tests
+// of this module).
 
 use std::cmp::Ordering;
 

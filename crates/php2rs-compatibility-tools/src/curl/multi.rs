@@ -1,6 +1,4 @@
 //! `CurlMultiHandle` and the `curl_multi_*` functions.
-//!
-//! Upstream: none
 
 use std::cell::{Cell, RefCell};
 use std::fmt;

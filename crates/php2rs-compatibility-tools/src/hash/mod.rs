@@ -2,11 +2,10 @@
 //! in parts, `hash_init()`, `hash_update()` and `hash_final()`.
 //!
 //! The digests come from the `RustCrypto` crates, `twox-hash` and
-//! `crc32fast`; this crate adds PHP's algorithm names, its order of the
-//! digest's bytes and its errors, checked against PHP 8.4.27
-//! (`tests/data/hash.json`).
-//!
-//! Upstream: none
+//! `crc32fast`; this module adds PHP's algorithm names, its order of the
+//! digest's bytes and its errors.
+
+// Sources: the answers of PHP 8.4.27 (`tests/hash/data/hash.json`).
 
 use std::fmt;
 use std::hash::Hasher as _;

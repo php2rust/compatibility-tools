@@ -4,11 +4,11 @@
 //!
 //! The mapping, the normalisation and the character properties come from
 //! ICU4X, Punycode from the `idna` crate. This module is what neither has:
-//! the rules that depend on an option, transitional processing, and one
-//! flag for each kind of error. Those are the rules of ICU 72.1, the ICU of
-//! the PHP that was recorded (`oracle/recorders/intl_idn.php`). The
-//! characters are those of ICU4X 2.3, Unicode 17: ones that Unicode has
-//! allowed since ICU 72 are allowed here.
+//! the rules that depend on an option, transitional processing, and one flag
+//! for each kind of error, as in ICU 72.1. The characters are those of ICU4X 2.3, Unicode 17:
+//! ones that Unicode has allowed since ICU 72 are allowed here.
+
+// Sources: `oracle/recorders/intl_idn.php`, recorded on ICU 72.1.
 
 use icu_normalizer::uts46::Uts46MapperBorrowed;
 use icu_properties::props::{

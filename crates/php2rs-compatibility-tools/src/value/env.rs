@@ -1,7 +1,5 @@
 //! `getenv()`: the environment of the process, as Rust's `std::env` has it.
 //! What PHP's `putenv()` would set is not here.
-//!
-//! Upstream: none
 
 use std::env;
 

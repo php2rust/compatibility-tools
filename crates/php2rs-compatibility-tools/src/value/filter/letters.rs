@@ -1,8 +1,6 @@
 //! The characters of `\pL` and `\pN` outside ASCII, as PHP 8.4.27's
 //! `FILTER_FLAG_EMAIL_UNICODE` takes them
 //! (`oracle/recorders/php_value_letters.php`).
-//!
-//! Upstream: none
 
 use std::sync::OnceLock;
 

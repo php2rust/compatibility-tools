@@ -1,9 +1,8 @@
-//! The document tree `DOMDocument::loadXML()` builds, with the read-only
-//! part of PHP's DOM API that Symfony's XML loaders call (inventory in
-//! docs/milestones/m1-c-xml-x1.md). Values are UTF-8, as PHP's DOM
-//! always returns them.
-//!
-//! Upstream: none
+//! The document tree that `DOMDocument::loadXML()` builds, with the read-only
+//! part of PHP's DOM API. Values are UTF-8, as PHP's DOM always returns them.
+
+// Sources: what Symfony's XML loaders call decides which part of the API is
+// here.
 
 /// A node of a [`Document`]. Only valid for the document it came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

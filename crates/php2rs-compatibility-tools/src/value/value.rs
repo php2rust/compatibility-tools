@@ -1,6 +1,4 @@
 //! PHP values.
-//!
-//! Upstream: none
 
 use std::any::Any;
 #[expect(
@@ -419,11 +417,13 @@ impl fmt::Display for Thrown {
 impl error::Error for Thrown {}
 
 impl dyn PhpObject {
+    /// The Rust value behind the object, when it is a `T`.
     pub fn downcast_ref<T: PhpObject>(&self) -> Option<&T> {
         (self as &dyn Any).downcast_ref()
     }
 }
 
+/// A handle of an object. A clone is the same object, as in PHP.
 #[expect(
     clippy::disallowed_types,
     reason = "a PHP object is a handle: every copy of the value refers to the same instance"

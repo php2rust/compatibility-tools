@@ -6,8 +6,6 @@
 //! `(?!a)b|(?!a)c`), which matches the same text in the same order
 //! because the lookarounds consume nothing and capture nothing. Patterns
 //! with inline options, `\Q`, or nesting below the limit are left alone.
-//!
-//! Upstream: none
 
 /// Depth from which patterns are rewritten.
 const LIMIT: usize = 48;

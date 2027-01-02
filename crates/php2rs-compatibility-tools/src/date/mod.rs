@@ -1,14 +1,10 @@
-//! PHP's date extension: `DateTimeImmutable`, `DateTimeZone`, the date
-//! text parser behind the constructor and `modify()`, `format()`,
+//! PHP's date extension: `DateTimeImmutable`, `DateTimeZone`, the date text
+//! parser behind the constructor and `modify()`, `format()`,
 //! `createFromFormat()`, `add()`/`sub()`/`diff()`, `DatePeriod` and the
-//! default time zone. Written from the PHP
-//! manual and from the answers PHP 8.4.27 gave in the oracle
-//! (`tests/data/php_date.json`); no PHP source code is used.
-//!
-//! Moved from symfony-rs's symfony-clock crate (`symfony_clock::php`),
-//! which now re-exports this crate.
-//!
-//! Upstream: none
+//! default time zone.
+
+// Sources: the PHP manual and the answers PHP 8.4.27 gave
+// (`tests/date/data/php_date.json`); no PHP source code is used.
 
 pub(crate) mod civil;
 mod datetime;
@@ -83,7 +79,9 @@ pub struct ParsedRelative {
 /// The day that `first day of` or `last day of` names.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DayOfMonth {
+    /// `first day of`.
     First,
+    /// `last day of`.
     Last,
 }
 

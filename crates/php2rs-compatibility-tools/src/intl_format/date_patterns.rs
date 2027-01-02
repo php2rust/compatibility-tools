@@ -2,8 +2,6 @@
 //! (`data/date_patterns.tsv`, written by `scripts/intl_format_date_patterns.py`
 //! from the recorded answers), and how ICU finds the locale a locale string
 //! names.
-//!
-//! Upstream: none (PHP's ext/intl)
 
 use std::collections::HashMap;
 use std::sync::OnceLock;

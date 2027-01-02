@@ -7,8 +7,6 @@
 //! After the first child the model rejects (or the first element child of
 //! simple or empty content), libxml looks at no further children of that
 //! element; an unexpected element is not assessed at all.
-//!
-//! Upstream: none
 
 use std::collections::HashSet;
 

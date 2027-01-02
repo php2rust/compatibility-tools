@@ -5,8 +5,6 @@
 //! with one frame for each running function of the thread. A Rust panic in a
 //! callback (a failed assertion in a test) takes the same way: unwinding
 //! through C code would abort the process.
-//!
-//! Upstream: none
 
 use std::any::Any;
 use std::cell::RefCell;

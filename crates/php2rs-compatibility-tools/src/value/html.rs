@@ -1,8 +1,6 @@
-//! `html_entity_decode($string)` with PHP's default flags
-//! (`ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401`, UTF-8), written from the
-//! PHP manual and PHP 8.4.27's recorded answers
-//! (`tests/data/html_entity_decode.json`,
-//! `oracle/recorders/php_value_html_entity_decode.php`):
+//! `html_entity_decode($string)` with PHP's default flags (`ENT_QUOTES |
+//! ENT_SUBSTITUTE | ENT_HTML401`, UTF-8); [`htmlspecialchars_with`] takes the
+//! other flags. The rules of the decoding:
 //!
 //! - a named reference is one of the 252 HTML 4.01 entities, matched case
 //!   sensitively and only with its `;` (`&apos;` is not one of them);
@@ -13,15 +11,14 @@
 //!   is one pass (`&amp;lt;` gives `&lt;`).
 //!
 //! `htmlspecialchars($string, ENT_QUOTES, 'UTF-8')` ([`htmlspecialchars`])
-//! writes `& " ' < >` as `&amp; &quot; &#039; &lt; &gt;`, existing
-//! references included (`double_encode`), and gives `''` for a string
-//! that is not valid UTF-8 (no `ENT_SUBSTITUTE`); recorded through
-//! `RedirectResponse` (symfony-http-foundation's `json_redirect.json`).
-//! [`htmlspecialchars_with`] takes the other flags
-//! (`tests/data/text_functions.json`,
-//! `oracle/recorders/php_value_text_functions.php`).
-//!
-//! Upstream: none
+//! writes `& " ' < >` as `&amp; &quot; &#039; &lt; &gt;`, existing references
+//! included (`double_encode`), and gives `''` for a string that is not valid
+//! UTF-8 (no `ENT_SUBSTITUTE`); recorded through `RedirectResponse`
+//! (symfony-http-foundation's `json_redirect.json`).
+
+// Sources: the PHP manual and the answers of PHP 8.4.27
+// (`oracle/recorders/php_value_html_entity_decode.php`,
+// `oracle/recorders/php_value_text_functions.php`).
 
 use std::str;
 

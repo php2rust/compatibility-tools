@@ -1,7 +1,7 @@
 # PHP values
 
 Module: PHP's values and the engine behaviour that
-symfony-rs components depend on (PLAN.md decision 3). MIT. No PHP source
+symfony-rs components depend on. MIT. No PHP source
 code is used: every rule here is written from PHP 8.4.27's observed
 behaviour and checked against vectors recorded in the oracle container
 (`scripts/record.sh value` → `tests/value/data/php.json`).

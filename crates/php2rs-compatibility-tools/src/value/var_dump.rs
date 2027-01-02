@@ -1,16 +1,13 @@
 //! `var_dump()`, as text (what PHP prints, without output buffering).
 //!
-//! Written from PHP 8.4.27's observed output (`tests/data/var_dump.json`,
-//! `oracle/recorders/php_value_var_dump.php`, `scripts/record.sh
-//! value-var-dump`). No PHP source code is used.
-//!
 //! An object shows its number ([`spl_object_id()`]) and
 //! [`PhpObject::debug_info()`]. Two things PHP shows are not here, because a
 //! [`Value`] does not have them: `uninitialized(int)` for a typed property
 //! without a value, and the `&` before a reference. A closure is refused
 //! ([`Unsupported`]): PHP shows the file and the line that made it.
-//!
-//! Upstream: none
+
+// Sources: the output of PHP 8.4.27
+// (`oracle/recorders/php_value_var_dump.php`); no PHP source code is used.
 
 use std::{error, fmt};
 

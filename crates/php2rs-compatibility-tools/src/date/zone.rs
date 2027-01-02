@@ -8,8 +8,6 @@
 //! Names follow PHP: `new DateTimeZone('europe/paris')` finds
 //! `Europe/Paris` but keeps the name as written; `UTC` written exactly so
 //! is an identifier, any other case of it an abbreviation.
-//!
-//! Upstream: none
 
 use std::str;
 use std::sync::LazyLock;

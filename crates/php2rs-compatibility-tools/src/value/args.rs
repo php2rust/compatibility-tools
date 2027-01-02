@@ -4,8 +4,6 @@
 //! by-reference parameters. PHP's errors and their messages are kept; the
 //! " in FILE on line N" part of "Too few arguments" is left out (no Rust
 //! caller has a PHP file and line).
-//!
-//! Upstream: none
 
 use crate::value::array::{Key, PhpArray};
 use crate::value::value::{Thrown, Value};

@@ -8,8 +8,6 @@
 //! The locks are not reentrant: a test takes each one once. A test that
 //! panics while holding a lock does not block the others (the lock's
 //! poison is cleared, as the state is `()`).
-//!
-//! Upstream: none
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

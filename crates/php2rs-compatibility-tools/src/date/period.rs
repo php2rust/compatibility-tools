@@ -1,8 +1,7 @@
 //! `DatePeriod`: `new DatePeriod($start, $interval, $end or $recurrences,
 //! $options)`, its properties, getters and `foreach` over its dates.
 //!
-//! Written from the PHP manual and from what PHP 8.4.27 answered in the
-//! oracle (`oracle/recorders/php_date_period.php`, `tests/data/period.json`):
+//! The rules:
 //!
 //! - Each date after the first applies the interval to the one before it
 //!   ([`DateTimeImmutable::period_step_iso`],
@@ -22,8 +21,9 @@
 //! An interval that does not move the date (`PT0S`, or one that goes
 //! back in time) never reaches the end date: `foreach` does not end, as
 //! in PHP.
-//!
-//! Upstream: none
+
+// Sources: the PHP manual and the answers of PHP 8.4.27
+// (`oracle/recorders/php_date_period.php`, `tests/date/data/period.json`).
 
 use crate::date::object::{DateTime, date_of, thrown};
 use crate::date::{DateDiff, DateError, DateTimeImmutable, RelativeInterval};
@@ -37,7 +37,10 @@ use crate::value::{PhpArray, PhpObject, Thrown, Value};
 /// or a text (`DateInterval::createFromDateString()`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PeriodInterval {
+    /// From `new DateInterval()`, such as `P1D`.
     Iso(DateInterval),
+    /// From `DateInterval::createFromDateString()`, such as `first monday of
+    /// next month`.
     Relative(RelativeInterval),
 }
 
@@ -138,7 +141,9 @@ const RECURRENCES_LIMIT: i64 = 2_147_483_640;
 
 impl DatePeriod {
     pub const CLASS: &'static str = "DatePeriod";
+    /// The option that leaves the start date out of the period.
     pub const EXCLUDE_START_DATE: i64 = 1;
+    /// The option that puts the end date into the period.
     pub const INCLUDE_END_DATE: i64 = 2;
 
     /// `new DatePeriod($start, $interval, $end, $options)`; `None` when

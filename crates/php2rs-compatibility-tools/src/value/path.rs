@@ -17,8 +17,6 @@
 //! On Windows, `basename()` and `dirname()` read both `/` and `\` as
 //! separators, as the PHP manual says for that system. [`realpath`] gives
 //! `/`, the separator the crates show on every system.
-//!
-//! Upstream: none
 
 use std::ffi::{OsStr, OsString};
 use std::ops::Range;

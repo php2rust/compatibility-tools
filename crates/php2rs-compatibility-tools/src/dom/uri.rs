@@ -1,8 +1,6 @@
 //! Whether libxml accepts a string as a URI reference (RFC 3986), which
 //! decides its namespace and entity-system-identifier diagnostics
 //! ("is not a valid URI", "is not absolute", "Invalid URI").
-//!
-//! Upstream: none
 
 /// The parse result libxml's diagnostics need.
 #[expect(

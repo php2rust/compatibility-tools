@@ -1,7 +1,5 @@
 //! SPL data structures: `SplDoublyLinkedList`, `SplObjectStorage` and
 //! `WeakMap`, as PHP objects whose state the methods change in place.
-//!
-//! Upstream: none
 
 use std::sync::{Arc, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard, Weak};
 use std::{mem, slice};

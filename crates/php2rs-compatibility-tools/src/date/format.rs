@@ -1,8 +1,6 @@
 //! `DateTimeInterface::format()`: every format character of the PHP
 //! manual's table, a backslash escaping the next character, and any other
 //! character copied as it is.
-//!
-//! Upstream: none
 
 use std::fmt::Write;
 

@@ -4,8 +4,6 @@
 //! processing instructions, parameter-entity references), with libxml's
 //! diagnostics. Nothing is fetched: an external subset or an external
 //! parameter entity that libxml would load is refused (error.rs).
-//!
-//! Upstream: none
 
 use std::mem;
 

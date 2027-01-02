@@ -17,8 +17,6 @@
 //! Errors raised by this crate: "Array to string conversion"
 //! ([`crate::value::ops::to_string`], [`crate::value::ops::concat`]), those of
 //! `unserialize()` and reflection, and what [`trigger_error`] is given.
-//!
-//! Upstream: none
 
 #![expect(
     clippy::disallowed_types,

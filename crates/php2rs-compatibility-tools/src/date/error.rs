@@ -4,8 +4,6 @@
 //! and `DateRangeError`, with PHP's messages. [`DateError::Unsupported`]
 //! is this port's own: a date text or format outside what it reads, which
 //! is refused rather than approximated.
-//!
-//! Upstream: none
 
 use std::{error, fmt};
 
