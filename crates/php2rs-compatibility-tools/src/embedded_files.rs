@@ -7,8 +7,6 @@
 //! PHP runs on them (`is_file()`, `is_dir()`, `file_get_contents()`, a
 //! list of a directory) asks this module for the names of the scheme. The
 //! files are the same in all threads, and they never change on the disk.
-//!
-//! Upstream: none
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{LazyLock, PoisonError, RwLock, RwLockReadGuard};

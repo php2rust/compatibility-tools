@@ -1,6 +1,4 @@
 //! `curl_version()`.
-//!
-//! Upstream: none
 
 use curl::Version;
 

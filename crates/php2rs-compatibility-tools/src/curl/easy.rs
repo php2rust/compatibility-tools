@@ -1,7 +1,5 @@
 //! `CurlHandle`: its state, its callbacks, and the functions that run and
 //! read a transfer.
-//!
-//! Upstream: none
 
 use std::cell::{Cell, RefCell};
 use std::ffi::{CString, c_int};

@@ -4,8 +4,6 @@
 //! reads and writes it directly; code outside the class goes through
 //! [`crate::value::reflection::engine`], which applies visibility, types and
 //! magic methods.
-//!
-//! Upstream: none
 
 use std::collections::BTreeSet;
 use std::str;

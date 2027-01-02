@@ -1,11 +1,9 @@
 //! `filter_var()` with every filter, flag and option of PHP: the numbers
-//! (`number`), the addresses (`address`), `FILTER_VALIDATE_REGEXP` (with
-//! the feature `regex`), the `FILTER_SANITIZE_*` filters (`sanitize`) and
-//! `FILTER_CALLBACK`. Written from the PHP manual and from 8.4.27's answers
-//! recorded by `oracle/recorders/filter_var.php`, `filter_var_address.php`
-//! and `filter_var_more.php`, no PHP source.
+//! (`number`), the addresses (`address`), `FILTER_VALIDATE_REGEXP` (with the
+//! feature `regex`), the `FILTER_SANITIZE_*` filters (`sanitize`) and
+//! `FILTER_CALLBACK`.
 //!
-//! What was recorded:
+//! The rules:
 //!
 //! - A scalar is filtered as its string form (`null` and `false` as `''`,
 //!   floats as PHP prints them); a `\Stringable` object as its
@@ -26,11 +24,16 @@
 //! - A flag or option that the filter does not know has no effect. An
 //!   unknown filter warns and gives `false`.
 //!
+//! The [PHP manual](https://www.php.net/manual/en/filter.constants.php)
+//! describes each constant.
+//!
 //! A callback that is the name of a function, and a pattern that
 //! `crate::regex` does not translate, are refused with [`Unsupported`],
 //! never approximated.
-//!
-//! Upstream: none
+
+// Sources: the PHP manual and the answers of PHP 8.4.27
+// (`oracle/recorders/filter_var.php`, `filter_var_address.php` and
+// `filter_var_more.php`); no PHP source is used.
 
 mod address;
 mod letters;
@@ -61,8 +64,10 @@ pub const FILTER_VALIDATE_URL: i64 = 273;
 pub const FILTER_VALIDATE_EMAIL: i64 = 274;
 pub const FILTER_VALIDATE_IP: i64 = 275;
 pub const FILTER_VALIDATE_MAC: i64 = 276;
+/// The same as `FILTER_UNSAFE_RAW`: changes nothing without a flag.
 pub const FILTER_DEFAULT: i64 = 516;
 pub const FILTER_UNSAFE_RAW: i64 = 516;
+/// Deprecated in PHP 8.1. Removes the tags and encodes the quotes.
 pub const FILTER_SANITIZE_STRING: i64 = 513;
 pub const FILTER_SANITIZE_STRIPPED: i64 = 513;
 pub const FILTER_SANITIZE_ENCODED: i64 = 514;
@@ -91,10 +96,19 @@ pub const FILTER_FLAG_PATH_REQUIRED: i64 = 262_144;
 pub const FILTER_FLAG_QUERY_REQUIRED: i64 = 524_288;
 pub const FILTER_FLAG_IPV4: i64 = 1_048_576;
 pub const FILTER_FLAG_IPV6: i64 = 2_097_152;
+/// For `FILTER_VALIDATE_IP`: refuses reserved addresses, such as `127.0.0.1`.
 pub const FILTER_FLAG_NO_RES_RANGE: i64 = 4_194_304;
+/// For `FILTER_VALIDATE_IP`: refuses private addresses, such as
+/// `192.168.0.1`.
 pub const FILTER_FLAG_NO_PRIV_RANGE: i64 = 8_388_608;
+/// For `FILTER_VALIDATE_IP`: accepts only addresses that are reachable from
+/// everywhere.
 pub const FILTER_FLAG_GLOBAL_RANGE: i64 = 268_435_456;
+/// For `FILTER_VALIDATE_DOMAIN`. The number is also that of
+/// `FILTER_FLAG_IPV4` and `FILTER_FLAG_EMAIL_UNICODE`: the filter decides
+/// which one it is.
 pub const FILTER_FLAG_HOSTNAME: i64 = 1_048_576;
+/// For `FILTER_VALIDATE_EMAIL`: permits Unicode characters before the `@`.
 pub const FILTER_FLAG_EMAIL_UNICODE: i64 = 1_048_576;
 
 /// Every filter constant with its name, as `get_defined_constants()`

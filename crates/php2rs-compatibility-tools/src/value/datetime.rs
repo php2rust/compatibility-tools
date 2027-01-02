@@ -6,8 +6,6 @@
 //!
 //! The rules of zones and of `format()` are those of [`crate::date`], which
 //! has the other methods of PHP's date classes.
-//!
-//! Upstream: none
 
 use std::cell::RefCell;
 use std::cmp::Ordering;

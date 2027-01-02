@@ -1,8 +1,6 @@
 //! The errors libxml reports while parsing, as PHP's `libxml_get_errors()`
 //! returns them (`LibXMLError`: level, code, message, file, line, column),
 //! and the inputs this crate refuses instead of approximating.
-//!
-//! Upstream: none
 
 use std::{error, fmt};
 
@@ -30,6 +28,8 @@ impl ErrorLevel {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LibxmlError {
     pub level: ErrorLevel,
+    /// The number of the error in libxml's `xmlParserErrors`,
+    /// `LibXMLError::$code`.
     pub code: u32,
     pub message: String,
     /// `None` for documents loaded from a string (PHP's `''`).
@@ -38,13 +38,14 @@ pub struct LibxmlError {
     pub column: u32,
 }
 
-/// Why a document was not parsed at all. Nothing in this crate reads a
+/// Why a document was not parsed at all. Nothing in this module reads a
 /// file or the network; documents that would need it, and encodings it
 /// does not decode, are refused with the position where the need arose.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LoadError {
     /// `DOMDocument::loadXML('')`, which PHP rejects with a `ValueError`.
     Empty,
+    /// A document that PHP can read and this module cannot.
     Refused(Refusal),
 }
 
@@ -54,6 +55,7 @@ impl LoadError {
         "DOMDocument::loadXML(): Argument #1 ($source) must not be empty";
 }
 
+/// What this module cannot read, and where it is.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Refusal {
     pub reason: RefusalReason,
@@ -61,6 +63,7 @@ pub struct Refusal {
     pub column: u32,
 }
 
+/// The construct that this module cannot read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RefusalReason {
     /// A document type with a `SYSTEM` or `PUBLIC` identifier: libxml
@@ -76,8 +79,8 @@ pub enum RefusalReason {
     Encoding { name: String },
     /// A byte sequence that is not valid in the document's UTF-16.
     InvalidUtf16 { offset: usize },
-    /// A schema construct outside the set this crate validates (stage
-    /// log docs/milestones/m1-c-xml-x2.md); `line` is in the schema.
+    /// A schema construct that the validator does not know; `line` is in the
+    /// schema.
     UnsupportedSchema { what: String },
     /// An `<xs:import>` whose document the resolver did not supply (libxml
     /// would read it from a file or the network).

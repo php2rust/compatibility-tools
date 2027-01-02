@@ -8,8 +8,6 @@
 //! refused as [`Unsupported`].
 //!
 //! [`date_default_timezone_get()`]: crate::value::datetime::date_default_timezone_get
-//!
-//! Upstream: none
 
 use std::str;
 

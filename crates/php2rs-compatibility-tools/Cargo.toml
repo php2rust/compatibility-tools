@@ -2,10 +2,11 @@
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.100"
 # MIT, except: intl_format (BSD-3-Clause, its date parser Unicode-3.0) and
 # intl's zend_sort.rs (Zend-2.0). dom_html keeps libxml2's MIT notice.
 license = "MIT AND BSD-3-Clause AND Unicode-3.0 AND Zend-2.0"
-description = "PHP's runtime behaviour in Rust, for code ported from PHP: values, preg_*, dates, intl, DOM, hash and curl, each an optional feature"
+description = "PHP's runtime behaviour in Rust, for code ported from PHP: values, preg_*, dates, intl, DOM, hash and curl, each an optional feature. Part of https://php2rust.io. Source: https://github.com/php2rust/compatibility-tools"
 repository = "https://github.com/php2rust/compatibility-tools"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"

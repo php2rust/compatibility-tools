@@ -1,8 +1,6 @@
 //! Built-in PHP object kinds: `stdClass`, enum cases, `\Closure` and
 //! `\Stringable` objects, and the `(array)` / `(object)` casts between
 //! arrays and `stdClass`.
-//!
-//! Upstream: none
 
 use std::fmt;
 #[expect(
@@ -867,8 +865,7 @@ impl EnumFromError {
 }
 
 /// `$class::from($value)` for a backed enum whose `cases` are given, called
-/// from code without `strict_types` (PHP's coercive mode), as recorded
-/// (crates/http-foundation/tests/data/bags.json). An int-backed enum takes
+/// from code without `strict_types` (PHP's coercive mode). An int-backed enum takes
 /// an int, a bool, a float that fits in an int, or a numeric string with
 /// the same rules; a fraction is dropped (PHP's `E_DEPRECATED` "Implicit
 /// conversion ... loses precision" is not reproduced). A string-backed

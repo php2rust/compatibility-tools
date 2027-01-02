@@ -1,7 +1,4 @@
-//! PHP's IP address functions, written from the PHP manual and the answers
-//! recorded from PHP 8.4.27 on the oracle's glibc
-//! (`oracle/recorders/http_foundation_ip_utils.php` ->
-//! crates/http-foundation/tests/data/ip_utils.json):
+//! PHP's IP address functions. The rules:
 //!
 //! - `filter_var($s, FILTER_VALIDATE_IP, ...)`, `inet_pton()` and
 //!   `ip2long()` accept the same addresses. IPv4 is four decimal parts
@@ -18,8 +15,9 @@
 //!   bytes as IPv4 when the first six groups are zero (`::1.2.3.4`, but
 //!   `::1` and `::`) or the first five are and the sixth is `ffff`. Any
 //!   other length is `false`.
-//!
-//! Upstream: none
+
+// Sources: the PHP manual and the answers of PHP 8.4.27 on glibc
+// (`http_foundation_ip_utils.php` of symfony-rs).
 
 use std::fmt::Write as _;
 use std::{error, fmt, str};

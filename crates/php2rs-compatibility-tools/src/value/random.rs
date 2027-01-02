@@ -1,11 +1,9 @@
-//! PHP's default random engine: `mt_srand()`, `mt_rand()`,
-//! `mt_rand($min, $max)` and `shuffle()`, on the Mersenne Twister MT19937
-//! (Matsumoto and Nishimura's published algorithm: 624 words,
-//! `init_genrand()` seeding, tempering). Written from the algorithm's paper
-//! and the PHP manual, and checked against PHP 8.4.27's answers
-//! (`tests/data/mt_rand.json`); no PHP source code.
+//! PHP's default random engine: `mt_srand()`, `mt_rand()`, `mt_rand($min,
+//! $max)` and `shuffle()`, on the Mersenne Twister MT19937 (Matsumoto and
+//! Nishimura's published algorithm: 624 words, `init_genrand()` seeding,
+//! tempering).
 //!
-//! What was observed:
+//! The rules:
 //!
 //! - `mt_srand($seed)` takes the low 32 bits of the seed.
 //! - `mt_rand()` is the tempered 32-bit word shifted right by one bit.
@@ -22,8 +20,9 @@
 //!
 //! `random_bytes()` and `random_int()` take the operating system's secure
 //! random numbers instead, and no seed has an effect on them.
-//!
-//! Upstream: none
+
+// Sources: the algorithm's paper, the PHP manual and the answers of PHP
+// 8.4.27 (`tests/value/data/mt_rand.json`); no PHP source code is used.
 
 use std::cell::RefCell;
 use std::collections::hash_map::RandomState;

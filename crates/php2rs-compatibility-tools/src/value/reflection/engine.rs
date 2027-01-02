@@ -15,8 +15,6 @@
 //! property, `['function' => $method, 'class' => $declaringClass]`, as
 //! PHP's first trace frame names the function whose boundary failed.
 //!
-//! Upstream: none
-//!
 //! [`PhpObject::class_info`]: crate::value::PhpObject::class_info
 //! [`PhpObject::property_store`]: crate::value::PhpObject::property_store
 //! [`PhpObject::call_method`]: crate::value::PhpObject::call_method

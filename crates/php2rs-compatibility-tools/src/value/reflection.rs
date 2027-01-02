@@ -7,8 +7,6 @@
 //! - [`types`]: declared types, their canonical strings and coercion.
 //! - [`store`]: one object's property values.
 //! - [`engine`]: calls and property access from global scope.
-//!
-//! Upstream: none
 
 pub mod class;
 pub mod engine;

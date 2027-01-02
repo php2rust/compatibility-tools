@@ -1,8 +1,8 @@
-//! `strip_tags($string, $allowed_tags)`, written from the PHP manual and PHP
-//! 8.4.27's recorded answers (`oracle/recorders/php_value_strip_tags.php`,
-//! `tests/value/data/strip_tags.json`), no PHP source.
-//!
-//! Upstream: none
+//! `strip_tags($string, $allowed_tags)`.
+
+// Sources: the PHP manual and the answers of PHP 8.4.27
+// (`oracle/recorders/php_value_strip_tags.php`,
+// `tests/value/data/strip_tags.json`); no PHP source is used.
 
 /// What the current byte is in.
 #[derive(Clone, Copy, PartialEq, Eq)]

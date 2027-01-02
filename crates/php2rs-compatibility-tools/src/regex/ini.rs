@@ -1,7 +1,5 @@
 //! The `pcre.*` ini settings (`ini_set()`, `ini_get()`) and
 //! `preg_last_error()`, per thread as PHP keeps them per request.
-//!
-//! Upstream: none
 
 use std::cell::Cell;
 

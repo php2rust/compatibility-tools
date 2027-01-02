@@ -1,6 +1,4 @@
 //! `curl_setopt()` and `curl_setopt_array()`.
-//!
-//! Upstream: none
 
 use std::ffi::{CStr, CString};
 use std::mem;

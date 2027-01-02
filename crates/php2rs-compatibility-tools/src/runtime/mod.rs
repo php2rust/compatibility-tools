@@ -5,7 +5,7 @@
 //! All per-request state lives in a [`Context`]; there is no global mutable
 //! state, so one request can never observe memory owned by another.
 
-// The workspace does not enable missing_docs yet; this crate is fully documented.
+// The other modules do not need a comment on each item; this one has them.
 #![warn(missing_docs)]
 
 use std::io;

@@ -7,8 +7,6 @@
 //! strings, `["throws", class, message]`). Decoding a recorded PHP value
 //! into a `crate::value::Value` stays in `php2rs_compatibility_tools::value` (feature `vectors`),
 //! so this crate does not depend on it.
-//!
-//! Upstream: none
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

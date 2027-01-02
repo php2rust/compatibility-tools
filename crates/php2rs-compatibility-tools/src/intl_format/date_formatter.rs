@@ -1,8 +1,6 @@
 //! `IntlDateFormatter`: `new IntlDateFormatter($locale, $dateType,
 //! $timeType, $timezone, $calendar, $pattern)`, `format()`, the getters and
 //! `setCalendar()`.
-//!
-//! Upstream: none (PHP's ext/intl)
 
 use std::cell::Cell;
 use std::iter;
@@ -224,17 +222,23 @@ pub(crate) fn zone(id: &str) -> Result<Zone, Error> {
 const JULIAN_DAY_OF_EPOCH: i64 = 2_440_588;
 
 impl IntlDateFormatter {
+    /// Leaves the date or the time out.
     pub const NONE: i32 = -1;
     pub const FULL: i32 = 0;
     pub const LONG: i32 = 1;
     pub const MEDIUM: i32 = 2;
     pub const SHORT: i32 = 3;
+    /// Uses the pattern given to the constructor.
     pub const PATTERN: i32 = -2;
+    /// As `FULL`, with words such as "today" and "tomorrow" for the near
+    /// days. The other `RELATIVE_*` styles do the same.
     pub const RELATIVE_FULL: i32 = 128;
     pub const RELATIVE_LONG: i32 = 129;
     pub const RELATIVE_MEDIUM: i32 = 130;
     pub const RELATIVE_SHORT: i32 = 131;
+    /// The calendar that the locale names, such as `ja_JP@calendar=japanese`.
     pub const TRADITIONAL: i32 = 0;
+    /// The Gregorian calendar, also when the locale names another one.
     pub const GREGORIAN: i32 = 1;
 
     /// `new IntlDateFormatter($locale, $dateType, $timeType, $timezone,
@@ -247,7 +251,9 @@ impl IntlDateFormatter {
     /// # Errors
     ///
     /// PHP's `IntlException` and `ValueError`; `Error::Unsupported` for
-    /// what this port does not format (README.md, Differences).
+    /// what this port does not format (see the [list of differences]).
+    ///
+    /// [list of differences]: https://github.com/php2rust/compatibility-tools/blob/main/crates/php2rs-compatibility-tools/docs/intl-format.md
     pub fn new(
         locale: Option<&str>,
         date_type: i32,
@@ -732,7 +738,10 @@ impl IntlDateFormatter {
     /// # Errors
     ///
     /// `Error::Unsupported` for a `RELATIVE_*` date type in a calendar that
-    /// is not Gregorian, an offset inside a character, and the pattern fields and zone names README.md lists.
+    /// is not Gregorian, an offset inside a character, and the pattern fields and zone names in the
+    /// [list of differences].
+    ///
+    /// [list of differences]: https://github.com/php2rust/compatibility-tools/blob/main/crates/php2rs-compatibility-tools/docs/intl-format.md
     pub fn parse(&self, text: &str, offset: Option<&mut usize>) -> Result<Option<i64>, Error> {
         let start_byte = offset.as_deref().copied().unwrap_or(0);
         if start_byte > text.len() {

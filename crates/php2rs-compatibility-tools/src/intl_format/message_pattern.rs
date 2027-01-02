@@ -5,8 +5,6 @@
 //! `{`, `}`, `|` in a choice and `#` in a plural; `''` is one apostrophe).
 //!
 //! Indexes are UTF-16 code units, as in ICU and its parse errors.
-//!
-//! Upstream: none (PHP's ext/intl)
 
 use icu_properties::props::{PatternSyntax, PatternWhiteSpace};
 use icu_properties::{CodePointSetData, CodePointSetDataBorrowed};

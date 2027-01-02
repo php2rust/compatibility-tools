@@ -8,8 +8,6 @@
 //! `thousand` (`',.`), and only before the option `decimal` (`.`). A number
 //! that is too large for a float fails, and so does a zero with an
 //! exponent that is not zero (`0e5`, `1e-400`).
-//!
-//! Upstream: none
 
 use super::{
     FILTER_FLAG_ALLOW_HEX, FILTER_FLAG_ALLOW_OCTAL, FILTER_FLAG_ALLOW_THOUSAND, Options, trim,

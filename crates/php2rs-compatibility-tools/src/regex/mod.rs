@@ -1,8 +1,5 @@
 //! PHP's `preg_*` patterns (delimiter, PCRE2 body, modifiers), translated
-//! into `fancy-regex` syntax for symfony/finder and symfony/string (PLAN.md
-//! decision 5 and the Finder stack row). Written from PHP's and PCRE2's
-//! documentation and checked against PHP 8.4.27 (tests/data/pcre.json);
-//! no PHP or PCRE source is used.
+//! into the syntax of `fancy-regex`.
 //!
 //! The translation keeps PCRE's meaning where the two dialects differ:
 //! without `/u` the subject and the pattern are bytes and classes are
@@ -19,8 +16,9 @@
 //! that are not a group, references under `/J`, `/r` with `/i`) goes to
 //! PCRE2 itself with the feature `regex-pcre2`, and is refused with
 //! [`PcreError::Unsupported`] without it.
-//!
-//! Upstream: none
+
+// Sources: PHP's and PCRE2's documentation, and the answers of PHP 8.4.27
+// (`tests/regex/data`); no PHP or PCRE source is used.
 
 #[expect(
     clippy::disallowed_types,

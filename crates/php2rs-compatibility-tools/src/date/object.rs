@@ -9,8 +9,6 @@
 //! with the same date, so a later change is a change of both; only `===` can
 //! see that it is not the same object. `DateTimeZone` has `getName()` and
 //! `getLocation()`.
-//!
-//! Upstream: none
 
 use std::cmp::Ordering;
 use std::sync::{Arc, Mutex, PoisonError};

@@ -8,8 +8,6 @@
 //! alternatives and bounded or unbounded repetition. Non-ASCII input that
 //! needs the name-character escape is refused. Name-start, word and Unicode
 //! category escapes, their complements, and class subtraction are refused.
-//!
-//! Upstream: none
 
 #[derive(Clone, Debug)]
 enum Item {

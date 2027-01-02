@@ -1,10 +1,8 @@
 //! PHP's curl extension: the `curl_*` functions over libcurl.
 //!
 //! Each function has PHP's name, arguments and messages; the values are
-//! [`crate::value`]'s. What PHP throws is an `Err` with the
-//! [`Thrown`] exception, and its warnings go to
-//! [`crate::value::error_handler`]. The behaviour comes from running PHP
-//! 8.4.27 on the libcurl this crate is built with (README.md).
+//! [`crate::value`]'s. What PHP throws is an `Err` with the [`Thrown`]
+//! exception, and its warnings go to [`crate::value::error_handler`].
 //!
 //! **Handles.** [`CurlHandle`], [`CurlMultiHandle`] and [`CurlShareHandle`]
 //! are references to PHP objects: a clone is the same handle, and the last
@@ -22,10 +20,9 @@
 //! a second thread waits. A callback that waits for another thread which
 //! uses the same handles is a deadlock, and so are two threads that each give
 //! a handle the share handle that the other's handle has.
-//!
-//! The code that calls libcurl is in `ffi.rs` and `trampolines.rs`.
-//!
-//! Upstream: none
+
+// Sources: PHP 8.4.27, run on the libcurl this crate is built with. The code
+// that calls libcurl is in `ffi.rs` and `trampolines.rs`.
 
 mod callable;
 #[expect(non_upper_case_globals, reason = "the names are PHP's")]

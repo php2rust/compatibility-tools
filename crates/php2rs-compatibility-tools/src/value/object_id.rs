@@ -5,8 +5,6 @@
 //! number, and the number of an object that is gone is used again. PHP
 //! numbers an object when it is created. Here an object gets its number when
 //! it is first asked for, so the numbers follow that order.
-//!
-//! Upstream: none
 
 use std::collections::HashMap;
 use std::ptr;

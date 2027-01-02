@@ -2,10 +2,8 @@
 //! context, and the stream functions of [`crate::value::stream`] on the
 //! resource it returns.
 //!
-//! The behaviour comes from running PHP 8.4.27 (README.md); no PHP source
-//! code is used. What PHP raises goes to
-//! [`crate::value::error_handler`], in PHP's order with the
-//! notifications, and what PHP throws is an `Err`.
+//! What PHP raises goes to [`crate::value::error_handler`], in PHP's order
+//! with the notifications, and what PHP throws is an `Err`.
 //!
 //! - [`fopen()`] takes the notification callback, PHP's context parameter
 //!   `notification`, as a Rust function ([`Notifier`]).
@@ -15,8 +13,8 @@
 //!   `stream_socket_enable_crypto()`.
 //! - [`Certificate`] reads a certificate for checks of one's own.
 //! - [`set_ini()`] holds the php.ini settings the wrapper reads.
-//!
-//! Upstream: none
+
+// Sources: the answers of PHP 8.4.27; no PHP source code is used.
 
 mod certificate;
 mod ciphers;

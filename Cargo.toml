@@ -22,8 +22,8 @@ resolver = "3"
 # Raise strictness in steps, never as a whole `nursery` or `restriction` group.
 [workspace.lints.rust]
 # #when-and-how-to-write-documentation
-# missing_docs = "warn"  # TODO: 216 warnings in this repo, not enabled yet (see PR);
-# the module `runtime` keeps it on with `#![warn(missing_docs)]` in its mod.rs.
+# `missing_docs` is not on: a clear name needs no comment (AGENTS.md,
+# "Documentation"). The module `runtime` keeps it on with `#![warn(missing_docs)]` in its mod.rs.
 # #unsafe-code: only the module `curl`, which wraps libcurl, has unsafe code:
 # its `ffi.rs` and `trampolines.rs` expect it, with the reason there. The
 # crate's lib.rs forbids it in every other module.

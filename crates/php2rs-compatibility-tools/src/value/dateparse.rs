@@ -1,8 +1,6 @@
 //! `strtotime()` and `DateTimeImmutable::createFromFormat(DATE_RFC2822)`,
 //! and the error for a text that this crate does not read.
 //! [`crate::date`] reads the texts.
-//!
-//! Upstream: none
 
 use std::{error, fmt, str};
 

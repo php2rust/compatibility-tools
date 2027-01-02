@@ -3,7 +3,7 @@
 Module: PHP's `preg_*` patterns translated into
 `fancy-regex`, moved out of symfony-finder so that symfony-string can use
 it too. Written from PHP's and PCRE2's documentation; no PHP or PCRE
-source (PLAN.md decision 8). MIT.
+source. MIT.
 
 | Contract | Evidence |
 |---|---|

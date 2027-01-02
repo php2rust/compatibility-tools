@@ -1,26 +1,26 @@
-//! `serialize()` and `unserialize()`, written from PHP 8.4.27's recorded
-//! behaviour (`tests/data/php.json`, `tests/data/serialize_refs.json`).
+//! `serialize()` and `unserialize()`. [`Unserializer`] adds PHP's other
+//! settings (`allowed_classes` true, `max_depth`,
+//! `unserialize_callback_func`, an autoloader), constructors that throw, and
+//! PHP's warnings.
 //!
 //! An object written a second time is PHP's back-reference `r:N;`, N the
 //! slot of its first occurrence: each value written takes the next slot.
 //! Objects are the same by identity (the `Arc`), enum cases by name.
 //!
 //! Unserializing is limited to an allow-list, exactly as PHP's
-//! `['allowed_classes' => [...]]` option limits it: an object of a class
-//! that is not listed becomes `__PHP_Incomplete_Class` (its class name in
-//! `__PHP_Incomplete_Class_Name`, then its properties). Enums are not
-//! subject to the list: a case resolves if the enum is defined (in the
-//! constants registry), else the call fails. Class names compare
-//! case-insensitively. Object property names serialize as strings, even
-//! numeric ones (`s:1:"0"`). Failure is `None` (PHP's `false`); data after the
-//! first complete value is ignored, as PHP ignores it (with a warning).
-//! [`Unserializer`] adds PHP's other settings (`allowed_classes` true,
-//! `max_depth`, `unserialize_callback_func`, an autoloader), constructors
-//! that throw, and PHP's warnings (`tests/data/unserialize_options.json`).
-//! A `C:` payload is never unserialized: no class here implements
-//! `Serializable`, and PHP makes such an object without its payload.
-//!
-//! Upstream: none
+//! `['allowed_classes' => [...]]` option limits it: an object of a class that
+//! is not listed becomes `__PHP_Incomplete_Class` (its class name in
+//! `__PHP_Incomplete_Class_Name`, then its properties). Enums are not subject
+//! to the list: a case resolves if the enum is defined (in the constants
+//! registry), else the call fails. Class names compare case-insensitively.
+//! Object property names serialize as strings, even numeric ones (`s:1:"0"`).
+//! Failure is `None` (PHP's `false`); data after the first complete value is
+//! ignored, as PHP ignores it (with a warning). A `C:` payload is never
+//! unserialized: no class here implements `Serializable`, and PHP makes such
+//! an object without its payload.
+
+// Sources: the recorded behaviour of PHP 8.4.27 (`serialize_refs.json` and
+// `unserialize_options.json` in `tests/value/data`).
 
 use std::collections::HashMap;
 #[expect(

@@ -10,8 +10,6 @@
 //! lenient mode the spaces too), the digits with their separators, and
 //! the exponent. The grouping sizes are checked in strict mode: a group
 //! of the wrong size fails the whole parse.
-//!
-//! Upstream: none (PHP's ext/intl)
 
 /// The code points the parser takes for a separator or a sign (the sets
 /// recorded in `tests/data/parse.json`, `sets`).

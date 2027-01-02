@@ -1,13 +1,13 @@
 //! `urlencode()`, `rawurlencode()`, `urldecode()` and `rawurldecode()` on
-//! bytes, written from the PHP manual: `rawurlencode()` keeps
-//! `A-Z a-z 0-9 - _ . ~` and writes every other byte as `%XX` (upper-case
-//! hex, RFC 3986); `urlencode()` keeps `A-Z a-z 0-9 - _ .`, writes a space
-//! as `+` and every other byte as `%XX`. Decoding turns `%` and two hex
-//! digits (either case) into that byte and leaves any other `%` as it is;
-//! `urldecode()` also reads `+` as a space. Checked against PHP 8.4.27 by
-//! crates/http-foundation's request vectors and the Cookie vectors.
+//! bytes, and `parse_url()` and `http_build_query()`.
 //!
-//! Upstream: none
+//! `rawurlencode()` keeps `A-Z a-z 0-9 - _ . ~` and writes every other byte
+//! as `%XX` (upper-case hex, RFC 3986); `urlencode()` keeps `A-Z a-z 0-9 - _
+//! .`, writes a space as `+` and every other byte as `%XX`. Decoding turns
+//! `%` and two hex digits (either case) into that byte and leaves any other
+//! `%` as it is; `urldecode()` also reads `+` as a space.
+
+// Sources: the PHP manual and the answers of PHP 8.4.27.
 
 use crate::value::array::PhpArray;
 use crate::value::numeric::float_to_string;
@@ -100,7 +100,7 @@ pub fn http_build_query(data: &PhpArray, separator: &[u8]) -> Option<Vec<u8>> {
 /// `%5D`); `null` entries and empty arrays give no pair, `true` is `1`,
 /// `false` is `0`, a float is its `(string)` form (`1.0E+20`, `NAN`).
 /// `None` for an object entry, which this port does not reproduce. Checked
-/// against PHP 8.4.27 (`oracle/recorders/php_value_http_build_query.php`).
+/// against PHP 8.4.27.
 pub fn http_build_query_with(
     data: &PhpArray,
     separator: &[u8],
@@ -347,10 +347,9 @@ fn clean(v: &mut Option<Vec<u8>>) {
     }
 }
 
-/// `parse_url($url)`: `None` where PHP returns `false`. Written from the
-/// PHP manual and 12,119 answers recorded from PHP 8.4.27
-/// (`tests/data/parse_url.json`), which fixed the rules the manual leaves
-/// open: a scheme is `[A-Za-z0-9+.-]+` before `:`, unless one to five
+/// `parse_url($url)`: `None` where PHP returns `false`.
+///
+/// The rules that the PHP manual leaves open: a scheme is `[A-Za-z0-9+.-]+` before `:`, unless one to five
 /// digits and then the end or `/` follow, which makes it `host:port`; in a
 /// string without a scheme, a colon before any `?` or `#` followed by such
 /// digits makes it `host:port` too; `file:///` keeps the third slash in

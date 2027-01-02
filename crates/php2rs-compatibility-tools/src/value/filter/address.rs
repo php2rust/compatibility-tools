@@ -33,8 +33,6 @@
 //!   `''`; with `FILTER_FLAG_HOSTNAME` labels as above, and not `''`.
 //! - MAC: six groups of two hexadecimal digits with `-` or `:`, or three of
 //!   four with `.`.
-//!
-//! Upstream: none
 
 use std::str;
 

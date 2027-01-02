@@ -1,8 +1,6 @@
 //! The charsets with one byte per character that libxml reads through
 //! iconv, and the names of the others, as recorded from PHP (`data/dom/charsets.tsv`, written by
 //! `scripts/dom_charsets.py`).
-//!
-//! Upstream: none
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;

@@ -7,8 +7,6 @@
 //! Every thread reads the same patterns. `pcre.jit` and
 //! `pcre.backtrack_limit` are settings of a thread, so a pattern is kept
 //! with the settings it was compiled under and compiled again under others.
-//!
-//! Upstream: none
 
 use std::collections::HashMap;
 use std::sync::{LazyLock, PoisonError, RwLock};

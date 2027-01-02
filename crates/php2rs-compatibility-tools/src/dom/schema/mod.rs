@@ -1,16 +1,13 @@
 //! `DOMDocument::schemaValidateSource()`: XML Schema 1.0 validation of a
 //! parsed document, with the diagnostics libxml 2.9.14 reports, for the
-//! schema features Symfony's schemas use (inventory in
-//! docs/milestones/m1-c-xml-x2.md). Written from PHP's observed behaviour
-//! (`scripts/record.sh dom-schema`) and the XML Schema 1.0
-//! recommendation; no PHP or libxml source is used (PLAN.md decisions 8
-//! and 9).
+//! schema features that Symfony's schemas use.
 //!
 //! A schema construct outside that set is refused when the schema is read
 //! (`RefusalReason::UnsupportedSchema`, with its line), never skipped. So is
 //! an instance construct the validator does not model (`xsi:type`).
-//!
-//! Upstream: none
+
+// Sources: PHP's observed behaviour (`scripts/record.sh dom-schema`) and the
+// XML Schema 1.0 recommendation; no PHP or libxml source is used.
 
 mod content;
 mod load;

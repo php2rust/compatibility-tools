@@ -4,15 +4,14 @@
 //! Non-strict decoding skips every byte outside the alphabet, `=`
 //! included, and drops the bits left over after the last whole byte
 //! (recorded from PHP 8.4.27: `Zm9v=OmJhcg==` and `Zm9v!!OmJhcg` are
-//! `foo:bar`, `Zg=a` is `f`, `Z` is empty).
+//! `foo:bar`, `Zg=a` is `"f\x06"`, `Z` is empty).
 //!
-//! Strict decoding skips spaces, tabs, CR and LF anywhere, and fails on
-//! any other character outside the alphabet, on a digit after `=`, on a
-//! lone last digit, and on padding that does not complete the last group
-//! of four (at most two `=`); missing padding is accepted, as PHP accepts
-//! it (`tests/data/base64_strict.json`).
-//!
-//! Upstream: none
+//! Strict decoding skips spaces, tabs, CR and LF anywhere, and fails on any
+//! other character outside the alphabet, on a digit after `=`, on a lone last
+//! digit, and on padding that does not complete the last group of four (at
+//! most two `=`). Missing padding is accepted, as PHP accepts it.
+
+// Sources: PHP 8.4.27 (`tests/value/data/base64_strict.json`).
 
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 

@@ -1,15 +1,14 @@
 //! `DOMDocument::loadHTML()` and `saveHTML()` as PHP 8.4.27 runs them on
 //! libxml2 2.9.14.
 //!
-//! libxml's HTML 4 parser ([`load_html`]) and serializer ([`save_html`]),
-//! and the tree they build. Unlike the rest of this repository, the rules
-//! here are derived from libxml2 2.9.14's own sources (`HTMLparser.c`,
-//! `HTMLtree.c`, `SAX2.c`, `entities.c`; MIT, copyright (C) 1998-2012
-//! Daniel Veillard, `LICENSE-libxml2`), by the owner's exception in the
-//! repository's AGENTS.md; they are checked against what PHP produces
-//! (`tests/data/load_html.json`).
-//!
-//! Upstream: none
+//! libxml's HTML 4 parser ([`load_html`]) and serializer ([`save_html`]), and
+//! the tree they build.
+
+// Sources: unlike the other modules, the rules here are derived from libxml2
+// 2.9.14's own sources (`HTMLparser.c`, `HTMLtree.c`, `SAX2.c`,
+// `entities.c`; MIT, copyright (C) 1998-2012 Daniel Veillard,
+// `LICENSE-libxml2`), an exception that AGENTS.md permits. They are checked
+// against what PHP produces (`tests/dom_html/data/load_html.json`).
 
 mod encodings;
 mod parser;

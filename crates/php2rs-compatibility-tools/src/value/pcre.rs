@@ -1,7 +1,7 @@
-//! Character classes of PHP's PCRE under the `/u` modifier, as recorded
-//! from PHP 8.4.27 (every code point tested; tests/data/php.json).
-//!
-//! Upstream: none
+//! Character classes of PHP's PCRE under the `/u` modifier.
+
+// Sources: the answers of PHP 8.4.27 for every code point
+// (`tests/value/data/php.json`).
 
 /// `\s` with `/u`: ASCII whitespace, NEL, the Z categories and U+180E.
 pub const fn is_space_u(c: char) -> bool {

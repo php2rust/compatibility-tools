@@ -1,6 +1,4 @@
 //! PHP callables as option values.
-//!
-//! Upstream: none
 
 use std::borrow::Cow;
 

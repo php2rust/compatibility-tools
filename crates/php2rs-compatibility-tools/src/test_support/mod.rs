@@ -14,8 +14,6 @@
 //! The crate depends on no other compatibility-tools crate (only on
 //! `serde_json`), so a repository can add it as a git dev-dependency without
 //! the PHP value types.
-//!
-//! Upstream: none (PHPUnit 11's documented assertion rules)
 
 pub mod assert;
 pub mod exception;

@@ -2,8 +2,6 @@
 //! detects and applies them: the byte-order mark or the first four bytes,
 //! then the `encoding` of the XML declaration. Those PHP decodes through
 //! iconv are in `charsets`.
-//!
-//! Upstream: none
 
 use crate::charsets::{self, Charset, Table};
 

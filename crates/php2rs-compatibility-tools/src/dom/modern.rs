@@ -3,16 +3,16 @@
 //! `LIBXML_NOBLANKS`), the tree it builds, `getAttribute()`,
 //! `getElementsByTagName()`, `removeChild()`, `removeAttributeNode()`, and
 //! `Dom\HTMLDocument::saveHtml()` of a node imported into an empty HTML
-//! document. Written from PHP 8.4.27's observed behaviour on libxml 2.9.14
-//! (`scripts/record.sh dom-modern` → `tests/data/modern.json`) and the
-//! WHATWG HTML fragment serialization algorithm.
+//! document.
 //!
 //! A reference to an entity that the document declares stays a node, as in
 //! PHP. Its replacement text is not kept: [`XmlDocument::text_content()`]
 //! leaves it out. An attribute has the value with its references replaced,
 //! and is serialized so (PHP writes `&name;` until `value` is assigned).
-//!
-//! Upstream: none
+
+// Sources: the observed behaviour of PHP 8.4.27 on libxml 2.9.14
+// (`scripts/record.sh dom-modern`), and the WHATWG HTML fragment
+// serialization algorithm.
 
 use std::{error, fmt};
 
