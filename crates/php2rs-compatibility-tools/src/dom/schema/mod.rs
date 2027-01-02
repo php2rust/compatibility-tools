@@ -51,13 +51,14 @@ pub enum SchemaError {
     /// `schemaValidateSource()` returns `false`.
     Invalid(Vec<LibxmlError>),
     /// The schema uses something this crate does not implement, or imports
-    /// a document the resolver did not supply.
+    /// or includes a document the resolver did not supply.
     Refused(Refusal),
 }
 
 impl Schema {
     /// Reads a schema as `schemaValidateSource($source)` does.
-    /// `resolve` receives each `<xs:import>`'s `schemaLocation` as written
+    /// `resolve` receives the `schemaLocation` of each `<xs:import>` and
+    /// `<xs:include>` as written
     /// and returns that document's bytes; nothing is read from a file or
     /// the network here. `None` refuses the schema.
     pub fn parse(

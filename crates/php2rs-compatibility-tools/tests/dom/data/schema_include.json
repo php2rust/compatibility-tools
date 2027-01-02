@@ -1,0 +1,5952 @@
+{
+    "schemas": {
+        "same namespace": {
+            "main.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:include schemaLocation=\"types.xsd\"/><xs:element name=\"r\" type=\"rootType\"/>\n</xs:schema>",
+            "types.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:complexType name=\"rootType\"><xs:sequence><xs:element name=\"n\" type=\"number\" maxOccurs=\"unbounded\"/></xs:sequence><xs:attribute name=\"k\" type=\"number\"/></xs:complexType><xs:simpleType name=\"number\"><xs:restriction base=\"xs:integer\"><xs:maxInclusive value=\"9\"/></xs:restriction></xs:simpleType>\n</xs:schema>"
+        },
+        "an included file includes": {
+            "main.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:include schemaLocation=\"one.xsd\"/><xs:element name=\"r\" type=\"rootType\"/>\n</xs:schema>",
+            "one.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:include schemaLocation=\"two.xsd\"/><xs:complexType name=\"rootType\"><xs:sequence><xs:element name=\"n\" type=\"number\" maxOccurs=\"unbounded\"/></xs:sequence><xs:attribute name=\"k\" type=\"number\"/></xs:complexType>\n</xs:schema>",
+            "two.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:simpleType name=\"number\"><xs:restriction base=\"xs:integer\"><xs:maxInclusive value=\"9\"/></xs:restriction></xs:simpleType>\n</xs:schema>"
+        },
+        "included twice": {
+            "main.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:include schemaLocation=\"one.xsd\"/><xs:include schemaLocation=\"two.xsd\"/><xs:element name=\"r\" type=\"rootType\"/>\n</xs:schema>",
+            "one.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:include schemaLocation=\"two.xsd\"/><xs:complexType name=\"rootType\"><xs:sequence><xs:element name=\"n\" type=\"number\" maxOccurs=\"unbounded\"/></xs:sequence><xs:attribute name=\"k\" type=\"number\"/></xs:complexType>\n</xs:schema>",
+            "two.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:simpleType name=\"number\"><xs:restriction base=\"xs:integer\"><xs:maxInclusive value=\"9\"/></xs:restriction></xs:simpleType>\n</xs:schema>"
+        },
+        "files that include each other": {
+            "main.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:include schemaLocation=\"one.xsd\"/><xs:element name=\"r\" type=\"rootType\"/><xs:simpleType name=\"number\"><xs:restriction base=\"xs:integer\"><xs:maxInclusive value=\"9\"/></xs:restriction></xs:simpleType>\n</xs:schema>",
+            "one.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:include schemaLocation=\"main.xsd\"/><xs:complexType name=\"rootType\"><xs:sequence><xs:element name=\"n\" type=\"number\" maxOccurs=\"unbounded\"/></xs:sequence><xs:attribute name=\"k\" type=\"number\"/></xs:complexType>\n</xs:schema>"
+        },
+        "takes the namespace": {
+            "main.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:include schemaLocation=\"types.xsd\"/><xs:element name=\"r\" type=\"rootType\"/>\n</xs:schema>",
+            "types.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" elementFormDefault=\"qualified\">\n<xs:complexType name=\"rootType\"><xs:sequence><xs:element name=\"n\" type=\"number\" maxOccurs=\"unbounded\"/></xs:sequence><xs:attribute name=\"k\" type=\"number\"/></xs:complexType><xs:simpleType name=\"number\"><xs:restriction base=\"xs:integer\"><xs:maxInclusive value=\"9\"/></xs:restriction></xs:simpleType>\n</xs:schema>"
+        },
+        "takes the namespace over two files": {
+            "main.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:include schemaLocation=\"one.xsd\"/><xs:element name=\"r\" type=\"rootType\"/>\n</xs:schema>",
+            "one.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" elementFormDefault=\"qualified\">\n<xs:include schemaLocation=\"two.xsd\"/><xs:complexType name=\"rootType\"><xs:sequence><xs:element name=\"n\" type=\"number\" maxOccurs=\"unbounded\"/></xs:sequence><xs:attribute name=\"k\" type=\"number\"/></xs:complexType>\n</xs:schema>",
+            "two.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" >\n<xs:simpleType name=\"number\"><xs:restriction base=\"xs:integer\"><xs:maxInclusive value=\"9\"/></xs:restriction></xs:simpleType>\n</xs:schema>"
+        },
+        "own form of the elements": {
+            "main.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:include schemaLocation=\"types.xsd\"/><xs:element name=\"r\" type=\"rootType\"/>\n</xs:schema>",
+            "types.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\">\n<xs:complexType name=\"rootType\"><xs:sequence><xs:element name=\"n\" type=\"number\" maxOccurs=\"unbounded\"/></xs:sequence><xs:attribute name=\"k\" type=\"number\"/></xs:complexType><xs:simpleType name=\"number\"><xs:restriction base=\"xs:integer\"><xs:maxInclusive value=\"9\"/></xs:restriction></xs:simpleType>\n</xs:schema>"
+        },
+        "no namespace": {
+            "main.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" >\n<xs:include schemaLocation=\"types.xsd\"/><xs:element name=\"r\" type=\"rootType\"/>\n</xs:schema>",
+            "types.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" >\n<xs:complexType name=\"rootType\"><xs:sequence><xs:element name=\"n\" type=\"number\" maxOccurs=\"unbounded\"/></xs:sequence><xs:attribute name=\"k\" type=\"number\"/></xs:complexType><xs:simpleType name=\"number\"><xs:restriction base=\"xs:integer\"><xs:maxInclusive value=\"9\"/></xs:restriction></xs:simpleType>\n</xs:schema>"
+        },
+        "after an import": {
+            "main.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\">\n<xs:import namespace=\"urn:b\" schemaLocation=\"b.xsd\"/><xs:include schemaLocation=\"types.xsd\"/><xs:element name=\"r\" type=\"rootType\"/>\n</xs:schema>",
+            "types.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\" xmlns:b=\"urn:b\">\n<xs:import namespace=\"urn:b\" schemaLocation=\"b.xsd\"/><xs:complexType name=\"rootType\"><xs:sequence><xs:element name=\"n\" type=\"b:number\" maxOccurs=\"unbounded\"/></xs:sequence><xs:attribute name=\"k\" type=\"b:number\"/></xs:complexType>\n</xs:schema>",
+            "b.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:b\" xmlns=\"urn:b\">\n<xs:include schemaLocation=\"number.xsd\"/>\n</xs:schema>",
+            "number.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" >\n<xs:simpleType name=\"number\"><xs:restriction base=\"xs:integer\"><xs:maxInclusive value=\"9\"/></xs:restriction></xs:simpleType>\n</xs:schema>"
+        },
+        "one file in two namespaces": {
+            "main.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:a\" xmlns=\"urn:a\" elementFormDefault=\"qualified\" xmlns:b=\"urn:b\">\n<xs:import namespace=\"urn:b\" schemaLocation=\"b.xsd\"/><xs:include schemaLocation=\"number.xsd\"/><xs:element name=\"r\" type=\"rootType\"/><xs:complexType name=\"rootType\"><xs:sequence><xs:element name=\"n\" type=\"number\" maxOccurs=\"unbounded\"/></xs:sequence><xs:attribute name=\"k\" type=\"b:number\"/></xs:complexType>\n</xs:schema>",
+            "b.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" targetNamespace=\"urn:b\" xmlns=\"urn:b\">\n<xs:include schemaLocation=\"number.xsd\"/>\n</xs:schema>",
+            "number.xsd": "<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" >\n<xs:simpleType name=\"number\"><xs:restriction base=\"xs:integer\"><xs:maxInclusive value=\"9\"/></xs:restriction></xs:simpleType>\n</xs:schema>"
+        }
+    },
+    "cases": [
+        [
+            "same namespace",
+            "<r><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "same namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:a\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "an included file includes",
+            "<r xmlns=\"urn:b\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:a\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "included twice",
+            "<r xmlns=\"urn:b\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:a\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "files that include each other",
+            "<r xmlns=\"urn:b\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:a\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "takes the namespace over two files",
+            "<r xmlns=\"urn:b\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}n': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}n': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}n': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}n': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}n': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}n': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}n': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}n': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}n': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\"><n xmlns=\"\">1</n></r>",
+            true,
+            []
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            true,
+            []
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:a\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:a}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "own form of the elements",
+            "<r xmlns=\"urn:b\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "no namespace",
+            "<r k=\"1\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "no namespace",
+            "<r k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element 'r', attribute 'k': 'x' is not a valid value of the atomic type 'number'."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "no namespace",
+            "<r k=\"1\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "no namespace",
+            "<r k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element 'r', attribute 'k': 'x' is not a valid value of the atomic type 'number'."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element 'n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element 'n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element 'r', attribute 'k': 'x' is not a valid value of the atomic type 'number'."
+                ],
+                [
+                    1834,
+                    "Element 'n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r><n xmlns=\"\">1</n></r>",
+            true,
+            []
+        ],
+        [
+            "no namespace",
+            "<r k=\"1\"><n xmlns=\"\">1</n></r>",
+            true,
+            []
+        ],
+        [
+            "no namespace",
+            "<r k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element 'r', attribute 'k': 'x' is not a valid value of the atomic type 'number'."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'm': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'm': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element 'r', attribute 'k': 'x' is not a valid value of the atomic type 'number'."
+                ],
+                [
+                    1871,
+                    "Element 'm': This element is not expected. Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'r': Missing child element(s). Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r k=\"1\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'r': Missing child element(s). Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r k=\"x\"></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element 'r', attribute 'k': 'x' is not a valid value of the atomic type 'number'."
+                ],
+                [
+                    1871,
+                    "Element 'r': Missing child element(s). Expected is ( n )."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:a\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:a}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "no namespace",
+            "<r xmlns=\"urn:b\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ],
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ],
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:a\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "after an import",
+            "<r xmlns=\"urn:b\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element 'r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n></r>",
+            true,
+            []
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>1</n><n>2</n></r>",
+            true,
+            []
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ],
+                [
+                    1834,
+                    "Element '{urn:a}n': [facet 'maxInclusive'] The value '10' is greater than the maximum value allowed ('9')."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ],
+                [
+                    1871,
+                    "Element 'n': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}m': This element is not expected. Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:a\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1824,
+                    "Element '{urn:a}r', attribute 'k': 'x' is not a valid value of the atomic type '{urn:b}number'."
+                ],
+                [
+                    1871,
+                    "Element '{urn:a}r': Missing child element(s). Expected is ( {urn:a}n )."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>1</n><n>2</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"1\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"x\"><n>10</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"1\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"x\"><n xmlns=\"\">1</n></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"1\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"x\"><m/></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"1\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ],
+        [
+            "one file in two namespaces",
+            "<r xmlns=\"urn:b\" k=\"x\"></r>",
+            false,
+            [
+                [
+                    1845,
+                    "Element '{urn:b}r': No matching global declaration available for the validation root."
+                ]
+            ]
+        ]
+    ]
+}

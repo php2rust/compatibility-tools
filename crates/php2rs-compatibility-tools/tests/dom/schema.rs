@@ -191,7 +191,7 @@ fn unsupported_schema_constructs_are_refused() {
         r#"<xs:element name="r" type="xs:decimal"/>"#,
         r#"<xs:complexType name="t"><xs:complexContent><xs:extension base="t"/></xs:complexContent></xs:complexType>"#,
         r#"<xs:complexType name="b"/><xs:complexType name="t"><xs:complexContent><xs:restriction base="b"/></xs:complexContent></xs:complexType>"#,
-        r#"<xs:include schemaLocation="x.xsd"/>"#,
+        r#"<xs:redefine schemaLocation="x.xsd"/>"#,
         r#"<xs:element name="r" nillable="true"/>"#,
         r#"<xs:element name="r" substitutionGroup="q"/>"#,
         r#"<xs:simpleType name="t"><xs:restriction base="xs:string"><xs:pattern value="\p{L}+"/></xs:restriction></xs:simpleType>"#,
