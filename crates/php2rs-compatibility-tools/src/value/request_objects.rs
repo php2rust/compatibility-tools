@@ -11,6 +11,10 @@
 //! [`start`], such as a command, the list does not exist and nothing is
 //! freed before its time.
 //!
+//! PHP makes each object again for the next request. The ports keep some in
+//! the process, such as the metadata of a class: make those in
+//! [`permanent`].
+//!
 //! Upstream: none
 
 use std::cell::RefCell;
@@ -72,4 +76,23 @@ pub fn free() {
     let values: Vec<_> = objects.iter().map(|object| object.release()).collect();
     drop(objects);
     drop(values);
+}
+
+/// The list of the thread, which comes back when this is dropped.
+struct Paused(Option<Objects>);
+
+impl Drop for Paused {
+    fn drop(&mut self) {
+        // The thread can end, and have no list any more.
+        let _ = OBJECTS.try_with(|objects| objects.replace(self.0.take()));
+    }
+}
+
+/// Runs `make`, whose new objects stay when the request ends, because a
+/// cache of the process holds them.
+pub fn permanent<T>(make: impl FnOnce() -> T) -> T {
+    let paused = Paused(OBJECTS.take());
+    let object = make();
+    drop(paused);
+    object
 }
