@@ -245,6 +245,7 @@ pub(crate) enum Builtin {
     AnyUri,
     HexBinary,
     PositiveInteger,
+    NonNegativeInteger,
     Integer,
     Int,
     Boolean,
@@ -253,7 +254,7 @@ pub(crate) enum Builtin {
 }
 
 impl Builtin {
-    pub(crate) const ALL: [Self; 15] = [
+    pub(crate) const ALL: [Self; 16] = [
         Self::AnySimpleType,
         Self::String,
         Self::Token,
@@ -264,6 +265,7 @@ impl Builtin {
         Self::AnyUri,
         Self::HexBinary,
         Self::PositiveInteger,
+        Self::NonNegativeInteger,
         Self::Integer,
         Self::Int,
         Self::Boolean,
@@ -284,6 +286,7 @@ impl Builtin {
             Self::AnyUri => "anyURI",
             Self::HexBinary => "hexBinary",
             Self::PositiveInteger => "positiveInteger",
+            Self::NonNegativeInteger => "nonNegativeInteger",
             Self::Integer => "integer",
             Self::Int => "int",
             Self::Boolean => "boolean",
