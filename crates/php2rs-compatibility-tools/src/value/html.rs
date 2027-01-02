@@ -60,8 +60,9 @@ pub fn htmlspecialchars(s: &[u8]) -> Vec<u8> {
 
 /// `htmlspecialchars($string, $flags, 'UTF-8')`, the flags as enums. PHP's
 /// own default is [`Quotes::Both`], [`InvalidUtf8::Substitute`] and
-/// [`Doctype::Html401`]. `ENT_DISALLOWED`, a false `$double_encode` and
-/// other encodings are not here.
+/// [`Doctype::Html401`]. `ENT_DISALLOWED` and other
+/// encodings are not here; [`htmlspecialchars_once_with`] is the function
+/// with a false `$double_encode`.
 pub fn htmlspecialchars_with(
     s: &[u8],
     quotes: Quotes,
@@ -98,6 +99,42 @@ pub fn htmlspecialchars_with(
             rest = &rest[invalid_sequence(rest)..];
         }
     }
+    out
+}
+
+/// `htmlspecialchars($string, $flags, 'UTF-8', double_encode: false)`: as
+/// [`htmlspecialchars_with`], but a reference stays as it is. The names are
+/// those of HTML 4.01, also for the other document types.
+pub fn htmlspecialchars_once_with(
+    s: &[u8],
+    quotes: Quotes,
+    invalid: InvalidUtf8,
+    doctype: Doctype,
+) -> Vec<u8> {
+    if invalid == InvalidUtf8::Empty && str::from_utf8(s).is_err() {
+        return Vec::new();
+    }
+    let mut out = Vec::with_capacity(s.len());
+    let mut start = 0;
+    let mut at = 0;
+    while at < s.len() {
+        let after = &s[at + 1..];
+        if s[at] == b'&' && is_reference(after) {
+            out.extend(htmlspecialchars_with(
+                &s[start..at],
+                quotes,
+                invalid,
+                doctype,
+            ));
+            let end = after.iter().position(|&byte| byte == b';');
+            start = at + end.map_or(1, |end| end + 2);
+            out.extend_from_slice(&s[at..start]);
+            at = start;
+        } else {
+            at += 1;
+        }
+    }
+    out.extend(htmlspecialchars_with(&s[start..], quotes, invalid, doctype));
     out
 }
 

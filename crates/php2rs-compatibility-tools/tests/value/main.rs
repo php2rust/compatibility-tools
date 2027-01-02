@@ -20,6 +20,7 @@ mod filter_more;
 mod format_hour;
 mod functions;
 mod hash_context;
+mod htmlspecialchars_once;
 mod http_build_query;
 mod iteration;
 mod json_encode;
