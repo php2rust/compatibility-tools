@@ -6,7 +6,7 @@
 //! Scalars, `null`, enum cases and arrays of those are static: they are
 //! kept as they are. An object is copied once per graph (two references
 //! to one object give two references to one copy) by its
-//! [`PhpObject::deep_clone`]; a class that does not implement it cannot
+//! [`PhpObject::deep_clone`](crate::value::PhpObject::deep_clone); a class that does not implement it cannot
 //! be copied, and the copy fails with the polyfill's
 //! `NotInstantiableException` message, `Type "<class>" is not
 //! instantiable.`. A resource fails with `Type "<type> resource" is not
