@@ -44,6 +44,13 @@ pub trait PhpObject: Any + Send + Sync + fmt::Debug {
         public
     }
 
+    /// Lets go of the values that the object holds, and gives them to the
+    /// caller, who drops them. [`super::request_objects::free`] calls it at
+    /// the end of a request, for an object that is in a ring of objects.
+    fn release(&self) -> Vec<Value> {
+        Vec::new()
+    }
+
     /// `serialize()` for a class that implements `\Serializable`: the
     /// payload, which `serialize()` writes as `C:`; `None` for any other
     /// class.
