@@ -2,14 +2,14 @@
 //! `\Stringable` objects, and the `(array)` / `(object)` casts between
 //! arrays and `stdClass`.
 
-use std::fmt;
 #[expect(
     clippy::disallowed_types,
     reason = "shared enum declarations and closures; see the items that use it"
 )]
 use std::sync::Arc;
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
 use std::sync::{LazyLock, PoisonError, RwLock, RwLockWriteGuard};
+use std::{fmt, mem};
 
 use crate::value::array::{Key, PhpArray};
 use crate::value::deep_clone::{DeepCloner, NotInstantiable};
@@ -212,8 +212,15 @@ impl PhpObject for ArrayObject {
         if name.eq_ignore_ascii_case("getIteratorClass") {
             return Some(Ok(Value::from(ArrayIterator::CLASS)));
         }
+        if name.eq_ignore_ascii_case("getIterator") {
+            return Some(Ok(Value::new_object(ArrayIterator::new(self.storage()))));
+        }
+        if name.eq_ignore_ascii_case("exchangeArray") {
+            let array = arguments.first()?.as_array()?.clone();
+            return Some(Ok(Value::Array(self.storage.replace(array))));
+        }
         flags_call(&self.storage, &self.flags, name, arguments)
-            .or_else(|| array_like_call(&self.storage.get(), name, arguments))
+            .or_else(|| array_like_call(&self.storage, name, arguments))
     }
 
     /// Its storage entries are not properties.
@@ -254,6 +261,7 @@ impl PhpObject for ArrayObject {
 pub struct ArrayIterator {
     storage: Storage,
     flags: Flags,
+    position: Position,
 }
 
 impl ArrayIterator {
@@ -268,6 +276,7 @@ impl ArrayIterator {
         Self {
             storage: Storage::new(storage),
             flags: Flags::new(flags),
+            position: Position::new(0),
         }
     }
 
@@ -279,6 +288,70 @@ impl ArrayIterator {
     /// `getArrayCopy()`.
     pub fn storage(&self) -> PhpArray {
         self.storage.get()
+    }
+
+    /// The key and the value at the position, or `None` after the end.
+    fn entry(&self) -> Option<(Value, Value)> {
+        let storage = self.storage.get();
+        let (key, value) = storage.iter().nth(self.position.get())?;
+        Some((key.to_value(), value.clone()))
+    }
+
+    /// `seek($offset)`. One that is out of range leaves the iterator at its
+    /// end.
+    fn seek(&self, offset: i64) -> Result<(), Thrown> {
+        let length = self.storage.get().len();
+        match usize::try_from(offset) {
+            Ok(position) if position < length => {
+                self.position.set(position);
+                Ok(())
+            }
+            _ => {
+                self.position.set(length);
+                let message = format!("Seek position {offset} is out of range");
+                Err(Thrown::new("OutOfBoundsException", message, 0))
+            }
+        }
+    }
+
+    /// The methods of `SeekableIterator`.
+    fn iterator_call(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "rewind" => {
+                self.position.set(0);
+                Value::Null
+            }
+            "valid" => Value::Bool(self.entry().is_some()),
+            "key" => self.entry().map_or(Value::Null, |(key, _)| key),
+            "current" => self.entry().map_or(Value::Null, |(_, value)| value),
+            "next" => {
+                if self.entry().is_some() {
+                    self.position.set(self.position.get() + 1);
+                }
+                Value::Null
+            }
+            "seek" => {
+                let offset = arguments.first().map_or(0, to_int);
+                return Some(self.seek(offset).map(|()| Value::Null));
+            }
+            _ => return None,
+        }))
+    }
+
+    /// `offsetUnset($offset)`, which keeps the iterator at its entry. Without
+    /// that entry, it is at the next one.
+    fn remove(&self, offset: &Value) {
+        let position = self.position.get();
+        let index = Key::from_value(offset).and_then(|key| {
+            self.storage
+                .get()
+                .iter()
+                .position(|(other, _)| *other == key)
+        });
+        self.storage.offset_unset(offset);
+        if index.is_some_and(|index| index < position) {
+            self.position.set(position - 1);
+        }
     }
 }
 
@@ -344,8 +417,13 @@ impl PhpObject for ArrayIterator {
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        flags_call(&self.storage, &self.flags, name, arguments)
-            .or_else(|| array_like_call(&self.storage.get(), name, arguments))
+        if name.eq_ignore_ascii_case("offsetUnset") {
+            self.remove(arguments.first()?);
+            return Some(Ok(Value::Null));
+        }
+        self.iterator_call(name, arguments)
+            .or_else(|| flags_call(&self.storage, &self.flags, name, arguments))
+            .or_else(|| array_like_call(&self.storage, name, arguments))
     }
 
     fn property(&self, _name: &[u8]) -> Option<Value> {
@@ -375,7 +453,7 @@ impl PhpObject for ArrayIterator {
     }
 
     fn offset_unset(&self, offset: &Value) -> Option<Result<(), Thrown>> {
-        self.storage.offset_unset(offset);
+        self.remove(offset);
         Some(Ok(()))
     }
 }
@@ -385,6 +463,37 @@ fn array_like_instance_of(class: &str, iterator: &str) -> bool {
         class.trim_start_matches('\\'),
         "ArrayAccess" | "Countable" | "Traversable" | "Serializable"
     ) || class.trim_start_matches('\\') == iterator
+}
+
+/// The place of an `ArrayIterator` in its array.
+#[derive(Debug, Default)]
+struct Position(AtomicUsize);
+
+impl Position {
+    const fn new(position: usize) -> Self {
+        Self(AtomicUsize::new(position))
+    }
+
+    fn get(&self) -> usize {
+        self.0.load(Ordering::Relaxed)
+    }
+
+    fn set(&self, position: usize) {
+        self.0.store(position, Ordering::Relaxed);
+    }
+}
+
+impl Clone for Position {
+    fn clone(&self) -> Self {
+        Self::new(self.get())
+    }
+}
+
+/// `==` of PHP compares the arrays, not the places.
+impl PartialEq for Position {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
 }
 
 /// The flags of an `ArrayObject` or `ArrayIterator`, which `setFlags()`
@@ -499,6 +608,11 @@ impl Storage {
         Ok(())
     }
 
+    /// Takes another array, and gives the one before.
+    fn replace(&self, array: PhpArray) -> PhpArray {
+        mem::replace(&mut self.write(), array)
+    }
+
     fn offset_unset(&self, offset: &Value) {
         if let Some(key) = Key::from_value(offset) {
             self.write().remove(&key);
@@ -519,12 +633,28 @@ impl PartialEq for Storage {
 }
 
 fn array_like_call(
-    storage: &PhpArray,
+    container: &Storage,
     name: &str,
     arguments: &[Value],
 ) -> Option<Result<Value, Thrown>> {
+    let storage = &container.get();
     let first = arguments.first().cloned().unwrap_or_default();
     Some(Ok(match name.to_ascii_lowercase().as_str() {
+        "offsetset" => {
+            let value = arguments.get(1).cloned().unwrap_or_default();
+            // The method adds an entry for a null key.
+            let offset = Some(&first).filter(|offset| !offset.is_null());
+            let result = container.offset_set(offset, value);
+            return Some(result.map(|()| Value::Null));
+        }
+        "append" => {
+            let result = container.offset_set(None, first);
+            return Some(result.map(|()| Value::Null));
+        }
+        "offsetunset" => {
+            container.offset_unset(&first);
+            Value::Null
+        }
         "getarraycopy" => Value::Array(storage.clone()),
         "count" => Value::Int(i64::try_from(storage.len()).unwrap_or(i64::MAX)),
         "offsetget" => array_offset(storage, &first),

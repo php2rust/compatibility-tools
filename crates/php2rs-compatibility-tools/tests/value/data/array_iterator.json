@@ -1,0 +1,1457 @@
+{
+    "array": [
+        "array",
+        [
+            [
+                [
+                    "string",
+                    "YQ=="
+                ],
+                [
+                    "int",
+                    1
+                ]
+            ],
+            [
+                [
+                    "string",
+                    "Yg=="
+                ],
+                [
+                    "null"
+                ]
+            ],
+            [
+                [
+                    "int",
+                    5
+                ],
+                [
+                    "string",
+                    "Zml2ZQ=="
+                ]
+            ],
+            [
+                [
+                    "string",
+                    "Yw=="
+                ],
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "int",
+                                3
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ],
+    "cases": [
+        {
+            "name": "a loop",
+            "class": "ArrayIterator",
+            "calls": [
+                {
+                    "method": "valid",
+                    "arguments": [],
+                    "returns": [
+                        "bool",
+                        true
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "YQ=="
+                    ]
+                },
+                {
+                    "method": "current",
+                    "arguments": [],
+                    "returns": [
+                        "int",
+                        1
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "valid",
+                    "arguments": [],
+                    "returns": [
+                        "bool",
+                        true
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "Yg=="
+                    ]
+                },
+                {
+                    "method": "current",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "valid",
+                    "arguments": [],
+                    "returns": [
+                        "bool",
+                        true
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "int",
+                        5
+                    ]
+                },
+                {
+                    "method": "current",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "Zml2ZQ=="
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "valid",
+                    "arguments": [],
+                    "returns": [
+                        "bool",
+                        true
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "Yw=="
+                    ]
+                },
+                {
+                    "method": "current",
+                    "arguments": [],
+                    "returns": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "int",
+                                    3
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "valid",
+                    "arguments": [],
+                    "returns": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "current",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "rewind",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "valid",
+                    "arguments": [],
+                    "returns": [
+                        "bool",
+                        true
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "YQ=="
+                    ]
+                },
+                {
+                    "method": "current",
+                    "arguments": [],
+                    "returns": [
+                        "int",
+                        1
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                }
+            ],
+            "copy": [
+                "array",
+                [
+                    [
+                        [
+                            "string",
+                            "YQ=="
+                        ],
+                        [
+                            "int",
+                            1
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yg=="
+                        ],
+                        [
+                            "null"
+                        ]
+                    ],
+                    [
+                        [
+                            "int",
+                            5
+                        ],
+                        [
+                            "string",
+                            "Zml2ZQ=="
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yw=="
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "int",
+                                        3
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "seek",
+            "class": "ArrayIterator",
+            "calls": [
+                {
+                    "method": "seek",
+                    "arguments": [
+                        [
+                            "int",
+                            2
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "int",
+                        5
+                    ]
+                },
+                {
+                    "method": "current",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "Zml2ZQ=="
+                    ]
+                },
+                {
+                    "method": "seek",
+                    "arguments": [
+                        [
+                            "int",
+                            4
+                        ]
+                    ],
+                    "throws": [
+                        "OutOfBoundsException",
+                        "Seek position 4 is out of range"
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "seek",
+                    "arguments": [
+                        [
+                            "int",
+                            -1
+                        ]
+                    ],
+                    "throws": [
+                        "OutOfBoundsException",
+                        "Seek position -1 is out of range"
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "seek",
+                    "arguments": [
+                        [
+                            "int",
+                            0
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "YQ=="
+                    ]
+                }
+            ],
+            "copy": [
+                "array",
+                [
+                    [
+                        [
+                            "string",
+                            "YQ=="
+                        ],
+                        [
+                            "int",
+                            1
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yg=="
+                        ],
+                        [
+                            "null"
+                        ]
+                    ],
+                    [
+                        [
+                            "int",
+                            5
+                        ],
+                        [
+                            "string",
+                            "Zml2ZQ=="
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yw=="
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "int",
+                                        3
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "unset the current entry",
+            "class": "ArrayIterator",
+            "calls": [
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "offsetUnset",
+                    "arguments": [
+                        [
+                            "string",
+                            "Yg=="
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "valid",
+                    "arguments": [],
+                    "returns": [
+                        "bool",
+                        true
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "int",
+                        5
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "Yw=="
+                    ]
+                },
+                {
+                    "method": "count",
+                    "arguments": [],
+                    "returns": [
+                        "int",
+                        3
+                    ]
+                }
+            ],
+            "copy": [
+                "array",
+                [
+                    [
+                        [
+                            "string",
+                            "YQ=="
+                        ],
+                        [
+                            "int",
+                            1
+                        ]
+                    ],
+                    [
+                        [
+                            "int",
+                            5
+                        ],
+                        [
+                            "string",
+                            "Zml2ZQ=="
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yw=="
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "int",
+                                        3
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "unset an earlier entry",
+            "class": "ArrayIterator",
+            "calls": [
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "offsetUnset",
+                    "arguments": [
+                        [
+                            "string",
+                            "YQ=="
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "int",
+                        5
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "Yw=="
+                    ]
+                }
+            ],
+            "copy": [
+                "array",
+                [
+                    [
+                        [
+                            "string",
+                            "Yg=="
+                        ],
+                        [
+                            "null"
+                        ]
+                    ],
+                    [
+                        [
+                            "int",
+                            5
+                        ],
+                        [
+                            "string",
+                            "Zml2ZQ=="
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yw=="
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "int",
+                                        3
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "unset a later entry",
+            "class": "ArrayIterator",
+            "calls": [
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "offsetUnset",
+                    "arguments": [
+                        [
+                            "int",
+                            5
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "Yg=="
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "Yw=="
+                    ]
+                }
+            ],
+            "copy": [
+                "array",
+                [
+                    [
+                        [
+                            "string",
+                            "YQ=="
+                        ],
+                        [
+                            "int",
+                            1
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yg=="
+                        ],
+                        [
+                            "null"
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yw=="
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "int",
+                                        3
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "unset the last entry",
+            "class": "ArrayIterator",
+            "calls": [
+                {
+                    "method": "seek",
+                    "arguments": [
+                        [
+                            "int",
+                            3
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "offsetUnset",
+                    "arguments": [
+                        [
+                            "string",
+                            "Yw=="
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "valid",
+                    "arguments": [],
+                    "returns": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "current",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "rewind",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "YQ=="
+                    ]
+                }
+            ],
+            "copy": [
+                "array",
+                [
+                    [
+                        [
+                            "string",
+                            "YQ=="
+                        ],
+                        [
+                            "int",
+                            1
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yg=="
+                        ],
+                        [
+                            "null"
+                        ]
+                    ],
+                    [
+                        [
+                            "int",
+                            5
+                        ],
+                        [
+                            "string",
+                            "Zml2ZQ=="
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "change the current entry",
+            "class": "ArrayIterator",
+            "calls": [
+                {
+                    "method": "offsetSet",
+                    "arguments": [
+                        [
+                            "string",
+                            "YQ=="
+                        ],
+                        [
+                            "string",
+                            "bmV3"
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "current",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "bmV3"
+                    ]
+                },
+                {
+                    "method": "offsetSet",
+                    "arguments": [
+                        [
+                            "null"
+                        ],
+                        [
+                            "string",
+                            "bGFzdA=="
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "offsetGet",
+                    "arguments": [
+                        [
+                            "int",
+                            6
+                        ]
+                    ],
+                    "returns": [
+                        "string",
+                        "bGFzdA=="
+                    ]
+                },
+                {
+                    "method": "count",
+                    "arguments": [],
+                    "returns": [
+                        "int",
+                        5
+                    ]
+                }
+            ],
+            "copy": [
+                "array",
+                [
+                    [
+                        [
+                            "string",
+                            "YQ=="
+                        ],
+                        [
+                            "string",
+                            "bmV3"
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yg=="
+                        ],
+                        [
+                            "null"
+                        ]
+                    ],
+                    [
+                        [
+                            "int",
+                            5
+                        ],
+                        [
+                            "string",
+                            "Zml2ZQ=="
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yw=="
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "int",
+                                        3
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    [
+                        [
+                            "int",
+                            6
+                        ],
+                        [
+                            "string",
+                            "bGFzdA=="
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "append at the end",
+            "class": "ArrayIterator",
+            "calls": [
+                {
+                    "method": "seek",
+                    "arguments": [
+                        [
+                            "int",
+                            3
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "append",
+                    "arguments": [
+                        [
+                            "string",
+                            "eA=="
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "key",
+                    "arguments": [],
+                    "returns": [
+                        "int",
+                        6
+                    ]
+                },
+                {
+                    "method": "current",
+                    "arguments": [],
+                    "returns": [
+                        "string",
+                        "eA=="
+                    ]
+                },
+                {
+                    "method": "next",
+                    "arguments": [],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "valid",
+                    "arguments": [],
+                    "returns": [
+                        "bool",
+                        false
+                    ]
+                }
+            ],
+            "copy": [
+                "array",
+                [
+                    [
+                        [
+                            "string",
+                            "YQ=="
+                        ],
+                        [
+                            "int",
+                            1
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yg=="
+                        ],
+                        [
+                            "null"
+                        ]
+                    ],
+                    [
+                        [
+                            "int",
+                            5
+                        ],
+                        [
+                            "string",
+                            "Zml2ZQ=="
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yw=="
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "int",
+                                        3
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    [
+                        [
+                            "int",
+                            6
+                        ],
+                        [
+                            "string",
+                            "eA=="
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "an object",
+            "class": "ArrayObject",
+            "calls": [
+                {
+                    "method": "offsetSet",
+                    "arguments": [
+                        [
+                            "string",
+                            "YQ=="
+                        ],
+                        [
+                            "int",
+                            2
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "offsetGet",
+                    "arguments": [
+                        [
+                            "string",
+                            "YQ=="
+                        ]
+                    ],
+                    "returns": [
+                        "int",
+                        2
+                    ]
+                },
+                {
+                    "method": "offsetUnset",
+                    "arguments": [
+                        [
+                            "string",
+                            "Yg=="
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "append",
+                    "arguments": [
+                        [
+                            "string",
+                            "eA=="
+                        ]
+                    ],
+                    "returns": [
+                        "null"
+                    ]
+                },
+                {
+                    "method": "offsetExists",
+                    "arguments": [
+                        [
+                            "int",
+                            6
+                        ]
+                    ],
+                    "returns": [
+                        "bool",
+                        true
+                    ]
+                },
+                {
+                    "method": "count",
+                    "arguments": [],
+                    "returns": [
+                        "int",
+                        4
+                    ]
+                },
+                {
+                    "method": "getArrayCopy",
+                    "arguments": [],
+                    "returns": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    2
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    5
+                                ],
+                                [
+                                    "string",
+                                    "Zml2ZQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Yw=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "int",
+                                                3
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    6
+                                ],
+                                [
+                                    "string",
+                                    "eA=="
+                                ]
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "copy": [
+                "array",
+                [
+                    [
+                        [
+                            "string",
+                            "YQ=="
+                        ],
+                        [
+                            "int",
+                            2
+                        ]
+                    ],
+                    [
+                        [
+                            "int",
+                            5
+                        ],
+                        [
+                            "string",
+                            "Zml2ZQ=="
+                        ]
+                    ],
+                    [
+                        [
+                            "string",
+                            "Yw=="
+                        ],
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "int",
+                                        0
+                                    ],
+                                    [
+                                        "int",
+                                        3
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    [
+                        [
+                            "int",
+                            6
+                        ],
+                        [
+                            "string",
+                            "eA=="
+                        ]
+                    ]
+                ]
+            ]
+        },
+        {
+            "name": "exchange the array",
+            "class": "ArrayObject",
+            "calls": [
+                {
+                    "method": "exchangeArray",
+                    "arguments": [
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "eg=="
+                                    ],
+                                    [
+                                        "int",
+                                        26
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ],
+                    "returns": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "YQ=="
+                                ],
+                                [
+                                    "int",
+                                    1
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Yg=="
+                                ],
+                                [
+                                    "null"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    5
+                                ],
+                                [
+                                    "string",
+                                    "Zml2ZQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "string",
+                                    "Yw=="
+                                ],
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "int",
+                                                0
+                                            ],
+                                            [
+                                                "int",
+                                                3
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                {
+                    "method": "count",
+                    "arguments": [],
+                    "returns": [
+                        "int",
+                        1
+                    ]
+                },
+                {
+                    "method": "getArrayCopy",
+                    "arguments": [],
+                    "returns": [
+                        "array",
+                        [
+                            [
+                                [
+                                    "string",
+                                    "eg=="
+                                ],
+                                [
+                                    "int",
+                                    26
+                                ]
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "copy": [
+                "array",
+                [
+                    [
+                        [
+                            "string",
+                            "eg=="
+                        ],
+                        [
+                            "int",
+                            26
+                        ]
+                    ]
+                ]
+            ]
+        }
+    ]
+}

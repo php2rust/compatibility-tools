@@ -4,6 +4,7 @@
 
 mod array_access;
 mod array_bytes;
+mod array_iterator;
 mod base64_strict;
 mod custom_streams;
 mod dates;
