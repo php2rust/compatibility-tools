@@ -409,6 +409,16 @@ impl DateTimeZone {
         matches!(self.ambiguous(local), Some(AmbiguousOffset::Fold { .. }))
     }
 
+    /// The DST flag of an offset zone or an abbreviation; `None` for an
+    /// identifier.
+    pub(crate) const fn fixed_dst(&self) -> Option<bool> {
+        match &self.kind {
+            Kind::Offset(_) => Some(false),
+            Kind::Abbr { dst, .. } => Some(*dst),
+            Kind::Id { .. } => None,
+        }
+    }
+
     /// The offset of a zone that has only one: an offset zone, an
     /// abbreviation, or the identifier `UTC`. `None` for other identifiers.
     pub(crate) fn fixed_offset(&self) -> Option<i32> {

@@ -33,4 +33,20 @@ foreach ([null, 'Asia/Tokyo'] as $given) {
         }
     }
 }
+// An identifier after another zone, in an hour that occurs twice: the DST
+// flag of the first zone chooses the time.
+foreach (['2016-11-06T01:30:00', '2016-11-06 01:30:00', '2016-11-06T01:30:00.5', '2016-07-06T01:30:00'] as $text) {
+    foreach (['-05:00', '-04:00', '+09:00', 'Z', ' UTC', ' EST', ' EDT', ''] as $zone) {
+        foreach (['America/New_York', 'Europe/Paris', 'EST'] as $second) {
+            $case = ['given' => null, 'text' => "$text$zone $second"];
+            try {
+                $date = new DateTimeImmutable($case['text']);
+                $case += ['offset' => $date->getOffset(), 'name' => $date->getTimezone()->getName(), 'type' => ((array) $date)['timezone_type'], 'time' => $date->format('H:i:s')];
+            } catch (Exception $e) {
+                $case['message'] = $e->getMessage();
+            }
+            $cases[] = $case;
+        }
+    }
+}
 echo "[\n", implode(",\n", array_map(static fn (array $case): string => json_encode($case, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), $cases)), "\n]\n";
