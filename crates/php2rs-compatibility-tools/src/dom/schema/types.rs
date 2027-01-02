@@ -235,6 +235,8 @@ fn lexical(prim: Builtin, v: &str) -> bool {
         Builtin::AnyUri => any_uri(v),
         Builtin::HexBinary => hex_binary(v),
         Builtin::PositiveInteger => positive_integer(v),
+        Builtin::NonNegativeInteger => integer(v)
+            .is_some_and(|(negative, digits)| digits.len() <= 24 && (!negative || digits == "0")),
         Builtin::Integer => integer(v).is_some_and(|(_, digits)| digits.len() <= 24),
         Builtin::Int => int(v),
         Builtin::Boolean => matches!(v, "true" | "false" | "1" | "0"),
@@ -250,12 +252,14 @@ fn equal(prim: Builtin, a: &str, b: &str) -> bool {
             (Some(a), Some(b)) => a == b,
             _ => false,
         },
-        Builtin::Integer | Builtin::Int => match (integer(a), integer(b)) {
-            (Some((negative_a, a)), Some((negative_b, b))) => {
-                a == b && (a == "0" || negative_a == negative_b)
+        Builtin::NonNegativeInteger | Builtin::Integer | Builtin::Int => {
+            match (integer(a), integer(b)) {
+                (Some((negative_a, a)), Some((negative_b, b))) => {
+                    a == b && (a == "0" || negative_a == negative_b)
+                }
+                _ => false,
             }
-            _ => false,
-        },
+        }
         Builtin::HexBinary => a.eq_ignore_ascii_case(b),
         _ => a == b,
     }
@@ -321,8 +325,12 @@ impl Schema {
                                 .enumeration
                                 .iter()
                                 .map(|v| {
-                                    if matches!(prim, Builtin::Integer | Builtin::Int)
-                                        && let Some((negative, digits)) = integer(v)
+                                    if matches!(
+                                        prim,
+                                        Builtin::NonNegativeInteger
+                                            | Builtin::Integer
+                                            | Builtin::Int
+                                    ) && let Some((negative, digits)) = integer(v)
                                     {
                                         // libxml writes a negative zero of
                                         // xs:int without its digit.

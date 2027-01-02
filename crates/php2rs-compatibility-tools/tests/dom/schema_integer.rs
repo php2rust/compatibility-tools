@@ -1,4 +1,5 @@
-//! `xs:integer` and `xs:int` vectors recorded from PHP 8.4.27 and libxml.
+//! `xs:integer` and `xs:int` vectors recorded from PHP 8.4.27 and libxml;
+//! `xs:nonNegativeInteger` vectors from PHP 8.5.14.
 //! Upstream: none
 use php2rs_compatibility_tools::dom::{LoadOptions, Schema, load_xml};
 use serde_json::{Value, json};
@@ -11,6 +12,11 @@ fn integer_values_match_php() {
 #[test]
 fn int_values_match_php() {
     assert_cases(include_str!("data/schema_int.json"));
+}
+
+#[test]
+fn non_negative_integer_values_match_php() {
+    assert_cases(include_str!("data/schema_non_negative_integer.json"));
 }
 
 fn assert_cases(data: &str) {
